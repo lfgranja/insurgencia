@@ -1,5 +1,18 @@
 # STATE.md — Insurgência
 
+## Ciclo 063 — Desafio das Três Alavancas da Ilha Topo (2026-12-07) — sessão `insurgencia - desafio das três alavancas`
+
+- **Sessão**: `session_title=insurgencia - desafio das três alavancas`; `session_id=20261207T120000Z-tres-alavancas`. Worktree `.specify/queue/worktrees/cycle-063`, branch `feature/063-tres-alavancas-ilha-topo`, base `origin/dev = ca06491`.
+- **Gate de abertura (0.b, [EV])**: 0 PRs abertos (`gh pr list --state open` → `[]`); `origin/dev=ca06491`, `origin/main=0ece298`; 1 worktree compartilhada (HEAD `990ab06`, 44 commits atrás), 0 stashes, 38 branches remotas já mergeadas em `dev`. O checkout compartilhado está **sujo** com 200 paths untracked e 76 arquivos modificados (`AGENTS.md` reescrito, `decision.md` em outro esquema, `specs/061..085` de outro ciclo) **sem entrada no ledger**: classificado como **desconhecido → preservado, não herdado**. Nenhuma escrita, checkout, stash ou clean nele.
+- **Fonte**: `mdmv-dark-factory` apenas como referência; gate do ALVO = `./verify.sh` + 5 gates Python; CI GitHub Actions (`gates`, `rust`); CLI `gh`. Superfície de teste: CLI/Cargo; cliente Bevy exige display → captura visual `[NV]`.
+- **Decisão 80/20 (R1 `go`)**: **768/3125** (`4×4×4×3×4`), candidato **BF-015b** — `sinalizar_alavanca` era aceito e sem efeito. Escolhido frente a BF-002d..v (habilidades restantes), BF-014 (HUD de hash, diagnóstico) e BF-001 (rede, bloqueado por autorização).
+- **DoD**: a ação aciona a alavanca mais próxima a até 2 m, percorre a sequência de três com janela de 240 ticks, reinicia em erro (60 ticks) e no limite (1350 ticks), captura a ilha de forma persistente, entra no `hash_estado` e tem consumidor no cliente (tecla `L`) e na HUD. Item fechado: **BF-015b**.
+- **Implementação ([EV])**: `Alavanca`, `DesafioAlavanca`, `Mundo.alavancas`/`desafios_alavanca`, `adicionar_alavanca`, `alavanca_mais_proxima`, `avancar_desafios_alavanca`, `aplicar_sinalizar_alavanca`, `CodigoRecusa::AlavancaForaDeAlcance`, serialização no hash, `POSICOES_ALAVANCAS_LOCAIS`, tecla `L` e linha `Alavancas` na HUD.
+- **Verificação local ([EV])**: `cargo test -p insurgencia-sim --test simulacao` → **127 passed**; `clippy -D warnings` limpo; `fmt` aplicado; `cargo check -p insurgencia-cliente --all-targets` → Finished; 5 gates Python PASS. `cargo test --locked --workspace` em background para consolidar; saída em `/tmp/cycle063-tests.log`. Total estático: **183 testes**.
+- **Governança**: **R6 N/A** pela constituição v1.2.2 (fora da sequência executável; nenhuma issue simulada). Promoção `dev → main` e deploy são exclusivos do SWE. Nenhum auto-merge, force-push ou alteração de proteção.
+- **[NV]**: CI remoto no head do PR, ACR independente, APROVAÇÃO visual da HUD, promoção `dev → main` e deploy. Nenhuma captura de tela foi produzida — superfície sem display; justificativa em `evidence.md`.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Correção de contagens — 2026-11-22T23:05Z (snapshot 22:58–23:01Z superado)
 
 - **Motivo**: o snapshot 22:58–23:01Z (36 specs, 238 assessments, 36 validations, 36 releases, 0 bugs, 13 research) misturou a árvore versionada do worktree com untracked históricos do checkout compartilhado. A nota imediatamente abaixo permanece como histórico, não apagada.

@@ -1,5 +1,4 @@
 {
-  "schema_version": "087.1.0",
   "enforce_unbaselined": true,
   "files": {
     "specs/018-iam-adapter-local/converge.md": {
@@ -43,16 +42,16 @@
       "sha256": "f86a61a021748c70735f6710145bb8675f955a5c634d8a2042f07f5b1e2ba7c8"
     },
     "specs/028-ci-rust-governanca/converge.md": {
-      "bytes": 1478,
-      "sha256": "f0b63f2b133fe35577959816f80e59014d6129343db98d934a74245c36cd4f68"
+      "bytes": 4050,
+      "sha256": "288cf6912b9432f6514675e647276180330ca273f9d6e6b2a10062ea62417d7d"
     },
     "specs/029-hud-glyphs/converge.md": {
       "bytes": 622,
       "sha256": "57ca664061b9f5b87fc9b5f8d32660386f044f1d2ac9d5d38395645067571bc5"
     },
     "specs/030-demo-deterministica-headless/converge.md": {
-      "bytes": 1236,
-      "sha256": "eafddb5befb78aec835f4585b3f9375b68603f4b2fba550b0d66bdc8b5db4aec"
+      "bytes": 1861,
+      "sha256": "be8784c2622b3748ae2e426542c941f9a863dbc24fb72ec38e31dd02ce38dcdd"
     },
     "specs/031-fechamento-rastreabilidade/converge.md": {
       "bytes": 1919,
@@ -67,8 +66,8 @@
       "sha256": "f12504795c2e137a1becb615a0ccd1866f0a5a2583f7b43e95c71b262081568a"
     },
     "specs/034-gate-manifesto-cli/converge.md": {
-      "bytes": 3811,
-      "sha256": "300b7a7063fd994db6c4acf414974e97bf9d0da1f7641b387e7c4d7b02daaa86"
+      "bytes": 4195,
+      "sha256": "ccec680b5fb83a394ae0e531a91d6605b47a79aeeb94f0e62a491b2b642aab3e"
     },
     "specs/035-advisories-acr-rastreabilidade/converge.md": {
       "bytes": 4414,
@@ -103,8 +102,8 @@
       "sha256": "68875506e3506ffcd7142d5edf650f0279c1caa491ada93a553e694df1fcdd2d"
     },
     "specs/044-defesa-barricada/converge.md": {
-      "bytes": 7032,
-      "sha256": "8cb6ec5eb648cec919dd73d6c63189024b984f8fc68fc00e83fd5662d832cdf8"
+      "bytes": 8248,
+      "sha256": "6aeb97924598b667febf6237dd17778ea2c2c8c58028c2f47720530df9075715"
     },
     "specs/045-ponte-provisoria/converge.md": {
       "bytes": 7031,
@@ -169,15 +168,11 @@
     "specs/060-sincronia-cooperativa/converge.md": {
       "bytes": 9876,
       "sha256": "5d4e921f9c9cd6906c85df16aa4bab8694e4e35f5e48032bd8b744b84094500f"
+    },
+    "specs/063-tres-alavancas-ilha-topo/converge.md": {
+      "bytes": 1968,
+      "sha256": "d301b4d61fbf32bea2d0fab157ad797d673930eb2dbdc4c48648c4b6c6e1e519"
     }
   },
-  "_provenance": {
-    "origem": "alvo-local",
-    "repo": "lfgranja/insurgencia",
-    "head": "9dadc68",
-    "data": "2026-11-20",
-    "metodo": "python3 scripts/ci/check_converge_append_only.py --bootstrap",
-    "factory_utilizada": false,
-    "nota": "Entradas 018, 019 e 020 adicionadas por bootstrap deterministico apos materializacao legitima de converge.md. Nenhum arquivo preexistente reescrito; ratchet ativo."
-  }
+  "schema_version": "087.1.0"
 }

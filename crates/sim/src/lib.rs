@@ -74,6 +74,21 @@ pub const TICKS_CONTROLE_ILHA: i64 = 300;
 /// da janela para iniciar o desafio.
 pub const TICKS_JANELA_SINCRONIA: u64 = 150;
 
+/// Número de alavancas do Desafio da Ilha Topo (`[HIPÓTESE]`/GDD §16, protótipo).
+pub const TOTAL_ALAVANCAS: usize = 3;
+
+/// Alcance de interação com uma alavanca: 2 m (`[HIPÓTESE]`/GDD:917).
+pub const ALCANCE_ALAVANCA_M: f64 = 2.0;
+
+/// Janela máxima entre duas alavancas da sequência: 8 s × 30 Hz (`[HIPÓTESE]`/GDD:1502).
+pub const TICKS_JANELA_ALAVANCA: u64 = 240;
+
+/// Reinício após alavanca fora de ordem: 2 s × 30 Hz (`[HIPÓTESE]`/GDD:1502).
+pub const TICKS_REINICIO_ALAVANCA: u64 = 60;
+
+/// Orçamento total do Desafio da Ilha Topo: 45 s × 30 Hz (`[HIPÓTESE]`/GDD:1502).
+pub const TICKS_LIMITE_ALAVANCA: u64 = 1350;
+
 /// Limite de ticks da partida: 20 min a 30 Hz (`[HIPÓTESE]`/protótipo, não cânone).
 pub const TICKS_LIMITE_PARTIDA: i64 = 36_000;
 
@@ -486,6 +501,43 @@ pub struct Ilha {
     pub controle_ticks: i64,
 }
 
+/// Alavanca física de um Desafio de Ilha Topo.
+///
+/// A posição fixa é uma derivação de protótipo (`[HIPÓTESE]`), não um mapa
+/// canônico. O jogador precisa estar a até [`ALCANCE_ALAVANCA_M`] da alavanca
+/// para acioná-la; a proximidade é a permissão (GDD:917).
+#[derive(Clone, Copy, Debug)]
+pub struct Alavanca {
+    /// Identificador determinístico.
+    pub id: u64,
+    /// Ilha a que a alavanca pertence.
+    pub ilha_id: u64,
+    /// Posição fixa no plano `(x, y)`.
+    pub posicao: (f64, f64),
+}
+
+/// Progresso do Desafio das Três Alavancas de uma ilha.
+///
+/// Todos os números são `[HIPÓTESE]`/derivação de protótipo (GDD §16:1502).
+#[derive(Clone, Debug)]
+pub struct DesafioAlavanca {
+    /// Ilha dona do desafio.
+    pub ilha_id: u64,
+    /// Ids das alavancas na ordem correta (crescente por `id`, ordem fixa por
+    /// partida no protótipo).
+    pub ordem: Vec<u64>,
+    /// Quantas alavancas já foram acionadas na ordem, de zero a `ordem.len()`.
+    pub progresso: usize,
+    /// Ticks desde a última ativação válida; vencer a janela reinicia a sequência.
+    pub ticks_janela: u64,
+    /// Ticks restantes de bloqueio após um erro.
+    pub bloqueado_ticks: u64,
+    /// Orçamento total restante; ao zerar, o desafio recomeça do início.
+    pub ticks_restantes: u64,
+    /// `true` quando a sequência completa foi acionada e a ilha foi capturada.
+    pub capturada: bool,
+}
+
 /// Nó de Controle cuja conversão depende de Propaganda canalizada.
 ///
 /// Todos os números e a posição fixa são derivações de protótipo (`[HIPÓTESE]`), não cânone.
@@ -592,6 +644,10 @@ pub struct Mundo {
     pub sincronia_ticks_restantes: u64,
     /// Nós de Controle indexados por `id`, em ordem determinística.
     pub nos: BTreeMap<u64, NoControle>,
+    /// Alavancas do Desafio da Ilha Topo indexadas por `id`, em ordem determinística.
+    pub alavancas: BTreeMap<u64, Alavanca>,
+    /// Desafios de alavanca indexados por `ilha_id`, em ordem determinística.
+    pub desafios_alavanca: BTreeMap<u64, DesafioAlavanca>,
     /// Resistência Ideológica corrente (`[HIPÓTESE]`/protótipo, não cânone).
     pub resistencia_ideologica: i64,
     /// Desfecho da partida; `None` até o pulso final de vitória.
@@ -616,9 +672,17 @@ impl Default for Mundo {
 pub const POSICOES_NOS_LOCAIS: [(u64, (f64, f64)); 3] =
     [(1, (0.5, 0.0)), (2, (1.5, 0.0)), (3, (2.5, 0.0))];
 
+/// Posições das três alavancas do espelho local, na vizinhança do ponto de
+/// partida do cliente (`[HIPÓTESE]`/protótipo, não cânone). Ficam a mais de
+/// [`ALCANCE_ALAVANCA_M`] entre si, para que a alavanca mais próxima seja sempre
+/// inequívoca.
+pub const POSICOES_ALAVANCAS_LOCAIS: [(u64, (f64, f64)); TOTAL_ALAVANCAS] =
+    [(1, (-1.5, -2.36)), (2, (0.0, -1.5)), (3, (1.5, -2.36))];
+
 /// Semeia um espelho local mínimo no `Mundo` (`[HIPÓTESE]`/protótipo, não cânone):
-/// quatro ilhas, um Súdito na posição derivada `(0.0, 236.0)` e os três Nós de
-/// Controle em `POSICOES_NOS_LOCAIS`.
+/// quatro ilhas, um Súdito na posição derivada `(0.0, 236.0)`, os três Nós de
+/// Controle em `POSICOES_NOS_LOCAIS` e as três alavancas da Ilha Topo em
+/// `POSICOES_ALAVANCAS_LOCAIS`.
 ///
 /// Complementa `Mundo::adicionar_ilha`, `Mundo::adicionar_sudito` e
 /// `Mundo::adicionar_no` para que o cliente Bevy possa alcançar a vitória sem o
@@ -630,6 +694,9 @@ pub fn semear_espelho_local(mundo: &mut Mundo) {
     mundo.adicionar_sudito(1, (0.0, 236.0));
     for (id, posicao) in POSICOES_NOS_LOCAIS {
         mundo.adicionar_no(id, posicao);
+    }
+    for (id, posicao) in POSICOES_ALAVANCAS_LOCAIS {
+        mundo.adicionar_alavanca(id, 1, posicao);
     }
 }
 
@@ -653,6 +720,8 @@ impl Mundo {
             suditos: BTreeMap::new(),
             pnjs: BTreeMap::new(),
             ilhas: BTreeMap::new(),
+            alavancas: BTreeMap::new(),
+            desafios_alavanca: BTreeMap::new(),
             ilhas_reconquistadas: BTreeSet::new(),
             sincronias_iniciadas: 0,
             sinalizadores_sincronia: BTreeSet::new(),
@@ -820,6 +889,69 @@ impl Mundo {
         );
     }
 
+    /// Insere uma alavanca e, ao completar [`TOTAL_ALAVANCAS`] na mesma ilha,
+    /// cria o desafio correspondente com a ordem crescente de `id`.
+    ///
+    /// Chamadas repetidas para uma ilha que já tem desafio não reiniciam o
+    /// progresso; a alavanca extra apenas entra no mapa `alavancas`.
+    pub fn adicionar_alavanca(&mut self, id: u64, ilha_id: u64, posicao: (f64, f64)) {
+        self.alavancas.insert(
+            id,
+            Alavanca {
+                id,
+                ilha_id,
+                posicao,
+            },
+        );
+        if self.desafios_alavanca.contains_key(&ilha_id) {
+            return;
+        }
+        let mut ordem: Vec<u64> = self
+            .alavancas
+            .values()
+            .filter(|alavanca| alavanca.ilha_id == ilha_id)
+            .map(|alavanca| alavanca.id)
+            .collect();
+        ordem.sort_unstable();
+        if ordem.len() < TOTAL_ALAVANCAS {
+            return;
+        }
+        ordem.truncate(TOTAL_ALAVANCAS);
+        self.desafios_alavanca.insert(
+            ilha_id,
+            DesafioAlavanca {
+                ilha_id,
+                ordem,
+                progresso: 0,
+                ticks_janela: 0,
+                bloqueado_ticks: 0,
+                ticks_restantes: TICKS_LIMITE_ALAVANCA,
+                capturada: false,
+            },
+        );
+    }
+
+    /// Retorna a alavanca mais próxima de `posicao` dentro de [`ALCANCE_ALAVANCA_M`].
+    ///
+    /// Desempata pelo menor `id` para permanecer determinístico. Retorna
+    /// `(id da alavanca, id da ilha)`.
+    #[must_use]
+    pub fn alavanca_mais_proxima(&self, posicao: (f64, f64)) -> Option<(u64, u64)> {
+        self.alavancas
+            .values()
+            .filter_map(|alavanca| {
+                let distancia =
+                    (alavanca.posicao.0 - posicao.0).hypot(alavanca.posicao.1 - posicao.1);
+                (distancia <= ALCANCE_ALAVANCA_M).then_some((
+                    distancia,
+                    alavanca.id,
+                    alavanca.ilha_id,
+                ))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+            .map(|(_, id, ilha_id)| (id, ilha_id))
+    }
+
     /// Aplica dano de jogador a um Súdito, iniciando ou reiniciando a reversão.
     ///
     /// Dano não positivo ou `id` inexistente não altera o estado. Cada dano
@@ -966,6 +1098,7 @@ impl Mundo {
         self.avancar_sincronias();
         self.avancar_vandalismos();
         self.avancar_coleta_eficiente();
+        self.avancar_desafios_alavanca();
         self.fase_skills();
         self.fase_defesa();
         self.fase_ataque_pnjs();
@@ -1080,6 +1213,8 @@ impl Mundo {
             } else if comando.acao == "vandalismo" {
                 atualizar_monotonicos =
                     self.aplicar_vandalismo(comando, &mut vandalismos_realizados);
+            } else if comando.acao == "sinalizar_alavanca" {
+                atualizar_monotonicos = self.aplicar_sinalizar_alavanca(comando);
             } else if comando.acao == "sinalizar_sincronia" {
                 self.registrar_sinalizacao_sincronia(comando.peer_id);
             }
@@ -1092,6 +1227,86 @@ impl Mundo {
         }
         self.avancar_coletas_automaticas(&mut coleta_avancada);
         self.comandos_do_tick = comandos;
+    }
+
+    /// Avança os desafios de alavanca: janela entre passos, bloqueio por erro e
+    /// orçamento total. Um desafio já capturado não é tocado.
+    fn avancar_desafios_alavanca(&mut self) {
+        for desafio in self.desafios_alavanca.values_mut() {
+            if desafio.capturada {
+                continue;
+            }
+            desafio.bloqueado_ticks = desafio.bloqueado_ticks.saturating_sub(1);
+            desafio.ticks_restantes = desafio.ticks_restantes.saturating_sub(1);
+            if desafio.progresso > 0 {
+                desafio.ticks_janela = desafio.ticks_janela.saturating_add(1);
+                if desafio.ticks_janela > TICKS_JANELA_ALAVANCA {
+                    desafio.progresso = 0;
+                    desafio.ticks_janela = 0;
+                }
+            }
+            if desafio.ticks_restantes == 0 {
+                desafio.progresso = 0;
+                desafio.ticks_janela = 0;
+                desafio.ticks_restantes = TICKS_LIMITE_ALAVANCA;
+            }
+        }
+    }
+
+    /// Aciona a alavanca mais próxima do jogador, quando estiver ao alcance.
+    ///
+    /// Na ordem correta, avança o progresso e captura a ilha ao completar as
+    /// três alavancas. Fora de ordem, reinicia a sequência e bloqueia novas
+    /// tentativas por [`TICKS_REINICIO_ALAVANCA`]. Retorna `true` somente quando
+    /// o sinal alterou o estado, para que os monotônicos avancem só com
+    /// comandos aceitos.
+    fn aplicar_sinalizar_alavanca(&mut self, comando: &Comando) -> bool {
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if jogador.vida <= 0 {
+            return false;
+        }
+        let Some((alavanca_id, ilha_id)) = self.alavanca_mais_proxima(jogador.posicao) else {
+            return false;
+        };
+        let (capturou, reiniciou) = {
+            let Some(desafio) = self.desafios_alavanca.get_mut(&ilha_id) else {
+                return false;
+            };
+            if desafio.capturada || desafio.bloqueado_ticks > 0 {
+                return false;
+            }
+            let Some(esperado) = desafio.ordem.get(desafio.progresso).copied() else {
+                return false;
+            };
+            if alavanca_id == esperado {
+                desafio.progresso += 1;
+                desafio.ticks_janela = 0;
+                if desafio.progresso >= desafio.ordem.len() {
+                    desafio.capturada = true;
+                    (true, false)
+                } else {
+                    (false, false)
+                }
+            } else {
+                desafio.progresso = 0;
+                desafio.ticks_janela = 0;
+                desafio.bloqueado_ticks = TICKS_REINICIO_ALAVANCA;
+                (false, true)
+            }
+        };
+        if capturou {
+            if let Some(ilha) = self.ilhas.get_mut(&ilha_id) {
+                ilha.controlada = true;
+                ilha.controle_ticks = TICKS_CONTROLE_ILHA;
+            }
+            self.sinais.push_back(format!("ilha_convertida:{ilha_id}"));
+        } else if reiniciou {
+            self.sinais
+                .push_back(format!("alavanca_reiniciada:{ilha_id}"));
+        }
+        true
     }
 
     /// Aplica no máximo um `atacar_forte` por atacante a cada tick.
@@ -1563,6 +1778,14 @@ impl Mundo {
     /// presença zera o progresso e sinaliza a perda das ilhas afetadas.
     fn fase_controle_ilhas(&mut self) {
         let presenca = self.suditos.values().any(|sudito| sudito.convertido);
+        // Ilha capturada pelo Desafio das Alavancas permanece controlada mesmo
+        // sem presença contínua de Súdito convertido.
+        let capturadas: BTreeSet<u64> = self
+            .desafios_alavanca
+            .values()
+            .filter(|desafio| desafio.capturada)
+            .map(|desafio| desafio.ilha_id)
+            .collect();
         let Self {
             ilhas,
             ilhas_reconquistadas,
@@ -1570,6 +1793,9 @@ impl Mundo {
             ..
         } = &mut *self;
         for (id, ilha) in ilhas.iter_mut() {
+            if capturadas.contains(id) {
+                continue;
+            }
             if presenca {
                 if ilha.controle_ticks < TICKS_CONTROLE_ILHA {
                     ilha.controle_ticks += 1;
@@ -2380,6 +2606,46 @@ impl Mundo {
             .join(";")
     }
 
+    /// Serializa as alavancas para o hash canônico.
+    #[must_use]
+    fn serializar_alavancas(&self) -> String {
+        self.alavancas
+            .values()
+            .map(|alavanca| {
+                let (x, y) = alavanca.posicao;
+                format!("{}:{}:{x}:{y}", alavanca.id, alavanca.ilha_id)
+            })
+            .collect::<Vec<_>>()
+            .join(";")
+    }
+
+    /// Serializa os desafios de alavanca para o hash canônico.
+    #[must_use]
+    fn serializar_desafios_alavanca(&self) -> String {
+        self.desafios_alavanca
+            .values()
+            .map(|desafio| {
+                let ordem = desafio
+                    .ordem
+                    .iter()
+                    .map(std::string::ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",");
+                format!(
+                    concat!("{}:{}:{}:{}:{}:{}:{}",),
+                    desafio.ilha_id,
+                    ordem,
+                    desafio.progresso,
+                    desafio.ticks_janela,
+                    desafio.bloqueado_ticks,
+                    desafio.ticks_restantes,
+                    desafio.capturada,
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(";")
+    }
+
     /// Serializa os sinais para o hash canônico.
     #[must_use]
     fn serializar_sinais(&self) -> String {
@@ -2400,11 +2666,13 @@ impl Mundo {
         let ilhas = self.serializar_ilhas();
         let ilhas_reconquistadas = self.serializar_ilhas_reconquistadas();
         let sinais = self.serializar_sinais();
+        let alavancas = self.serializar_alavancas();
+        let desafios_alavanca = self.serializar_desafios_alavanca();
 
         format!(
             concat!(
                 "{barreiras}|{pontes}|{armadilhas}|{suditos}|{pnjs}|",
-                "{ilhas}|{ilhas_reconquistadas}|{sinais}"
+                "{ilhas}|{ilhas_reconquistadas}|{sinais}|{alavancas}|{desafios_alavanca}"
             ),
             barreiras = barreiras,
             pontes = pontes,
@@ -2414,6 +2682,8 @@ impl Mundo {
             ilhas = ilhas,
             ilhas_reconquistadas = ilhas_reconquistadas,
             sinais = sinais,
+            alavancas = alavancas,
+            desafios_alavanca = desafios_alavanca,
         )
     }
 
@@ -2516,6 +2786,9 @@ pub enum CodigoRecusa {
     /// `coleta_eficiente` durante a recarga de 300 ticks (`[HIPÓTESE]`/GDD §10.2:646).
     #[error("coleta eficiente em recarga")]
     ColetaEficienteEmRecarga,
+    /// `sinalizar_alavanca` sem nenhuma alavanca a até `ALCANCE_ALAVANCA_M`.
+    #[error("alavanca fora de alcance")]
+    AlavancaForaDeAlcance,
     /// Destino ausente ou fora do ponto para `mover`, `coletar_materiais`,
     /// `construir_barreira`, `construir_ponte`, `propaganda`, `propaganda_no` ou
     /// `atacar_no`; `atacar_pnj` recusa destino sem PNJ ativo ou além de 2 m do
@@ -2728,7 +3001,9 @@ impl ValidacaoComandos {
     /// zerada; enquanto `silenciado_ticks > 0`, sinalização, propaganda e
     /// vandalismo são recusados com `AcaoBloqueada`.
     /// `coleta_eficiente` exige o ponto do jogador, 15 de Fôlego, recarga zerada
-    /// e nenhum buff ativo (a ativação não acumula).
+    /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
+    /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
+    ///
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -2757,6 +3032,10 @@ impl ValidacaoComandos {
 
         if jogador.silenciado_ticks > 0 && acao_bloqueada_por_silencio(acao) {
             return Err(CodigoRecusa::AcaoBloqueada);
+        }
+
+        if acao == "sinalizar_alavanca" && mundo.alavanca_mais_proxima(jogador.posicao).is_none() {
+            return Err(CodigoRecusa::AlavancaForaDeAlcance);
         }
 
         if acao == "mover" {
