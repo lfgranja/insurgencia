@@ -74,6 +74,30 @@ pub const TICKS_CONTROLE_ILHA: i64 = 300;
 /// da janela para iniciar o desafio.
 pub const TICKS_JANELA_SINCRONIA: u64 = 150;
 
+/// Ticks em que uma tentativa incompleta de sincronia ainda pune a próxima
+/// sinalização como entrada escalonada (5 s × 30 Hz; `[HIPÓTESE]`/GDD §7:311).
+pub const TICKS_MEMORIA_ESCALONADA: u64 = TICKS_JANELA_SINCRONIA;
+
+/// Dano por segundo do gás lacrimogêneo (`[HIPÓTESE]`/GDD §16.4, critério da
+/// Ilha Meio: 8 pontos de dano por segundo).
+pub const DANO_GAS_LACRIMOGENEO: i64 = 8;
+
+/// Ticks de exposição contínua ao gás até a expulsão (3 s × 30 Hz;
+/// `[HIPÓTESE]`/GDD §16.4).
+pub const TICKS_GAS_LACRIMOGENEO: i64 = 90;
+
+/// Décimos de dano de gás por segundo com escudo ativo.
+///
+/// Deriva de `DANO_GAS_LACRIMOGENEO` e de
+/// `RESISTENCIA_CONTINUA_ESCUDO_PERCENT`, ativando a constante antes reservada
+/// (`[HIPÓTESE]`/GDD §10.6:691).
+pub const GAS_DECIMOS_COM_ESCUDO: i64 =
+    DANO_GAS_LACRIMOGENEO * 10 * (100 - RESISTENCIA_CONTINUA_ESCUDO_PERCENT) / 100;
+
+/// Ponto de expulsão da Ilha Meio, 6 m ao sul do conjunto de placas
+/// (`[HIPÓTESE]`/protótipo, não cânone; simplificação espacial do MVP).
+pub const POSICAO_EXPULSAO_SINCRONIA: (f64, f64) = (0.0, -6.0);
+
 /// Número de alavancas do Desafio da Ilha Topo (`[HIPÓTESE]`/GDD §16, protótipo).
 pub const TOTAL_ALAVANCAS: usize = 3;
 
@@ -424,6 +448,14 @@ pub struct Jogador {
     pub coleta_eficiente_ticks: i64,
     /// Ticks restantes de recarga de `coleta_eficiente`; zero quando disponível.
     pub coleta_eficiente_recarga_ticks: i64,
+    /// Ticks restantes de exposição ao gás lacrimogêneo; zero quando limpo
+    /// (`[HIPÓTESE]`/GDD §16.4, critério da Ilha Meio).
+    pub gas_lacrimogeneo_ticks: i64,
+    /// Décimos de dano de gás ainda não convertidos em pontos de vida.
+    ///
+    /// O acumulador existe para que a redução de 15% do escudo sobre dano
+    /// contínuo seja exata sem ponto flutuante (`[HIPÓTESE]`/GDD §10.6:691).
+    pub gas_lacrimogeneo_decimos: i64,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -642,6 +674,12 @@ pub struct Mundo {
     pub sinalizadores_sincronia: BTreeSet<u64>,
     /// Ticks restantes da janela de sincronia; zero quando nenhuma está aberta.
     pub sincronia_ticks_restantes: u64,
+    /// Peers da última tentativa de sincronia que expirou incompleta, em ordem
+    /// crescente. Alimenta a punição de entrada escalonada (`[HIPÓTESE]`).
+    pub sinalizadores_escalonados: BTreeSet<u64>,
+    /// Ticks restantes em que uma sinalização ainda conta como entrada
+    /// escalonada; zero quando a tentativa incompleta foi esquecida.
+    pub escalonada_ticks_restantes: u64,
     /// Nós de Controle indexados por `id`, em ordem determinística.
     pub nos: BTreeMap<u64, NoControle>,
     /// Alavancas do Desafio da Ilha Topo indexadas por `id`, em ordem determinística.
@@ -726,6 +764,8 @@ impl Mundo {
             sincronias_iniciadas: 0,
             sinalizadores_sincronia: BTreeSet::new(),
             sincronia_ticks_restantes: 0,
+            sinalizadores_escalonados: BTreeSet::new(),
+            escalonada_ticks_restantes: 0,
             sinais: VecDeque::new(),
             ultima_recusa: None,
             nos: BTreeMap::new(),
@@ -756,6 +796,8 @@ impl Mundo {
                 vandalismo_recarga_ticks: 0,
                 coleta_eficiente_ticks: 0,
                 coleta_eficiente_recarga_ticks: 0,
+                gas_lacrimogeneo_ticks: 0,
+                gas_lacrimogeneo_decimos: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -967,11 +1009,92 @@ impl Mundo {
     }
 
     /// Decrementa em um tick a janela de sincronia, quando aberta.
+    ///
+    /// Uma janela que expira com um ou dois sinalizadores distintos guarda a
+    /// tentativa incompleta em `sinalizadores_escalonados`: a próxima
+    /// sinalização dentro de `TICKS_MEMORIA_ESCALONADA` é tratada como entrada
+    /// escalonada e recebe gás lacrimogêneo (`[HIPÓTESE]`/GDD §7:311).
     fn avancar_sincronias(&mut self) {
         if self.sincronia_ticks_restantes > 0 {
             self.sincronia_ticks_restantes -= 1;
             if self.sincronia_ticks_restantes == 0 {
+                if self.sinalizadores_sincronia.is_empty() {
+                    self.sinalizadores_escalonados.clear();
+                    self.escalonada_ticks_restantes = 0;
+                } else {
+                    self.sinalizadores_escalonados
+                        .clone_from(&self.sinalizadores_sincronia);
+                    self.escalonada_ticks_restantes = TICKS_MEMORIA_ESCALONADA;
+                }
                 self.sinalizadores_sincronia.clear();
+            }
+        }
+        if self.escalonada_ticks_restantes > 0 {
+            self.escalonada_ticks_restantes -= 1;
+            if self.escalonada_ticks_restantes == 0 {
+                self.sinalizadores_escalonados.clear();
+            }
+        }
+    }
+
+    /// Aplica gás lacrimogêneo a cada peer da tentativa escalonada.
+    ///
+    /// O dano é debitado uma vez por segundo por `avancar_gas`; a expulsão
+    /// ocorre ao fim dos `TICKS_GAS_LACRIMOGENEO` de exposição contínua.
+    fn aplicar_gas_lacrimogeneo(&mut self) {
+        for peer_id in &self.sinalizadores_escalonados {
+            if let Some(jogador) = self.jogadores.get_mut(peer_id) {
+                jogador.gas_lacrimogeneo_ticks = TICKS_GAS_LACRIMOGENEO;
+                jogador.gas_lacrimogeneo_decimos = 0;
+            }
+        }
+        self.sinalizadores_escalonados.clear();
+        self.escalonada_ticks_restantes = 0;
+        self.sinais
+            .push_back(format!("gas_lacrimogeneo:{}", self.tick));
+    }
+
+    /// Debita um segundo de gás e expulsa quem completou a exposição.
+    ///
+    /// O dano passa pela rota única `aplicar_dano_a_jogador`, portanto o escudo
+    /// absorve normalmente; a resistência contínua de 15% é aplicada antes, em
+    /// décimos, para não introduzir ponto flutuante (`[HIPÓTESE]`).
+    fn avancar_gas(&mut self) {
+        let expostos: Vec<u64> = self
+            .jogadores
+            .iter()
+            .filter(|(_, jogador)| jogador.gas_lacrimogeneo_ticks > 0)
+            .map(|(&peer_id, _)| peer_id)
+            .collect();
+        for peer_id in expostos {
+            let (aplicar_dano, expulsar) = {
+                let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
+                    continue;
+                };
+                let segundo = jogador.gas_lacrimogeneo_ticks % 30 == 0;
+                if segundo {
+                    let decimos = if jogador.escudo_ticks > 0 {
+                        GAS_DECIMOS_COM_ESCUDO
+                    } else {
+                        DANO_GAS_LACRIMOGENEO * 10
+                    };
+                    jogador.gas_lacrimogeneo_decimos += decimos;
+                }
+                let dano = jogador.gas_lacrimogeneo_decimos / 10;
+                jogador.gas_lacrimogeneo_decimos %= 10;
+                jogador.gas_lacrimogeneo_ticks -= 1;
+                (dano, jogador.gas_lacrimogeneo_ticks == 0)
+            };
+            if aplicar_dano > 0 {
+                self.aplicar_dano_a_jogador(peer_id, aplicar_dano);
+            }
+            if expulsar {
+                if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                    jogador.posicao = POSICAO_EXPULSAO_SINCRONIA;
+                    jogador.gas_lacrimogeneo_decimos = 0;
+                }
+                self.sinais
+                    .push_back(format!("expulsao:{peer_id}:{}", self.tick));
             }
         }
     }
@@ -1001,8 +1124,18 @@ impl Mundo {
     ///
     /// A primeira sinalização com a janela zerada abre uma nova janela e
     /// descarta os sinais anteriores. Três peers distintos na mesma janela
-    /// iniciam o desafio, emitem o sinal e reiniciam a janela.
+    /// iniciam o desafio, emitem o sinal e reiniciam a janela. Se houver uma
+    /// tentativa incompleta recente, a sinalização é uma entrada escalonada:
+    /// todos os participantes e o retardatário recebem gás e nada é contado
+    /// (`[HIPÓTESE]`/GDD §7:311 e §16.4, critério da Ilha Meio).
     fn registrar_sinalizacao_sincronia(&mut self, peer_id: u64) {
+        if self.escalonada_ticks_restantes > 0 {
+            self.sinalizadores_escalonados.insert(peer_id);
+            self.aplicar_gas_lacrimogeneo();
+            self.sinalizadores_sincronia.clear();
+            self.sincronia_ticks_restantes = 0;
+            return;
+        }
         if self.sincronia_ticks_restantes == 0 {
             self.sincronia_ticks_restantes = TICKS_JANELA_SINCRONIA;
             self.sinalizadores_sincronia.clear();
@@ -1096,6 +1229,7 @@ impl Mundo {
         self.avancar_escudos();
         self.avancar_armadilhas();
         self.avancar_sincronias();
+        self.avancar_gas();
         self.avancar_vandalismos();
         self.avancar_coleta_eficiente();
         self.avancar_desafios_alavanca();
@@ -2420,6 +2554,11 @@ impl Mundo {
     /// (`[HIPÓTESE]`/protótipo, não cânone). `combate_ticks` decresce um por tick.
     fn regenerar_folego(&mut self) {
         for jogador in self.jogadores.values_mut() {
+            // Gás lacrimogêneo suspende a regeneração enquanto durar a
+            // exposição (`[HIPÓTESE]`/GDD §10.5:664).
+            if jogador.gas_lacrimogeneo_ticks > 0 {
+                continue;
+            }
             jogador.folego_ticks += 1;
             let periodo = if jogador.combate_ticks > 0 {
                 jogador.combate_ticks -= 1;
@@ -2451,7 +2590,8 @@ impl Mundo {
                         "{escudo_recarga_ticks}:{escudo_alvo:?}:{equipe}:",
                         "{armadilha_recarga_ticks}:{imobilizado_ticks}:{silenciado_ticks}:",
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
-                        "{coleta_eficiente_recarga_ticks}"
+                        "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
+                        "{gas_lacrimogeneo_decimos}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -2489,6 +2629,8 @@ impl Mundo {
                     vandalismo_recarga_ticks = jogador.vandalismo_recarga_ticks,
                     coleta_eficiente_ticks = jogador.coleta_eficiente_ticks,
                     coleta_eficiente_recarga_ticks = jogador.coleta_eficiente_recarga_ticks,
+                    gas_lacrimogeneo_ticks = jogador.gas_lacrimogeneo_ticks,
+                    gas_lacrimogeneo_decimos = jogador.gas_lacrimogeneo_decimos,
                 )
             })
             .collect::<Vec<_>>()
@@ -2724,11 +2866,18 @@ impl Mundo {
             .map(std::string::ToString::to_string)
             .collect::<Vec<_>>()
             .join(";");
+        let escalonados = self
+            .sinalizadores_escalonados
+            .iter()
+            .map(std::string::ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(";");
         let entrada = format!(
             concat!(
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
-                "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}",
+                "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
+                "{escalonada_ticks}|{escalonados}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -2742,6 +2891,8 @@ impl Mundo {
             sincronias_iniciadas = self.sincronias_iniciadas,
             sincronia_ticks_restantes = self.sincronia_ticks_restantes,
             sinalizadores = sinalizadores,
+            escalonada_ticks = self.escalonada_ticks_restantes,
+            escalonados = escalonados,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")

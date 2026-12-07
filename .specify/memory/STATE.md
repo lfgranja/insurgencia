@@ -1,5 +1,17 @@
 # STATE.md — Insurgência
 
+## Ciclo 064 — Gás lacrimogêneo na entrada escalonada (2026-12-07) — sessão `insurgencia - gas lacrimogeneo na entrada escalonada`
+
+- **Sessão**: `session_title=insurgencia - gas lacrimogeneo na entrada escalonada`; `session_id=20261207T223000Z-ciclo-064`. Worktree `.specify/queue/worktrees/cycle-064`, branch `feature/064-gas-lacrimogeneo-ilha-meio`, base `origin/dev = 7652a4a`.
+- **Gate de abertura (0.b, [EV])**: **0 PRs abertos**; PR #83 (`dev → main`, ciclo 063) foi **mesclado externamente pelo SWE** em `2026-12-07T22:28:28Z` (merge `4c2f184`), e `origin/main` avançou para `4c2f184`; `dev` está integralmente contido em `main` (`git rev-list --left-right --count origin/dev...origin/main` → `0 2`). Checkout compartilhado segue sujo com 276 paths de trabalho **desconhecido** sem dono no ledger: preservado, sem checkout/stash/clean. 0 stashes; 3 branches não mergeadas preservadas.
+- **Decisão 80/20 (R1 `go`)**: **960/3125** (`4×4×5×3×4`) para o critério da Ilha Meio em GDD §16.4 — entrada escalonada aplica gás e não captura. Alternativas: BF-002d..v (216), BF-003 (216), BF-014 (250, diagnóstico), BF-013 (100) e BF-001 (inelegível por autorização).
+- **DoD**: entrada escalonada em até 5 s após tentativa incompleta aplica 24 de dano (20 com escudo), suspende regeneração de Fôlego por 3 s e expulsa para `POSICAO_EXPULSAO_SINCRONIA`, sem iniciar o desafio; consome `RESISTENCIA_CONTINUA_ESCUDO_PERCENT`, antes reservada. Itens fechados: critério da Ilha Meio (§16.4) e resistência contínua do escudo (§10.6:691).
+- **Implementação ([EV])**: constantes de gás, `sinalizadores_escalonados`/`escalonada_ticks_restantes`, `gas_lacrimogeneo_ticks`/`gas_lacrimogeneo_decimos`, `aplicar_gas_lacrimogeneo`, `avancar_gas`, memória em `avancar_sincronias`/`registrar_sinalizacao_sincronia`, suspensão em `regenerar_folego`, hash e HUD `Gás lacrimogêneo`.
+- **Verificação local ([EV], após liberar `/tmp`)**: `cargo check --locked --workspace --all-targets` exit 0; `cargo test -p insurgencia-sim --test simulacao` → **133 passed**; `cargo test -p insurgencia-servidor --test cli` → **12 passed**; `cargo test -p insurgencia-cliente --lib` → **10 passed**; `cargo clippy --workspace --all-targets --all-features -- -D warnings` exit 0; `cargo fmt --all -- --check` exit 0; `./verify.sh` → `ALL STAGES OK` com **189 testes**; 5 gates Python PASS (baseline de `converge` regenerado, +1 entrada); sonda CLI com três sinais na janela → hashes por tick. Total estático: **189 testes**.
+- **Bloqueio de ambiente (superado)**: entre a implementação e o gate o broker de terminal falhou com `/tmp` cheio, travando `clippy`, `fmt`, `verify.sh` e os gates. O espaço foi liberado pelo operador e todo o gate rodou; `validate.md` e `release.md` estão **aprovados** (R4/R7).
+- **Governança**: R6 N/A (constituição v1.2.2; nenhuma issue simulada). Promoção `dev → main` e deploy são exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis.
+
 ## Ciclo 063 — Desafio das Três Alavancas da Ilha Topo (2026-12-07) — sessão `insurgencia - desafio das três alavancas`
 
 - **Sessão**: `session_title=insurgencia - desafio das três alavancas`; `session_id=20261207T120000Z-tres-alavancas`. Worktree `.specify/queue/worktrees/cycle-063`, branch `feature/063-tres-alavancas-ilha-topo`, base `origin/dev = ca06491`.
