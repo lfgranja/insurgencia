@@ -17,11 +17,55 @@ use insurgencia_sim::{
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_COLETA, TICKS_COMBATE,
     TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
     TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
-    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_JANELA_SINCRONIA,
-    TICKS_LIMITE_PARTIDA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REVERSAO_SUDITO,
-    TICKS_SILENCIO_VANDALISMO, TOTAL_PNJS_PADRAO,
+    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA,
+    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_POR_NIVEL,
+    TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_REGENERACAO_COMBATE,
+    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_REVERSAO_SUDITO,
+    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
 };
+
+/// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
+///
+/// As posições ficam a 10 m de distância entre si, portanto sempre há uma única
+/// alavanca dentro do alcance de 2 m quando o jogador está sobre uma delas.
+fn mundo_com_alavancas() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_ilha(1);
+    let posicoes = [(1, (0.0, 0.0)), (2, (10.0, 0.0)), (3, (20.0, 0.0))];
+    assert_eq!(posicoes.len(), TOTAL_ALAVANCAS);
+    for (id, posicao) in posicoes {
+        mundo.adicionar_alavanca(id, 1, posicao);
+    }
+    mundo
+}
+
+/// Coloca o jogador 1 na posição informada.
+fn posicionar(mundo: &mut Mundo, posicao: (f64, f64)) {
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.posicao = posicao;
+    }
+}
+
+/// Monta um comando `sinalizar_alavanca` (sem destino).
+#[must_use]
+fn comando_sinalizar_alavanca(peer_id: u64, seq: i64, request_id: i64) -> Comando {
+    Comando {
+        peer_id,
+        acao: "sinalizar_alavanca".to_string(),
+        seq,
+        request_id,
+        destino: None,
+    }
+}
+
+/// Valida e agenda um `sinalizar_alavanca` a partir da posição corrente.
+fn agendar_sinalizar_alavanca(mundo: &mut Mundo, seq: i64, request_id: i64) {
+    assert!(
+        ValidacaoComandos::validar(mundo, 1, "sinalizar_alavanca", seq, request_id, None).is_ok()
+    );
+    mundo.agendar_comando(comando_sinalizar_alavanca(1, seq, request_id));
+}
 
 /// Eleva o nível do jogador ao mínimo exigido por uma ação (protótipo).
 fn garantir_nivel(mundo: &mut Mundo, peer_id: u64, minimo: u8) {
@@ -3045,6 +3089,9 @@ fn desbloqueio_q_w_e_r() {
     }
     mundo.adicionar_sudito(7, (0.0, 0.0));
     mundo.adicionar_no(1, (0.0, 0.0));
+    for id in 1..=3 {
+        mundo.adicionar_alavanca(id, 1, (0.0, 0.0));
+    }
     if let Some(jogador) = mundo.jogadores.get_mut(&1) {
         jogador.materiais = 100;
         jogador.folego = FOLEGO_MAXIMO;
@@ -4937,4 +4984,118 @@ fn coleta_eficiente_decrementa_exatamente_e_altera_o_hash() {
         jogador.coleta_eficiente_ticks = 7;
     }
     assert_eq!(copia.hash_estado(), com_buff.hash_estado());
+}
+
+#[test]
+fn sinalizar_alavanca_fora_de_alcance_e_recusado() {
+    let mut mundo = mundo_com_alavancas();
+    posicionar(&mut mundo, (5.0, 5.0));
+
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sinalizar_alavanca", 1, 1, None),
+        Err(CodigoRecusa::AlavancaForaDeAlcance)
+    );
+}
+
+#[test]
+fn sinalizar_alavanca_fora_de_alcance_nao_avanca_monotonicos() {
+    let mut mundo = mundo_com_alavancas();
+    posicionar(&mut mundo, (5.0, 5.0));
+
+    mundo.agendar_comando(comando_sinalizar_alavanca(1, 7, 7));
+    mundo.avancar_tick();
+
+    assert_eq!(mundo.jogadores[&1].seq, 0);
+    assert_eq!(mundo.jogadores[&1].request_id, 0);
+}
+
+#[test]
+fn sequencia_correta_captura_a_ilha() {
+    let mut mundo = mundo_com_alavancas();
+    let hash_inicial = mundo.hash_estado();
+    let mut seq = 0;
+
+    for (indice, posicao) in [(1, (0.0, 0.0)), (2, (10.0, 0.0)), (3, (20.0, 0.0))] {
+        posicionar(&mut mundo, posicao);
+        seq += 1;
+        agendar_sinalizar_alavanca(&mut mundo, seq, seq);
+        mundo.avancar_tick();
+        assert_eq!(mundo.desafios_alavanca[&1].progresso, indice);
+    }
+
+    let desafio = &mundo.desafios_alavanca[&1];
+    assert!(desafio.capturada);
+    assert!(mundo.ilhas[&1].controlada);
+    assert_eq!(mundo.ilhas[&1].controle_ticks, TICKS_CONTROLE_ILHA);
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal.as_str() == "ilha_convertida:1"));
+    assert_ne!(mundo.hash_estado(), hash_inicial);
+
+    // Sem Súdito convertido, a ilha capturada pelo desafio permanece controlada.
+    for _ in 0..5 {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.ilhas[&1].controlada);
+}
+
+#[test]
+fn alavanca_fora_de_ordem_reinicia_a_sequencia() {
+    let mut mundo = mundo_com_alavancas();
+    let mut seq = 0;
+
+    posicionar(&mut mundo, (0.0, 0.0));
+    seq += 1;
+    agendar_sinalizar_alavanca(&mut mundo, seq, seq);
+    mundo.avancar_tick();
+    assert_eq!(mundo.desafios_alavanca[&1].progresso, 1);
+
+    posicionar(&mut mundo, (20.0, 0.0));
+    seq += 1;
+    agendar_sinalizar_alavanca(&mut mundo, seq, seq);
+    mundo.avancar_tick();
+
+    let desafio = &mundo.desafios_alavanca[&1];
+    assert_eq!(desafio.progresso, 0);
+    assert_eq!(desafio.bloqueado_ticks, TICKS_REINICIO_ALAVANCA);
+    assert!(!desafio.capturada);
+    assert!(!mundo.ilhas[&1].controlada);
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal.as_str() == "alavanca_reiniciada:1"));
+}
+
+#[test]
+fn janela_de_oito_segundos_reinicia_progresso() {
+    let mut mundo = mundo_com_alavancas();
+    posicionar(&mut mundo, (0.0, 0.0));
+    agendar_sinalizar_alavanca(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    assert_eq!(mundo.desafios_alavanca[&1].progresso, 1);
+
+    for _ in 0..=TICKS_JANELA_ALAVANCA {
+        mundo.avancar_tick();
+    }
+
+    assert_eq!(mundo.desafios_alavanca[&1].progresso, 0);
+}
+
+#[test]
+fn limite_de_quarenta_e_cinco_segundos_reinicia_o_desafio() {
+    let mut mundo = mundo_com_alavancas();
+    assert_eq!(
+        mundo.desafios_alavanca[&1].ticks_restantes,
+        TICKS_LIMITE_ALAVANCA
+    );
+
+    for _ in 0..TICKS_LIMITE_ALAVANCA {
+        mundo.avancar_tick();
+    }
+
+    let desafio = &mundo.desafios_alavanca[&1];
+    assert_eq!(desafio.ticks_restantes, TICKS_LIMITE_ALAVANCA);
+    assert_eq!(desafio.progresso, 0);
+    assert!(!desafio.capturada);
 }

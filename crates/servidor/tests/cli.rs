@@ -206,6 +206,7 @@ fn todas_as_dezesseis_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::ColetaEficienteEmRecarga,
         CodigoRecusa::MovimentoForaDoLimite,
         CodigoRecusa::SaldoInsuficiente,
+        CodigoRecusa::AlavancaForaDeAlcance,
     ];
 
     assert_eq!(ACOES_PERMITIDAS.len(), 16);
