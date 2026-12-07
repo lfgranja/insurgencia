@@ -486,3 +486,13 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
   2026-11-23T22:00Z, ciclo 055, `3f3b01c`/960/3125, e 2026-11-23T01:31Z, ciclo 038,
   `e010363`/PR #48) permanecem imutáveis; esta é a vigente. Nota append-only; nenhum
   gate/build/formatter/commit/push/PR/deploy executado; 0 linhas removidas.
+
+## 2026-12-07 — Ciclo 063: Desafio das Três Alavancas da Ilha Topo (BF-015b)
+
+- **Sessão**: `insurgencia - desafio das três alavancas` (`20261207T120000Z-tres-alavancas`), worktree `.specify/queue/worktrees/cycle-063`, branch `feature/063-tres-alavancas-ilha-topo`, base `origin/dev = ca06491`.
+- **Abertura (0.b)**: 0 PRs abertos; checkout compartilhado 44 commits atrás e sujo com 200 paths untracked + 76 modificados sem entrada no ledger → classificado como desconhecido/preservado, não herdado; nenhum stash e nenhuma worktree ativa de outra sessão.
+- **Decisão 80/20**: **768/3125** (`4×4×4×3×4`), BF-015b — `sinalizar_alavanca` era aceito pelo contrato e não tinha efeito. Escolhido frente a BF-002d..v, BF-014 (diagnóstico) e BF-001 (autorização pendente). Escopo: alavanca mais próxima a 2 m, sequência de três por ordem crescente de `id`, janela de 240 ticks, reinício de 60 ticks, orçamento de 1350 ticks, captura persistente da ilha, recusa `AlavancaForaDeAlcance`, hash, seed local e cliente com tecla `L`/HUD.
+- **Números**: todos `[HIPÓTESE]` de GDD:917/1502/1519-1521, lidos e não reescritos.
+- **Verificação local ([EV])**: sim **127 testes** (121 + 6), `clippy -D warnings` limpo, `fmt` aplicado, cliente `check --all-targets` OK, 5 gates Python PASS, total estático **183 testes**.
+- **Governança**: R6 **N/A** (constituição v1.2.2); promoção `dev → main` e deploy exclusivos do SWE; nenhum auto-merge/force-push.
+- **[NV]**: CI remoto, ACR independente, aprovação visual da HUD, promoção e deploy. Captura de tela dispensada por ausência de display, com justificativa em `.specify/validations/tres-alavancas-ilha-topo/evidence.md`.

@@ -133,6 +133,7 @@ fn main() {
                 solicitar_atacar_no,
                 solicitar_atacar_pnj,
                 solicitar_armadilha,
+                solicitar_sinalizar_alavanca,
                 solicitar_analise_materialista,
                 solicitar_escudo,
                 solicitar_sincronia,
@@ -1163,6 +1164,34 @@ fn solicitar_armadilha(
     });
 }
 
+/// Agenda `sinalizar_alavanca` ao pressionar `L`.
+///
+/// O comando não leva destino: o núcleo resolve a alavanca mais próxima dentro
+/// de 2 m e valida alcance, janela e ordem (GDD:917; GDD §16:1502). A HUD
+/// mostra o progresso do desafio semeado em `semear_espelho_local`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_sinalizar_alavanca(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyL) {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "sinalizar_alavanca".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: None,
+    });
+}
+
 /// Agenda `analise_materialista` no PNJ ativo mais próximo ao pressionar `Y`,
 /// ou `E` quando o jogador não é Artesão.
 ///
@@ -1425,6 +1454,7 @@ struct DadosHud {
     barreiras: usize,
     pontes: usize,
     armadilhas: usize,
+    alavancas: String,
     suditos: usize,
     resistencia: i64,
     nos_convertidos: usize,
@@ -1484,6 +1514,7 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
             .values()
             .filter(|armadilha| armadilha.dono == PEER_ID)
             .count(),
+        alavancas: texto_desafio_alavanca(simulacao),
         suditos: simulacao
             .0
             .suditos
@@ -1506,11 +1537,27 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
     }
 }
 
+/// Descreve o progresso do Desafio das Três Alavancas para a HUD.
+#[must_use]
+fn texto_desafio_alavanca(simulacao: &Simulacao) -> String {
+    simulacao.0.desafios_alavanca.values().next().map_or_else(
+        || "0/0".to_owned(),
+        |desafio| {
+            let total = desafio.ordem.len();
+            if desafio.capturada {
+                format!("{total}/{total} (capturada)")
+            } else {
+                format!("{}/{total}", desafio.progresso)
+            }
+        },
+    )
+}
+
 /// Dica de teclas exibida no rodapé da HUD; `Y` força análise e `V` ergue o escudo.
 const DICA_TECLAS: &str = concat!(
     "WASD ou setas para mover · B para construir barreira · P para construir ponte · ",
     "C para coletar materiais · G para propaganda · R para propaganda no Nó · ",
-    "F para atacar o Nó · Aproxime-se do alvo e use Q para atacar · ",
+    "F para atacar o Nó · Aproxime-se do alvo e use Q para atacar · L para acionar alavanca · ",
     "H para vandalismo (Agitador, protótipo) · ",
     "K para coleta eficiente (Camponês, protótipo) · ",
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
@@ -1532,7 +1579,8 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
             "Vida: {vida}\nAlvo: {vida_alvo}\nPNJs: {pnjs}\n",
             "Análise: {analise}\nAutogestão: {autogestao}\nBarreiras: {barreiras}\n",
-            "Pontes: {pontes}\nArmadilhas: {armadilhas}\nSúditos: {suditos}\n",
+            "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
+            "Súditos: {suditos}\n",
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
             "Resultado: {resultado}\n",
@@ -1563,6 +1611,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         barreiras = dados.barreiras,
         pontes = dados.pontes,
         armadilhas = dados.armadilhas,
+        alavancas = dados.alavancas,
         suditos = dados.suditos,
         resistencia = dados.resistencia,
         nos_convertidos = dados.nos_convertidos,
