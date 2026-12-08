@@ -822,6 +822,10 @@ impl Mundo {
     /// Remove um jogador pelo `peer_id`.
     pub fn remover_jogador(&mut self, peer_id: u64) {
         self.jogadores.remove(&peer_id);
+        // Um `peer_id` fora do mundo não pode continuar contando para a janela
+        // nem ser gasado caso o mesmo id se reconecte dentro da memória.
+        self.sinalizadores_sincronia.remove(&peer_id);
+        self.sinalizadores_escalonados.remove(&peer_id);
     }
 
     /// Injeta (ou reinicia) um Súdito com `id` e `posicao` determinísticos.
@@ -1015,6 +1019,14 @@ impl Mundo {
     /// sinalização dentro de `TICKS_MEMORIA_ESCALONADA` é tratada como entrada
     /// escalonada e recebe gás lacrimogêneo (`[HIPÓTESE]`/GDD §7:311).
     fn avancar_sincronias(&mut self) {
+        // A memória decresce antes de a janela expirar para que a tentativa
+        // gravada neste mesmo tick não perca um tick de validade.
+        if self.escalonada_ticks_restantes > 0 {
+            self.escalonada_ticks_restantes -= 1;
+            if self.escalonada_ticks_restantes == 0 {
+                self.sinalizadores_escalonados.clear();
+            }
+        }
         if self.sincronia_ticks_restantes > 0 {
             self.sincronia_ticks_restantes -= 1;
             if self.sincronia_ticks_restantes == 0 {
@@ -1027,12 +1039,6 @@ impl Mundo {
                     self.escalonada_ticks_restantes = TICKS_MEMORIA_ESCALONADA;
                 }
                 self.sinalizadores_sincronia.clear();
-            }
-        }
-        if self.escalonada_ticks_restantes > 0 {
-            self.escalonada_ticks_restantes -= 1;
-            if self.escalonada_ticks_restantes == 0 {
-                self.sinalizadores_escalonados.clear();
             }
         }
     }
@@ -1058,7 +1064,10 @@ impl Mundo {
     ///
     /// O dano passa pela rota única `aplicar_dano_a_jogador`, portanto o escudo
     /// absorve normalmente; a resistência contínua de 15% é aplicada antes, em
-    /// décimos, para não introduzir ponto flutuante (`[HIPÓTESE]`).
+    /// décimos, para não introduzir ponto flutuante (`[HIPÓTESE]`). A
+    /// resistência depende de o escudo estar erguido (`escudo_ticks > 0`), não
+    /// de ainda restar `escudo_pv`: o gás é amortecido pela barreira, e a
+    /// absorção do dano restante continua limitada ao PV do escudo.
     fn avancar_gas(&mut self) {
         let expostos: Vec<u64> = self
             .jogadores
@@ -1129,6 +1138,16 @@ impl Mundo {
     /// todos os participantes e o retardatário recebem gás e nada é contado
     /// (`[HIPÓTESE]`/GDD §7:311 e §16.4, critério da Ilha Meio).
     fn registrar_sinalizacao_sincronia(&mut self, peer_id: u64) {
+        // Peer inexistente ou sem vida não sinaliza, como em
+        // `aplicar_sinalizar_alavanca`; sem esta guarda um peer já derrotado
+        // poderia disparar o gás da entrada escalonada.
+        if self
+            .jogadores
+            .get(&peer_id)
+            .is_none_or(|jogador| jogador.vida <= 0)
+        {
+            return;
+        }
         if self.escalonada_ticks_restantes > 0 {
             self.sinalizadores_escalonados.insert(peer_id);
             self.aplicar_gas_lacrimogeneo();

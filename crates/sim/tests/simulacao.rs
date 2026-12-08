@@ -4493,19 +4493,46 @@ fn gas_suspende_regeneracao_de_folego() {
     );
 }
 
-#[test]
-fn tentativa_esquecida_nao_pune_sinal_tardio() {
+/// Deixa a janela de um sinal único expirar e devolve o mundo resultante.
+fn mundo_com_tentativa_expirada() -> Mundo {
     let mut mundo = Mundo::new();
     for peer_id in 1..=2 {
         mundo.adicionar_jogador(peer_id);
     }
     sinalizar(&mut mundo, 1, 1);
     mundo.avancar_tick();
-    for _ in 0..=TICKS_JANELA_SINCRONIA {
+    for _ in 0..TICKS_JANELA_SINCRONIA {
         mundo.avancar_tick();
     }
-    assert!(mundo.escalonada_ticks_restantes > 0);
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+    assert_eq!(mundo.escalonada_ticks_restantes, TICKS_MEMORIA_ESCALONADA);
+    mundo
+}
 
+#[test]
+fn memoria_escalonada_pune_ate_o_ultimo_tick() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    // A memória vale pelos 150 ticks seguidos à expiração, contando o próprio
+    // tick em que a tentativa foi gravada; o sinal processado enquanto restar
+    // mais de um tick ainda encontra a memória viva após o decremento do tick.
+    for _ in 0..TICKS_MEMORIA_ESCALONADA - 2 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.escalonada_ticks_restantes, 2);
+
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronias_iniciadas, 0);
+    assert_eq!(
+        mundo.jogadores.get(&2).map(|j| j.gas_lacrimogeneo_ticks),
+        Some(TICKS_GAS_LACRIMOGENEO),
+        "a última janela em que a memória ainda vale pune"
+    );
+}
+
+#[test]
+fn tentativa_esquecida_nao_pune_sinal_tardio() {
+    let mut mundo = mundo_com_tentativa_expirada();
     for _ in 0..TICKS_MEMORIA_ESCALONADA {
         mundo.avancar_tick();
     }
@@ -4522,6 +4549,54 @@ fn tentativa_esquecida_nao_pune_sinal_tardio() {
 }
 
 #[test]
+fn peer_removido_sai_da_memoria_escalonada() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    assert!(mundo.sinalizadores_escalonados.contains(&1));
+
+    mundo.remover_jogador(1);
+    assert!(
+        mundo.sinalizadores_escalonados.is_empty(),
+        "o id removido não pode ficar retido na memória"
+    );
+
+    for _ in 0..TICKS_MEMORIA_ESCALONADA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.escalonada_ticks_restantes, 0);
+    assert!(mundo.sinalizadores_escalonados.is_empty());
+    assert!(!mundo
+        .jogadores
+        .values()
+        .any(|j| j.gas_lacrimogeneo_ticks > 0));
+}
+
+#[test]
+fn peer_sem_vida_nao_dispara_gas() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.vida = 0;
+    }
+
+    mundo.agendar_comando(Comando {
+        peer_id: 2,
+        acao: "sinalizar_sincronia".to_string(),
+        seq: 2,
+        request_id: 2,
+        destino: None,
+    });
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.escalonada_ticks_restantes,
+        TICKS_MEMORIA_ESCALONADA - 1,
+        "memória apenas decresce; nada é apagado"
+    );
+    assert!(!mundo
+        .jogadores
+        .values()
+        .any(|j| j.gas_lacrimogeneo_ticks > 0));
+}
+
+#[test]
 fn hash_reflete_gas() {
     let mut primeira = Mundo::new();
     let mut segunda = Mundo::new();
@@ -4532,7 +4607,40 @@ fn hash_reflete_gas() {
     if let Some(jogador) = primeira.jogadores.get_mut(&1) {
         jogador.gas_lacrimogeneo_ticks = 30;
     }
-    assert_ne!(primeira.hash_estado(), segunda.hash_estado());
+    assert_ne!(
+        primeira.hash_estado(),
+        segunda.hash_estado(),
+        "ticks de gás entram no hash"
+    );
+
+    let mut terceira = Mundo::new();
+    terceira.adicionar_jogador(1);
+    if let Some(jogador) = terceira.jogadores.get_mut(&1) {
+        jogador.gas_lacrimogeneo_decimos = 3;
+    }
+    assert_ne!(
+        terceira.hash_estado(),
+        segunda.hash_estado(),
+        "décimos retidos entram no hash"
+    );
+
+    let mut quarta = Mundo::new();
+    quarta.adicionar_jogador(1);
+    quarta.escalonada_ticks_restantes = 10;
+    assert_ne!(
+        quarta.hash_estado(),
+        segunda.hash_estado(),
+        "memória escalonada entra no hash"
+    );
+
+    let mut quinta = Mundo::new();
+    quinta.adicionar_jogador(1);
+    quinta.sinalizadores_escalonados.insert(1);
+    assert_ne!(
+        quinta.hash_estado(),
+        segunda.hash_estado(),
+        "sinalizadores escalonados entram no hash"
+    );
 }
 
 #[test]

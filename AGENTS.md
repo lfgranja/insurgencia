@@ -89,7 +89,7 @@ make check                      # legacy Godot aggregate; not the Rust gate
 
 ## Testing & QA
 
-- **189 tests** at cycle 064: integration (167) in `crates/sim/tests/simulacao.rs` (133), `crates/servidor/tests/cli.rs` (12), `crates/metricas/tests/corredor.rs` (8), `crates/contratos/tests/protocolo.rs` (7), `crates/contratos/tests/manifesto.rs` (7); unit (22) in `crates/cliente/src/lib.rs` (10), `crates/exportacao/src/lib.rs` (6), `crates/servidor/src/main.rs` (6).
+- **192 tests** at cycle 064: integration (170) in `crates/sim/tests/simulacao.rs` (136), `crates/servidor/tests/cli.rs` (12), `crates/metricas/tests/corredor.rs` (8), `crates/contratos/tests/protocolo.rs` (7), `crates/contratos/tests/manifesto.rs` (7); unit (22) in `crates/cliente/src/lib.rs` (10), `crates/exportacao/src/lib.rs` (6), `crates/servidor/src/main.rs` (6).
 - Unit tests live inline under `#[cfg(test)]`; integration tests import only the public crate API. Test files also use `forbid(unsafe_code)`/`deny(clippy::pedantic)`. CLI tests spawn the real server binary via `CARGO_BIN_EXE_insurgencia-servidor` and assert deterministic stdout/stderr and exit codes.
 - No coverage tooling or threshold (`nextest.toml`, tarpaulin, codecov, `.coveragerc` absent). The expectation is simply: all tests green.
 - `tests/*.gd`, `tests/postgres/*.sql`, `tests/benchmark/headless_tick.gd`, `make check`, and `tests/run_e2e_rede.sh` are manual legacy validation artifacts, not a framework; recorded results are documental/**[NV]**.

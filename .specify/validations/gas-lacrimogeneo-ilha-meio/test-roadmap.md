@@ -11,7 +11,7 @@ em `evidence.md`.
 | # | Passo | Comando / ação | Resultado esperado | Automatizável? |
 |--:|:--|:--|:--|:--|
 | 1 | Compilar workspace | `cargo check --locked --workspace --all-targets` | exit 0, sem erros | sim |
-| 2 | Sim: aceitação do ciclo | `cargo test -p insurgencia-sim --test simulacao` | 133 passed, 0 failed | sim |
+| 2 | Sim: aceitação do ciclo | `cargo test -p insurgencia-sim --test simulacao` | 136 passed, 0 failed | sim |
 | 3 | CLI: paridade e recusas | `cargo test -p insurgencia-servidor --test cli` | 12 passed, 0 failed | sim |
 | 4 | Cliente: conversões | `cargo test -p insurgencia-cliente --lib` | 10 passed, 0 failed | sim |
 | 5 | Lint | `cargo clippy --workspace --all-targets --all-features -- -D warnings` | exit 0 | sim |
