@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::pedantic)]
 
+use insurgencia_sim::POSICAO_EXPULSAO_SINCRONIA;
 use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -17,11 +18,11 @@ use insurgencia_sim::{
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_COLETA, TICKS_COMBATE,
     TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
     TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
-    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA,
-    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_POR_NIVEL,
-    TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_REGENERACAO_COMBATE,
-    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_REVERSAO_SUDITO,
-    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
+    TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
+    TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
+    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
+    TICKS_REVERSAO_SUDITO, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
 };
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -4360,6 +4361,288 @@ fn tres_sinais_de_sincronia_iniciam_desafio() {
     );
 }
 
+/// Sinaliza um peer já registrado, validando antes de enfileirar.
+fn sinalizar(mundo: &mut Mundo, peer_id: u64, seq: i64) {
+    assert!(
+        ValidacaoComandos::validar(mundo, peer_id, "sinalizar_sincronia", seq, seq, None,).is_ok()
+    );
+    mundo.agendar_comando(Comando {
+        peer_id,
+        acao: "sinalizar_sincronia".to_string(),
+        seq,
+        request_id: seq,
+        destino: None,
+    });
+}
+
+#[test]
+fn entrada_escalonada_aplica_gas_e_nao_inicia() {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=3 {
+        mundo.adicionar_jogador(peer_id);
+    }
+
+    sinalizar(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    for _ in 0..=TICKS_JANELA_SINCRONIA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+    assert_eq!(mundo.sinalizadores_escalonados.len(), 1);
+
+    // O retardatário chega com a tentativa incompleta ainda memorizada.
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+
+    assert_eq!(mundo.sincronias_iniciadas, 0);
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+    assert!(mundo.sinalizadores_sincronia.is_empty());
+    assert!(mundo.sinalizadores_escalonados.is_empty());
+    for peer_id in 1..=2 {
+        assert_eq!(
+            mundo
+                .jogadores
+                .get(&peer_id)
+                .map(|j| j.gas_lacrimogeneo_ticks),
+            Some(TICKS_GAS_LACRIMOGENEO)
+        );
+    }
+    assert_eq!(mundo.sinais.len(), 1);
+    assert!(mundo
+        .sinais
+        .front()
+        .is_some_and(|s| s.starts_with("gas_lacrimogeneo:")));
+}
+
+#[test]
+fn gas_causa_24_de_dano_e_expulsa_apos_tres_segundos() {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=2 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    for peer_id in 1..=2 {
+        if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
+            jogador.posicao = (3.0, 4.0);
+            jogador.gas_lacrimogeneo_ticks = TICKS_GAS_LACRIMOGENEO;
+        }
+    }
+    let hash_antes = mundo.hash_estado();
+
+    for _ in 0..TICKS_GAS_LACRIMOGENEO {
+        mundo.avancar_tick();
+    }
+
+    for peer_id in 1..=2 {
+        let Some(jogador) = mundo.jogadores.get(&peer_id) else {
+            panic!("peer {peer_id} ausente");
+        };
+        assert_eq!(jogador.vida, 76, "8 de dano por segundo em 3 s");
+        assert_eq!(jogador.gas_lacrimogeneo_ticks, 0);
+        assert_eq!(jogador.posicao, POSICAO_EXPULSAO_SINCRONIA);
+    }
+    assert_eq!(mundo.sinais.len(), 2);
+    assert!(mundo.sinais.iter().all(|s| s.starts_with("expulsao:")));
+    assert_ne!(mundo.hash_estado(), hash_antes);
+}
+
+#[test]
+fn escudo_reduz_gas_em_15_por_cento() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.gas_lacrimogeneo_ticks = TICKS_GAS_LACRIMOGENEO;
+        jogador.escudo_ticks = 300;
+        jogador.escudo_pv = 0;
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.gas_lacrimogeneo_ticks = TICKS_GAS_LACRIMOGENEO;
+    }
+
+    for _ in 0..TICKS_GAS_LACRIMOGENEO {
+        mundo.avancar_tick();
+    }
+
+    // 80 décimos/s sem escudo (24 no total); 68 décimos/s com escudo (20 no total).
+    assert_eq!(mundo.jogadores.get(&1).map(|j| j.vida), Some(80));
+    assert_eq!(mundo.jogadores.get(&2).map(|j| j.vida), Some(76));
+}
+
+#[test]
+fn gas_suspende_regeneracao_de_folego() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = 50;
+        jogador.folego_ticks = 0;
+        jogador.gas_lacrimogeneo_ticks = TICKS_GAS_LACRIMOGENEO;
+    }
+
+    for _ in 0..TICKS_GAS_LACRIMOGENEO {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores.get(&1).map(|j| j.folego), Some(50));
+
+    for _ in 0..TICKS_REGENERACAO_FORA_COMBATE {
+        mundo.avancar_tick();
+    }
+    assert_eq!(
+        mundo.jogadores.get(&1).map(|j| j.folego),
+        Some(51),
+        "a regeneração volta ao terminar a exposição"
+    );
+}
+
+/// Deixa a janela de um sinal único expirar e devolve o mundo resultante.
+fn mundo_com_tentativa_expirada() -> Mundo {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=2 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    sinalizar(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    for _ in 0..TICKS_JANELA_SINCRONIA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+    assert_eq!(mundo.escalonada_ticks_restantes, TICKS_MEMORIA_ESCALONADA);
+    mundo
+}
+
+#[test]
+fn memoria_escalonada_pune_ate_o_ultimo_tick() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    // A memória vale pelos 150 ticks seguidos à expiração, contando o próprio
+    // tick em que a tentativa foi gravada; o sinal processado enquanto restar
+    // mais de um tick ainda encontra a memória viva após o decremento do tick.
+    for _ in 0..TICKS_MEMORIA_ESCALONADA - 2 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.escalonada_ticks_restantes, 2);
+
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronias_iniciadas, 0);
+    assert_eq!(
+        mundo.jogadores.get(&2).map(|j| j.gas_lacrimogeneo_ticks),
+        Some(TICKS_GAS_LACRIMOGENEO),
+        "a última janela em que a memória ainda vale pune"
+    );
+}
+
+#[test]
+fn tentativa_esquecida_nao_pune_sinal_tardio() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    for _ in 0..TICKS_MEMORIA_ESCALONADA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.escalonada_ticks_restantes, 0);
+    assert!(mundo.sinalizadores_escalonados.is_empty());
+
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA);
+    assert_eq!(
+        mundo.jogadores.get(&2).map(|j| j.gas_lacrimogeneo_ticks),
+        Some(0)
+    );
+}
+
+#[test]
+fn peer_removido_sai_da_memoria_escalonada() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    assert!(mundo.sinalizadores_escalonados.contains(&1));
+
+    mundo.remover_jogador(1);
+    assert!(
+        mundo.sinalizadores_escalonados.is_empty(),
+        "o id removido não pode ficar retido na memória"
+    );
+
+    for _ in 0..TICKS_MEMORIA_ESCALONADA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.escalonada_ticks_restantes, 0);
+    assert!(mundo.sinalizadores_escalonados.is_empty());
+    assert!(!mundo
+        .jogadores
+        .values()
+        .any(|j| j.gas_lacrimogeneo_ticks > 0));
+}
+
+#[test]
+fn peer_sem_vida_nao_dispara_gas() {
+    let mut mundo = mundo_com_tentativa_expirada();
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.vida = 0;
+    }
+
+    mundo.agendar_comando(Comando {
+        peer_id: 2,
+        acao: "sinalizar_sincronia".to_string(),
+        seq: 2,
+        request_id: 2,
+        destino: None,
+    });
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.escalonada_ticks_restantes,
+        TICKS_MEMORIA_ESCALONADA - 1,
+        "memória apenas decresce; nada é apagado"
+    );
+    assert!(!mundo
+        .jogadores
+        .values()
+        .any(|j| j.gas_lacrimogeneo_ticks > 0));
+}
+
+#[test]
+fn hash_reflete_gas() {
+    let mut primeira = Mundo::new();
+    let mut segunda = Mundo::new();
+    primeira.adicionar_jogador(1);
+    segunda.adicionar_jogador(1);
+    assert_eq!(primeira.hash_estado(), segunda.hash_estado());
+
+    if let Some(jogador) = primeira.jogadores.get_mut(&1) {
+        jogador.gas_lacrimogeneo_ticks = 30;
+    }
+    assert_ne!(
+        primeira.hash_estado(),
+        segunda.hash_estado(),
+        "ticks de gás entram no hash"
+    );
+
+    let mut terceira = Mundo::new();
+    terceira.adicionar_jogador(1);
+    if let Some(jogador) = terceira.jogadores.get_mut(&1) {
+        jogador.gas_lacrimogeneo_decimos = 3;
+    }
+    assert_ne!(
+        terceira.hash_estado(),
+        segunda.hash_estado(),
+        "décimos retidos entram no hash"
+    );
+
+    let mut quarta = Mundo::new();
+    quarta.adicionar_jogador(1);
+    quarta.escalonada_ticks_restantes = 10;
+    assert_ne!(
+        quarta.hash_estado(),
+        segunda.hash_estado(),
+        "memória escalonada entra no hash"
+    );
+
+    let mut quinta = Mundo::new();
+    quinta.adicionar_jogador(1);
+    quinta.sinalizadores_escalonados.insert(1);
+    assert_ne!(
+        quinta.hash_estado(),
+        segunda.hash_estado(),
+        "sinalizadores escalonados entram no hash"
+    );
+}
+
 #[test]
 fn sinal_apos_janela_expirada_nao_inicia() {
     let mut mundo = Mundo::new();
@@ -4391,17 +4674,25 @@ fn sinal_apos_janela_expirada_nao_inicia() {
     }
     assert_eq!(mundo.sincronia_ticks_restantes, 0);
 
+    // A tentativa incompleta ainda está memorizada: o retardatário é
+    // entrada escalonada e recebe gás, sem abrir janela (`[HIPÓTESE]`).
     agendar_sinal(&mut mundo, 2, 2);
     mundo.avancar_tick();
-    assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA);
-    assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
-    assert!(mundo.sinalizadores_sincronia.contains(&2));
-
-    agendar_sinal(&mut mundo, 3, 3);
-    mundo.avancar_tick();
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+    assert!(mundo.sinalizadores_sincronia.is_empty());
     assert_eq!(mundo.sincronias_iniciadas, 0);
-    assert_eq!(mundo.sinalizadores_sincronia.len(), 2);
-    assert!(mundo.sinais.is_empty());
+    assert_eq!(
+        mundo.jogadores.get(&1).map(|j| j.gas_lacrimogeneo_ticks),
+        Some(TICKS_GAS_LACRIMOGENEO)
+    );
+    assert_eq!(
+        mundo.jogadores.get(&2).map(|j| j.gas_lacrimogeneo_ticks),
+        Some(TICKS_GAS_LACRIMOGENEO)
+    );
+    assert_eq!(
+        mundo.sinais.front().map(String::as_str),
+        Some("gas_lacrimogeneo:152")
+    );
 }
 
 #[test]
