@@ -6,23 +6,25 @@ use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, BONUS_DANO_ANALISE_PERCENT,
-    CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
-    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO,
-    CUSTO_ESCUDO_FOLEGO, CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
-    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, FOLEGO_MAXIMO, MAX_ARMADILHAS_POR_JOGADOR,
+    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
+    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_PONTE_MATERIAIS,
+    CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO,
+    FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
     MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
     PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
     TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
-    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_COLETA, TICKS_COMBATE,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
-    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
-    TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
-    TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
-    TICKS_REVERSAO_SUDITO, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
+    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
+    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
+    TICKS_DURACAO_PONTE, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
+    TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA,
+    TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
+    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_REVERSAO_SUDITO,
+    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
 };
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -5069,7 +5071,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    assert_eq!(ACOES_PERMITIDAS.len(), 16);
+    // 17 tokens desde `coletar_ponto` (ponto de coleta da Ilha Inferior).
+    assert_eq!(ACOES_PERMITIDAS.len(), 17);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5077,7 +5080,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        14,
+        15,
     );
 }
 
@@ -5389,4 +5392,187 @@ fn limite_de_quarenta_e_cinco_segundos_reinicia_o_desafio() {
     assert_eq!(desafio.ticks_restantes, TICKS_LIMITE_ALAVANCA);
     assert_eq!(desafio.progresso, 0);
     assert!(!desafio.capturada);
+}
+
+/// Monta um `Mundo` com o ponto de coleta na origem e dois peers.
+fn mundo_com_ponto_coleta() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+    mundo
+}
+
+/// Valida e agenda um `coletar_ponto` no ponto fixo a partir do peer.
+fn agendar_coleta_ponto(mundo: &mut Mundo, peer_id: u64, seq: i64) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "coletar_ponto",
+        seq,
+        seq,
+        Some((0.0, 0.0)),
+    )
+    .is_ok());
+    mundo.agendar_comando(Comando {
+        peer_id,
+        acao: "coletar_ponto".to_string(),
+        seq,
+        request_id: seq,
+        destino: Some((0.0, 0.0)),
+    });
+}
+
+/// Avança `ticks` ticks no mundo.
+fn avancar_ticks(mundo: &mut Mundo, ticks: i64) {
+    for _ in 0..ticks {
+        mundo.avancar_tick();
+    }
+}
+
+#[test]
+fn coletar_ponto_credita_cinco_materiais_por_ciclo() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA - 1);
+    assert_eq!(
+        mundo.jogadores[&1].materiais, 0,
+        "o crédito só acontece ao completar o ciclo"
+    );
+
+    avancar_ticks(&mut mundo, 1);
+    assert_eq!(mundo.jogadores[&1].materiais, MATERIAIS_POR_CICLO_PONTO);
+    assert_eq!(
+        mundo.pontos_coleta[&1].ciclos_restantes,
+        CICLOS_ESTOQUE_PONTO - 1
+    );
+    assert_eq!(mundo.pontos_coleta[&1].ciclo_ticks, 0);
+}
+
+#[test]
+fn ponto_esgota_apos_tres_ciclos_e_recarrega_em_vinte_segundos() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA * 3);
+    assert_eq!(mundo.jogadores[&1].materiais, MATERIAIS_POR_CICLO_PONTO * 3);
+    let ponto = mundo.pontos_coleta[&1];
+    assert_eq!(ponto.ciclos_restantes, 0);
+    assert_eq!(ponto.recarga_ticks, TICKS_RECARGA_PONTO_COLETA);
+    assert_eq!(ponto.coletor, None);
+    assert!(mundo.sinais.contains(&"ponto_esgotado:1".to_owned()));
+
+    avancar_ticks(&mut mundo, TICKS_RECARGA_PONTO_COLETA);
+    let recarregado = mundo.pontos_coleta[&1];
+    assert_eq!(recarregado.ciclos_restantes, CICLOS_ESTOQUE_PONTO);
+    assert_eq!(recarregado.recarga_ticks, 0);
+}
+
+#[test]
+fn coletar_ponto_fora_do_ponto_e_recusado_sem_credito() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (5.0, 0.0));
+
+    let recusa = ValidacaoComandos::validar(&mundo, 1, "coletar_ponto", 1, 1, Some((0.0, 0.0)));
+    assert!(matches!(recusa, Err(CodigoRecusa::DestinoInvalido)));
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+}
+
+#[test]
+fn comando_de_coleta_forjado_sem_ponto_nao_credita() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (5.0, 0.0));
+
+    // Sem validação, o núcleo ainda assim ignora o comando: o ponto está longe.
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "coletar_ponto".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA);
+
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+    assert_eq!(
+        mundo.pontos_coleta[&1].ciclos_restantes,
+        CICLOS_ESTOQUE_PONTO
+    );
+}
+
+#[test]
+fn sair_do_ponto_cancela_o_ciclo_sem_credito() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA / 2);
+    posicionar(&mut mundo, (5.0, 0.0));
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA);
+
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+    assert_eq!(mundo.pontos_coleta[&1].ciclo_ticks, 0);
+    assert_eq!(mundo.pontos_coleta[&1].coletor, None);
+    assert_eq!(
+        mundo.pontos_coleta[&1].ciclos_restantes,
+        CICLOS_ESTOQUE_PONTO
+    );
+}
+
+#[test]
+fn ponto_esgotado_recusa_com_codigo_tipado() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA * 3);
+
+    let recusa = ValidacaoComandos::validar(&mundo, 1, "coletar_ponto", 2, 2, Some((0.0, 0.0)));
+    assert!(matches!(recusa, Err(CodigoRecusa::PontoDeColetaEsgotado)));
+}
+
+#[test]
+fn segundo_peer_nao_acelera_nem_recebe_o_ciclo_do_coletor() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    if let Some(segundo) = mundo.jogadores.get_mut(&2) {
+        segundo.posicao = (0.0, 0.0);
+    }
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+    avancar_ticks(&mut mundo, 10);
+
+    agendar_coleta_ponto(&mut mundo, 2, 1);
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA - 10);
+
+    assert_eq!(mundo.jogadores[&1].materiais, MATERIAIS_POR_CICLO_PONTO);
+    assert_eq!(mundo.jogadores[&2].materiais, 0);
+    assert_eq!(mundo.pontos_coleta[&1].coletor, Some(1));
+}
+
+#[test]
+fn hash_reflete_estoque_e_coletor_do_ponto() {
+    let mut mundo = mundo_com_ponto_coleta();
+    posicionar(&mut mundo, (0.0, 0.0));
+    let inicial = mundo.hash_estado();
+
+    agendar_coleta_ponto(&mut mundo, 1, 1);
+    avancar_ticks(&mut mundo, 1);
+    let em_curso = mundo.hash_estado();
+    assert_ne!(inicial, em_curso, "o coletor entra no hash");
+
+    avancar_ticks(&mut mundo, TICKS_CICLO_PONTO_COLETA - 1);
+    let apos_ciclo = mundo.hash_estado();
+    assert_ne!(em_curso, apos_ciclo, "estoque e ciclo entram no hash");
+}
+
+#[test]
+fn coletar_ponto_dispensa_nivel_e_exige_destino() {
+    assert!(acao_exige_destino("coletar_ponto"));
+    assert!(ACOES_PERMITIDAS.contains(&"coletar_ponto"));
+    assert!(
+        ValidacaoComandos::validar(&Mundo::new(), 1, "coletar_ponto", 1, 1, None).is_err(),
+        "peer ausente é recusado antes do destino"
+    );
 }
