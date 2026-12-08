@@ -1,25 +1,25 @@
 # Plano 067 — Crítico da Ilha Meio
 
-**Feature:** `067-critico-ilha-meio`
-**Backlog:** BF-009a — crítico de ilhas e sutil a qualquer jogador (Ilha Industrial, GDD §8.3).
-**Base:** `origin/dev = ca06cd5` (merge do ciclo 066).
+**ID do feature:** `067-critico-ilha-meio` · **Backlog:** BF-009a · **Decisão de escopo:** hash no `Mundo::hash_estado` (campo em `Jogador` + inclusão em `serializar_jogadores` + token em `ACOES_PERMITIDAS`).
 
-## Sequência de entrega (estilo SDD, pela ordem normativa)
+## 0. Sequência
 
-1. **Assess (intake → research → define → shape → decide):** ler o GDD §8.3 e o comportamento atual da Ilha Industrial; escolher entre "crítico como texto/HUD" (menor) e "crítico com efeito"; definir `go` apenas se o menor fecha FR-067-* sem efeito sobre winner/loot/pessoas.
-2. **Specify:** escrever o contrato (comando, pré-condições, campos, visibilidade) e validar com a equipe se necessário (R3 máximo 3).
-3. **Clarify:** responder até 3 dúvidas sobre escopo/phase/rejeição; se algo ficar pendente, registrá-lo explicitamente, não assumir.
-4. **Plan:** detalhar como o crítico entra no `hash_estado` e na HUD, com os IDs FR/T mapeados em `tasks.md`.
-5. **Checklist:** revisar como consumidor; sinalizar risks.
-6. **Tasks:** `tasks.md` com T001..T004 + IDs FR/T, cada um com critério de fechamento.
-7. **Analyze:** read-only, conferindo coerência antes da implementação.
-8. **Implement:** commits incrementais na worktree própria; paths explícitos; convencional em pt-BR.
-9. **Converge:** append-only; registrar a mutação no harness sem reescrever.
-10. **Validate (R4):** `evidence.md` com roteiro executado (CLI/Cargo e, se disponível, captura do cliente); sem UI real, justificativa registrada.
-11. **Release (R7):** SemVer + changelog com IDs FR/T e rollback.
+1. Escopo e decisão (já definidos em `.specify/assessments/critico-ilha-meio/decision.md`).
+2. Especificação e tasks (FR-067-1..4, T001..T004) — **já prontos** (`specs/067-critico-ilha-meio/`).
+3. Implementação: novo campo em `Jogador` + inclusão em `serializar_jogadores` + token em `ACOES_PERMITIDAS` (ou justificativa) + validação/agendamento com pré-condição de fase + sistema cliente de exibição do estado de crítico (complementar ao hash).
+4. Testes: casos no `sim` (válido, rejeitado por fase/monotônico/destino/nível), ausência de mudança em winner/loot/pessoas, **hash divergence quando aplicado**, hash convergence/ausência de efeito colateral; atualizar golden hashes existentes junto (o campo novo muda a serialização de jogadores).
+5. R4: `validate.md` aprovado antes de R7; R7: `release.md` com SemVer + changelog ligando FR/T + rollback.
 
-## Desvios/NÃO fazer
+## 1. Entregáveis
 
-- Não introduzir efeito sobre outras funções, vitória ou loot.
-- Não inventar "sistema de moderação remota" neste ciclo.
-- Não mesclar `main` nem deployar — competência exclusiva do SWE.
+- `crates/sim/src/lib.rs`: campo em `Jogador`, inclusão em `serializar_jogadores`, token em `ACOES_PERMITIDAS`, ação `intentar_critico_ilha_meio`, validação/agendamento, pré-condição de fase.
+- `crates/cliente/src/main.rs` (e `src/lib.rs` se necessário): exibição do estado de crítico no cliente (complementar ao hash já exibido).
+- `crates/sim/tests/simulacao.rs`: testes de hash divergence + ausência de efeito em winner/loot/pessoas + rejeições.
+- `.specify/validations/067-critico-ilha-meio/{test-roadmap.md, evidence.md}`: roteiro + evidência.
+- `.specify/releases/067-critico-ilha-meio/{release.md}`: SemVer + changelog.
+
+## 2. Fronteiras e riscos
+
+- Inserção de campo em `Jogador` muda os hashes de todos os testes que verificam hash canônico — **atualizar golden hashes junto** com a entrega (o teste de hash é a prova de que o estado novo é determinístico).
+- Risco de goldens quebrados: mitigado com teste de hash divergence/convergence dirigido ao comportamento e ao não-comportamento.
+- Scope: sem efeito sobre winner/loot/pessoas (vitoria, loot, súditos, PNJs, fotos de vitória) — exatamente o que BF-009a exige.
