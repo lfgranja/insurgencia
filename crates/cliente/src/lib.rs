@@ -228,6 +228,16 @@ pub fn metros_para_pixels(p: (f64, f64)) -> (f32, f32) {
     (x, y)
 }
 
+/// Prefixo curto do hash canônico do espelho local, exibido na HUD.
+///
+/// O hash completo (`Mundo::hash_estado`) tem 64 caracteres hexadecimais; a HUD
+/// mostra apenas os primeiros 12 para conferência visual de determinismo sem
+/// poluir o painel. Recompor o hash inteiro continua possível pela CLI.
+#[must_use]
+pub fn hash_curto(hash: &str) -> String {
+    hash.chars().take(12).collect()
+}
+
 /// Aproxima a posição local, em metros, de um destino da simulação quando dentro da tolerância.
 ///
 /// Posição e destino já estão em metros (`f64`): a distância é a hipotenusa das
@@ -248,8 +258,8 @@ pub fn aproximar_no(
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, deslocar, estado_inicial, ilha_em, metros_para_pixels, pixels_para_metros,
-        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, deslocar, estado_inicial, hash_curto, ilha_em, metros_para_pixels,
+        pixels_para_metros, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -339,6 +349,13 @@ mod testes {
     #[test]
     fn pixels_para_metros_converte_velocidade_conhecida() {
         assert_eq!(pixels_para_metros((260.0, 0.0)), (2.6, 0.0));
+    }
+
+    #[test]
+    fn hash_curto_limita_a_doze_caracteres() {
+        assert_eq!(hash_curto("0123456789abcdef"), "0123456789ab");
+        assert_eq!(hash_curto("abc"), "abc");
+        assert_eq!(hash_curto(""), "");
     }
 
     #[test]
