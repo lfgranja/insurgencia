@@ -1446,6 +1446,7 @@ struct DadosHud {
     vandalismo_recarga_ticks: i64,
     coleta_eficiente_ticks: i64,
     coleta_eficiente_recarga_ticks: i64,
+    gas_lacrimogeneo_ticks: i64,
     vida: i64,
     vida_alvo: i64,
     pnjs: usize,
@@ -1487,6 +1488,7 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         vandalismo_recarga_ticks: remoto.map_or(0, |j| j.vandalismo_recarga_ticks),
         coleta_eficiente_ticks: remoto.map_or(0, |j| j.coleta_eficiente_ticks),
         coleta_eficiente_recarga_ticks: remoto.map_or(0, |j| j.coleta_eficiente_recarga_ticks),
+        gas_lacrimogeneo_ticks: remoto.map_or(0, |j| j.gas_lacrimogeneo_ticks),
         vida: remoto.map_or(0, |j| j.vida),
         vida_alvo: simulacao
             .0
@@ -1577,6 +1579,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Suprimentos: {suprimentos}\nMateriais: {materiais}\n",
             "Fôlego: {folego}\nEscudo: {escudo_pv} ({escudo_ticks})\n",
             "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
+            "Gás lacrimogêneo: {gas} ticks\n",
             "Vida: {vida}\nAlvo: {vida_alvo}\nPNJs: {pnjs}\n",
             "Análise: {analise}\nAutogestão: {autogestao}\nBarreiras: {barreiras}\n",
             "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
@@ -1603,6 +1606,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         escudo_ticks = dados.escudo_ticks,
         recarga = dados.vandalismo_recarga_ticks,
         silencio = dados.silenciado_ticks,
+        gas = dados.gas_lacrimogeneo_ticks,
         vida = dados.vida,
         vida_alvo = dados.vida_alvo,
         pnjs = dados.pnjs,

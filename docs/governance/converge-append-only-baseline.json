@@ -172,6 +172,10 @@
     "specs/063-tres-alavancas-ilha-topo/converge.md": {
       "bytes": 1968,
       "sha256": "d301b4d61fbf32bea2d0fab157ad797d673930eb2dbdc4c48648c4b6c6e1e519"
+    },
+    "specs/064-gas-lacrimogeneo-ilha-meio/converge.md": {
+      "bytes": 905,
+      "sha256": "376a425578ff1f421e1967c6aecb5955f94c86628379c43c99aa094db8b64417"
     }
   },
   "schema_version": "087.1.0"
