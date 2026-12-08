@@ -1,6 +1,7 @@
 # Release R7 — hud-hash
 
-**Versão:** PATCH (0.1.0 → 0.1.1 conceitual; o workspace mantém `0.1.0`).
+**SemVer:** PATCH no changelog. A versão do workspace permanece `0.1.0`
+(protótipo local); nenhum `Cargo.toml` é bumpado neste ciclo.
 **Data:** 2026-12-08
 
 ## Changelog
