@@ -19,8 +19,8 @@ use bevy::prelude::*;
 use bevy::text::FontSize;
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, deslocar, estado_inicial, ilha_em, metros_para_pixels, pixels_para_metros,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    aproximar_no, deslocar, estado_inicial, hash_curto, ilha_em, metros_para_pixels,
+    pixels_para_metros, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -1527,6 +1527,7 @@ struct DadosHud {
     sinais: usize,
     sincronias: u64,
     resultado: String,
+    hash: String,
     construindo: String,
     coletando: String,
     ponto_coleta: String,
@@ -1599,6 +1600,7 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         sinais: simulacao.0.sinais.len(),
         sincronias: simulacao.0.sincronias_iniciadas,
         resultado: texto_resultado(simulacao),
+        hash: hash_curto(&simulacao.0.hash_estado()),
         construindo,
         coletando,
         ponto_coleta: texto_ponto_coleta(simulacao),
@@ -1652,6 +1654,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Súditos: {suditos}\n",
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
+            "Hash: {hash}\n",
             "Resultado: {resultado}\n",
             "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n",
@@ -1689,6 +1692,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         sinais = dados.sinais,
         sincronias = dados.sincronias,
         resultado = dados.resultado,
+        hash = dados.hash,
         construindo = dados.construindo,
         coletando = dados.coletando,
         ponto_coleta = dados.ponto_coleta,

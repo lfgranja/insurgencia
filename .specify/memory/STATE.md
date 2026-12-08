@@ -1,5 +1,18 @@
 # STATE.md — Insurgência
 
+## Ciclo 066 — Hash canônico na HUD do cliente (2026-12-08) — sessão `insurgencia - hash canonico na HUD`
+
+- **Sessão**: `session_title=insurgencia - hash canonico na HUD`; `session_id=20261208T120000Z-ciclo-066-hud-hash`. Worktree `.specify/queue/worktrees/cycle-066`, branch `feature/066-hud-hash`, base `origin/dev = 7289c54`.
+- **Gate de abertura (0.b, [EV])**: **0 PRs abertos** (`gh pr list --state open` → vazio); `origin/dev=7289c54`, `origin/main=548112a` (PR #88 `dev → main` mesclado externamente pelo SWE). Nenhum stash/worktree de outra sessão nesta worktree; 3 branches `preserved-unmerged` intocadas.
+- **Decisão 80/20 (R1 `go`)**: **1125/3125** (`3×5×3×5×5`) para **BF-014** — hash canônico na HUD. Alternativas implementáveis restantes (BF-003 mapa/rotas e demais habilidades BF-002) exigem primitivas/topologia ausentes ou decisão de escopo SWE; BF-001/006/007/009/010 seguem bloqueados por autorização/capacidade.
+- **DoD**: a HUD exibe `Hash: <12 hex>` derivado de `Mundo::hash_estado` do espelho local; `hash_curto` é puro e testado; item **BF-014** passa a `fechado`.
+- **Implementação ([EV])**: `hash_curto` em `crates/cliente/src/lib.rs` (recorte `chars().take(12)`) + teste; campo `hash` em `DadosHud`, coleta via `hash_curto(&simulacao.0.hash_estado())` e linha `Hash:` em `texto_hud` em `crates/cliente/src/main.rs`. Sem mudança no formato do hash nem em simulação/servidor.
+- **Verificação local ([EV])**: `cargo fmt --all -- --check` exit 0; `cargo test -p insurgencia-cliente --lib` → **11 passed**; `cargo check -p insurgencia-cliente --all-targets` exit 0; `cargo clippy -p insurgencia-cliente --all-targets -- -D warnings` exit 0; 5 gates Python PASS. Detalhes em `.specify/validations/hud-hash/evidence.md`.
+- **R4/R7**: `validate.md` e `release.md` materializados (`hud-hash`).
+- **Governança**: R6 N/A (constituição v1.2.2). Promoção `dev → main` e deploy são exclusivos do SWE. Nenhum auto-merge, force-push ou alteração de proteção.
+- **[NV]**: CI remoto no head do PR, ACR independente, captura visual da HUD (ambiente headless; justificada em `evidence.md`).
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 064 — Gás lacrimogêneo na entrada escalonada (2026-12-07) — sessão `insurgencia - gas lacrimogeneo na entrada escalonada`
 
 - **Sessão**: `session_title=insurgencia - gas lacrimogeneo na entrada escalonada`; `session_id=20261207T223000Z-ciclo-064`. Worktree `.specify/queue/worktrees/cycle-064`, branch `feature/064-gas-lacrimogeneo-ilha-meio`, base `origin/dev = 7652a4a`.
