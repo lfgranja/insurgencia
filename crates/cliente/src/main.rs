@@ -24,8 +24,8 @@ use insurgencia_cliente::{
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ESCUDO_M, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA,
+    ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
+    POSICAO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -121,26 +121,33 @@ fn main() {
         .add_systems(
             Update,
             (
-                mover_jogador,
-                solicitar_barreira,
-                solicitar_coleta,
-                solicitar_coleta_eficiente,
-                solicitar_ponte,
-                solicitar_propaganda,
-                solicitar_ataque,
-                solicitar_vandalismo,
-                solicitar_propaganda_no,
-                solicitar_atacar_no,
-                solicitar_atacar_pnj,
-                solicitar_armadilha,
-                solicitar_sinalizar_alavanca,
-                solicitar_analise_materialista,
-                solicitar_escudo,
-                solicitar_sincronia,
-                avancar_simulacao,
-                sincronizar_sim,
-                sincronizar_avatar,
-                atualizar_texto,
+                (
+                    mover_jogador,
+                    solicitar_barreira,
+                    solicitar_coleta,
+                    solicitar_coleta_ponto,
+                    solicitar_coleta_eficiente,
+                    solicitar_ponte,
+                    solicitar_propaganda,
+                    solicitar_ataque,
+                    solicitar_vandalismo,
+                    solicitar_propaganda_no,
+                    solicitar_atacar_no,
+                    solicitar_atacar_pnj,
+                    solicitar_armadilha,
+                    solicitar_sinalizar_alavanca,
+                    solicitar_analise_materialista,
+                    solicitar_escudo,
+                    solicitar_sincronia,
+                )
+                    .chain(),
+                (
+                    avancar_simulacao,
+                    sincronizar_sim,
+                    sincronizar_avatar,
+                    atualizar_texto,
+                )
+                    .chain(),
             )
                 .chain(),
         )
@@ -755,6 +762,48 @@ fn solicitar_coleta(
         seq: local.seq,
         request_id: local.request_id,
         destino: Some(pixels_para_metros(jogador.0.posicao)),
+    });
+}
+
+/// Agenda a coleta no ponto da Ilha Inferior ao pressionar `J`.
+///
+/// O comando só é agendado quando o espelho local aceita `coletar_ponto` no
+/// ponto fixo, o que exige presença a até `ALCANCE_PONTO_COLETA_M`. Fora do
+/// alcance ou com o ponto em recarga, nenhum comando é enfileirado.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_coleta_ponto(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyJ) {
+        return;
+    }
+
+    if ValidacaoComandos::validar(
+        &simulacao.0,
+        PEER_ID,
+        "coletar_ponto",
+        local.seq + 1,
+        local.request_id + 1,
+        Some(POSICAO_PONTO_COLETA),
+    )
+    .is_err()
+    {
+        return;
+    }
+
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "coletar_ponto".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(POSICAO_PONTO_COLETA),
     });
 }
 
@@ -1419,6 +1468,21 @@ fn texto_progresso(simulacao: &Simulacao) -> (String, String) {
     (construindo, coletando)
 }
 
+/// Descreve o estoque e a recarga do ponto de coleta da Ilha Inferior.
+#[must_use]
+fn texto_ponto_coleta(simulacao: &Simulacao) -> String {
+    let Some(ponto) = simulacao.0.pontos_coleta.values().next() else {
+        return "ausente".to_owned();
+    };
+    if ponto.recarga_ticks > 0 {
+        return format!(
+            "{}/{} · recarga {}",
+            ponto.ciclos_restantes, CICLOS_ESTOQUE_PONTO, ponto.recarga_ticks
+        );
+    }
+    format!("{}/{}", ponto.ciclos_restantes, CICLOS_ESTOQUE_PONTO)
+}
+
 /// Conta os PNJs ativos e marcados pelo espelho autoritativo para a HUD.
 #[must_use]
 fn contar_pnjs_analisados(simulacao: &Simulacao) -> usize {
@@ -1465,6 +1529,7 @@ struct DadosHud {
     resultado: String,
     construindo: String,
     coletando: String,
+    ponto_coleta: String,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
@@ -1536,6 +1601,7 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         resultado: texto_resultado(simulacao),
         construindo,
         coletando,
+        ponto_coleta: texto_ponto_coleta(simulacao),
     }
 }
 
@@ -1561,7 +1627,7 @@ const DICA_TECLAS: &str = concat!(
     "C para coletar materiais · G para propaganda · R para propaganda no Nó · ",
     "F para atacar o Nó · Aproxime-se do alvo e use Q para atacar · L para acionar alavanca · ",
     "H para vandalismo (Agitador, protótipo) · ",
-    "K para coleta eficiente (Camponês, protótipo) · ",
+    "K para coleta eficiente (Camponês, protótipo) · J para coletar no ponto da Ilha Inferior · ",
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
     "mais próximo · Y para analisar em qualquer papel · V para erguer escudo · ",
     "Espaço para sinalizar sincronia"
@@ -1587,7 +1653,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
             "Resultado: {resultado}\n",
-            "Construindo: {construindo}\nColeta: {coletando}\n",
+            "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n",
             "{dica}"
         ),
@@ -1625,6 +1691,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         resultado = dados.resultado,
         construindo = dados.construindo,
         coletando = dados.coletando,
+        ponto_coleta = dados.ponto_coleta,
         buff = dados.coleta_eficiente_ticks,
         rec = dados.coleta_eficiente_recarga_ticks,
         dica = DICA_TECLAS,

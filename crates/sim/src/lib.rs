@@ -98,6 +98,28 @@ pub const GAS_DECIMOS_COM_ESCUDO: i64 =
 /// (`[HIPÓTESE]`/protótipo, não cânone; simplificação espacial do MVP).
 pub const POSICAO_EXPULSAO_SINCRONIA: (f64, f64) = (0.0, -6.0);
 
+/// Ticks de um ciclo de coleta no ponto da Ilha Inferior (3 s × 30 Hz;
+/// `[HIPÓTESE]`/GDD §7.4:1504).
+pub const TICKS_CICLO_PONTO_COLETA: i64 = 90;
+
+/// Materiais creditados ao coletor por ciclo completo do ponto
+/// (`[HIPÓTESE]`/GDD §7.4:1504).
+pub const MATERIAIS_POR_CICLO_PONTO: i64 = 5;
+
+/// Ciclos de estoque do ponto antes de esgotar (`[HIPÓTESE]`/GDD §7.4:1504).
+pub const CICLOS_ESTOQUE_PONTO: u8 = 3;
+
+/// Recarga de um ponto esgotado (20 s × 30 Hz; `[HIPÓTESE]`/GDD §7.4:1504).
+pub const TICKS_RECARGA_PONTO_COLETA: i64 = 600;
+
+/// Alcance de interação com o ponto de coleta em metros
+/// (`[HIPÓTESE]`/protótipo, não cânone; simplificação espacial do MVP).
+pub const ALCANCE_PONTO_COLETA_M: f64 = 1.0;
+
+/// Posição fixa do ponto de coleta da Ilha Inferior no espelho local
+/// (`[HIPÓTESE]`/protótipo, não cânone).
+pub const POSICAO_PONTO_COLETA: (f64, f64) = (-4.0, 4.0);
+
 /// Número de alavancas do Desafio da Ilha Topo (`[HIPÓTESE]`/GDD §16, protótipo).
 pub const TOTAL_ALAVANCAS: usize = 3;
 
@@ -283,6 +305,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "sinalizar_sincronia",
     "sinalizar_alavanca",
     "coletar_materiais",
+    "coletar_ponto",
     "coleta_eficiente",
     "construir_barreira",
     "atacar_forte",
@@ -302,6 +325,14 @@ fn ponto_igual(a: (f64, f64), b: (f64, f64)) -> bool {
     a.0.total_cmp(&b.0).is_eq() && a.1.total_cmp(&b.1).is_eq()
 }
 
+/// Indica se `origem` está a até `alcance` metros de `alvo`.
+///
+/// A comparação usa apenas `hypot` e um limite fixo, sem epsilon variável, para
+/// manter o resultado determinístico entre execuções.
+fn dentro_do_alcance(origem: (f64, f64), alvo: (f64, f64), alcance: f64) -> bool {
+    (origem.0 - alvo.0).hypot(origem.1 - alvo.1) <= alcance
+}
+
 /// Nível mínimo exigido por cada ação (`[HIPÓTESE]`/protótipo, não cânone).
 ///
 /// Mapa Q1/W2/E3/R6: ações sem slot permanecem livres (nível 1).
@@ -317,7 +348,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Indica se a ação exige coordenadas de destino no comando.
 ///
 /// Somente `sinalizar_sincronia` e `sinalizar_alavanca` dispensam destino;
-/// as outras 14 ações do contrato exigem coordenadas.
+/// as outras 15 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(acao, "sinalizar_sincronia" | "sinalizar_alavanca")
@@ -520,6 +551,30 @@ pub struct Sudito {
     pub reversao_ticks: i64,
 }
 
+/// Ponto de coleta de recurso da Ilha Inferior.
+///
+/// Um ciclo exige presença contínua do mesmo coletor a até
+/// [`ALCANCE_PONTO_COLETA_M`] do ponto e credita
+/// [`MATERIAIS_POR_CICLO_PONTO`] ao fim de [`TICKS_CICLO_PONTO_COLETA`] ticks.
+/// O estoque cobre [`CICLOS_ESTOQUE_PONTO`] ciclos; ao esgotar, o ponto fica
+/// [`TICKS_RECARGA_PONTO_COLETA`] ticks em recarga. Todos os números são
+/// `[HIPÓTESE]`/GDD §7.4, não cânone.
+#[derive(Clone, Copy, Debug)]
+pub struct PontoDeColeta {
+    /// Identificador determinístico do ponto.
+    pub id: u64,
+    /// Posição fixa no plano `(x, y)`.
+    pub posicao: (f64, f64),
+    /// Ciclos restantes no estoque, de zero a [`CICLOS_ESTOQUE_PONTO`].
+    pub ciclos_restantes: u8,
+    /// Ticks restantes da recarga; positivo esgota o ponto.
+    pub recarga_ticks: i64,
+    /// Ticks de canalização acumulados no ciclo corrente.
+    pub ciclo_ticks: i64,
+    /// Coletor do ciclo corrente; `None` quando ninguém canaliza.
+    pub coletor: Option<u64>,
+}
+
 /// Ilha cujo controle depende da presença contínua de Súdito da Comuna.
 ///
 /// Sem mapa no protótipo, a presença de qualquer Súdito convertido é global.
@@ -628,8 +683,8 @@ pub struct Comando {
     pub seq: i64,
     /// Identificador de requisição monotônico do comando.
     pub request_id: i64,
-    /// Destino opcional, usado por `mover`, `coletar_materiais`, `construir_barreira`,
-    /// `construir_ponte`, `propaganda`, `escudo` e `armadilha`.
+    /// Destino opcional, usado por `mover`, `coletar_materiais`, `coletar_ponto`,
+    /// `construir_barreira`, `construir_ponte`, `propaganda`, `escudo` e `armadilha`.
     pub destino: Option<(f64, f64)>,
 }
 
@@ -660,6 +715,10 @@ pub struct Mundo {
     pub armadilhas: BTreeMap<u64, Armadilha>,
     /// Próximo identificador de armadilha, começando em um.
     pub proxima_armadilha_id: u64,
+    /// Pontos de coleta da Ilha Inferior indexados por `id`, em ordem determinística.
+    pub pontos_coleta: BTreeMap<u64, PontoDeColeta>,
+    /// Próximo identificador de ponto de coleta, começando em um.
+    pub proximo_ponto_coleta_id: u64,
     /// Súditos indexados por `id`.
     pub suditos: BTreeMap<u64, Sudito>,
     /// PNJs defensores indexados por `id`, em ordem determinística.
@@ -736,6 +795,7 @@ pub fn semear_espelho_local(mundo: &mut Mundo) {
     for (id, posicao) in POSICOES_ALAVANCAS_LOCAIS {
         mundo.adicionar_alavanca(id, 1, posicao);
     }
+    mundo.adicionar_ponto_coleta(1, POSICAO_PONTO_COLETA);
 }
 
 impl Mundo {
@@ -755,6 +815,8 @@ impl Mundo {
             proxima_ponte_id: 1,
             armadilhas: BTreeMap::new(),
             proxima_armadilha_id: 1,
+            pontos_coleta: BTreeMap::new(),
+            proximo_ponto_coleta_id: 1,
             suditos: BTreeMap::new(),
             pnjs: BTreeMap::new(),
             ilhas: BTreeMap::new(),
@@ -922,6 +984,22 @@ impl Mundo {
     }
 
     /// Insere (ou reinicia) um Nó com progresso zerado na posição fixa informada.
+    /// Insere um ponto de coleta da Ilha Inferior com estoque cheio.
+    pub fn adicionar_ponto_coleta(&mut self, id: u64, posicao: (f64, f64)) {
+        self.pontos_coleta.insert(
+            id,
+            PontoDeColeta {
+                id,
+                posicao,
+                ciclos_restantes: CICLOS_ESTOQUE_PONTO,
+                recarga_ticks: 0,
+                ciclo_ticks: 0,
+                coletor: None,
+            },
+        );
+        self.proximo_ponto_coleta_id = self.proximo_ponto_coleta_id.max(id.saturating_add(1));
+    }
+
     pub fn adicionar_no(&mut self, id: u64, posicao: (f64, f64)) {
         self.nos.insert(
             id,
@@ -1269,7 +1347,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "16 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "17 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1340,6 +1418,8 @@ impl Mundo {
                 self.aplicar_ataque(comando, &mut ataques_realizados);
             } else if comando.acao == "coletar_materiais" {
                 self.aplicar_coleta(comando, &mut coleta_avancada);
+            } else if comando.acao == "coletar_ponto" {
+                self.aplicar_coleta_ponto(comando);
             } else if comando.acao == "coleta_eficiente" {
                 atualizar_monotonicos =
                     self.aplicar_coleta_eficiente(comando, &mut ativacoes_coleta);
@@ -1379,6 +1459,7 @@ impl Mundo {
             }
         }
         self.avancar_coletas_automaticas(&mut coleta_avancada);
+        self.avancar_pontos_coleta();
         self.comandos_do_tick = comandos;
     }
 
@@ -2057,6 +2138,87 @@ impl Mundo {
         }
     }
 
+    /// Inicia ou sustenta a canalização de um ciclo no ponto de coleta.
+    ///
+    /// O primeiro comando aceito fixa o coletor; comandos de outros peers são
+    /// ignorados enquanto o ciclo corre e a progressão acontece em
+    /// [`Mundo::avancar_pontos_coleta`].
+    fn aplicar_coleta_ponto(&mut self, comando: &Comando) {
+        let Some(ponto) = comando.destino else {
+            return;
+        };
+        let Some(id) = self.ponto_coleta_id_em_ponto(ponto) else {
+            return;
+        };
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return;
+        };
+        if !dentro_do_alcance(jogador.posicao, ponto, ALCANCE_PONTO_COLETA_M) {
+            return;
+        }
+        let Some(estado) = self.pontos_coleta.get_mut(&id) else {
+            return;
+        };
+        if estado.recarga_ticks > 0 || estado.ciclos_restantes == 0 {
+            return;
+        }
+        if estado.coletor.is_none() {
+            estado.coletor = Some(comando.peer_id);
+            estado.ciclo_ticks = 0;
+        }
+    }
+
+    /// Avança um tick os ciclos dos pontos de coleta, sem depender de comandos.
+    ///
+    /// Sair do alcance cancela o ciclo sem crédito; completar
+    /// [`TICKS_CICLO_PONTO_COLETA`] credita [`MATERIAIS_POR_CICLO_PONTO`] ao
+    /// coletor e consome um ciclo do estoque. Ao zerar o estoque o ponto entra
+    /// em recarga de [`TICKS_RECARGA_PONTO_COLETA`] ticks.
+    fn avancar_pontos_coleta(&mut self) {
+        let mut creditos: Vec<(u64, i64)> = Vec::new();
+        let mut esgotados: Vec<u64> = Vec::new();
+        for (&id, estado) in &mut self.pontos_coleta {
+            if estado.recarga_ticks > 0 {
+                estado.recarga_ticks = estado.recarga_ticks.saturating_sub(1);
+                if estado.recarga_ticks == 0 {
+                    estado.ciclos_restantes = CICLOS_ESTOQUE_PONTO;
+                }
+                continue;
+            }
+            let Some(coletor) = estado.coletor else {
+                continue;
+            };
+            let fora_do_alcance = self.jogadores.get(&coletor).is_none_or(|jogador| {
+                !dentro_do_alcance(jogador.posicao, estado.posicao, ALCANCE_PONTO_COLETA_M)
+            });
+            if fora_do_alcance {
+                estado.coletor = None;
+                estado.ciclo_ticks = 0;
+                continue;
+            }
+            estado.ciclo_ticks += 1;
+            if estado.ciclo_ticks < TICKS_CICLO_PONTO_COLETA {
+                continue;
+            }
+            estado.ciclo_ticks = 0;
+            estado.ciclos_restantes = estado.ciclos_restantes.saturating_sub(1);
+            creditos.push((coletor, MATERIAIS_POR_CICLO_PONTO));
+            if estado.ciclos_restantes == 0 {
+                estado.recarga_ticks = TICKS_RECARGA_PONTO_COLETA;
+                estado.coletor = None;
+                esgotados.push(id);
+            }
+        }
+        for (peer_id, quantidade) in creditos {
+            if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                jogador.materiais += quantidade;
+            }
+        }
+        for id in esgotados {
+            self.sinais.push_back(format!("ponto_esgotado:{id}"));
+        }
+    }
+
     /// Crédito atômico e limpeza da canalização de coleta concluída.
     fn concluir_coleta(&mut self, peer_id: u64) {
         let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
@@ -2345,6 +2507,14 @@ impl Mundo {
     }
 
     /// Encontra o Nó em `ponto`, preferindo o menor `id` em caso de empate.
+    /// Identifica o ponto de coleta cuja posição coincide com `ponto`.
+    fn ponto_coleta_id_em_ponto(&self, ponto: (f64, f64)) -> Option<u64> {
+        self.pontos_coleta
+            .iter()
+            .find(|(_, estado)| ponto_igual(estado.posicao, ponto))
+            .map(|(&id, _)| id)
+    }
+
     fn no_id_em_ponto(&self, ponto: (f64, f64)) -> Option<u64> {
         self.nos
             .iter()
@@ -2829,11 +2999,13 @@ impl Mundo {
         let sinais = self.serializar_sinais();
         let alavancas = self.serializar_alavancas();
         let desafios_alavanca = self.serializar_desafios_alavanca();
+        let pontos_coleta = self.serializar_pontos_coleta();
 
         format!(
             concat!(
                 "{barreiras}|{pontes}|{armadilhas}|{suditos}|{pnjs}|",
-                "{ilhas}|{ilhas_reconquistadas}|{sinais}|{alavancas}|{desafios_alavanca}"
+                "{ilhas}|{ilhas_reconquistadas}|{sinais}|{alavancas}|{desafios_alavanca}|",
+                "{pontos_coleta}"
             ),
             barreiras = barreiras,
             pontes = pontes,
@@ -2845,7 +3017,27 @@ impl Mundo {
             sinais = sinais,
             alavancas = alavancas,
             desafios_alavanca = desafios_alavanca,
+            pontos_coleta = pontos_coleta,
         )
+    }
+
+    /// Serializa os pontos de coleta em ordem de `id`, incluindo o coletor.
+    fn serializar_pontos_coleta(&self) -> String {
+        self.pontos_coleta
+            .values()
+            .map(|ponto| {
+                let (x, y) = ponto.posicao;
+                let id = ponto.id;
+                let ciclos = ponto.ciclos_restantes;
+                let recarga = ponto.recarga_ticks;
+                let ciclo = ponto.ciclo_ticks;
+                let coletor = ponto
+                    .coletor
+                    .map_or_else(|| "-1".to_owned(), |v| v.to_string());
+                format!("{id}:{x}:{y}:{ciclos}:{recarga}:{ciclo}:{coletor}")
+            })
+            .collect::<Vec<_>>()
+            .join(";")
     }
 
     /// Calcula o hash SHA-256 canônico do estado corrente.
@@ -2956,6 +3148,10 @@ pub enum CodigoRecusa {
     /// `coleta_eficiente` durante a recarga de 300 ticks (`[HIPÓTESE]`/GDD §10.2:646).
     #[error("coleta eficiente em recarga")]
     ColetaEficienteEmRecarga,
+    /// `coletar_ponto` em um ponto esgotado ou em recarga
+    /// (`[HIPÓTESE]`/GDD §7.4:1504).
+    #[error("ponto de coleta esgotado")]
+    PontoDeColetaEsgotado,
     /// `sinalizar_alavanca` sem nenhuma alavanca a até `ALCANCE_ALAVANCA_M`.
     #[error("alavanca fora de alcance")]
     AlavancaForaDeAlcance,
@@ -3174,6 +3370,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
+    #[expect(clippy::too_many_lines, reason = "validação das 17 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -3228,6 +3425,20 @@ impl ValidacaoComandos {
             let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
             if !ponto_igual(ponto, jogador.posicao) {
                 return Err(CodigoRecusa::DestinoInvalido);
+            }
+        }
+
+        if acao == "coletar_ponto" {
+            let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+            if !dentro_do_alcance(jogador.posicao, ponto, ALCANCE_PONTO_COLETA_M) {
+                return Err(CodigoRecusa::DestinoInvalido);
+            }
+            let Some(id) = mundo.ponto_coleta_id_em_ponto(ponto) else {
+                return Err(CodigoRecusa::DestinoInvalido);
+            };
+            let estado = &mundo.pontos_coleta[&id];
+            if estado.recarga_ticks > 0 || estado.ciclos_restantes == 0 {
+                return Err(CodigoRecusa::PontoDeColetaEsgotado);
             }
         }
 
