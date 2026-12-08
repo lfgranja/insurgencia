@@ -11,6 +11,8 @@
 - **Agentic Code Review (0.4)**: `omp -p` em contexto limpo (autor→revisor) devolveu `MINOR`; corrigidos off-by-one da memória (150 ticks a partir da expiração), id retido em `sinalizadores_escalonados` após `remover_jogador`, guarda de peer sem vida em `registrar_sinalizacao_sincronia`; semântica da resistência do escudo documentada; testes de borda e de hash por campo adicionados.
 - **Bloqueio de ambiente (superado)**: entre a implementação e o gate o broker de terminal falhou com `/tmp` cheio, travando `clippy`, `fmt`, `verify.sh` e os gates. O espaço foi liberado pelo operador e todo o gate rodou; `validate.md` e `release.md` estão **aprovados** (R4/R7).
 - **Governança**: R6 N/A (constituição v1.2.2; nenhuma issue simulada). Promoção `dev → main` e deploy são exclusivos do SWE.
+- **Fechamento ([EV])**: PR #84 (https://github.com/lfgranja/insurgencia/pull/84) com `gates`/`rust` `SUCCESS` no head `584ef40`, mesclado em `dev` com `--match-head-commit` em `2026-12-08T00:23:37Z` → merge `806cab3`. Worktree `cycle-064` removida, branch local e remota apagadas. PR de promoção #85 (https://github.com/lfgranja/insurgencia/pull/85) aberto de `dev` (`806cab3`) para `main`, em babysitting read-only e escalado ao SWE; nenhum merge em `main` nem deploy foram executados.
+- **Dívida registrada**: `.github/workflows/ci-gates.yml` é o único workflow e não há job de deploy; o protótipo não tem alvo de hospedagem, então um merge em `main` não publica nada. Configurar deploy é competência do SWE (0.a/0.7).
 - **Histórico**: as notas abaixo permanecem imutáveis.
 
 ## Ciclo 063 — Desafio das Três Alavancas da Ilha Topo (2026-12-07) — sessão `insurgencia - desafio das três alavancas`
