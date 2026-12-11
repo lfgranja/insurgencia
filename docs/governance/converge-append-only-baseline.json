@@ -188,6 +188,10 @@
     "specs/069-resiliencia-campones/converge.md": {
       "bytes": 1935,
       "sha256": "055f8c1c2c79cc49e926391f75e9c421f558d77a8da787c3b90951dece30f480"
+    },
+    "specs/070-hud-indicadores-visuais/converge.md": {
+      "bytes": 1754,
+      "sha256": "0b8cc0044d182e5da9efee592b0c91229b7a4db4e1a61a5fa6924778b1bf4fbc"
     }
   },
   "schema_version": "087.1.0"

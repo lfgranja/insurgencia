@@ -1,5 +1,14 @@
 # STATE.md — Insurgência
 
+## Ciclo 070 — HUD base e indicadores visuais (2026-12-11) — sessão `insurgencia - hud indicadores visuais`
+
+- **Sessão**: `20261211T224404Z-ciclo-070-hud`. Branch `feature/070-hud-indicadores-visuais`, base `origin/dev = fa7d06b`; assess `hud-indicadores-visuais` herdado (Option A, `Verdict: go`) copiado da sessão anterior.
+- **Implementação ([EV])**: só cliente — helpers puros na lib (objetivo/direção/prompt/barra) com 4 testes novos; marcadores procedurais sincronizados do espelho (estáticos + dinâmicos reconciliados por id); painel em [Estado]/[Progresso]/[Debug] com medidores. Núcleo/servidor intactos. `./verify.sh` → `ALL STAGES OK`, **228 testes**.
+- **Visual (com ressalva)**: captura via screenshot API sob Xvfb próprio evidenciou marcadores/objetivo/prompt/barras; ordenação dos blocos foi corrigida após a captura (verificação por código/testes). Recaptura e captura do antes **bloqueadas por instrução expressa do operador** (nenhuma janela no display dele — uma execução inicial sem display virtual abriu janela e foi encerrada; registrado na evidence §7a). Painel final: **[NV]** visual.
+- **R4/R7**: `validate.md` aprovado com ressalva antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1. R6 N/A (BF-007).
+- **[NV]**: CI remoto no head do PR, ACR independente, recaptura pós-correção. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 069 — Resiliência do Camponês (2026-12-11) — sessão `insurgencia - resiliencia do campones`
 
 - **Sessão**: `20261211T214841Z-ciclo-069-resiliencia`. Branch `feature/069-resiliencia-campones`, base `origin/dev = 40ac672`. Abertura: PR #95 GREEN na fila do SWE (sem ação); paths desconhecidos do checkout compartilhado preservados intocados.
