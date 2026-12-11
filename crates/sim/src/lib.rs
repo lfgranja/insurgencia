@@ -23,6 +23,21 @@ pub const CUSTO_COLETA_EFICIENTE_FOLEGO: i64 = 15;
 /// Custo de Fôlego do crítico da Ilha Meio: `[HIPÓTESE]`, protótipo, não cânone (ciclo 067, BF-009a).
 pub const CUSTO_CRITICO_FOLEGO: i64 = 5;
 
+/// Custo de Fôlego da Fuga pelas Sombras: `[HIPÓTESE]`/GDD §10.4, protótipo, não cânone (ciclo 068, BF-002).
+pub const CUSTO_FUGA_FOLEGO: i64 = 25;
+
+/// Duração base da invisibilidade da Fuga pelas Sombras, em ticks (3 s × 30 Hz; `[HIPÓTESE]`/GDD §10.4).
+pub const TICKS_FUGA_BASE: i64 = 90;
+
+/// Duração da invisibilidade junto a estrutura/muro, em ticks (5 s × 30 Hz; `[HIPÓTESE]`/GDD §10.4).
+pub const TICKS_FUGA_ESTRUTURA: i64 = 150;
+
+/// Recarga da Fuga pelas Sombras, em ticks (12 s × 30 Hz; `[HIPÓTESE]`/GDD §10.4).
+pub const RECARGA_FUGA_TICKS: i64 = 360;
+
+/// Alcance até a estrutura/muro que estende a Fuga pelas Sombras, em metros (`[HIPÓTESE]`/GDD §10.4).
+pub const ALCANCE_ESTRUTURA_FUGA_M: f64 = 3.0;
+
 /// Duração do buff de `coleta_eficiente` em ticks (5 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2:646).
 pub const TICKS_BUFF_COLETA_EFICIENTE: i64 = 150;
 
@@ -322,6 +337,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "armadilha",
     "vandalismo",
     "intentar_critico_ilha_meio",
+    "fuga_pelas_sombras",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -342,7 +358,7 @@ fn dentro_do_alcance(origem: (f64, f64), alvo: (f64, f64), alcance: f64) -> bool
 /// Mapa Q1/W2/E3/R6: ações sem slot permanecem livres (nível 1).
 fn nivel_minimo_para_acao(acao: &str) -> u8 {
     match acao {
-        "construir_barreira" | "construir_ponte" | "escudo" => 2,
+        "construir_barreira" | "construir_ponte" | "escudo" | "fuga_pelas_sombras" => 2,
         "propaganda" | "propaganda_no" | "analise_materialista" | "armadilha" => 3,
         "atacar_no" => 6,
         _ => 1,
@@ -351,14 +367,17 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 
 /// Indica se a ação exige coordenadas de destino no comando.
 ///
-/// Somente `sinalizar_sincronia`, `sinalizar_alavanca` e
-/// `intentar_critico_ilha_meio` dispensam destino; as outras 15 ações do
-/// contrato exigem coordenadas.
+/// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
+/// `intentar_critico_ilha_meio` e `fuga_pelas_sombras` dispensam destino; as
+/// outras 15 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
         acao,
-        "sinalizar_sincronia" | "sinalizar_alavanca" | "intentar_critico_ilha_meio"
+        "sinalizar_sincronia"
+            | "sinalizar_alavanca"
+            | "intentar_critico_ilha_meio"
+            | "fuga_pelas_sombras"
     )
 }
 
@@ -371,6 +390,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "propaganda_no"
             | "vandalismo"
             | "intentar_critico_ilha_meio"
+            | "fuga_pelas_sombras"
     )
 }
 
@@ -502,6 +522,11 @@ pub struct Jogador {
     /// Tick em que o jogador registrou o crítico da Ilha Meio; `None` quando
     /// ainda não criticou (`[HIPÓTESE]`, protótipo — ciclo 067, BF-009a).
     pub critico_ilha_meio: Option<i64>,
+    /// Ticks restantes de invisibilidade da Fuga pelas Sombras; zero quando visível
+    /// (`[HIPÓTESE]`/GDD §10.4, protótipo — ciclo 068, BF-002).
+    pub invisivel_ticks: i64,
+    /// Ticks restantes de recarga da Fuga pelas Sombras; zero quando disponível.
+    pub fuga_recarga_ticks: i64,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -876,6 +901,8 @@ impl Mundo {
                 gas_lacrimogeneo_ticks: 0,
                 gas_lacrimogeneo_decimos: 0,
                 critico_ilha_meio: None,
+                invisivel_ticks: 0,
+                fuga_recarga_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1242,6 +1269,11 @@ impl Mundo {
         {
             return;
         }
+        // Sinalizar quebra a Fuga pelas Sombras (GDD §10.4) — só depois do
+        // guarda de peer vivo, para sinalização recusada não quebrar.
+        if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+            jogador.invisivel_ticks = 0;
+        }
         if self.escalonada_ticks_restantes > 0 {
             self.sinalizadores_escalonados.insert(peer_id);
             self.aplicar_gas_lacrimogeneo();
@@ -1341,6 +1373,7 @@ impl Mundo {
         self.avancar_analises_materialistas();
         self.avancar_escudos();
         self.avancar_armadilhas();
+        self.avancar_fuga_sombras();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1363,7 +1396,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "18 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "19 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1384,6 +1417,7 @@ impl Mundo {
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut criticos_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut fugas_realizadas: BTreeSet<u64> = BTreeSet::new();
 
         for comando in &comandos {
             let mut atualizar_monotonicos = true;
@@ -1466,6 +1500,9 @@ impl Mundo {
             } else if comando.acao == "intentar_critico_ilha_meio" {
                 atualizar_monotonicos =
                     self.aplicar_critico_ilha_meio(comando, &mut criticos_realizados);
+            } else if comando.acao == "fuga_pelas_sombras" {
+                atualizar_monotonicos =
+                    self.aplicar_fuga_pelas_sombras(comando, &mut fugas_realizadas);
             } else if comando.acao == "sinalizar_alavanca" {
                 atualizar_monotonicos = self.aplicar_sinalizar_alavanca(comando);
             } else if comando.acao == "sinalizar_sincronia" {
@@ -1475,6 +1512,21 @@ impl Mundo {
                 if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
                     jogador.seq = comando.seq;
                     jogador.request_id = comando.request_id;
+                    // Atacar ou lançar outra habilidade instantânea quebra a
+                    // Fuga pelas Sombras (GDD §10.4); `mover` e a própria fuga não.
+                    if matches!(
+                        comando.acao.as_str(),
+                        "atacar_pnj"
+                            | "analise_materialista"
+                            | "escudo"
+                            | "armadilha"
+                            | "vandalismo"
+                            | "coleta_eficiente"
+                            | "intentar_critico_ilha_meio"
+                            | "sinalizar_alavanca"
+                    ) {
+                        jogador.invisivel_ticks = 0;
+                    }
                 }
             }
         }
@@ -1598,6 +1650,8 @@ impl Mundo {
         }
         if let Some(atacante) = self.jogadores.get_mut(&comando.peer_id) {
             atacante.folego = atacante.folego.saturating_sub(CUSTO_ATAQUE_FOLEGO);
+            // Atacar quebra a Fuga pelas Sombras (GDD §10.4).
+            atacante.invisivel_ticks = 0;
             // A unidade extra é consumida por `fase_finish` no próprio tick do ataque.
             atacante.combate_ticks = TICKS_COMBATE + 1;
         }
@@ -1894,6 +1948,14 @@ impl Mundo {
         }
     }
 
+    /// Decrementa a invisibilidade e a recarga da Fuga pelas Sombras em um tick.
+    fn avancar_fuga_sombras(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.invisivel_ticks = jogador.invisivel_ticks.saturating_sub(1).max(0);
+            jogador.fuga_recarga_ticks = jogador.fuga_recarga_ticks.saturating_sub(1).max(0);
+        }
+    }
+
     /// Decrementa arme, duração, recarga e imobilização em um tick e dispara
     /// armadilhas prontas contra inimigos a até `RAIO_ARMADILHA_M`.
     ///
@@ -2154,6 +2216,40 @@ impl Mundo {
         };
         jogador.folego = jogador.folego.saturating_sub(CUSTO_CRITICO_FOLEGO);
         jogador.critico_ilha_meio = Some(self.tick);
+        true
+    }
+
+    /// Aplica a Fuga pelas Sombras: debita Fôlego, inicia a recarga e concede
+    /// invisibilidade estendida havendo barricada a até 3 m do jogador.
+    ///
+    /// Retorna `false` sem mutar quando a validação falha ou a ação já
+    /// ocorreu neste tick. Sem efeito sobre resultado, loot ou pessoas.
+    fn aplicar_fuga_pelas_sombras(&mut self, comando: &Comando, fugas: &mut BTreeSet<u64>) -> bool {
+        if fugas.contains(&comando.peer_id) {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if validar_fuga_pelas_sombras(self, jogador).is_err() {
+            return false;
+        }
+        let perto_de_barricada = self.barreiras.values().any(|barreira| {
+            dentro_do_alcance(jogador.posicao, barreira.posicao, ALCANCE_ESTRUTURA_FUGA_M)
+        });
+        if !fugas.insert(comando.peer_id) {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
+            return false;
+        };
+        jogador.folego = jogador.folego.saturating_sub(CUSTO_FUGA_FOLEGO);
+        jogador.fuga_recarga_ticks = RECARGA_FUGA_TICKS;
+        jogador.invisivel_ticks = if perto_de_barricada {
+            TICKS_FUGA_ESTRUTURA
+        } else {
+            TICKS_FUGA_BASE
+        };
         true
     }
 
@@ -2697,6 +2793,10 @@ impl Mundo {
             return;
         }
         self.resistencia_ideologica = self.resistencia_ideologica.saturating_sub(dano);
+        // Atacar quebra a Fuga pelas Sombras (GDD §10.4).
+        if let Some(atacante) = self.jogadores.get_mut(&comando.peer_id) {
+            atacante.invisivel_ticks = 0;
+        }
         if let Some(no) = self.nos.get_mut(&id) {
             // A unidade extra é consumida por `fase_vitoria` no próprio tick do dano.
             no.inativo_ticks = TICKS_INATIVIDADE_NO + 1;
@@ -2829,7 +2929,8 @@ impl Mundo {
                         "{armadilha_recarga_ticks}:{imobilizado_ticks}:{silenciado_ticks}:",
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
-                        "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}"
+                        "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
+                        "{invisivel_ticks}:{fuga_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -2870,6 +2971,8 @@ impl Mundo {
                     gas_lacrimogeneo_ticks = jogador.gas_lacrimogeneo_ticks,
                     gas_lacrimogeneo_decimos = jogador.gas_lacrimogeneo_decimos,
                     critico_ilha_meio = jogador.critico_ilha_meio,
+                    invisivel_ticks = jogador.invisivel_ticks,
+                    fuga_recarga_ticks = jogador.fuga_recarga_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -3189,6 +3292,9 @@ pub enum CodigoRecusa {
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
+    /// `fuga_pelas_sombras` durante a recarga de 360 ticks (`[HIPÓTESE]`/GDD §10.4).
+    #[error("fuga pelas sombras em recarga")]
+    FugaEmRecarga,
     /// `armadilha` durante a recarga de 420 ticks (`[HIPÓTESE]`/GDD §10.3).
     #[error("armadilha em recarga")]
     ArmadilhaEmRecarga,
@@ -3416,6 +3522,21 @@ fn validar_critico_ilha_meio(mundo: &Mundo, jogador: &Jogador) -> Result<(), Cod
     Ok(())
 }
 
+/// Valida a Fuga pelas Sombras: partida em curso, jogador vivo, sem silêncio,
+/// Fôlego suficiente e recarga zerada (`[HIPÓTESE]`/GDD §10.4, ciclo 068).
+fn validar_fuga_pelas_sombras(mundo: &Mundo, jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if mundo.resultado.is_some() || jogador.vida <= 0 || jogador.silenciado_ticks > 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
+    if jogador.folego < CUSTO_FUGA_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.fuga_recarga_ticks > 0 {
+        return Err(CodigoRecusa::FugaEmRecarga);
+    }
+    Ok(())
+}
+
 impl ValidacaoComandos {
     /// Valida um comando contra o estado autoritativo.
     ///
@@ -3439,7 +3560,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 18 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 19 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -3517,6 +3638,10 @@ impl ValidacaoComandos {
 
         if acao == "intentar_critico_ilha_meio" {
             validar_critico_ilha_meio(mundo, jogador)?;
+        }
+
+        if acao == "fuga_pelas_sombras" {
+            validar_fuga_pelas_sombras(mundo, jogador)?;
         }
 
         if acao == "construir_barreira" {

@@ -1,0 +1,5 @@
+# Shape — Fuga pelas Sombras
+
+**Forma escolhida (menor corte):** token `fuga_pelas_sombras` (19º, sem destino como `intentar_critico_ilha_meio`); campos `invisivel_ticks`/`fuga_recarga_ticks` em `Jogador` no padrão escudo/armadilha; `validar_fuga_pelas_sombras` (partida, vivo, silêncio, Fôlego, recarga) + `aplicar_fuga_pelas_sombras` em `fase_skills`; decremento em `avancar_fuga_sombras` na sequência cronometrada do tick; quebra ao atacar/usar habilidade via limpeza central em `fase_skills` quando outra ação do jogador é aplicada com sucesso; tecla `I` + linha de HUD no cliente.
+
+**Alternativas rejeitadas:** Discurso Inspirador (suditos panfletadores não existem no núcleo — critério central inaplicável); Resiliência (regeneração de vida global quebra asserts históricos e é passiva sem comando); Carga de Piquete (deslocamento de 6 m tensiona o limite de movimento); Sabotagem Estrutural (estrutura-alvo indefinida); BF-004 (fechamento formal sem rede tem semântica ambígua; segue candidato após esta); BF-013 (diagnóstico sem comportamento observável, precedente 059); BF-001/BF-003b/BF-006/BF-009/BF-010 (autorização/decisão canônica ausente).
