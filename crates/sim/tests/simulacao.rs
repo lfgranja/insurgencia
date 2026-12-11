@@ -5,17 +5,18 @@ use insurgencia_sim::POSICAO_EXPULSAO_SINCRONIA;
 use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, BONUS_DANO_ANALISE_PERCENT,
-    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
-    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO,
-    CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS,
-    DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
-    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
-    RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_FUGA_TICKS, RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
-    RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, ALCANCE_RECURSO_NATURAL_M,
+    BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA,
+    CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO,
+    CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO,
+    CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO,
+    DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, FOLEGO_MAXIMO,
+    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
+    RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS,
+    RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
+    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
     TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
     TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
@@ -24,7 +25,8 @@ use insurgencia_sim::{
     TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
     TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
     TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
-    TICKS_REVERSAO_SUDITO, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
+    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVERSAO_SUDITO,
+    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -6253,4 +6255,131 @@ fn fuga_expira_e_reusa_apos_a_recarga() {
     mundo.avancar_tick();
     assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE);
     assert_eq!(mundo.jogadores[&1].seq, 2);
+}
+
+fn mundo_ferido_nivel3(vida: i64) -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 3;
+        jogador.vida = vida;
+    }
+    mundo
+}
+
+#[test]
+fn resiliencia_base_recupera_um_a_cada_quinze_ticks() {
+    let mut mundo = mundo_ferido_nivel3(50);
+
+    avancar_ticks(&mut mundo, TICKS_RESILIENCIA_BASE - 1);
+    assert_eq!(mundo.jogadores[&1].vida, 50);
+    assert_eq!(
+        mundo.jogadores[&1].resiliencia_ticks,
+        TICKS_RESILIENCIA_BASE - 1
+    );
+
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].vida, 51);
+    assert_eq!(mundo.jogadores[&1].resiliencia_ticks, 0);
+
+    let mut gemeo = mundo_ferido_nivel3(50);
+    avancar_ticks(&mut gemeo, TICKS_RESILIENCIA_BASE);
+    assert_eq!(gemeo.hash_estado(), mundo.hash_estado());
+}
+
+#[test]
+fn resiliencia_junto_ao_ponto_recupera_um_a_cada_seis_ticks() {
+    let mut mundo = mundo_com_ponto_coleta();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 3;
+        jogador.vida = 50;
+    }
+
+    avancar_ticks(&mut mundo, TICKS_RESILIENCIA_AURA - 1);
+    assert_eq!(mundo.jogadores[&1].vida, 50);
+
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].vida, 51);
+
+    // Exatamente no alcance (4 m) a aura vale; além, volta a base.
+    for (distancia, esperado_apos_6) in [(ALCANCE_RECURSO_NATURAL_M, 51), (4.5, 50)] {
+        let mut cada = Mundo::new();
+        cada.adicionar_jogador(1);
+        cada.adicionar_ponto_coleta(1, (distancia, 0.0));
+        if let Some(jogador) = cada.jogadores.get_mut(&1) {
+            jogador.nivel = 3;
+            jogador.vida = 50;
+        }
+        avancar_ticks(&mut cada, TICKS_RESILIENCIA_AURA);
+        assert_eq!(cada.jogadores[&1].vida, esperado_apos_6);
+    }
+}
+
+#[test]
+fn resiliencia_nao_acumula_com_nivel_baixo_morte_ou_gas_e_sem_burst_no_teto() {
+    // Nível 2: nada.
+    let mut nivel2 = mundo_ferido_nivel3(50);
+    if let Some(jogador) = nivel2.jogadores.get_mut(&1) {
+        jogador.nivel = 2;
+    }
+    avancar_ticks(&mut nivel2, TICKS_RESILIENCIA_BASE);
+    assert_eq!(nivel2.jogadores[&1].vida, 50);
+    assert_eq!(nivel2.jogadores[&1].resiliencia_ticks, 0);
+
+    // Morto: nada.
+    let mut morto = mundo_ferido_nivel3(0);
+    avancar_ticks(&mut morto, TICKS_RESILIENCIA_BASE);
+    assert_eq!(morto.jogadores[&1].vida, 0);
+    assert_eq!(morto.jogadores[&1].resiliencia_ticks, 0);
+
+    // Gás congela o acúmulo.
+    let mut gas = mundo_ferido_nivel3(50);
+    if let Some(jogador) = gas.jogadores.get_mut(&1) {
+        jogador.gas_lacrimogeneo_ticks = 30;
+    }
+    avancar_ticks(&mut gas, 20);
+    // O gás danifica (vida abaixo de 50) mas a resiliência não acumula nem cura.
+    assert!(gas.jogadores[&1].vida < 50, "o gás aplicou dano contínuo");
+    assert_eq!(gas.jogadores[&1].resiliencia_ticks, 0);
+
+    // Teto: acumulador zera em vida cheia; dano depois não cura em burst.
+    let mut teto = mundo_ferido_nivel3(VIDA_MAXIMA - 1);
+    avancar_ticks(&mut teto, TICKS_RESILIENCIA_BASE + 5);
+    assert_eq!(teto.jogadores[&1].vida, VIDA_MAXIMA);
+    assert_eq!(teto.jogadores[&1].resiliencia_ticks, 0);
+    teto.aplicar_dano_a_jogador(1, 10);
+    assert_eq!(teto.jogadores[&1].vida, VIDA_MAXIMA - 10);
+    avancar_ticks(&mut teto, TICKS_RESILIENCIA_BASE - 1);
+    assert_eq!(teto.jogadores[&1].vida, VIDA_MAXIMA - 10);
+    teto.avancar_tick();
+    assert_eq!(teto.jogadores[&1].vida, VIDA_MAXIMA - 9);
+}
+
+#[test]
+fn resiliencia_continua_durante_coleta_e_entra_no_hash() {
+    // Canalização de coleta ativa (estado preset) não suspende a resiliência.
+    let mut coletando = mundo_ferido_nivel3(50);
+    if let Some(jogador) = coletando.jogadores.get_mut(&1) {
+        jogador.coleta_ticks = 10;
+        jogador.coleta_ponto = Some((0.0, 0.0));
+    }
+    avancar_ticks(&mut coletando, TICKS_RESILIENCIA_BASE);
+    assert_eq!(coletando.jogadores[&1].vida, 51);
+
+    // Isolamento: pares iguais exceto o acumulador serializado.
+    let mut com = mundo_ferido_nivel3(50);
+    if let Some(jogador) = com.jogadores.get_mut(&1) {
+        jogador.resiliencia_ticks = TICKS_RESILIENCIA_BASE - 1;
+    }
+    com.avancar_tick();
+    let mut sem = mundo_ferido_nivel3(51);
+    sem.avancar_tick();
+    assert_eq!(sem.jogadores[&1].vida, 51);
+    assert_eq!(sem.jogadores[&1].resiliencia_ticks, 1);
+    assert_eq!(com.jogadores[&1].folego, sem.jogadores[&1].folego);
+    assert_ne!(
+        com.hash_estado(),
+        sem.hash_estado(),
+        "sem serializar o acumulador, os hashes seriam iguais"
+    );
 }
