@@ -209,7 +209,7 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::AlavancaForaDeAlcance,
     ];
 
-    assert_eq!(ACOES_PERMITIDAS.len(), 18);
+    assert_eq!(ACOES_PERMITIDAS.len(), 19);
     for acao in ACOES_PERMITIDAS {
         let linha = if acao_exige_destino(acao) {
             format!("7 {acao} 1 1 0.0 0.0\n")
@@ -235,7 +235,7 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
 
 #[test]
 fn acoes_com_destino_exigem_coordenadas_finitas_e_rejeitam_coordenadas_extras() {
-    assert_eq!(ACOES_PERMITIDAS.len(), 18);
+    assert_eq!(ACOES_PERMITIDAS.len(), 19);
     let com_destino = ACOES_PERMITIDAS
         .iter()
         .filter(|acao| acao_exige_destino(acao))
@@ -537,5 +537,42 @@ fn critico_ilha_meio_e_aceito_sem_destino_e_altera_o_hash() {
         recusada.stdout.is_empty(),
         "stdout deveria estar vazia: {}",
         texto(&recusada.stdout)
+    );
+}
+
+#[test]
+fn fuga_pelas_sombras_e_recusada_por_nivel_no_cli_e_rejeita_destino() {
+    // O jogador criado pelo CLI está no nível 1; a Fuga (W) exige nível 2, e a
+    // recusa deriva do validador do núcleo — mesma fiação das demais ações.
+    let por_nivel = executar_ou_falhar(&["--ticks", "1"], "7 fuga_pelas_sombras 1 1\n");
+    assert_eq!(
+        por_nivel.status.code(),
+        Some(2),
+        "nível 1 deveria ser recusado"
+    );
+    assert!(
+        por_nivel.stdout.is_empty(),
+        "stdout deveria estar vazia: {}",
+        texto(&por_nivel.stdout)
+    );
+    assert_eq!(
+        texto(&por_nivel.stderr),
+        format!("linha 1: {}\n", CodigoRecusa::AcaoBloqueada)
+    );
+
+    let recusada = executar_ou_falhar(&["--ticks", "1"], "7 fuga_pelas_sombras 1 1 0.0 0.0\n");
+    assert_eq!(
+        recusada.status.code(),
+        Some(2),
+        "destino deveria ser recusado"
+    );
+    assert!(
+        recusada.stdout.is_empty(),
+        "stdout deveria estar vazia: {}",
+        texto(&recusada.stdout)
+    );
+    assert_eq!(
+        texto(&recusada.stderr),
+        "linha 1: ação não aceita coordenadas\n"
     );
 }
