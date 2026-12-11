@@ -1519,6 +1519,7 @@ impl Mundo {
                             | "coleta_eficiente"
                             | "intentar_critico_ilha_meio"
                             | "sinalizar_alavanca"
+                            | "sinalizar_sincronia"
                     ) {
                         jogador.invisivel_ticks = 0;
                     }

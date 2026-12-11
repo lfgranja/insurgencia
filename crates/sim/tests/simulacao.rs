@@ -5893,6 +5893,18 @@ fn fuga_junto_a_barricada_aplica_150() {
     mundo.avancar_tick();
 
     assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_ESTRUTURA);
+
+    // Exatamente 3 m também estende; 3,5 m, não.
+    for (distancia, esperado) in [(3.0, TICKS_FUGA_ESTRUTURA), (3.5, TICKS_FUGA_BASE)] {
+        let mut cada = mundo_com_jogador_nivel2();
+        cada.barreiras.insert(
+            1,
+            barreira_teste(1, 1, (distancia, 0.0), PV_BARREIRA, TICKS_DURACAO_BARREIRA),
+        );
+        agendar_fuga(&mut cada, 1);
+        cada.avancar_tick();
+        assert_eq!(cada.jogadores[&1].invisivel_ticks, esperado);
+    }
 }
 
 #[test]
@@ -5945,6 +5957,52 @@ fn fuga_recusas_tipadas_sem_debito_nem_monotonicos() {
         ValidacaoComandos::validar(&encerrada, 1, "fuga_pelas_sombras", 1, 1, None),
         Err(CodigoRecusa::AcaoBloqueada)
     );
+
+    // Dirigidas pelo tick: nenhuma recusa debita, avança monotônicos ou aplica.
+    for (rotulo, montar) in [
+        (
+            "recarga",
+            (|mundo: &mut Mundo| {
+                if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+                    jogador.fuga_recarga_ticks = 10;
+                }
+            }) as fn(&mut Mundo),
+        ),
+        (
+            "silenciado",
+            (|mundo: &mut Mundo| {
+                if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+                    jogador.silenciado_ticks = 5;
+                }
+            }) as fn(&mut Mundo),
+        ),
+        (
+            "encerrada",
+            (|mundo: &mut Mundo| {
+                mundo.resultado = Some(ResultadoPartida::Vitoria);
+            }) as fn(&mut Mundo),
+        ),
+        (
+            "morto",
+            (|mundo: &mut Mundo| {
+                if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+                    jogador.vida = 0;
+                }
+            }) as fn(&mut Mundo),
+        ),
+    ] {
+        let mut mundo = mundo_com_jogador_nivel2();
+        montar(&mut mundo);
+        let folego_inicial = mundo.jogadores[&1].folego;
+        agendar_fuga(&mut mundo, 1);
+        mundo.avancar_tick();
+        let jogador = &mundo.jogadores[&1];
+        assert_eq!(jogador.invisivel_ticks, 0, "{rotulo}: não aplica");
+        assert_eq!(jogador.seq, 0, "{rotulo}: seq não avança");
+        assert_eq!(jogador.request_id, 0, "{rotulo}: request_id não avança");
+        assert_eq!(jogador.folego, folego_inicial, "{rotulo}: sem débito");
+    }
+
     assert!(ACOES_PERMITIDAS.contains(&"fuga_pelas_sombras"));
     assert!(!acao_exige_destino("fuga_pelas_sombras"));
 }
@@ -5958,6 +6016,11 @@ fn fuga_quebra_ao_atacar_e_a_outra_acao_mas_nao_ao_mover() {
     agendar_mover(&mut movendo, 1, 2, 2, (0.5, 0.0));
     movendo.avancar_tick();
     assert_eq!(movendo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE - 1);
+    assert_eq!(
+        movendo.jogadores[&1].posicao,
+        (0.5, 0.0),
+        "o mover foi aplicado"
+    );
 
     // Outra habilidade instantânea (crítico) quebra no mesmo tick.
     let mut criticando = mundo_com_jogador_nivel2();
@@ -5994,4 +6057,166 @@ fn fuga_quebra_ao_atacar_e_a_outra_acao_mas_nao_ao_mover() {
     atacando.avancar_tick();
     assert_eq!(atacando.jogadores[&1].invisivel_ticks, 0);
     assert!(atacando.jogadores[&2].vida < 100, "o ataque foi aplicado");
+}
+
+#[test]
+fn fuga_quebra_tambem_por_escudo_e_sincronia_e_nao_por_canalizacao_nem_recusa() {
+    // Escudo aplicado (ramo booleano) quebra e protege.
+    let mut escudando = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut escudando, 1);
+    escudando.avancar_tick();
+    escudando.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "escudo".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((0.0, 0.0)),
+    });
+    escudando.avancar_tick();
+    assert_eq!(escudando.jogadores[&1].invisivel_ticks, 0);
+    assert_eq!(escudando.jogadores[&1].escudo_pv, ABSORCAO_ESCUDO);
+
+    // Sinalizar sincronia (ramo void) quebra ao registrar.
+    let mut sinalizando = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut sinalizando, 1);
+    sinalizando.avancar_tick();
+    sinalizando.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "sinalizar_sincronia".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: None,
+    });
+    sinalizando.avancar_tick();
+    assert_eq!(sinalizando.jogadores[&1].invisivel_ticks, 0);
+    assert_eq!(sinalizando.jogadores[&1].seq, 2);
+
+    // Canalização iniciada (construir barreira) não quebra: só decai 1 tick.
+    let mut construindo = mundo_com_jogador_nivel2();
+    if let Some(jogador) = construindo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_BARREIRA_MATERIAIS;
+    }
+    agendar_fuga(&mut construindo, 1);
+    construindo.avancar_tick();
+    construindo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "construir_barreira".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((0.0, 0.0)),
+    });
+    construindo.avancar_tick();
+    assert_eq!(
+        construindo.jogadores[&1].invisivel_ticks,
+        TICKS_FUGA_BASE - 1
+    );
+    assert!(construindo.jogadores[&1].construcao_ticks > 0);
+
+    // Ataque recusado por Fôlego não quebra nem danifica.
+    let mut recusado = mundo_com_jogador_nivel2();
+    recusado.adicionar_jogador(2);
+    if let Some(alvo) = recusado.jogadores.get_mut(&2) {
+        alvo.posicao = (1.0, 0.0);
+    }
+    agendar_fuga(&mut recusado, 1);
+    recusado.avancar_tick();
+    if let Some(jogador) = recusado.jogadores.get_mut(&1) {
+        jogador.folego = 10;
+    }
+    recusado.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_forte".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((1.0, 0.0)),
+    });
+    recusado.avancar_tick();
+    assert_eq!(recusado.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE - 1);
+    assert_eq!(recusado.jogadores[&2].vida, 100);
+}
+
+#[test]
+fn fuga_quebra_ao_atacar_no_com_dano_aplicado() {
+    let mut mundo = mundo_com_jogador_nivel2();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 6;
+    }
+    mundo.adicionar_no(1, (0.0, 0.0));
+    let resistencia_inicial = mundo.resistencia_ideologica;
+
+    agendar_fuga(&mut mundo, 1);
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE);
+
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_no".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, 0);
+    assert!(
+        mundo.resistencia_ideologica < resistencia_inicial,
+        "o dano ao Nó foi aplicado"
+    );
+}
+
+#[test]
+fn hash_isola_os_campos_da_fuga() {
+    let mut com = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut com, 1);
+    com.avancar_tick();
+
+    // Mundo equivalente por campos públicos: difere só nos dois campos novos.
+    let mut equivalente = mundo_com_jogador_nivel2();
+    if let Some(jogador) = equivalente.jogadores.get_mut(&1) {
+        jogador.seq = 1;
+        jogador.request_id = 1;
+        jogador.folego -= CUSTO_FUGA_FOLEGO;
+        jogador.invisivel_ticks = TICKS_FUGA_BASE + 1;
+        jogador.fuga_recarga_ticks = RECARGA_FUGA_TICKS + 1;
+    }
+    equivalente.avancar_tick();
+    assert_eq!(
+        equivalente.hash_estado(),
+        com.hash_estado(),
+        "preset equivalente produz o mesmo estado"
+    );
+
+    let mut sem_campos = mundo_com_jogador_nivel2();
+    if let Some(jogador) = sem_campos.jogadores.get_mut(&1) {
+        jogador.seq = 1;
+        jogador.request_id = 1;
+        jogador.folego -= CUSTO_FUGA_FOLEGO;
+    }
+    sem_campos.avancar_tick();
+    assert_eq!(sem_campos.jogadores[&1].folego, com.jogadores[&1].folego);
+    assert_eq!(sem_campos.jogadores[&1].seq, com.jogadores[&1].seq);
+    assert_ne!(
+        sem_campos.hash_estado(),
+        com.hash_estado(),
+        "sem serializar invisível/recarga, os hashes seriam iguais"
+    );
+}
+
+#[test]
+fn fuga_expira_e_reusa_apos_a_recarga() {
+    let mut mundo = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut mundo, 1);
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE);
+
+    avancar_ticks(&mut mundo, TICKS_FUGA_BASE);
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, 0);
+
+    avancar_ticks(&mut mundo, RECARGA_FUGA_TICKS - TICKS_FUGA_BASE);
+    assert_eq!(mundo.jogadores[&1].fuga_recarga_ticks, 0);
+
+    agendar_fuga(&mut mundo, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE);
+    assert_eq!(mundo.jogadores[&1].seq, 2);
 }

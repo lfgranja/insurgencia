@@ -13,7 +13,7 @@
 | 4 | Recusas tipadas (validador + tick) | `fuga_recusas_tipadas_sem_debito_nem_monotonicos` PASS (FolegoInsuficiente/FugaEmRecarga/AcaoBloqueada × silenciado, nível 1, encerrada) | PASS |
 | 5 | Quebra por ataque/outra ação; `mover` não quebra | `fuga_quebra_ao_atacar_e_a_outra_acao_mas_nao_ao_mover` PASS (inclui ramo void `atacar_forte` com dano aplicado) | PASS |
 | 6 | Determinismo (duas instâncias) | Asserts de hash gêmeo no teste do passo 2 | PASS |
-| 7 | Gate completo | `./verify.sh` → `ALL STAGES OK`, **216 testes**, 2026-12-11 (check → clippy `-D warnings` → nextest → fmt `--check`) | PASS |
+| 7 | Gate completo | `./verify.sh` → `ALL STAGES OK`, **220 testes**, 2026-12-11 (check → clippy `-D warnings` → nextest → fmt `--check`) | PASS |
 | 8 | CLI deriva recusas do núcleo | `7 fuga_pelas_sombras 1 1` → `linha 1: acao bloqueada por nivel`, exit 2; com coordenadas → `linha 1: ação não aceita coordenadas`, exit 2 (teste `fuga_pelas_sombras_e_recusada_por_nivel_no_cli_e_rejeita_destino` PASS) | PASS |
 | 9 | Cliente (tecla `I`, HUD) | `cargo check -p insurgencia-cliente --all-targets` e lib 11 testes verdes dentro do `verify.sh`; visual **[NV]** | Parcial / **[NV]** visual |
 | 10 | Gates Python | 5/5 PASS (saídas no commit de validação); converge com baseline regenerado (+1 entrada 068) | PASS |

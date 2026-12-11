@@ -182,8 +182,8 @@
       "sha256": "3bc3764ff559b441e18c1689bbb77dece0003fecc7c2d50abf01b892cbe6f458"
     },
     "specs/068-fuga-pelas-sombras/converge.md": {
-      "bytes": 1619,
-      "sha256": "c5430caf168ce87043d6d13a668454d06a7f0cb7a308e7f4ac58a8f896953e9c"
+      "bytes": 2051,
+      "sha256": "c461f0e5481fa24b994ae292e780cda62adf6f480043ef1b780f20e93890100f"
     }
   },
   "schema_version": "087.1.0"

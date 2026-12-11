@@ -5,7 +5,7 @@
 - **Sessão**: `20261211T211151Z-ciclo-068-fuga-sombras`. Branch `feature/068-fuga-pelas-sombras`, base `origin/dev = 08c4cc6`. Abertura: 0 PRs abertos; promoção #93 já mergeada pelo SWE em `main`; checkout compartilhado preservado (paths desconhecidos intocados).
 - **Decisão 80/20 (R1 `go`, 324/3125)**: **BF-002 Agitador W** — Fuga pelas Sombras (GDD §10.4). Alternativas: Resiliência (162), BF-004 (150), Discurso Inspirador/Carga de Piquete (144), Sabotagem Estrutural (96); BF-013 eliminado pelo filtro de consumidor; BF-001/003b/006/009/010 inelegíveis por autorização/decisão canônica.
 - **DoD**: invisibilidade 90/150 ticks (barricada ≤3 m), custo 25, recarga 360, quebra ao atacar/usar habilidade instantânea, recusas tipadas sem débito/monotônicos; consumidor = jogador no cliente (tecla `I` + HUD) e CLI headless derivado do validador.
-- **Implementação ([EV])**: token 19 no núcleo (campos serializados no hash), tecla/HUD no cliente, 5 testes novos. `./verify.sh` → `ALL STAGES OK`, **216 testes**; sondas CLI de recusa por nível/destino coladas em `evidence.md`.
+- **Implementação ([EV])**: token 19 no núcleo (campos serializados no hash), tecla/HUD no cliente, 5 testes novos. `./verify.sh` → `ALL STAGES OK`, **220 testes**; sondas CLI de recusa por nível/destino coladas em `evidence.md`.
 - **R4/R7**: `validate.md` aprovado antes de `release.md` (PATCH local); `converge.md` criado (1ª entrada) com baseline regenerado (+1 entrada 068). R6 N/A (BF-007).
 - **[NV]**: CI remoto no head do PR, ACR independente, captura visual da HUD. Promoção `dev→main`/deploy exclusivos do SWE.
 - **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.

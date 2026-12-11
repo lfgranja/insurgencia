@@ -571,4 +571,8 @@ fn fuga_pelas_sombras_e_recusada_por_nivel_no_cli_e_rejeita_destino() {
         "stdout deveria estar vazia: {}",
         texto(&recusada.stdout)
     );
+    assert_eq!(
+        texto(&recusada.stderr),
+        "linha 1: ação não aceita coordenadas\n"
+    );
 }
