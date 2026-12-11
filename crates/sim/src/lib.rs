@@ -1269,6 +1269,11 @@ impl Mundo {
         {
             return;
         }
+        // Sinalizar quebra a Fuga pelas Sombras (GDD §10.4) — só depois do
+        // guarda de peer vivo, para sinalização recusada não quebrar.
+        if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+            jogador.invisivel_ticks = 0;
+        }
         if self.escalonada_ticks_restantes > 0 {
             self.sinalizadores_escalonados.insert(peer_id);
             self.aplicar_gas_lacrimogeneo();
@@ -1519,7 +1524,6 @@ impl Mundo {
                             | "coleta_eficiente"
                             | "intentar_critico_ilha_meio"
                             | "sinalizar_alavanca"
-                            | "sinalizar_sincronia"
                     ) {
                         jogador.invisivel_ticks = 0;
                     }

@@ -6133,6 +6133,22 @@ fn fuga_quebra_tambem_por_escudo_e_sincronia_e_nao_por_canalizacao_nem_recusa() 
     recusado.avancar_tick();
     assert_eq!(recusado.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE - 1);
     assert_eq!(recusado.jogadores[&2].vida, 100);
+
+    // Peer morto sinalizando não quebra: só o decaimento de 1 tick.
+    let mut morto = mundo_com_jogador_nivel2();
+    if let Some(jogador) = morto.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+        jogador.invisivel_ticks = 10;
+    }
+    morto.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "sinalizar_sincronia".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    morto.avancar_tick();
+    assert_eq!(morto.jogadores[&1].invisivel_ticks, 9);
 }
 
 #[test]
@@ -6200,6 +6216,24 @@ fn hash_isola_os_campos_da_fuga() {
         com.hash_estado(),
         "sem serializar invisível/recarga, os hashes seriam iguais"
     );
+
+    // Um campo de cada vez: omitir qualquer um deles da serialização diverge.
+    for (invisivel_preset, recarga_preset) in
+        [(TICKS_FUGA_BASE + 1, 0), (0, RECARGA_FUGA_TICKS + 1)]
+    {
+        let mut variante = mundo_com_jogador_nivel2();
+        if let Some(jogador) = variante.jogadores.get_mut(&1) {
+            jogador.seq = 1;
+            jogador.request_id = 1;
+            jogador.folego -= CUSTO_FUGA_FOLEGO;
+            jogador.invisivel_ticks = invisivel_preset;
+            jogador.fuga_recarga_ticks = recarga_preset;
+        }
+        variante.avancar_tick();
+        assert_eq!(variante.jogadores[&1].seq, com.jogadores[&1].seq);
+        assert_eq!(variante.jogadores[&1].folego, com.jogadores[&1].folego);
+        assert_ne!(variante.hash_estado(), com.hash_estado());
+    }
 }
 
 #[test]
