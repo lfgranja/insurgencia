@@ -3433,8 +3433,8 @@ impl ValidacaoComandos {
     /// suficiente e recarga zerada. `armadilha` exige destino a até 3 m, Fôlego,
     /// Materiais, recarga zerada e no máximo três armadilhas ativas por jogador.
     /// `vandalismo` exige outro jogador no destino a até 2 m, Fôlego e recarga
-    /// zerada; enquanto `silenciado_ticks > 0`, sinalização, propaganda e
-    /// vandalismo são recusados com `AcaoBloqueada`.
+    /// zerada; enquanto `silenciado_ticks > 0`, sinalização, propaganda,
+    /// vandalismo e o crítico da Ilha Meio são recusados com `AcaoBloqueada`.
     /// `coleta_eficiente` exige o ponto do jogador, 15 de Fôlego, recarga zerada
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.

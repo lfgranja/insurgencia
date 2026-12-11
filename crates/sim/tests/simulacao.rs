@@ -5741,6 +5741,7 @@ fn critico_silenciado_e_recusado_sem_avancar_monotonicos() {
 fn critico_duplicado_no_mesmo_tick_aplica_uma_vez() {
     let mut mundo = Mundo::new();
     mundo.adicionar_jogador(1);
+    let folego_inicial = mundo.jogadores[&1].folego;
     for seq in [1, 2] {
         mundo.agendar_comando(Comando {
             peer_id: 1,
@@ -5755,6 +5756,7 @@ fn critico_duplicado_no_mesmo_tick_aplica_uma_vez() {
     let jogador = &mundo.jogadores[&1];
     assert_eq!(jogador.critico_ilha_meio, Some(0));
     assert_eq!(jogador.seq, 1, "o duplicado no mesmo tick não avança");
+    assert_eq!(jogador.folego, folego_inicial - CUSTO_CRITICO_FOLEGO);
 }
 
 #[test]
@@ -5795,13 +5797,17 @@ fn critico_nao_altera_colecoes_do_espelho_semeado() {
     let mut mundo = Mundo::new();
     mundo.adicionar_jogador(1);
     insurgencia_sim::semear_espelho_local(&mut mundo);
+    mundo.adicionar_pnj(1, (1.0, 1.0));
     let antes = (
-        mundo.suditos.len(),
-        mundo.pnjs.len(),
-        mundo.nos.len(),
-        mundo.ilhas.len(),
+        mundo.suditos.keys().copied().collect::<Vec<_>>(),
+        mundo.pnjs.keys().copied().collect::<Vec<_>>(),
+        mundo.nos.keys().copied().collect::<Vec<_>>(),
+        mundo.ilhas.keys().copied().collect::<Vec<_>>(),
     );
-    assert!(antes.0 > 0 && antes.2 > 0 && antes.3 > 0, "espelho semeado");
+    assert!(
+        !antes.0.is_empty() && !antes.1.is_empty() && !antes.2.is_empty() && !antes.3.is_empty(),
+        "espelho semeado com todas as coleções não vazias"
+    );
 
     mundo.agendar_comando(Comando {
         peer_id: 1,
@@ -5814,12 +5820,13 @@ fn critico_nao_altera_colecoes_do_espelho_semeado() {
 
     assert_eq!(
         (
-            mundo.suditos.len(),
-            mundo.pnjs.len(),
-            mundo.nos.len(),
-            mundo.ilhas.len()
+            mundo.suditos.keys().copied().collect::<Vec<_>>(),
+            mundo.pnjs.keys().copied().collect::<Vec<_>>(),
+            mundo.nos.keys().copied().collect::<Vec<_>>(),
+            mundo.ilhas.keys().copied().collect::<Vec<_>>(),
         ),
-        antes
+        antes,
+        "ids das coleções inalterados pelo crítico"
     );
     assert!(mundo.resultado.is_none());
     assert!(mundo.jogadores[&1].critico_ilha_meio.is_some());
