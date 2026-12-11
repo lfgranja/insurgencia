@@ -8,6 +8,8 @@
 //! compartilhados, de modo que cada triângulo recebe sua própria normal e as
 //! facetas ficam visíveis.
 
+use std::collections::btree_map::Entry;
+use std::collections::BTreeMap;
 use std::f32::consts::TAU;
 use std::path::Path;
 
@@ -19,13 +21,15 @@ use bevy::prelude::*;
 use bevy::text::FontSize;
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, deslocar, estado_inicial, hash_curto, ilha_em, metros_para_pixels,
-    pixels_para_metros, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
+    metros_para_pixels, objetivo_mais_proximo, pixels_para_metros, prompt_interacao, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
-    POSICAO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
+    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_JANELA_SINCRONIA, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -109,6 +113,34 @@ struct AlvoTreino;
 #[derive(Component)]
 struct TextoEstado;
 
+/// Marca a entidade visual de um PNJ do espelho (id do núcleo).
+#[derive(Component)]
+struct MarcadorPnj(u64);
+
+/// Marca a entidade visual de um súdito do espelho.
+#[derive(Component)]
+struct MarcadorSudito(u64);
+
+/// Marca a entidade visual de um Nó de Controle do espelho.
+#[derive(Component)]
+struct MarcadorNo(u64);
+
+/// Marca a entidade visual de uma alavanca do espelho.
+#[derive(Component)]
+struct MarcadorAlavanca(u64);
+
+/// Marca a entidade visual do ponto de coleta do espelho.
+#[derive(Component)]
+struct MarcadorPonto(u64);
+
+/// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
+#[derive(Resource, Default)]
+struct MarcadoresDinamicos {
+    barreiras: BTreeMap<u64, Entity>,
+    pontes: BTreeMap<u64, Entity>,
+    armadilhas: BTreeMap<u64, Entity>,
+}
+
 fn main() {
     let minimizado = std::env::args().any(|arg| arg == "--minimizado");
     App::new()
@@ -147,6 +179,8 @@ fn main() {
                     avancar_simulacao,
                     sincronizar_sim,
                     sincronizar_avatar,
+                    sincronizar_marcadores_estaticos,
+                    sincronizar_marcadores_dinamicos,
                     atualizar_texto,
                 )
                     .chain(),
@@ -515,6 +549,145 @@ fn criar_avatar(
         });
 }
 
+/// Converte a posição (metros) de uma entidade do espelho ao plano 3D dos marcadores.
+///
+/// Mesma conversão do avatar: metros → pixels via lib, `x` direto e `-y` em Z.
+fn posicao_marcador(posicao_m: (f64, f64), altura: f32) -> Transform {
+    let (x, y) = metros_para_pixels(posicao_m);
+    Transform::from_xyz(x, ALTURA_ILHA + altura, -y)
+}
+
+/// Spawna um marcador de malha única e devolve a entidade criada.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "helper interno de spawn com malha/material/posicao explicitos"
+)]
+fn spawnear_marcador<M: Component>(
+    comandos: &mut Commands,
+    malhas: &mut Assets<Mesh>,
+    materiais: &mut Assets<StandardMaterial>,
+    marcador: M,
+    malha: Mesh,
+    cor: Color,
+    posicao_m: (f64, f64),
+    altura: f32,
+) -> Entity {
+    let material = materiais.add(StandardMaterial {
+        base_color: cor,
+        perceptual_roughness: 0.85,
+        ..default()
+    });
+    comandos
+        .spawn((
+            posicao_marcador(posicao_m, altura),
+            marcador,
+            Mesh3d(malhas.add(malha)),
+            MeshMaterial3d(material),
+            Visibility::default(),
+        ))
+        .id()
+}
+
+/// Cria os marcadores estáticos do espelho já semeado (PNJs, súditos, nós, alavancas, ponto).
+fn criar_marcadores_estaticos(
+    comandos: &mut Commands,
+    malhas: &mut Assets<Mesh>,
+    materiais: &mut Assets<StandardMaterial>,
+    mundo: &Mundo,
+) {
+    for pnj in mundo.pnjs.values() {
+        spawnear_marcador(
+            comandos,
+            malhas,
+            materiais,
+            MarcadorPnj(pnj.id),
+            achatar(ConeMeshBuilder::new(9.0, 30.0, 6)),
+            Color::srgb(0.80, 0.30, 0.22),
+            pnj.posicao,
+            12.0,
+        );
+    }
+    for sudito in mundo.suditos.values() {
+        let cor = if sudito.convertido {
+            Color::srgb(0.35, 0.75, 0.40)
+        } else {
+            Color::srgb(0.85, 0.70, 0.45)
+        };
+        spawnear_marcador(
+            comandos,
+            malhas,
+            materiais,
+            MarcadorSudito(sudito.id),
+            achatar(SphereMeshBuilder::new(
+                7.0,
+                SphereKind::Ico { subdivisions: 1 },
+            )),
+            cor,
+            sudito.posicao,
+            6.0,
+        );
+    }
+    for no in mundo.nos.values() {
+        let cor = if no.convertido {
+            Color::srgb(0.95, 0.80, 0.25)
+        } else {
+            Color::srgb(0.55, 0.35, 0.85)
+        };
+        spawnear_marcador(
+            comandos,
+            malhas,
+            materiais,
+            MarcadorNo(no.id),
+            achatar(ConeMeshBuilder::new(11.0, 36.0, 4)),
+            cor,
+            no.posicao,
+            14.0,
+        );
+    }
+    for alavanca in mundo.alavancas.values() {
+        let material = materiais.add(StandardMaterial {
+            base_color: Color::srgb(0.95, 0.60, 0.15),
+            perceptual_roughness: 0.7,
+            ..default()
+        });
+        let haste = achatar(CylinderMeshBuilder::new(3.0, 24.0, 6));
+        let pomo = achatar(SphereMeshBuilder::new(
+            5.0,
+            SphereKind::Ico { subdivisions: 1 },
+        ));
+        comandos
+            .spawn((
+                posicao_marcador(alavanca.posicao, 0.0),
+                MarcadorAlavanca(alavanca.id),
+                Visibility::default(),
+            ))
+            .with_children(|filho| {
+                filho.spawn((
+                    Mesh3d(malhas.add(haste)),
+                    MeshMaterial3d(material.clone()),
+                    Transform::from_xyz(0.0, 12.0, 0.0),
+                ));
+                filho.spawn((
+                    Mesh3d(malhas.add(pomo)),
+                    MeshMaterial3d(material),
+                    Transform::from_xyz(0.0, 26.0, 0.0),
+                ));
+            });
+    }
+    for ponto in mundo.pontos_coleta.values() {
+        spawnear_marcador(
+            comandos,
+            malhas,
+            materiais,
+            MarcadorPonto(ponto.id),
+            achatar(CylinderMeshBuilder::new(10.0, 18.0, 8)),
+            Color::srgb(0.95, 0.75, 0.20),
+            ponto.posicao,
+            8.0,
+        );
+    }
+}
+
 /// Cria o marcador cônico do alvo de treino, estático sobre a ilha.
 #[expect(
     clippy::cast_possible_truncation,
@@ -632,6 +805,8 @@ fn configurar(
     if let Some(alvo) = sim.jogadores.get_mut(&PEER_ALVO_TREINO) {
         alvo.posicao = ALVO_TREINO_POSICAO;
     }
+    criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &sim);
+    commands.insert_resource(MarcadoresDinamicos::default());
     commands.insert_resource(JogadorLocal(jogador));
     commands.insert_resource(ComandoLocal {
         seq: 0,
@@ -1469,6 +1644,184 @@ fn solicitar_fuga(
     });
 }
 
+/// Sincroniza os marcadores estáticos (posicao; PNJ ativo some; cor de convertido).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn sincronizar_marcadores_estaticos(
+    simulacao: Res<Simulacao>,
+    mut pnjs: Query<(&MarcadorPnj, &mut Transform, &mut Visibility)>,
+    mut suditos: Query<(
+        &MarcadorSudito,
+        &mut Transform,
+        &MeshMaterial3d<StandardMaterial>,
+    )>,
+    mut materiais: ResMut<Assets<StandardMaterial>>,
+    mut nos: Query<(
+        &MarcadorNo,
+        &mut Transform,
+        &MeshMaterial3d<StandardMaterial>,
+    )>,
+    mut alavancas: Query<(&MarcadorAlavanca, &mut Transform)>,
+    mut pontos: Query<(&MarcadorPonto, &mut Transform)>,
+) {
+    for (marcador, mut transform, mut visibilidade) in &mut pnjs {
+        if let Some(pnj) = simulacao.0.pnjs.get(&marcador.0) {
+            *transform = posicao_marcador(pnj.posicao, 12.0);
+            *visibilidade = if pnj.ativo {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+        }
+    }
+    for (marcador, mut transform, material) in &mut suditos {
+        if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
+            *transform = posicao_marcador(sudito.posicao, 6.0);
+            let alvo = if sudito.convertido {
+                Color::srgb(0.35, 0.75, 0.40)
+            } else {
+                Color::srgb(0.85, 0.70, 0.45)
+            };
+            if let Some(mut handle) = materiais.get_mut(&material.0) {
+                if handle.base_color != alvo {
+                    handle.base_color = alvo;
+                }
+            }
+        }
+    }
+    for (marcador, mut transform, material) in &mut nos {
+        if let Some(no) = simulacao.0.nos.get(&marcador.0) {
+            *transform = posicao_marcador(no.posicao, 14.0);
+            let alvo = if no.convertido {
+                Color::srgb(0.95, 0.80, 0.25)
+            } else {
+                Color::srgb(0.55, 0.35, 0.85)
+            };
+            if let Some(mut handle) = materiais.get_mut(&material.0) {
+                if handle.base_color != alvo {
+                    handle.base_color = alvo;
+                }
+            }
+        }
+    }
+    for (marcador, mut transform) in &mut alavancas {
+        if let Some(alavanca) = simulacao.0.alavancas.get(&marcador.0) {
+            *transform = posicao_marcador(alavanca.posicao, 0.0);
+        }
+    }
+    for (marcador, mut transform) in &mut pontos {
+        if let Some(ponto) = simulacao.0.pontos_coleta.get(&marcador.0) {
+            *transform = posicao_marcador(ponto.posicao, 8.0);
+        }
+    }
+}
+
+/// Reconcilia os marcadores dinâmicos (barreiras, pontes, armadilhas) com o espelho.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn sincronizar_marcadores_dinamicos(
+    simulacao: Res<Simulacao>,
+    mut comandos: Commands,
+    mut malhas: ResMut<Assets<Mesh>>,
+    mut materiais: ResMut<Assets<StandardMaterial>>,
+    mut dinamicos: ResMut<MarcadoresDinamicos>,
+) {
+    for (&id, barreira) in &simulacao.0.barreiras {
+        if let Entry::Vacant(vaga) = dinamicos.barreiras.entry(id) {
+            let material = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.45, 0.55, 0.70),
+                perceptual_roughness: 0.85,
+                ..default()
+            });
+            let entidade = comandos
+                .spawn((
+                    posicao_marcador(barreira.posicao, 11.0),
+                    Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(13.0, 28.0, 4)))),
+                    MeshMaterial3d(material),
+                    Visibility::default(),
+                ))
+                .id();
+            vaga.insert(entidade);
+        }
+    }
+    let removidas: Vec<u64> = dinamicos
+        .barreiras
+        .keys()
+        .filter(|id| !simulacao.0.barreiras.contains_key(*id))
+        .copied()
+        .collect();
+    for id in removidas {
+        if let Some(entidade) = dinamicos.barreiras.remove(&id) {
+            comandos.entity(entidade).despawn();
+        }
+    }
+    for (&id, ponte) in &simulacao.0.pontes {
+        if let Entry::Vacant(vaga) = dinamicos.pontes.entry(id) {
+            let material = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.55, 0.40, 0.25),
+                perceptual_roughness: 0.9,
+                ..default()
+            });
+            let mut transform = posicao_marcador(ponte.posicao, 6.0);
+            transform.rotation =
+                Quat::from_euler(EulerRot::XYZ, 0.0, 0.0, std::f32::consts::FRAC_PI_2);
+            let entidade = comandos
+                .spawn((
+                    transform,
+                    Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(7.0, 34.0, 6)))),
+                    MeshMaterial3d(material),
+                    Visibility::default(),
+                ))
+                .id();
+            vaga.insert(entidade);
+        }
+    }
+    let removidas: Vec<u64> = dinamicos
+        .pontes
+        .keys()
+        .filter(|id| !simulacao.0.pontes.contains_key(*id))
+        .copied()
+        .collect();
+    for id in removidas {
+        if let Some(entidade) = dinamicos.pontes.remove(&id) {
+            comandos.entity(entidade).despawn();
+        }
+    }
+    for (&id, armadilha) in &simulacao.0.armadilhas {
+        if let Entry::Vacant(vaga) = dinamicos.armadilhas.entry(id) {
+            let material = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.30, 0.30, 0.32),
+                perceptual_roughness: 0.9,
+                ..default()
+            });
+            let entidade = comandos
+                .spawn((
+                    posicao_marcador(armadilha.posicao, 4.0),
+                    Mesh3d(malhas.add(achatar(ConeMeshBuilder::new(10.0, 10.0, 4)))),
+                    MeshMaterial3d(material),
+                    Visibility::default(),
+                ))
+                .id();
+            vaga.insert(entidade);
+        }
+    }
+    let removidas: Vec<u64> = dinamicos
+        .armadilhas
+        .keys()
+        .filter(|id| !simulacao.0.armadilhas.contains_key(*id))
+        .copied()
+        .collect();
+    for id in removidas {
+        if let Some(entidade) = dinamicos.armadilhas.remove(&id) {
+            comandos.entity(entidade).despawn();
+        }
+    }
+}
+
 /// Copia a posição do estado para a transformação 3D do avatar no plano do mapa.
 #[expect(
     clippy::needless_pass_by_value,
@@ -1534,15 +1887,21 @@ fn texto_resultado(simulacao: &Simulacao) -> String {
 fn texto_progresso(simulacao: &Simulacao) -> (String, String) {
     let remoto = simulacao.0.jogadores.get(&PEER_ID);
     let construindo = match remoto {
-        Some(j) if j.construcao_ponto.is_some() => {
-            format!("{}/{}", j.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA)
-        }
+        Some(j) if j.construcao_ponto.is_some() => format!(
+            "{} {}/{}",
+            barra_texto(j.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA, 10),
+            j.construcao_ticks,
+            TICKS_CONSTRUCAO_BARREIRA
+        ),
         _ => "nao".to_owned(),
     };
     let coletando = match remoto {
-        Some(j) if j.coleta_ponto.is_some() => {
-            format!("{}/{}", j.coleta_ticks, TICKS_COLETA)
-        }
+        Some(j) if j.coleta_ponto.is_some() => format!(
+            "{} {}/{}",
+            barra_texto(j.coleta_ticks, TICKS_COLETA, 10),
+            j.coleta_ticks,
+            TICKS_COLETA
+        ),
         _ => "nao".to_owned(),
     };
     (construindo, coletando)
@@ -1613,6 +1972,11 @@ struct DadosHud {
     ponto_coleta: String,
     critico: String,
     invisivel_ticks: i64,
+    prompt: String,
+    objetivo: String,
+    vida_barra: String,
+    folego_barra: String,
+    sincronia_texto: String,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
@@ -1620,6 +1984,10 @@ struct DadosHud {
 fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud {
     let (x, y) = jogador.0.posicao;
     let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let pos_m = remoto.map_or_else(
+        || pixels_para_metros(jogador.0.posicao),
+        |jogador_remoto| jogador_remoto.posicao,
+    );
     let (construindo, coletando) = texto_progresso(simulacao);
     DadosHud {
         x,
@@ -1688,6 +2056,100 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         ponto_coleta: texto_ponto_coleta(simulacao),
         critico: texto_critico(simulacao),
         invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
+        prompt: texto_prompt(simulacao, pos_m),
+        objetivo: texto_objetivo(simulacao, pos_m),
+        vida_barra: barra_texto(remoto.map_or(0, |j| j.vida), VIDA_MAXIMA, 12),
+        folego_barra: barra_texto(remoto.map_or(0, |j| j.folego), FOLEGO_MAXIMO, 12),
+        sincronia_texto: texto_sincronia_hud(simulacao),
+    }
+}
+
+/// Objetivo interagível mais próximo do jogador local, com direção e distância.
+fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
+    let mut rotulos: Vec<&'static str> = Vec::new();
+    let mut posicoes: Vec<(f64, f64)> = Vec::new();
+    if let Some(desafio) = simulacao
+        .0
+        .desafios_alavanca
+        .values()
+        .find(|desafio| !desafio.capturada)
+    {
+        if let Some(alavanca_id) = desafio.ordem.get(desafio.progresso) {
+            if let Some(alavanca) = simulacao.0.alavancas.get(alavanca_id) {
+                rotulos.push("Alavanca");
+                posicoes.push(alavanca.posicao);
+            }
+        }
+    }
+    for no in simulacao.0.nos.values().filter(|no| !no.convertido) {
+        rotulos.push("No");
+        posicoes.push(no.posicao);
+    }
+    for ponto in simulacao
+        .0
+        .pontos_coleta
+        .values()
+        .filter(|ponto| ponto.ciclos_restantes > 0)
+    {
+        rotulos.push("Ponto de coleta");
+        posicoes.push(ponto.posicao);
+    }
+    for pnj in simulacao.0.pnjs.values().filter(|pnj| pnj.ativo) {
+        rotulos.push("PNJ");
+        posicoes.push(pnj.posicao);
+    }
+    objetivo_mais_proximo(origem, &posicoes).map_or_else(
+        || "Objetivo: —".to_owned(),
+        |(indice, distancia, _rumo)| {
+            let (dx, dy) = (posicoes[indice].0 - origem.0, posicoes[indice].1 - origem.1);
+            format!(
+                "Objetivo: {} a {distancia:.0} m ({})",
+                rotulos[indice],
+                direcao_caridal(dx, dy)
+            )
+        },
+    )
+}
+
+/// Prompt contextual derivado das distâncias do espelho (lib pura decide o texto).
+fn texto_prompt(simulacao: &Simulacao, origem: (f64, f64)) -> String {
+    let distancia = |destino: (f64, f64)| (destino.0 - origem.0).hypot(destino.1 - origem.1);
+    let dist_alavanca = simulacao
+        .0
+        .alavanca_mais_proxima(origem)
+        .and_then(|(id, _ilha)| simulacao.0.alavancas.get(&id))
+        .map(|alavanca| distancia(alavanca.posicao));
+    let dist_ponto = simulacao
+        .0
+        .pontos_coleta
+        .values()
+        .filter(|ponto| ponto.ciclos_restantes > 0)
+        .map(|ponto| distancia(ponto.posicao))
+        .reduce(f64::min);
+    let dist_no = simulacao
+        .0
+        .nos
+        .values()
+        .filter(|no| !no.convertido)
+        .map(|no| distancia(no.posicao))
+        .reduce(f64::min);
+    prompt_interacao(dist_alavanca, dist_ponto, dist_no)
+        .map_or_else(|| "—".to_owned(), ToOwned::to_owned)
+}
+
+/// Linha de medidor da janela de sincronia (ou descanso quando fechada).
+fn texto_sincronia_hud(simulacao: &Simulacao) -> String {
+    if simulacao.0.sincronia_ticks_restantes > 0 {
+        let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(i64::MAX);
+        let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(i64::MAX);
+        format!(
+            "Sincronia: {} sinais {}/3 · {} ticks",
+            barra_texto(restantes, janela, 12),
+            simulacao.0.sinalizadores_sincronia.len(),
+            simulacao.0.sincronia_ticks_restantes
+        )
+    } else {
+        "Sincronia: —".to_owned()
     }
 }
 
@@ -1741,22 +2203,23 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
     format!(
         concat!(
             "INSURGÊNCIA — low-poly\nPosicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
-            "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n",
-            "Limites: X +/-{LIMITE_X:.0} · Y +/-{LIMITE_Y:.0}\n",
+            "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
+            "[Estado]\nVida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
+            "[Debug]\nLimites: X +/-{LIMITE_X:.0} · Y +/-{LIMITE_Y:.0}\n",
             "Suprimentos: {suprimentos}\nMateriais: {materiais}\n",
-            "Fôlego: {folego}\nEscudo: {escudo_pv} ({escudo_ticks})\n",
+            "Fôlego: {folego_barra} {folego}/{FOLEGO_MAXIMO}\nEscudo: {escudo_pv} ({escudo_ticks})\n",
             "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
             "Gás lacrimogêneo: {gas} ticks\n",
-            "Vida: {vida}\nAlvo: {vida_alvo}\nPNJs: {pnjs}\n",
+            "Alvo: {vida_alvo}\nPNJs: {pnjs}\n",
             "Análise: {analise}\nAutogestão: {autogestao}\nBarreiras: {barreiras}\n",
             "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
             "Súditos: {suditos}\n",
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
             "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\n",
-            "Resultado: {resultado}\n",
+            "[Progresso]\nResultado: {resultado}\n",
             "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
-            "Coleta eficiente: {buff} (recarga {rec})\n",
+            "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
             "{dica}"
         ),
         x = dados.x,
@@ -1799,6 +2262,13 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         ponto_coleta = dados.ponto_coleta,
         buff = dados.coleta_eficiente_ticks,
         rec = dados.coleta_eficiente_recarga_ticks,
+        objetivo = dados.objetivo,
+        prompt = dados.prompt,
+        vida_barra = dados.vida_barra,
+        VIDA_MAXIMA = VIDA_MAXIMA,
+        folego_barra = dados.folego_barra,
+        FOLEGO_MAXIMO = FOLEGO_MAXIMO,
+        sincronia_texto = dados.sincronia_texto,
         dica = DICA_TECLAS,
     )
 }
