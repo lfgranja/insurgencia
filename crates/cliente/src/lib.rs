@@ -261,8 +261,8 @@ pub const ALCANCE_PROMPT_ALAVANCA_M: f64 = 2.0;
 /// Alcance (m) para o prompt do ponto de coleta — espelha `ALCANCE_PONTO_COLETA_M` do núcleo.
 pub const ALCANCE_PROMPT_PONTO_M: f64 = 1.0;
 
-/// Alcance (m) para o prompt de nó — vizinhança de leitura, não a validação do comando.
-pub const ALCANCE_PROMPT_NO_M: f64 = 2.0;
+/// Alcance (m) para o prompt de nó — espelha a ancoragem do cliente (`TOLERANCIA_NO_M`, 1 m).
+pub const ALCANCE_PROMPT_NO_M: f64 = 1.0;
 
 /// Escolhe o candidato mais próximo da origem (desempate determinístico pelo índice).
 ///
@@ -294,6 +294,9 @@ pub fn objetivo_mais_proximo(
 /// Rótulo cardeal de um deslocamento (8 setores de 45°, centrado em cada direção).
 #[must_use]
 pub fn direcao_caridal(dx: f64, dy: f64) -> &'static str {
+    if !dx.is_finite() || !dy.is_finite() {
+        return "local";
+    }
     if dx == 0.0 && dy == 0.0 {
         return "local";
     }
@@ -353,6 +356,7 @@ pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
     if maximo <= 0 || numerador <= 0 {
         return "-".repeat(largura);
     }
+    let numerador = numerador.min(maximo);
     let largura_i64 = largura as i64;
     let preenchido = ((2 * numerador * largura_i64 + maximo) / (2 * maximo)).min(largura_i64);
     let preenchido_usize = preenchido as usize;
@@ -361,12 +365,18 @@ pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
     barra
 }
 
+/// Monta o painel em blocos ordenados (Estado, Progresso, Debug) a partir das seções.
+#[must_use]
+pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
+    format!("[Estado]\n{estado}\n[Progresso]\n{progresso}\n[Debug]\n{debug}")
+}
+
 #[cfg(test)]
 mod testes {
     use super::{
         aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
-        metros_para_pixels, objetivo_mais_proximo, pixels_para_metros, prompt_interacao, Forma,
-        ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+        prompt_interacao, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -466,6 +476,18 @@ mod testes {
     }
 
     #[test]
+    fn montar_blocos_hud_ordena_estado_progresso_debug() {
+        let painel = montar_blocos_hud("VIDA", "PROGRESSO", "DEBUG");
+        let i_estado = painel.find("[Estado]").expect("bloco Estado");
+        let i_progresso = painel.find("[Progresso]").expect("bloco Progresso");
+        let i_debug = painel.find("[Debug]").expect("bloco Debug");
+        assert!(i_estado < i_progresso && i_progresso < i_debug);
+        assert!(
+            painel.contains("VIDA") && painel.contains("PROGRESSO") && painel.contains("DEBUG")
+        );
+    }
+
+    #[test]
     fn metros_para_pixels_inverte_pixels_para_metros() {
         let p: (f32, f32) = (260.0, -236.0);
         let (x, y) = metros_para_pixels(pixels_para_metros(p));
@@ -495,6 +517,11 @@ mod testes {
         assert_eq!(direcao_caridal(-1.0, 0.0), "O");
         assert_eq!(direcao_caridal(-1.0, 1.0), "NO");
         assert_eq!(direcao_caridal(0.0, 0.0), "local");
+        // Fronteiras de setor: 22,5° ja e NE; 337,5° volta a N; NaN e "local".
+        assert_eq!(direcao_caridal(0.39, 0.92), "NE");
+        assert_eq!(direcao_caridal(-0.38, 0.92), "N");
+        assert_eq!(direcao_caridal(f64::NAN, 1.0), "local");
+        assert_eq!(direcao_caridal(1.0, f64::INFINITY), "local");
     }
 
     #[test]
@@ -508,10 +535,10 @@ mod testes {
             Some("J - coletar no ponto")
         );
         assert_eq!(
-            prompt_interacao(None, Some(1.01), Some(2.0)),
+            prompt_interacao(None, Some(1.01), Some(1.0)),
             Some("R/F - no a frente")
         );
-        assert_eq!(prompt_interacao(None, None, Some(2.01)), None);
+        assert_eq!(prompt_interacao(None, None, Some(1.01)), None);
         assert_eq!(prompt_interacao(None, None, None), None);
     }
 
@@ -525,5 +552,6 @@ mod testes {
         assert_eq!(barra_texto(5, 0, 4), "----");
         assert_eq!(barra_texto(1, 3, 10), "###-------");
         assert_eq!(barra_texto(50, 100, 0), "");
+        assert_eq!(barra_texto(i64::MAX, 100, 10), "##########");
     }
 }

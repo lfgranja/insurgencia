@@ -190,8 +190,8 @@
       "sha256": "055f8c1c2c79cc49e926391f75e9c421f558d77a8da787c3b90951dece30f480"
     },
     "specs/070-hud-indicadores-visuais/converge.md": {
-      "bytes": 1754,
-      "sha256": "0b8cc0044d182e5da9efee592b0c91229b7a4db4e1a61a5fa6924778b1bf4fbc"
+      "bytes": 2554,
+      "sha256": "9f52a47d53b75c52e85426cc0fe31e48471b99c284e55e10ba4f03d2179b8693"
     }
   },
   "schema_version": "087.1.0"

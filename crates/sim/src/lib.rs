@@ -832,7 +832,7 @@ pub const POSICOES_ALAVANCAS_LOCAIS: [(u64, (f64, f64)); TOTAL_ALAVANCAS] =
     [(1, (-1.5, -2.36)), (2, (0.0, -1.5)), (3, (1.5, -2.36))];
 
 /// Semeia um espelho local mínimo no `Mundo` (`[HIPÓTESE]`/protótipo, não cânone):
-/// quatro ilhas, um Súdito na posição derivada `(0.0, 236.0)`, os três Nós de
+/// quatro ilhas, um Súdito na posição derivada `(0.0, 2.36)`, os três Nós de
 /// Controle em `POSICOES_NOS_LOCAIS` e as três alavancas da Ilha Topo em
 /// `POSICOES_ALAVANCAS_LOCAIS`.
 ///
@@ -843,7 +843,7 @@ pub fn semear_espelho_local(mundo: &mut Mundo) {
     for id in 1..=4 {
         mundo.adicionar_ilha(id);
     }
-    mundo.adicionar_sudito(1, (0.0, 236.0));
+    mundo.adicionar_sudito(1, (0.0, 2.36));
     for (id, posicao) in POSICOES_NOS_LOCAIS {
         mundo.adicionar_no(id, posicao);
     }

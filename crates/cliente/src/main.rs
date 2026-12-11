@@ -22,8 +22,8 @@ use bevy::text::FontSize;
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
-    metros_para_pixels, objetivo_mais_proximo, pixels_para_metros, prompt_interacao, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+    prompt_interacao, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -52,10 +52,10 @@ const TOLERANCIA_NO_M: f64 = 1.0;
 
 /// Posições fixas dos quatro guardas no protótipo (`[HIPÓTESE]`: sem mapa canônico).
 const PNJS_INICIAIS: [(u64, (f64, f64)); 4] = [
-    (1, (4.0, -236.0)),
-    (2, (-4.0, -236.0)),
-    (3, (0.0, -232.0)),
-    (4, (0.0, -240.0)),
+    (1, (0.04, -2.36)),
+    (2, (-0.04, -2.36)),
+    (3, (0.0, -2.32)),
+    (4, (0.0, -2.40)),
 ];
 
 /// Quantidade de vértices no contorno irregular de cada ilha.
@@ -1659,14 +1659,16 @@ fn sincronizar_marcadores_estaticos(
             &MarcadorSudito,
             &mut Transform,
             &MeshMaterial3d<StandardMaterial>,
+            &mut Visibility,
         )>,
         Query<(
             &MarcadorNo,
             &mut Transform,
             &MeshMaterial3d<StandardMaterial>,
+            &mut Visibility,
         )>,
-        Query<(&MarcadorAlavanca, &mut Transform)>,
-        Query<(&MarcadorPonto, &mut Transform)>,
+        Query<(&MarcadorAlavanca, &mut Transform, &mut Visibility)>,
+        Query<(&MarcadorPonto, &mut Transform, &mut Visibility)>,
     )>,
 ) {
     for (marcador, mut transform, mut visibilidade) in &mut consultas.p0() {
@@ -1679,8 +1681,9 @@ fn sincronizar_marcadores_estaticos(
             };
         }
     }
-    for (marcador, mut transform, material) in &mut consultas.p1() {
+    for (marcador, mut transform, material, mut visibilidade) in &mut consultas.p1() {
         if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
+            *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(sudito.posicao, 6.0);
             let alvo = if sudito.convertido {
                 Color::srgb(0.35, 0.75, 0.40)
@@ -1692,10 +1695,13 @@ fn sincronizar_marcadores_estaticos(
                     handle.base_color = alvo;
                 }
             }
+        } else {
+            *visibilidade = Visibility::Hidden;
         }
     }
-    for (marcador, mut transform, material) in &mut consultas.p2() {
+    for (marcador, mut transform, material, mut visibilidade) in &mut consultas.p2() {
         if let Some(no) = simulacao.0.nos.get(&marcador.0) {
+            *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(no.posicao, 14.0);
             let alvo = if no.convertido {
                 Color::srgb(0.95, 0.80, 0.25)
@@ -1707,16 +1713,24 @@ fn sincronizar_marcadores_estaticos(
                     handle.base_color = alvo;
                 }
             }
+        } else {
+            *visibilidade = Visibility::Hidden;
         }
     }
-    for (marcador, mut transform) in &mut consultas.p3() {
+    for (marcador, mut transform, mut visibilidade) in &mut consultas.p3() {
         if let Some(alavanca) = simulacao.0.alavancas.get(&marcador.0) {
+            *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(alavanca.posicao, 0.0);
+        } else {
+            *visibilidade = Visibility::Hidden;
         }
     }
-    for (marcador, mut transform) in &mut consultas.p4() {
+    for (marcador, mut transform, mut visibilidade) in &mut consultas.p4() {
         if let Some(ponto) = simulacao.0.pontos_coleta.get(&marcador.0) {
+            *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(ponto.posicao, 8.0);
+        } else {
+            *visibilidade = Visibility::Hidden;
         }
     }
 }
@@ -1726,6 +1740,10 @@ fn sincronizar_marcadores_estaticos(
     clippy::needless_pass_by_value,
     reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
 )]
+#[expect(
+    clippy::too_many_lines,
+    reason = "reconciliacao mecanica dos tres tipos dinamicos (spawn/despawn/atualiza)"
+)]
 fn sincronizar_marcadores_dinamicos(
     simulacao: Res<Simulacao>,
     mut comandos: Commands,
@@ -1734,6 +1752,11 @@ fn sincronizar_marcadores_dinamicos(
     mut dinamicos: ResMut<MarcadoresDinamicos>,
 ) {
     for (&id, barreira) in &simulacao.0.barreiras {
+        if let Some(&entidade) = dinamicos.barreiras.get(&id) {
+            comandos
+                .entity(entidade)
+                .insert(posicao_marcador(barreira.posicao, 11.0));
+        }
         if let Entry::Vacant(vaga) = dinamicos.barreiras.entry(id) {
             let material = materiais.add(StandardMaterial {
                 base_color: Color::srgb(0.45, 0.55, 0.70),
@@ -1763,6 +1786,12 @@ fn sincronizar_marcadores_dinamicos(
         }
     }
     for (&id, ponte) in &simulacao.0.pontes {
+        if let Some(&entidade) = dinamicos.pontes.get(&id) {
+            let mut transform = posicao_marcador(ponte.posicao, 6.0);
+            transform.rotation =
+                Quat::from_euler(EulerRot::XYZ, 0.0, 0.0, std::f32::consts::FRAC_PI_2);
+            comandos.entity(entidade).insert(transform);
+        }
         if let Entry::Vacant(vaga) = dinamicos.pontes.entry(id) {
             let material = materiais.add(StandardMaterial {
                 base_color: Color::srgb(0.55, 0.40, 0.25),
@@ -1795,6 +1824,11 @@ fn sincronizar_marcadores_dinamicos(
         }
     }
     for (&id, armadilha) in &simulacao.0.armadilhas {
+        if let Some(&entidade) = dinamicos.armadilhas.get(&id) {
+            comandos
+                .entity(entidade)
+                .insert(posicao_marcador(armadilha.posicao, 4.0));
+        }
         if let Entry::Vacant(vaga) = dinamicos.armadilhas.entry(id) {
             let material = materiais.add(StandardMaterial {
                 base_color: Color::srgb(0.30, 0.30, 0.32),
@@ -2092,7 +2126,7 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         .0
         .pontos_coleta
         .values()
-        .filter(|ponto| ponto.ciclos_restantes > 0)
+        .filter(|ponto| ponto.ciclos_restantes > 0 && ponto.recarga_ticks == 0)
     {
         rotulos.push("Ponto de coleta");
         posicoes.push(ponto.posicao);
@@ -2106,7 +2140,7 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         |(indice, distancia, _rumo)| {
             let (dx, dy) = (posicoes[indice].0 - origem.0, posicoes[indice].1 - origem.1);
             format!(
-                "Objetivo: {} a {distancia:.0} m ({})",
+                "Objetivo: {} a {distancia:.1} m ({})",
                 rotulos[indice],
                 direcao_caridal(dx, dy)
             )
@@ -2119,21 +2153,24 @@ fn texto_prompt(simulacao: &Simulacao, origem: (f64, f64)) -> String {
     let distancia = |destino: (f64, f64)| (destino.0 - origem.0).hypot(destino.1 - origem.1);
     let dist_alavanca = simulacao
         .0
-        .alavanca_mais_proxima(origem)
-        .and_then(|(id, _ilha)| simulacao.0.alavancas.get(&id))
+        .desafios_alavanca
+        .values()
+        .find(|desafio| !desafio.capturada)
+        .and_then(|desafio| desafio.ordem.get(desafio.progresso))
+        .and_then(|id_alavanca| simulacao.0.alavancas.get(id_alavanca))
         .map(|alavanca| distancia(alavanca.posicao));
     let dist_ponto = simulacao
         .0
         .pontos_coleta
         .values()
-        .filter(|ponto| ponto.ciclos_restantes > 0)
+        .filter(|ponto| ponto.ciclos_restantes > 0 && ponto.recarga_ticks == 0)
         .map(|ponto| distancia(ponto.posicao))
         .reduce(f64::min);
     let dist_no = simulacao
         .0
         .nos
         .values()
-        .filter(|no| !no.convertido)
+        .filter(|no| !no.convertido && no.inativo_ticks == 0)
         .map(|no| distancia(no.posicao))
         .reduce(f64::min);
     prompt_interacao(dist_alavanca, dist_ponto, dist_no)
@@ -2203,25 +2240,15 @@ const DICA_TECLAS: &str = concat!(
 #[must_use]
 fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
     let dados = coletar_dados_hud(jogador, simulacao);
-    format!(
+    let estado = format!(
         concat!(
             "INSURGÊNCIA — low-poly\nPosicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
             "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
-            "[Estado]\nVida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
+            "Vida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
             "Fôlego: {folego_barra} {folego}/{FOLEGO_MAXIMO}\nSuprimentos: {suprimentos}\nMateriais: {materiais}\n",
             "Escudo: {escudo_pv} ({escudo_ticks})\n",
             "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
             "Gás lacrimogêneo: {gas} ticks\nAlvo: {vida_alvo}\n",
-            "[Progresso]\nResultado: {resultado}\n",
-            "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
-            "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
-            "[Debug]\nLimites: X +/-{LIMITE_X:.0} · Y +/-{LIMITE_Y:.0}\n",
-            "PNJs: {pnjs}\nAnálise: {analise}\nAutogestão: {autogestao}\nBarreiras: {barreiras}\n",
-            "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
-            "Súditos: {suditos}\nResistência: {resistencia}\nNós: {nos_convertidos}/3\n",
-            "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
-            "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\n",
-            "{dica}"
         ),
         x = dados.x,
         y = dados.y,
@@ -2229,18 +2256,48 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         funcao = dados.funcao,
         nivel = dados.nivel,
         NIVEL_MAXIMO = NIVEL_MAXIMO,
-        LIMITE_X = LIMITE_X,
-        LIMITE_Y = LIMITE_Y,
+        objetivo = dados.objetivo,
+        prompt = dados.prompt,
+        vida_barra = dados.vida_barra,
+        vida = dados.vida,
+        VIDA_MAXIMA = VIDA_MAXIMA,
+        folego_barra = dados.folego_barra,
+        folego = dados.folego,
+        FOLEGO_MAXIMO = FOLEGO_MAXIMO,
         suprimentos = dados.suprimentos,
         materiais = dados.materiais,
-        folego = dados.folego,
         escudo_pv = dados.escudo_pv,
         escudo_ticks = dados.escudo_ticks,
         recarga = dados.vandalismo_recarga_ticks,
         silencio = dados.silenciado_ticks,
         gas = dados.gas_lacrimogeneo_ticks,
-        vida = dados.vida,
         vida_alvo = dados.vida_alvo,
+    );
+    let progresso = format!(
+        concat!(
+            "Resultado: {resultado}\n",
+            "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
+            "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
+        ),
+        resultado = dados.resultado,
+        construindo = dados.construindo,
+        coletando = dados.coletando,
+        ponto_coleta = dados.ponto_coleta,
+        buff = dados.coleta_eficiente_ticks,
+        rec = dados.coleta_eficiente_recarga_ticks,
+        sincronia_texto = dados.sincronia_texto,
+    );
+    let debug = format!(
+        concat!(
+            "Limites: X +/-{LIMITE_X:.0} · Y +/-{LIMITE_Y:.0}\n",
+            "PNJs: {pnjs}\nAnálise: {analise}\nAutogestão: {autogestao}\nBarreiras: {barreiras}\n",
+            "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
+            "Súditos: {suditos}\nResistência: {resistencia}\nNós: {nos_convertidos}/3\n",
+            "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
+            "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\n",
+        ),
+        LIMITE_X = LIMITE_X,
+        LIMITE_Y = LIMITE_Y,
         pnjs = dados.pnjs,
         analise = dados.analise,
         autogestao = dados.autogestao,
@@ -2254,23 +2311,14 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         ilhas_controladas = dados.ilhas_controladas,
         sinais = dados.sinais,
         sincronias = dados.sincronias,
-        resultado = dados.resultado,
         hash = dados.hash,
         critico = dados.critico,
         invisivel = dados.invisivel_ticks,
-        construindo = dados.construindo,
-        coletando = dados.coletando,
-        ponto_coleta = dados.ponto_coleta,
-        buff = dados.coleta_eficiente_ticks,
-        rec = dados.coleta_eficiente_recarga_ticks,
-        objetivo = dados.objetivo,
-        prompt = dados.prompt,
-        vida_barra = dados.vida_barra,
-        VIDA_MAXIMA = VIDA_MAXIMA,
-        folego_barra = dados.folego_barra,
-        FOLEGO_MAXIMO = FOLEGO_MAXIMO,
-        sincronia_texto = dados.sincronia_texto,
-        dica = DICA_TECLAS,
+    );
+    format!(
+        "{}\n{dica}",
+        montar_blocos_hud(&estado, &progresso, &debug),
+        dica = DICA_TECLAS
     )
 }
 
