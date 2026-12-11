@@ -15,7 +15,7 @@
 | 4 | Fôlego insuficiente recusa sem débito | Mesmo teste do passo 2: validador devolve `FolegoInsuficiente` com `folego = CUSTO_CRITICO_FOLEGO - 1` | PASS |
 | 5 | Sem efeito em winner/loot/pessoas | Teste do passo 3 afirma `resultado` none, `vida`/`materiais`/`suprimentos` inalterados; a aplicação só escreve `critico_ilha_meio` e debita fôlego | PASS |
 | 6 | Determinismo (duas instâncias, mesmo hash) | `gemeo.hash_estado() == mundo.hash_estado()` no teste do passo 3; suíte CLI com hashes estáveis | PASS |
-| 7 | Suíte completa | `./verify.sh` → `ALL STAGES OK`, **207 testes** (check → clippy `-D warnings` → nextest → fmt `--check`), 2026-12-11 na worktree própria | PASS |
+| 7 | Suíte completa | `./verify.sh` → `ALL STAGES OK`, **211 testes** (check → clippy `-D warnings` → nextest → fmt `--check`), 2026-12-11 na worktree própria | PASS |
 | 8 | Cliente reflete o estado (tecla `N`, linha de HUD) | `cargo check -p insurgencia-cliente --all-targets` OK e `cargo test -p insurgencia-cliente --lib` verde dentro do `verify.sh`; captura visual **[NV]** (venue headless, sem display automatizável) | PASS parcial (lógica) / **[NV]** visual |
 | 9 | Gates Python locais | `sdd-completeness PASS (spec_dirs=66 gaps=0 baselined=0)`, `work-order-dag PASS (66 files, 679 tasks, 341 edges, 0 cycles)`, `task-id-uniqueness PASS (0 duplicates)`, `converge-append-only PASS (files=45 baselined=45)`, `hub-docs-gate PASS (0 errors, 0 warnings)` — todos exit 0, 2026-12-11 | PASS |
 

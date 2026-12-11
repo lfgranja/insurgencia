@@ -178,8 +178,8 @@
       "sha256": "376a425578ff1f421e1967c6aecb5955f94c86628379c43c99aa094db8b64417"
     },
     "specs/067-critico-ilha-meio/converge.md": {
-      "bytes": 2671,
-      "sha256": "ce18fe7a84403adf83a0f25ee37c574ff2639555725efef734f64780203d9e4b"
+      "bytes": 3109,
+      "sha256": "3bc3764ff559b441e18c1689bbb77dece0003fecc7c2d50abf01b892cbe6f458"
     }
   },
   "schema_version": "087.1.0"

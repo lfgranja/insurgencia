@@ -7,9 +7,9 @@
 
 ## 1. Intentos (FR/T, rastreáveis em `tasks.md`)
 
-- **FR-067-1 (T001):** o sistema oferece ao jogador um modo de criticar a Ilha Industrial como resposta ao Desafio da Ilha, em texto curto, visível na HUD/console, com codificação para futuro consumo remoto (materialização de responsabilidade; não console livre).
+- **FR-067-1 (T001):** o sistema oferece ao jogador um modo de criticar a Ilha Industrial como resposta ao Desafio da Ilha, visível na HUD como registro (`Some(tick)`), com codificação para futuro consumo remoto (materialização de responsabilidade; não console livre nem texto livre do jogador). Emenda do ciclo (ver `analyze.md` §1): o corte entregue não carrega texto do crítico — só o registro tick/jogador no hash.
 - **FR-067-2 (T002):** o crítico **altera o hash `Mundo::hash_estado`** quando aplicado (campo em `Jogador` + inclusão em `serializar_jogadores` + token em `ACOES_PERMITIDAS` ou justificativa documentada), sem alterar winner/loot/pessoas. Registra quem criticou e quando (tick, jogador) para rastreabilidade futura.
-- **FR-067-3 (T003):** o crítico respeita a estrutura de `Fase` do jogo (só disponível no Deadline/Mark/Assertion, não no gameplay arbitrário), com explicitação de pré-condições e de quando é rejeitado (`CodigoRecusa`).
+- **FR-067-3 (T003):** o crítico respeita pré-condições observáveis do estado autoritativo (partida em curso, jogador vivo, ainda não criticou, Fôlego suficiente), com rejeição tipada (`CodigoRecusa::AcaoBloqueada`/`FolegoInsuficiente`). Emenda do ciclo (ver `analyze.md` §1): o núcleo não modela as fases Deadline/Mark/Assertion como enum; a pré-condição equivalente é o estado observável, não uma fase sintética criada só para esta ação.
 - **FR-067-4 (T004):** o cliente tem chave(s) documentada(s) e linha(s) na HUD que refletem o estado do crítico do espelho local; o servidor valida o comando como qualquer outro (monotônicos, destino, nível, fôlego/semaforos se aplicável).
 
 ## 2. Regras de negócio (Estado → Estado)

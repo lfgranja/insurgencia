@@ -366,7 +366,11 @@ pub fn acao_exige_destino(acao: &str) -> bool {
 fn acao_bloqueada_por_silencio(acao: &str) -> bool {
     matches!(
         acao,
-        "sinalizar_sincronia" | "propaganda" | "propaganda_no" | "vandalismo"
+        "sinalizar_sincronia"
+            | "propaganda"
+            | "propaganda_no"
+            | "vandalismo"
+            | "intentar_critico_ilha_meio"
     )
 }
 
@@ -1359,7 +1363,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "17 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "18 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -3399,7 +3403,11 @@ fn validar_coleta_eficiente(
 /// O núcleo não tem enum de fases de partida; a pré-condição é o estado
 /// observável equivalente (ver `specs/067-critico-ilha-meio/analyze.md`).
 fn validar_critico_ilha_meio(mundo: &Mundo, jogador: &Jogador) -> Result<(), CodigoRecusa> {
-    if mundo.resultado.is_some() || jogador.vida <= 0 || jogador.critico_ilha_meio.is_some() {
+    if mundo.resultado.is_some()
+        || jogador.vida <= 0
+        || jogador.critico_ilha_meio.is_some()
+        || jogador.silenciado_ticks > 0
+    {
         return Err(CodigoRecusa::AcaoBloqueada);
     }
     if jogador.folego < CUSTO_CRITICO_FOLEGO {
@@ -3431,7 +3439,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 17 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 18 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,

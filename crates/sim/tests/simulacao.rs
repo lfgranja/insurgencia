@@ -5600,6 +5600,12 @@ fn critico_ilha_meio_valido_altera_hash_e_registra_tick() {
     mundo.adicionar_jogador(1);
     let inicial = mundo.hash_estado();
     let folego_inicial = mundo.jogadores[&1].folego;
+    let antes = (
+        mundo.suditos.len(),
+        mundo.pnjs.len(),
+        mundo.nos.len(),
+        mundo.ilhas.len(),
+    );
 
     aplicar_critico(&mut mundo);
 
@@ -5612,6 +5618,16 @@ fn critico_ilha_meio_valido_altera_hash_e_registra_tick() {
     assert_eq!(jogador.materiais, 0);
     assert_eq!(jogador.suprimentos, 0);
     assert!(mundo.resultado.is_none());
+    assert_eq!(
+        (
+            mundo.suditos.len(),
+            mundo.pnjs.len(),
+            mundo.nos.len(),
+            mundo.ilhas.len()
+        ),
+        antes,
+        "suditos, pnjs, nós e ilhas inalterados"
+    );
     assert_ne!(mundo.hash_estado(), inicial, "o crítico entra no hash");
 
     let mut gemeo = Mundo::new();
@@ -5664,6 +5680,18 @@ fn critico_sem_folego_e_partida_encerrada_sao_recusados_pelo_validador() {
         ValidacaoComandos::validar(&mundo, 1, "intentar_critico_ilha_meio", 1, 1, None),
         Err(CodigoRecusa::FolegoInsuficiente)
     );
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    mundo.avancar_tick();
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.critico_ilha_meio, None);
+    assert_eq!(jogador.seq, 0, "recusa no tick não avança monotônicos");
+    assert_eq!(jogador.folego, CUSTO_CRITICO_FOLEGO - 1);
 
     let mut encerrada = Mundo::new();
     encerrada.adicionar_jogador(1);
@@ -5682,4 +5710,117 @@ fn critico_sem_folego_e_partida_encerrada_sao_recusados_pelo_validador() {
         ValidacaoComandos::validar(&morto, 1, "intentar_critico_ilha_meio", 1, 1, None),
         Err(CodigoRecusa::AcaoBloqueada)
     );
+}
+
+#[test]
+fn critico_silenciado_e_recusado_sem_avancar_monotonicos() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "intentar_critico_ilha_meio", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    mundo.avancar_tick();
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.critico_ilha_meio, None);
+    assert_eq!(jogador.seq, 0);
+}
+
+#[test]
+fn critico_duplicado_no_mesmo_tick_aplica_uma_vez() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    for seq in [1, 2] {
+        mundo.agendar_comando(Comando {
+            peer_id: 1,
+            acao: "intentar_critico_ilha_meio".to_owned(),
+            seq,
+            request_id: seq,
+            destino: None,
+        });
+    }
+    mundo.avancar_tick();
+
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.critico_ilha_meio, Some(0));
+    assert_eq!(jogador.seq, 1, "o duplicado no mesmo tick não avança");
+}
+
+#[test]
+fn hash_isola_a_serializacao_do_critico() {
+    let mut com = Mundo::new();
+    com.adicionar_jogador(1);
+    com.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    com.avancar_tick();
+
+    // Mesmo tick, monotônicos e Fôlego; única diferença: o campo serializado.
+    let mut sem = Mundo::new();
+    sem.adicionar_jogador(1);
+    if let Some(jogador) = sem.jogadores.get_mut(&1) {
+        jogador.seq = 1;
+        jogador.request_id = 1;
+        jogador.folego -= CUSTO_CRITICO_FOLEGO;
+    }
+    sem.avancar_tick();
+
+    assert_eq!(com.jogadores[&1].folego, sem.jogadores[&1].folego);
+    assert_eq!(com.jogadores[&1].critico_ilha_meio, Some(0));
+    assert_eq!(sem.jogadores[&1].critico_ilha_meio, None);
+    assert_ne!(
+        com.hash_estado(),
+        sem.hash_estado(),
+        "sem serializar o campo, os hashes seriam iguais"
+    );
+}
+
+#[test]
+fn critico_nao_altera_colecoes_do_espelho_semeado() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    insurgencia_sim::semear_espelho_local(&mut mundo);
+    let antes = (
+        mundo.suditos.len(),
+        mundo.pnjs.len(),
+        mundo.nos.len(),
+        mundo.ilhas.len(),
+    );
+    assert!(antes.0 > 0 && antes.2 > 0 && antes.3 > 0, "espelho semeado");
+
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    mundo.avancar_tick();
+
+    assert_eq!(
+        (
+            mundo.suditos.len(),
+            mundo.pnjs.len(),
+            mundo.nos.len(),
+            mundo.ilhas.len()
+        ),
+        antes
+    );
+    assert!(mundo.resultado.is_none());
+    assert!(mundo.jogadores[&1].critico_ilha_meio.is_some());
 }
