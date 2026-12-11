@@ -8,23 +8,23 @@ use insurgencia_sim::{
     ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, BONUS_DANO_ANALISE_PERCENT,
     CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
     CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO,
     CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS,
     DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
     MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
     PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
-    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    RECARGA_FUGA_TICKS, RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
+    RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
     TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
     TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
-    TICKS_DURACAO_PONTE, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
-    TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA,
-    TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
-    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_REVERSAO_SUDITO,
-    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
+    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
+    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA,
+    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
+    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
+    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
+    TICKS_REVERSAO_SUDITO, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO,
 };
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -5071,8 +5071,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 18 tokens desde `intentar_critico_ilha_meio` (crítico da Ilha Meio, ciclo 067).
-    assert_eq!(ACOES_PERMITIDAS.len(), 18);
+    // 19 tokens desde `fuga_pelas_sombras` (Fuga pelas Sombras, ciclo 068).
+    assert_eq!(ACOES_PERMITIDAS.len(), 19);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5830,4 +5830,168 @@ fn critico_nao_altera_colecoes_do_espelho_semeado() {
     );
     assert!(mundo.resultado.is_none());
     assert!(mundo.jogadores[&1].critico_ilha_meio.is_some());
+}
+
+fn mundo_com_jogador_nivel2() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 2;
+    }
+    mundo
+}
+
+fn agendar_fuga(mundo: &mut Mundo, seq: i64) {
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "fuga_pelas_sombras".to_owned(),
+        seq,
+        request_id: seq,
+        destino: None,
+    });
+}
+
+#[test]
+fn fuga_valida_aplica_90_debita_recarga_e_decai_um_por_tick() {
+    let mut mundo = mundo_com_jogador_nivel2();
+    let folego_inicial = mundo.jogadores[&1].folego;
+    let inicial = mundo.hash_estado();
+
+    agendar_fuga(&mut mundo, 1);
+    mundo.avancar_tick();
+
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.invisivel_ticks, TICKS_FUGA_BASE);
+    assert_eq!(jogador.fuga_recarga_ticks, RECARGA_FUGA_TICKS);
+    assert_eq!(jogador.folego, folego_inicial - CUSTO_FUGA_FOLEGO);
+    assert_eq!(jogador.seq, 1);
+    assert_ne!(mundo.hash_estado(), inicial, "a fuga entra no hash");
+
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE - 1);
+    assert_eq!(
+        mundo.jogadores[&1].fuga_recarga_ticks,
+        RECARGA_FUGA_TICKS - 1
+    );
+
+    let mut gemeo = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut gemeo, 1);
+    gemeo.avancar_tick();
+    gemeo.avancar_tick();
+    assert_eq!(gemeo.hash_estado(), mundo.hash_estado());
+}
+
+#[test]
+fn fuga_junto_a_barricada_aplica_150() {
+    let mut mundo = mundo_com_jogador_nivel2();
+    mundo.barreiras.insert(
+        1,
+        barreira_teste(1, 1, (2.0, 0.0), PV_BARREIRA, TICKS_DURACAO_BARREIRA),
+    );
+
+    agendar_fuga(&mut mundo, 1);
+    mundo.avancar_tick();
+
+    assert_eq!(mundo.jogadores[&1].invisivel_ticks, TICKS_FUGA_ESTRUTURA);
+}
+
+#[test]
+fn fuga_recusas_tipadas_sem_debito_nem_monotonicos() {
+    // Fôlego insuficiente (validador e tick).
+    let mut sem_folego = mundo_com_jogador_nivel2();
+    if let Some(jogador) = sem_folego.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_FUGA_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&sem_folego, 1, "fuga_pelas_sombras", 1, 1, None),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    agendar_fuga(&mut sem_folego, 1);
+    sem_folego.avancar_tick();
+    assert_eq!(sem_folego.jogadores[&1].invisivel_ticks, 0);
+    assert_eq!(sem_folego.jogadores[&1].seq, 0);
+    assert_eq!(sem_folego.jogadores[&1].folego, CUSTO_FUGA_FOLEGO - 1);
+
+    // Em recarga.
+    let mut recarga = mundo_com_jogador_nivel2();
+    if let Some(jogador) = recarga.jogadores.get_mut(&1) {
+        jogador.fuga_recarga_ticks = 10;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&recarga, 1, "fuga_pelas_sombras", 1, 1, None),
+        Err(CodigoRecusa::FugaEmRecarga)
+    );
+
+    // Silenciado e nível 1 (W exige 2).
+    let mut silenciado = mundo_com_jogador_nivel2();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 5;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&silenciado, 1, "fuga_pelas_sombras", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    let mut nivel1 = Mundo::new();
+    nivel1.adicionar_jogador(1);
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel1, 1, "fuga_pelas_sombras", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    // Partida encerrada e whitelist sem destino.
+    let mut encerrada = mundo_com_jogador_nivel2();
+    encerrada.resultado = Some(ResultadoPartida::Vitoria);
+    assert_eq!(
+        ValidacaoComandos::validar(&encerrada, 1, "fuga_pelas_sombras", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    assert!(ACOES_PERMITIDAS.contains(&"fuga_pelas_sombras"));
+    assert!(!acao_exige_destino("fuga_pelas_sombras"));
+}
+
+#[test]
+fn fuga_quebra_ao_atacar_e_a_outra_acao_mas_nao_ao_mover() {
+    // `mover` não quebra: só o decaimento de 1 tick.
+    let mut movendo = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut movendo, 1);
+    movendo.avancar_tick();
+    agendar_mover(&mut movendo, 1, 2, 2, (0.5, 0.0));
+    movendo.avancar_tick();
+    assert_eq!(movendo.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE - 1);
+
+    // Outra habilidade instantânea (crítico) quebra no mesmo tick.
+    let mut criticando = mundo_com_jogador_nivel2();
+    agendar_fuga(&mut criticando, 1);
+    criticando.avancar_tick();
+    criticando.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: None,
+    });
+    criticando.avancar_tick();
+    assert_eq!(criticando.jogadores[&1].invisivel_ticks, 0);
+    assert!(criticando.jogadores[&1].critico_ilha_meio.is_some());
+
+    // `atacar_forte` (ramo void) também quebra ao aplicar o dano.
+    let mut atacando = mundo_com_jogador_nivel2();
+    atacando.adicionar_jogador(2);
+    posicionar(&mut atacando, (0.0, 0.0));
+    if let Some(alvo) = atacando.jogadores.get_mut(&2) {
+        alvo.posicao = (1.0, 0.0);
+    }
+    agendar_fuga(&mut atacando, 1);
+    atacando.avancar_tick();
+    assert_eq!(atacando.jogadores[&1].invisivel_ticks, TICKS_FUGA_BASE);
+    atacando.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_forte".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((1.0, 0.0)),
+    });
+    atacando.avancar_tick();
+    assert_eq!(atacando.jogadores[&1].invisivel_ticks, 0);
+    assert!(atacando.jogadores[&2].vida < 100, "o ataque foi aplicado");
 }

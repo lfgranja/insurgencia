@@ -140,6 +140,7 @@ fn main() {
                     solicitar_escudo,
                     solicitar_sincronia,
                     solicitar_critico,
+                    solicitar_fuga,
                 )
                     .chain(),
                 (
@@ -1429,6 +1430,45 @@ fn solicitar_critico(
     });
 }
 
+/// Agenda `fuga_pelas_sombras` ao pressionar `I`, sem destino.
+///
+/// Valida no espelho local antes de agendar; em recusa, os monotônicos do
+/// comando local não avançam (mesmo contrato de `solicitar_critico`).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_fuga(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyI) {
+        return;
+    }
+    if ValidacaoComandos::validar(
+        &simulacao.0,
+        PEER_ID,
+        "fuga_pelas_sombras",
+        local.seq + 1,
+        local.request_id + 1,
+        None,
+    )
+    .is_err()
+    {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "fuga_pelas_sombras".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: None,
+    });
+}
+
 /// Copia a posição do estado para a transformação 3D do avatar no plano do mapa.
 #[expect(
     clippy::needless_pass_by_value,
@@ -1572,6 +1612,7 @@ struct DadosHud {
     coletando: String,
     ponto_coleta: String,
     critico: String,
+    invisivel_ticks: i64,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
@@ -1646,6 +1687,7 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         coletando,
         ponto_coleta: texto_ponto_coleta(simulacao),
         critico: texto_critico(simulacao),
+        invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
     }
 }
 
@@ -1688,7 +1730,8 @@ const DICA_TECLAS: &str = concat!(
     "K para coleta eficiente (Camponês, protótipo) · J para coletar no ponto da Ilha Inferior · ",
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
     "mais próximo · Y para analisar em qualquer papel · V para erguer escudo · ",
-    "Espaço para sinalizar sincronia · N para criticar a Ilha Meio (protótipo)"
+    "Espaço para sinalizar sincronia · N para criticar a Ilha Meio (protótipo) · ",
+    "I para Fuga pelas Sombras (Agitador, protótipo)"
 );
 
 /// Monta o texto do painel a partir do estado local e do espelho da simulação.
@@ -1710,7 +1753,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Súditos: {suditos}\n",
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
-            "Hash: {hash}\nCrítico Ilha Meio: {critico}\n",
+            "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\n",
             "Resultado: {resultado}\n",
             "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n",
@@ -1750,6 +1793,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         resultado = dados.resultado,
         hash = dados.hash,
         critico = dados.critico,
+        invisivel = dados.invisivel_ticks,
         construindo = dados.construindo,
         coletando = dados.coletando,
         ponto_coleta = dados.ponto_coleta,
