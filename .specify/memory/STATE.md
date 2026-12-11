@@ -1,5 +1,14 @@
 # STATE.md — Insurgência
 
+## Ciclo 067 (herança) — Crítico da Ilha Meio (2026-12-11) — sessão `insurgencia - critico da Ilha Meio (heranca)`
+
+- **Sessão/herança**: `20261211T121658Z-ciclo-067-heranca`, herdando a sessão órfã `20261208T120000Z-ciclo-067-critico-ilha-meio` (heartbeat 2026-12-08T12:48Z, sem worktree/stash). Drenagem do PR #91 (https://github.com/lfgranja/insurgencia/pull/91): VERMELHO (`gates` FAIL/`rust` PASS no head `909116e`, diff só de spec) corrigido em branch própria `feature/067-critico-ilha-meio-heranca` a partir desse head. O commit local não enviado `f3f8e5e` (que truncava `crates/sim/src/lib.rs`) fica preservado-unmerged, sem reutilização de código.
+- **Decisão**: R1 `go` registrado como adendo em `.specify/assessments/critico-ilha-meio/decision.md`; `analyze.md` reconcilia FR-067-3 (sem enum `Fase` no núcleo) para pré-condições observáveis (`AcaoBloqueada`/`FolegoInsuficiente`). R6 N/A/bloqueado (constituição v1.2.2, BF-007).
+- **Implementação ([EV])**: token 18 `intentar_critico_ilha_meio`, campo `critico_ilha_meio: Option<i64>` serializado no hash, custo 5 de Fôlego, tecla `N` + linha de HUD no cliente; 5 testes novos (4 sim + 1 CLI). `./verify.sh` → `ALL STAGES OK`, **207 testes** na worktree própria.
+- **R4/R7**: `validate.md` aprovado (R4) antes de `release.md` refeito (R7, PATCH `1.0.0-local`); `converge.md` criado (1ª entrada) com baseline regenerado (+1 entrada 067).
+- **[NV]**: CI remoto no head exato do PR, ACR independente do PR, captura visual da HUD (venue headless). Promoção `dev→main`/deploy seguem exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 066 — Hash canônico na HUD do cliente (2026-12-08) — sessão `insurgencia - hash canonico na HUD`
 
 - **Sessão**: `session_title=insurgencia - hash canonico na HUD`; `session_id=20261208T120000Z-ciclo-066-hud-hash`. Worktree `.specify/queue/worktrees/cycle-066`, branch `feature/066-hud-hash`, base `origin/dev = 7289c54`.
