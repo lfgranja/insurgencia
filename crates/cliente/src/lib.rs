@@ -255,123 +255,11 @@ pub fn aproximar_no(
     (dx.hypot(dy) <= tolerancia_m).then_some(destino)
 }
 
-/// Alcance (m) para o prompt de alavanca — espelha a validação existente (≤2 m).
-pub const ALCANCE_PROMPT_ALAVANCA_M: f64 = 2.0;
-
-/// Alcance (m) para o prompt do ponto de coleta — espelha `ALCANCE_PONTO_COLETA_M` do núcleo.
-pub const ALCANCE_PROMPT_PONTO_M: f64 = 1.0;
-
-/// Alcance (m) para o prompt de nó — espelha a ancoragem do cliente (`TOLERANCIA_NO_M`, 1 m).
-pub const ALCANCE_PROMPT_NO_M: f64 = 1.0;
-
-/// Escolhe o candidato mais próximo da origem (desempate determinístico pelo índice).
-///
-/// Retorna `(índice, distância_m, rumo_graus)` com rumo 0 = Norte (+y da simulação),
-/// sentido horário até 360. A lista chega já ordenada pelo chamador (ordem de
-/// apresentação); empates exatos de distância mantêm o primeiro índice.
-#[must_use]
-pub fn objetivo_mais_proximo(
-    origem: (f64, f64),
-    candidatos: &[(f64, f64)],
-) -> Option<(usize, f64, f64)> {
-    let mut melhor: Option<(usize, f64, f64)> = None;
-    for (indice, &destino) in candidatos.iter().enumerate() {
-        let dx = destino.0 - origem.0;
-        let dy = destino.1 - origem.1;
-        let distancia = dx.hypot(dy);
-        let rumo = (dx.atan2(dy).to_degrees() + 360.0) % 360.0;
-        let trocar = match melhor {
-            None => true,
-            Some((_, melhor_distancia, _)) => distancia < melhor_distancia,
-        };
-        if trocar {
-            melhor = Some((indice, distancia, rumo));
-        }
-    }
-    melhor
-}
-
-/// Rótulo cardeal de um deslocamento (8 setores de 45°, centrado em cada direção).
-#[must_use]
-pub fn direcao_caridal(dx: f64, dy: f64) -> &'static str {
-    if !dx.is_finite() || !dy.is_finite() {
-        return "local";
-    }
-    if dx == 0.0 && dy == 0.0 {
-        return "local";
-    }
-    let rumo = (dx.atan2(dy).to_degrees() + 360.0) % 360.0;
-    if rumo < 22.5 || rumo >= 337.5 {
-        "N"
-    } else if rumo < 67.5 {
-        "NE"
-    } else if rumo < 112.5 {
-        "L"
-    } else if rumo < 157.5 {
-        "SE"
-    } else if rumo < 202.5 {
-        "S"
-    } else if rumo < 247.5 {
-        "SO"
-    } else if rumo < 292.5 {
-        "O"
-    } else {
-        "NO"
-    }
-}
-
-/// Texto do prompt contextual dada a distância (m) ao interagível de cada tipo.
-///
-/// Prioridade: alavanca, depois ponto de coleta, depois nó. `None` fora de alcance.
-#[must_use]
-pub fn prompt_interacao(
-    dist_alavanca: Option<f64>,
-    dist_ponto: Option<f64>,
-    dist_no: Option<f64>,
-) -> Option<&'static str> {
-    if dist_alavanca.is_some_and(|d| d <= ALCANCE_PROMPT_ALAVANCA_M) {
-        return Some("L - acionar alavanca");
-    }
-    if dist_ponto.is_some_and(|d| d <= ALCANCE_PROMPT_PONTO_M) {
-        return Some("J - coletar no ponto");
-    }
-    if dist_no.is_some_and(|d| d <= ALCANCE_PROMPT_NO_M) {
-        return Some("R/F - no a frente");
-    }
-    None
-}
-
-/// Medidor textual ASCII de `numerador/maximo` (clamp 0..=1, arredondamento inteira).
-#[must_use]
-pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
-    if largura == 0 {
-        return String::new();
-    }
-    if maximo <= 0 || numerador <= 0 {
-        return "-".repeat(largura);
-    }
-    let numerador = i128::from(numerador.min(maximo));
-    let maximo = i128::from(maximo);
-    let largura_i128 = i128::try_from(largura).unwrap_or(i128::MAX);
-    let preenchido = ((2 * numerador * largura_i128 + maximo) / (2 * maximo)).min(largura_i128);
-    let preenchido_usize = usize::try_from(preenchido).unwrap_or(largura);
-    let mut barra = "#".repeat(preenchido_usize);
-    barra.push_str(&"-".repeat(largura - preenchido_usize));
-    barra
-}
-
-/// Monta o painel em blocos ordenados (Estado, Progresso, Debug) a partir das seções.
-#[must_use]
-pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
-    format!("[Estado]\n{estado}\n[Progresso]\n{progresso}\n[Debug]\n{debug}")
-}
-
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
-        metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-        prompt_interacao, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, deslocar, estado_inicial, hash_curto, ilha_em, metros_para_pixels,
+        pixels_para_metros, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -471,83 +359,10 @@ mod testes {
     }
 
     #[test]
-    fn montar_blocos_hud_ordena_estado_progresso_debug() {
-        let painel = montar_blocos_hud("VIDA", "PROGRESSO", "DEBUG");
-        let i_estado = painel.find("[Estado]").expect("bloco Estado");
-        let i_progresso = painel.find("[Progresso]").expect("bloco Progresso");
-        let i_debug = painel.find("[Debug]").expect("bloco Debug");
-        assert!(i_estado < i_progresso && i_progresso < i_debug);
-        assert!(
-            painel.contains("VIDA") && painel.contains("PROGRESSO") && painel.contains("DEBUG")
-        );
-    }
-
-    #[test]
     fn metros_para_pixels_inverte_pixels_para_metros() {
         let p: (f32, f32) = (260.0, -236.0);
         let (x, y) = metros_para_pixels(pixels_para_metros(p));
         assert!((f64::from(x) - f64::from(p.0)).abs() < 1e-6);
         assert!((f64::from(y) - f64::from(p.1)).abs() < 1e-6);
-    }
-
-    #[test]
-    fn objetivo_mais_proximo_escolhe_menor_distancia_com_desempate_pelo_indice() {
-        assert_eq!(objetivo_mais_proximo((0.0, 0.0), &[]), None);
-        let (indice, distancia, rumo) =
-            objetivo_mais_proximo((0.0, 0.0), &[(3.0, 4.0), (1.0, 0.0), (0.0, -1.0)])
-                .expect("com candidatos");
-        assert_eq!(indice, 1, "empate a 1 m mantem o primeiro indice");
-        assert!((distancia - 1.0).abs() < 1e-9);
-        assert!((rumo - 90.0).abs() < 1e-9, "rumo Leste");
-    }
-
-    #[test]
-    fn direcao_caridal_cobre_os_oito_setores_e_o_centro() {
-        assert_eq!(direcao_caridal(0.0, 1.0), "N");
-        assert_eq!(direcao_caridal(1.0, 1.0), "NE");
-        assert_eq!(direcao_caridal(1.0, 0.0), "L");
-        assert_eq!(direcao_caridal(1.0, -1.0), "SE");
-        assert_eq!(direcao_caridal(0.0, -1.0), "S");
-        assert_eq!(direcao_caridal(-1.0, -1.0), "SO");
-        assert_eq!(direcao_caridal(-1.0, 0.0), "O");
-        assert_eq!(direcao_caridal(-1.0, 1.0), "NO");
-        assert_eq!(direcao_caridal(0.0, 0.0), "local");
-        // Fronteiras de setor: 22,5° ja e NE; 337,5° volta a N; NaN e "local".
-        assert_eq!(direcao_caridal(0.39, 0.92), "NE");
-        assert_eq!(direcao_caridal(-0.38, 0.92), "N");
-        assert_eq!(direcao_caridal(f64::NAN, 1.0), "local");
-        assert_eq!(direcao_caridal(1.0, f64::INFINITY), "local");
-    }
-
-    #[test]
-    fn prompt_interacao_respeita_prioridade_e_limiares() {
-        assert_eq!(
-            prompt_interacao(Some(2.0), Some(0.5), Some(0.5)),
-            Some("L - acionar alavanca")
-        );
-        assert_eq!(
-            prompt_interacao(Some(2.01), Some(1.0), Some(0.5)),
-            Some("J - coletar no ponto")
-        );
-        assert_eq!(
-            prompt_interacao(None, Some(1.01), Some(1.0)),
-            Some("R/F - no a frente")
-        );
-        assert_eq!(prompt_interacao(None, None, Some(1.01)), None);
-        assert_eq!(prompt_interacao(None, None, None), None);
-    }
-
-    #[test]
-    fn barra_texto_clampa_e_arredonda() {
-        assert_eq!(barra_texto(0, 100, 10), "----------");
-        assert_eq!(barra_texto(50, 100, 10), "#####-----");
-        assert_eq!(barra_texto(100, 100, 10), "##########");
-        assert_eq!(barra_texto(150, 100, 4), "####");
-        assert_eq!(barra_texto(-5, 100, 4), "----");
-        assert_eq!(barra_texto(5, 0, 4), "----");
-        assert_eq!(barra_texto(1, 3, 10), "###-------");
-        assert_eq!(barra_texto(50, 100, 0), "");
-        assert_eq!(barra_texto(i64::MAX, 100, 10), "##########");
-        assert_eq!(barra_texto(i64::MAX, i64::MAX, 10), "##########");
     }
 }
