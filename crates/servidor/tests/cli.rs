@@ -193,7 +193,7 @@ fn primeira_linha_com_stdin_vazia_e_o_estado_inicial() {
 }
 
 #[test]
-fn todas_as_dezesseis_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
+fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
     const RECUSAS: &[CodigoRecusa] = &[
         CodigoRecusa::SeqOuRequestReplay,
         CodigoRecusa::AcaoBloqueada,
@@ -209,7 +209,7 @@ fn todas_as_dezesseis_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::AlavancaForaDeAlcance,
     ];
 
-    assert_eq!(ACOES_PERMITIDAS.len(), 17);
+    assert_eq!(ACOES_PERMITIDAS.len(), 18);
     for acao in ACOES_PERMITIDAS {
         let linha = if acao_exige_destino(acao) {
             format!("7 {acao} 1 1 0.0 0.0\n")
@@ -235,7 +235,7 @@ fn todas_as_dezesseis_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
 
 #[test]
 fn acoes_com_destino_exigem_coordenadas_finitas_e_rejeitam_coordenadas_extras() {
-    assert_eq!(ACOES_PERMITIDAS.len(), 17);
+    assert_eq!(ACOES_PERMITIDAS.len(), 18);
     let com_destino = ACOES_PERMITIDAS
         .iter()
         .filter(|acao| acao_exige_destino(acao))
@@ -499,5 +499,43 @@ fn coleta_eficiente_aceita_no_ponto_atual_e_recusa_outro_destino() {
         texto(&saida.stderr),
         format!("linha 1: {}\n", CodigoRecusa::DestinoInvalido),
         "destino diferente da posição do jogador"
+    );
+}
+
+#[test]
+fn critico_ilha_meio_e_aceito_sem_destino_e_altera_o_hash() {
+    let saida = executar_ou_falhar(&["--ticks", "2"], "7 intentar_critico_ilha_meio 1 1\n");
+    assert!(
+        saida.status.success(),
+        "execução falhou: {}",
+        texto(&saida.stderr)
+    );
+    assert!(saida.stderr.is_empty(), "stderr inesperada");
+
+    let stdout = texto(&saida.stdout);
+    let linhas: Vec<&str> = stdout.lines().collect();
+    assert_eq!(linhas.len(), 2, "esperadas 2 linhas: {stdout}");
+    assert!(
+        linhas[0].starts_with("0\t"),
+        "linha inicial inesperada: {stdout}"
+    );
+    assert_ne!(
+        linhas[1], linhas[0],
+        "o crítico aplicado no tick deve alterar o hash"
+    );
+
+    let recusada = executar_ou_falhar(
+        &["--ticks", "1"],
+        "7 intentar_critico_ilha_meio 1 1 0.0 0.0\n",
+    );
+    assert_eq!(
+        recusada.status.code(),
+        Some(2),
+        "destino deveria ser recusado"
+    );
+    assert!(
+        recusada.stdout.is_empty(),
+        "stdout deveria estar vazia: {}",
+        texto(&recusada.stdout)
     );
 }
