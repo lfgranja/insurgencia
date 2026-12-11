@@ -1651,22 +1651,24 @@ fn solicitar_fuga(
 )]
 fn sincronizar_marcadores_estaticos(
     simulacao: Res<Simulacao>,
-    mut pnjs: Query<(&MarcadorPnj, &mut Transform, &mut Visibility)>,
-    mut suditos: Query<(
-        &MarcadorSudito,
-        &mut Transform,
-        &MeshMaterial3d<StandardMaterial>,
-    )>,
     mut materiais: ResMut<Assets<StandardMaterial>>,
-    mut nos: Query<(
-        &MarcadorNo,
-        &mut Transform,
-        &MeshMaterial3d<StandardMaterial>,
+    mut consultas: ParamSet<(
+        Query<(&MarcadorPnj, &mut Transform, &mut Visibility)>,
+        Query<(
+            &MarcadorSudito,
+            &mut Transform,
+            &MeshMaterial3d<StandardMaterial>,
+        )>,
+        Query<(
+            &MarcadorNo,
+            &mut Transform,
+            &MeshMaterial3d<StandardMaterial>,
+        )>,
+        Query<(&MarcadorAlavanca, &mut Transform)>,
+        Query<(&MarcadorPonto, &mut Transform)>,
     )>,
-    mut alavancas: Query<(&MarcadorAlavanca, &mut Transform)>,
-    mut pontos: Query<(&MarcadorPonto, &mut Transform)>,
 ) {
-    for (marcador, mut transform, mut visibilidade) in &mut pnjs {
+    for (marcador, mut transform, mut visibilidade) in &mut consultas.p0() {
         if let Some(pnj) = simulacao.0.pnjs.get(&marcador.0) {
             *transform = posicao_marcador(pnj.posicao, 12.0);
             *visibilidade = if pnj.ativo {
@@ -1676,7 +1678,7 @@ fn sincronizar_marcadores_estaticos(
             };
         }
     }
-    for (marcador, mut transform, material) in &mut suditos {
+    for (marcador, mut transform, material) in &mut consultas.p1() {
         if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
             *transform = posicao_marcador(sudito.posicao, 6.0);
             let alvo = if sudito.convertido {
@@ -1691,7 +1693,7 @@ fn sincronizar_marcadores_estaticos(
             }
         }
     }
-    for (marcador, mut transform, material) in &mut nos {
+    for (marcador, mut transform, material) in &mut consultas.p2() {
         if let Some(no) = simulacao.0.nos.get(&marcador.0) {
             *transform = posicao_marcador(no.posicao, 14.0);
             let alvo = if no.convertido {
@@ -1706,12 +1708,12 @@ fn sincronizar_marcadores_estaticos(
             }
         }
     }
-    for (marcador, mut transform) in &mut alavancas {
+    for (marcador, mut transform) in &mut consultas.p3() {
         if let Some(alavanca) = simulacao.0.alavancas.get(&marcador.0) {
             *transform = posicao_marcador(alavanca.posicao, 0.0);
         }
     }
-    for (marcador, mut transform) in &mut pontos {
+    for (marcador, mut transform) in &mut consultas.p4() {
         if let Some(ponto) = simulacao.0.pontos_coleta.get(&marcador.0) {
             *transform = posicao_marcador(ponto.posicao, 8.0);
         }
