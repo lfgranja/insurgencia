@@ -184,6 +184,10 @@
     "specs/068-fuga-pelas-sombras/converge.md": {
       "bytes": 2426,
       "sha256": "43f460cf3ae75fb7053cdfb6cc10875f80b0a2e48a11a8ffe895e0e4cd06e284"
+    },
+    "specs/069-resiliencia-campones/converge.md": {
+      "bytes": 1433,
+      "sha256": "b5a202373aa95ced8f7f5690b470b6b84f4837bb6e19ae564bd5c5bb76c07b87"
     }
   },
   "schema_version": "087.1.0"
