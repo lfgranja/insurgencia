@@ -193,6 +193,18 @@ pub const PULSO_FINAL: i64 = 10;
 /// Fôlego máximo por jogador: `[HIPÓTESE]` da GDD §10.1, escolha de protótipo, não cânone.
 pub const FOLEGO_MAXIMO: i64 = 100;
 
+/// Vida máxima do jogador (`[HIPÓTESE]`, protótipo — ciclo 069, BF-002).
+pub const VIDA_MAXIMA: i64 = 100;
+
+/// Ticks de acúmulo para recuperar 1 de vida fora de recurso natural (2%/s; `[HIPÓTESE]`/GDD §10.5).
+pub const TICKS_RESILIENCIA_BASE: i64 = 15;
+
+/// Ticks de acúmulo para recuperar 1 de vida junto a ponto de coleta (5%/s; `[HIPÓTESE]`/GDD §10.5).
+pub const TICKS_RESILIENCIA_AURA: i64 = 6;
+
+/// Alcance do recurso natural que acelera a resiliência, em metros (`[HIPÓTESE]`/GDD §10.5).
+pub const ALCANCE_RECURSO_NATURAL_M: f64 = 4.0;
+
 /// Ticks por +1 Fôlego fora de combate (10/s a 30 Hz): `[HIPÓTESE]`/protótipo, não cânone.
 pub const TICKS_REGENERACAO_FORA_COMBATE: i64 = 3;
 
@@ -527,6 +539,9 @@ pub struct Jogador {
     pub invisivel_ticks: i64,
     /// Ticks restantes de recarga da Fuga pelas Sombras; zero quando disponível.
     pub fuga_recarga_ticks: i64,
+    /// Ticks acumulados de resiliência para a próxima recuperação de vida;
+    /// zerado em vida cheia (`[HIPÓTESE]`/GDD §10.5, ciclo 069, BF-002).
+    pub resiliencia_ticks: i64,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -882,7 +897,7 @@ impl Mundo {
             peer_id,
             Jogador {
                 posicao: (0.0, 0.0),
-                vida: 100,
+                vida: VIDA_MAXIMA,
                 folego: FOLEGO_MAXIMO,
                 folego_ticks: 0,
                 combate_ticks: 0,
@@ -903,6 +918,7 @@ impl Mundo {
                 critico_ilha_meio: None,
                 invisivel_ticks: 0,
                 fuga_recarga_ticks: 0,
+                resiliencia_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -2853,6 +2869,7 @@ impl Mundo {
         self.comandos_do_tick.clear();
         self.avancar_niveis();
         self.regenerar_folego();
+        self.avancar_resiliencia();
         self.barreiras.retain(|_, barreira| {
             // A unidade extra da criação é consumida no próprio tick de criação;
             // o último tick decrementa de 1 para 0 e remove a barricada.
@@ -2911,6 +2928,47 @@ impl Mundo {
         }
     }
 
+    /// Recupera vida por resiliência: acumula ticks (como a regeneração de
+    /// Fôlego) e concede 1 de vida ao limiar — mais rápido junto a ponto de
+    /// coleta. Gás congela o acúmulo; vida cheia zera o acumulador.
+    fn avancar_resiliencia(&mut self) {
+        let posicoes_pontos: Vec<(f64, f64)> = self
+            .pontos_coleta
+            .values()
+            .map(|ponto| ponto.posicao)
+            .collect();
+        for jogador in self.jogadores.values_mut() {
+            if jogador.nivel < 3 || jogador.vida <= 0 {
+                continue;
+            }
+            if jogador.vida >= VIDA_MAXIMA {
+                jogador.resiliencia_ticks = 0;
+                continue;
+            }
+            // Congela sob exposição; no tick em que o gás expira (zerado por
+            // `avancar_gas` antes desta fase), o acúmulo já retoma — mesmo
+            // comportamento da regeneração de Fôlego.
+            if jogador.gas_lacrimogeneo_ticks > 0 {
+                continue;
+            }
+            let limiar = if posicoes_pontos
+                .iter()
+                .any(|&ponto| dentro_do_alcance(jogador.posicao, ponto, ALCANCE_RECURSO_NATURAL_M))
+            {
+                TICKS_RESILIENCIA_AURA
+            } else {
+                TICKS_RESILIENCIA_BASE
+            };
+            jogador.resiliencia_ticks += 1;
+            if jogador.resiliencia_ticks >= limiar {
+                // Sem carryover (como `regenerar_folego`): entrar na aura com
+                // acúmulo base não cura em ticks consecutivos.
+                jogador.resiliencia_ticks = 0;
+                jogador.vida = (jogador.vida + 1).min(VIDA_MAXIMA);
+            }
+        }
+    }
+
     /// Serializa os jogadores em ordem de `peer_id` para o hash canônico.
     fn serializar_jogadores(&self) -> String {
         self.jogadores
@@ -2930,7 +2988,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -2973,6 +3031,7 @@ impl Mundo {
                     critico_ilha_meio = jogador.critico_ilha_meio,
                     invisivel_ticks = jogador.invisivel_ticks,
                     fuga_recarga_ticks = jogador.fuga_recarga_ticks,
+                    resiliencia_ticks = jogador.resiliencia_ticks,
                 )
             })
             .collect::<Vec<_>>()

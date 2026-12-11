@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 069 — Resiliência do Camponês (2026-12-11) — sessão `insurgencia - resiliencia do campones`
+
+- **Sessão**: `20261211T214841Z-ciclo-069-resiliencia`. Branch `feature/069-resiliencia-campones`, base `origin/dev = 40ac672`. Abertura: PR #95 GREEN na fila do SWE (sem ação); paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão 80/20 (R1 `go`, 162/3125)**: **BF-002 Camponês E** — Resiliência passiva (GDD §10.5). Alternativas: BF-004 (150), Discurso/Rumores/Carga (144), Escambo (108), Sabotagem (96); BF-013 eliminado pelo filtro de consumidor.
+- **DoD**: nível ≥3 recupera 1 hp/15 ticks (base) e 1/6 junto a ponto de coleta (≤4 m), gás congela, teto 100 sem burst, acumulador no hash; sem token novo, cliente/servidor sem mudança (HUD `Vida:` existente).
+- **Implementação ([EV])**: `avancar_resiliencia` em `fase_finish` espelhando `regenerar_folego`; escopo integral mantido porque a suíte pré-existente passou **161/161** já com base+aura (0 falhas atribuíveis; fallback só-aura não disparado). `./verify.sh` → `ALL STAGES OK`, **224 testes**.
+- **R4/R7**: `validate.md` aprovado antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1. R6 N/A (BF-007).
+- **[NV]**: CI remoto no head do PR, ACR independente, captura visual da HUD. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 068 — Fuga pelas Sombras do Agitador (2026-12-11) — sessão `insurgencia - fuga pelas sombras`
 
 - **Sessão**: `20261211T211151Z-ciclo-068-fuga-sombras`. Branch `feature/068-fuga-pelas-sombras`, base `origin/dev = 08c4cc6`. Abertura: 0 PRs abertos; promoção #93 já mergeada pelo SWE em `main`; checkout compartilhado preservado (paths desconhecidos intocados).
