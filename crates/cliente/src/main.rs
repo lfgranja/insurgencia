@@ -1647,7 +1647,8 @@ fn solicitar_fuga(
 /// Sincroniza os marcadores estáticos (posicao; PNJ ativo some; cor de convertido).
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "ParamSet das cinco consultas de marcadores; dividir o sistema perderia a atomicidade do frame"
 )]
 fn sincronizar_marcadores_estaticos(
     simulacao: Res<Simulacao>,
