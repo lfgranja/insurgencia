@@ -186,8 +186,8 @@
       "sha256": "43f460cf3ae75fb7053cdfb6cc10875f80b0a2e48a11a8ffe895e0e4cd06e284"
     },
     "specs/069-resiliencia-campones/converge.md": {
-      "bytes": 1433,
-      "sha256": "b5a202373aa95ced8f7f5690b470b6b84f4837bb6e19ae564bd5c5bb76c07b87"
+      "bytes": 1935,
+      "sha256": "055f8c1c2c79cc49e926391f75e9c421f558d77a8da787c3b90951dece30f480"
     }
   },
   "schema_version": "087.1.0"

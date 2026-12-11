@@ -2945,6 +2945,9 @@ impl Mundo {
                 jogador.resiliencia_ticks = 0;
                 continue;
             }
+            // Congela sob exposição; no tick em que o gás expira (zerado por
+            // `avancar_gas` antes desta fase), o acúmulo já retoma — mesmo
+            // comportamento da regeneração de Fôlego.
             if jogador.gas_lacrimogeneo_ticks > 0 {
                 continue;
             }
@@ -2958,7 +2961,9 @@ impl Mundo {
             };
             jogador.resiliencia_ticks += 1;
             if jogador.resiliencia_ticks >= limiar {
-                jogador.resiliencia_ticks -= limiar;
+                // Sem carryover (como `regenerar_folego`): entrar na aura com
+                // acúmulo base não cura em ticks consecutivos.
+                jogador.resiliencia_ticks = 0;
                 jogador.vida = (jogador.vida + 1).min(VIDA_MAXIMA);
             }
         }

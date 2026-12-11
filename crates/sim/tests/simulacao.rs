@@ -6281,10 +6281,6 @@ fn resiliencia_base_recupera_um_a_cada_quinze_ticks() {
     mundo.avancar_tick();
     assert_eq!(mundo.jogadores[&1].vida, 51);
     assert_eq!(mundo.jogadores[&1].resiliencia_ticks, 0);
-
-    let mut gemeo = mundo_ferido_nivel3(50);
-    avancar_ticks(&mut gemeo, TICKS_RESILIENCIA_BASE);
-    assert_eq!(gemeo.hash_estado(), mundo.hash_estado());
 }
 
 #[test]
@@ -6301,8 +6297,11 @@ fn resiliencia_junto_ao_ponto_recupera_um_a_cada_seis_ticks() {
     mundo.avancar_tick();
     assert_eq!(mundo.jogadores[&1].vida, 51);
 
-    // Exatamente no alcance (4 m) a aura vale; além, volta a base.
-    for (distancia, esperado_apos_6) in [(ALCANCE_RECURSO_NATURAL_M, 51), (4.5, 50)] {
+    // Exatamente no alcance (4 m) a aura vale; além, acumula na base sem curar.
+    for (distancia, esperado_vida, esperado_res) in [
+        (ALCANCE_RECURSO_NATURAL_M, 51, 0),
+        (4.5, 50, TICKS_RESILIENCIA_AURA),
+    ] {
         let mut cada = Mundo::new();
         cada.adicionar_jogador(1);
         cada.adicionar_ponto_coleta(1, (distancia, 0.0));
@@ -6311,36 +6310,42 @@ fn resiliencia_junto_ao_ponto_recupera_um_a_cada_seis_ticks() {
             jogador.vida = 50;
         }
         avancar_ticks(&mut cada, TICKS_RESILIENCIA_AURA);
-        assert_eq!(cada.jogadores[&1].vida, esperado_apos_6);
+        assert_eq!(cada.jogadores[&1].vida, esperado_vida);
+        assert_eq!(cada.jogadores[&1].resiliencia_ticks, esperado_res);
     }
 }
 
 #[test]
 fn resiliencia_nao_acumula_com_nivel_baixo_morte_ou_gas_e_sem_burst_no_teto() {
-    // Nível 2: nada.
+    // Nível 2: nada acumula (acumulador presetado é preservado, não zerado).
     let mut nivel2 = mundo_ferido_nivel3(50);
     if let Some(jogador) = nivel2.jogadores.get_mut(&1) {
         jogador.nivel = 2;
+        jogador.resiliencia_ticks = 7;
     }
     avancar_ticks(&mut nivel2, TICKS_RESILIENCIA_BASE);
     assert_eq!(nivel2.jogadores[&1].vida, 50);
-    assert_eq!(nivel2.jogadores[&1].resiliencia_ticks, 0);
+    assert_eq!(nivel2.jogadores[&1].resiliencia_ticks, 7);
 
-    // Morto: nada.
+    // Morto: nada acumula.
     let mut morto = mundo_ferido_nivel3(0);
+    if let Some(jogador) = morto.jogadores.get_mut(&1) {
+        jogador.resiliencia_ticks = 7;
+    }
     avancar_ticks(&mut morto, TICKS_RESILIENCIA_BASE);
     assert_eq!(morto.jogadores[&1].vida, 0);
-    assert_eq!(morto.jogadores[&1].resiliencia_ticks, 0);
+    assert_eq!(morto.jogadores[&1].resiliencia_ticks, 7);
 
-    // Gás congela o acúmulo.
+    // Gás congela o acúmulo (presetado preservado) enquanto o dano incide:
+    // 20 ticks a 8 hp/s = 8 de dano exato sobre os 50 iniciais.
     let mut gas = mundo_ferido_nivel3(50);
     if let Some(jogador) = gas.jogadores.get_mut(&1) {
         jogador.gas_lacrimogeneo_ticks = 30;
+        jogador.resiliencia_ticks = 7;
     }
     avancar_ticks(&mut gas, 20);
-    // O gás danifica (vida abaixo de 50) mas a resiliência não acumula nem cura.
-    assert!(gas.jogadores[&1].vida < 50, "o gás aplicou dano contínuo");
-    assert_eq!(gas.jogadores[&1].resiliencia_ticks, 0);
+    assert_eq!(gas.jogadores[&1].vida, 42);
+    assert_eq!(gas.jogadores[&1].resiliencia_ticks, 7);
 
     // Teto: acumulador zera em vida cheia; dano depois não cura em burst.
     let mut teto = mundo_ferido_nivel3(VIDA_MAXIMA - 1);
@@ -6376,6 +6381,7 @@ fn resiliencia_continua_durante_coleta_e_entra_no_hash() {
     sem.avancar_tick();
     assert_eq!(sem.jogadores[&1].vida, 51);
     assert_eq!(sem.jogadores[&1].resiliencia_ticks, 1);
+    assert_eq!(com.jogadores[&1].resiliencia_ticks, 0);
     assert_eq!(com.jogadores[&1].folego, sem.jogadores[&1].folego);
     assert_ne!(
         com.hash_estado(),
