@@ -2155,7 +2155,7 @@ fn texto_prompt(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         .0
         .desafios_alavanca
         .values()
-        .find(|desafio| !desafio.capturada)
+        .find(|desafio| !desafio.capturada && desafio.bloqueado_ticks == 0)
         .and_then(|desafio| desafio.ordem.get(desafio.progresso))
         .and_then(|id_alavanca| simulacao.0.alavancas.get(id_alavanca))
         .map(|alavanca| distancia(alavanca.posicao));

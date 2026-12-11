@@ -343,12 +343,6 @@ pub fn prompt_interacao(
 
 /// Medidor textual ASCII de `numerador/maximo` (clamp 0..=1, arredondamento inteira).
 #[must_use]
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
-    reason = "largura de apresentacao (poucas celulas) e valores de estado pequenos"
-)]
 pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
     if largura == 0 {
         return String::new();
@@ -356,10 +350,11 @@ pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
     if maximo <= 0 || numerador <= 0 {
         return "-".repeat(largura);
     }
-    let numerador = numerador.min(maximo);
-    let largura_i64 = largura as i64;
-    let preenchido = ((2 * numerador * largura_i64 + maximo) / (2 * maximo)).min(largura_i64);
-    let preenchido_usize = preenchido as usize;
+    let numerador = i128::from(numerador.min(maximo));
+    let maximo = i128::from(maximo);
+    let largura_i128 = i128::try_from(largura).unwrap_or(i128::MAX);
+    let preenchido = ((2 * numerador * largura_i128 + maximo) / (2 * maximo)).min(largura_i128);
+    let preenchido_usize = usize::try_from(preenchido).unwrap_or(largura);
     let mut barra = "#".repeat(preenchido_usize);
     barra.push_str(&"-".repeat(largura - preenchido_usize));
     barra
@@ -553,5 +548,6 @@ mod testes {
         assert_eq!(barra_texto(1, 3, 10), "###-------");
         assert_eq!(barra_texto(50, 100, 0), "");
         assert_eq!(barra_texto(i64::MAX, 100, 10), "##########");
+        assert_eq!(barra_texto(i64::MAX, i64::MAX, 10), "##########");
     }
 }
