@@ -8,9 +8,9 @@ use insurgencia_sim::{
     ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, BONUS_DANO_ANALISE_PERCENT,
     CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
     CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_PONTE_MATERIAIS,
-    CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO,
-    FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO,
+    CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS,
+    DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
     MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
     PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
@@ -5071,8 +5071,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 17 tokens desde `coletar_ponto` (ponto de coleta da Ilha Inferior).
-    assert_eq!(ACOES_PERMITIDAS.len(), 17);
+    // 18 tokens desde `intentar_critico_ilha_meio` (crítico da Ilha Meio, ciclo 067).
+    assert_eq!(ACOES_PERMITIDAS.len(), 18);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5574,5 +5574,112 @@ fn coletar_ponto_dispensa_nivel_e_exige_destino() {
     assert!(
         ValidacaoComandos::validar(&Mundo::new(), 1, "coletar_ponto", 1, 1, None).is_err(),
         "peer ausente é recusado antes do destino"
+    );
+}
+
+#[test]
+fn critico_ilha_meio_esta_na_whitelist_sem_exigir_destino() {
+    assert!(ACOES_PERMITIDAS.contains(&"intentar_critico_ilha_meio"));
+    assert!(!acao_exige_destino("intentar_critico_ilha_meio"));
+}
+
+#[test]
+fn critico_ilha_meio_valido_altera_hash_e_registra_tick() {
+    fn aplicar_critico(mundo: &mut Mundo) {
+        mundo.agendar_comando(Comando {
+            peer_id: 1,
+            acao: "intentar_critico_ilha_meio".to_owned(),
+            seq: 1,
+            request_id: 1,
+            destino: None,
+        });
+        mundo.avancar_tick();
+    }
+
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    let inicial = mundo.hash_estado();
+    let folego_inicial = mundo.jogadores[&1].folego;
+
+    aplicar_critico(&mut mundo);
+
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.critico_ilha_meio, Some(0));
+    assert_eq!(jogador.folego, folego_inicial - CUSTO_CRITICO_FOLEGO);
+    assert_eq!(jogador.seq, 1);
+    assert_eq!(jogador.request_id, 1);
+    assert_eq!(jogador.vida, 100);
+    assert_eq!(jogador.materiais, 0);
+    assert_eq!(jogador.suprimentos, 0);
+    assert!(mundo.resultado.is_none());
+    assert_ne!(mundo.hash_estado(), inicial, "o crítico entra no hash");
+
+    let mut gemeo = Mundo::new();
+    gemeo.adicionar_jogador(1);
+    aplicar_critico(&mut gemeo);
+    assert_eq!(
+        gemeo.hash_estado(),
+        mundo.hash_estado(),
+        "mesmo roteiro, mesmo hash"
+    );
+}
+
+#[test]
+fn critico_repetido_recusa_sem_mudar_registro_nem_monotonicos() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 1,
+        request_id: 1,
+        destino: None,
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].critico_ilha_meio, Some(0));
+
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: 2,
+        request_id: 2,
+        destino: None,
+    });
+    mundo.avancar_tick();
+
+    let jogador = &mundo.jogadores[&1];
+    assert_eq!(jogador.critico_ilha_meio, Some(0));
+    assert_eq!(jogador.seq, 1, "recusa não avança o monotônico");
+    assert_eq!(jogador.request_id, 1);
+}
+
+#[test]
+fn critico_sem_folego_e_partida_encerrada_sao_recusados_pelo_validador() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_CRITICO_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "intentar_critico_ilha_meio", 1, 1, None),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+
+    let mut encerrada = Mundo::new();
+    encerrada.adicionar_jogador(1);
+    encerrada.resultado = Some(ResultadoPartida::Vitoria);
+    assert_eq!(
+        ValidacaoComandos::validar(&encerrada, 1, "intentar_critico_ilha_meio", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut morto = Mundo::new();
+    morto.adicionar_jogador(1);
+    if let Some(jogador) = morto.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&morto, 1, "intentar_critico_ilha_meio", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
     );
 }

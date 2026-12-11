@@ -139,6 +139,7 @@ fn main() {
                     solicitar_analise_materialista,
                     solicitar_escudo,
                     solicitar_sincronia,
+                    solicitar_critico,
                 )
                     .chain(),
                 (
@@ -1389,6 +1390,45 @@ fn solicitar_sincronia(
     });
 }
 
+/// Agenda `intentar_critico_ilha_meio` ao pressionar `N`, sem destino.
+///
+/// Valida no espelho local antes de agendar; em recusa, os monotônicos do
+/// comando local não avançam (mesmo contrato de `solicitar_sincronia`).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_critico(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyN) {
+        return;
+    }
+    if ValidacaoComandos::validar(
+        &simulacao.0,
+        PEER_ID,
+        "intentar_critico_ilha_meio",
+        local.seq + 1,
+        local.request_id + 1,
+        None,
+    )
+    .is_err()
+    {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "intentar_critico_ilha_meio".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: None,
+    });
+}
+
 /// Copia a posição do estado para a transformação 3D do avatar no plano do mapa.
 #[expect(
     clippy::needless_pass_by_value,
@@ -1531,6 +1571,7 @@ struct DadosHud {
     construindo: String,
     coletando: String,
     ponto_coleta: String,
+    critico: String,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
@@ -1604,7 +1645,22 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         construindo,
         coletando,
         ponto_coleta: texto_ponto_coleta(simulacao),
+        critico: texto_critico(simulacao),
     }
+}
+
+/// Descreve o registro do crítico da Ilha Meio do jogador local para a HUD.
+#[must_use]
+fn texto_critico(simulacao: &Simulacao) -> String {
+    simulacao
+        .0
+        .jogadores
+        .get(&PEER_ID)
+        .and_then(|jogador| jogador.critico_ilha_meio)
+        .map_or_else(
+            || "nao registrado".to_owned(),
+            |tick| format!("registrado no tick {tick}"),
+        )
 }
 
 /// Descreve o progresso do Desafio das Três Alavancas para a HUD.
@@ -1632,7 +1688,7 @@ const DICA_TECLAS: &str = concat!(
     "K para coleta eficiente (Camponês, protótipo) · J para coletar no ponto da Ilha Inferior · ",
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
     "mais próximo · Y para analisar em qualquer papel · V para erguer escudo · ",
-    "Espaço para sinalizar sincronia"
+    "Espaço para sinalizar sincronia · N para criticar a Ilha Meio (protótipo)"
 );
 
 /// Monta o texto do painel a partir do estado local e do espelho da simulação.
@@ -1654,7 +1710,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
             "Súditos: {suditos}\n",
             "Resistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
-            "Hash: {hash}\n",
+            "Hash: {hash}\nCrítico Ilha Meio: {critico}\n",
             "Resultado: {resultado}\n",
             "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n",
@@ -1693,6 +1749,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         sincronias = dados.sincronias,
         resultado = dados.resultado,
         hash = dados.hash,
+        critico = dados.critico,
         construindo = dados.construindo,
         coletando = dados.coletando,
         ponto_coleta = dados.ponto_coleta,

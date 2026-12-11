@@ -20,6 +20,9 @@ pub const TICKS_COLETA: i64 = 180;
 /// Custo de Fôlego de `coleta_eficiente`: `[HIPÓTESE]`/GDD §10.2:646, protótipo, não cânone.
 pub const CUSTO_COLETA_EFICIENTE_FOLEGO: i64 = 15;
 
+/// Custo de Fôlego do crítico da Ilha Meio: `[HIPÓTESE]`, protótipo, não cânone (ciclo 067, BF-009a).
+pub const CUSTO_CRITICO_FOLEGO: i64 = 5;
+
 /// Duração do buff de `coleta_eficiente` em ticks (5 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2:646).
 pub const TICKS_BUFF_COLETA_EFICIENTE: i64 = 150;
 
@@ -318,6 +321,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "escudo",
     "armadilha",
     "vandalismo",
+    "intentar_critico_ilha_meio",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -347,11 +351,15 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 
 /// Indica se a ação exige coordenadas de destino no comando.
 ///
-/// Somente `sinalizar_sincronia` e `sinalizar_alavanca` dispensam destino;
-/// as outras 15 ações do contrato exigem coordenadas.
+/// Somente `sinalizar_sincronia`, `sinalizar_alavanca` e
+/// `intentar_critico_ilha_meio` dispensam destino; as outras 15 ações do
+/// contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
-    !matches!(acao, "sinalizar_sincronia" | "sinalizar_alavanca")
+    !matches!(
+        acao,
+        "sinalizar_sincronia" | "sinalizar_alavanca" | "intentar_critico_ilha_meio"
+    )
 }
 
 /// Ações bloqueadas enquanto o jogador está silenciado (`[HIPÓTESE]`/protótipo).
@@ -487,6 +495,9 @@ pub struct Jogador {
     /// O acumulador existe para que a redução de 15% do escudo sobre dano
     /// contínuo seja exata sem ponto flutuante (`[HIPÓTESE]`/GDD §10.6:691).
     pub gas_lacrimogeneo_decimos: i64,
+    /// Tick em que o jogador registrou o crítico da Ilha Meio; `None` quando
+    /// ainda não criticou (`[HIPÓTESE]`, protótipo — ciclo 067, BF-009a).
+    pub critico_ilha_meio: Option<i64>,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -860,6 +871,7 @@ impl Mundo {
                 coleta_eficiente_recarga_ticks: 0,
                 gas_lacrimogeneo_ticks: 0,
                 gas_lacrimogeneo_decimos: 0,
+                critico_ilha_meio: None,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1367,6 +1379,7 @@ impl Mundo {
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut criticos_realizados: BTreeSet<u64> = BTreeSet::new();
 
         for comando in &comandos {
             let mut atualizar_monotonicos = true;
@@ -1446,6 +1459,9 @@ impl Mundo {
             } else if comando.acao == "vandalismo" {
                 atualizar_monotonicos =
                     self.aplicar_vandalismo(comando, &mut vandalismos_realizados);
+            } else if comando.acao == "intentar_critico_ilha_meio" {
+                atualizar_monotonicos =
+                    self.aplicar_critico_ilha_meio(comando, &mut criticos_realizados);
             } else if comando.acao == "sinalizar_alavanca" {
                 atualizar_monotonicos = self.aplicar_sinalizar_alavanca(comando);
             } else if comando.acao == "sinalizar_sincronia" {
@@ -2105,6 +2121,35 @@ impl Mundo {
         jogador.coleta_eficiente_recarga_ticks = RECARGA_COLETA_EFICIENTE_TICKS;
         // A unidade extra é consumida por `fase_finish` no próprio tick da ação.
         jogador.combate_ticks = TICKS_COMBATE + 1;
+        true
+    }
+
+    /// Registra o crítico da Ilha Meio: debita Fôlego e grava o tick corrente.
+    ///
+    /// Sem efeito sobre resultado, loot ou pessoas (BF-009a); retorna `false`
+    /// sem mutar quando a validação falha ou a ação já ocorreu neste tick.
+    fn aplicar_critico_ilha_meio(
+        &mut self,
+        comando: &Comando,
+        criticos: &mut BTreeSet<u64>,
+    ) -> bool {
+        if criticos.contains(&comando.peer_id) {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if validar_critico_ilha_meio(self, jogador).is_err() {
+            return false;
+        }
+        if !criticos.insert(comando.peer_id) {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
+            return false;
+        };
+        jogador.folego = jogador.folego.saturating_sub(CUSTO_CRITICO_FOLEGO);
+        jogador.critico_ilha_meio = Some(self.tick);
         true
     }
 
@@ -2780,7 +2825,7 @@ impl Mundo {
                         "{armadilha_recarga_ticks}:{imobilizado_ticks}:{silenciado_ticks}:",
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
-                        "{gas_lacrimogeneo_decimos}"
+                        "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -2820,6 +2865,7 @@ impl Mundo {
                     coleta_eficiente_recarga_ticks = jogador.coleta_eficiente_recarga_ticks,
                     gas_lacrimogeneo_ticks = jogador.gas_lacrimogeneo_ticks,
                     gas_lacrimogeneo_decimos = jogador.gas_lacrimogeneo_decimos,
+                    critico_ilha_meio = jogador.critico_ilha_meio,
                 )
             })
             .collect::<Vec<_>>()
@@ -3347,6 +3393,21 @@ fn validar_coleta_eficiente(
     Ok(())
 }
 
+/// Valida o crítico da Ilha Meio: partida em curso, jogador vivo, ainda não
+/// criticou e Fôlego suficiente (`[HIPÓTESE]`, protótipo — ciclo 067, BF-009a).
+///
+/// O núcleo não tem enum de fases de partida; a pré-condição é o estado
+/// observável equivalente (ver `specs/067-critico-ilha-meio/analyze.md`).
+fn validar_critico_ilha_meio(mundo: &Mundo, jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if mundo.resultado.is_some() || jogador.vida <= 0 || jogador.critico_ilha_meio.is_some() {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
+    if jogador.folego < CUSTO_CRITICO_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    Ok(())
+}
+
 impl ValidacaoComandos {
     /// Valida um comando contra o estado autoritativo.
     ///
@@ -3444,6 +3505,10 @@ impl ValidacaoComandos {
 
         if acao == "coleta_eficiente" {
             validar_coleta_eficiente(mundo, jogador, destino)?;
+        }
+
+        if acao == "intentar_critico_ilha_meio" {
+            validar_critico_ilha_meio(mundo, jogador)?;
         }
 
         if acao == "construir_barreira" {
