@@ -180,6 +180,10 @@
     "specs/067-critico-ilha-meio/converge.md": {
       "bytes": 3109,
       "sha256": "3bc3764ff559b441e18c1689bbb77dece0003fecc7c2d50abf01b892cbe6f458"
+    },
+    "specs/068-fuga-pelas-sombras/converge.md": {
+      "bytes": 1619,
+      "sha256": "c5430caf168ce87043d6d13a668454d06a7f0cb7a308e7f4ac58a8f896953e9c"
     }
   },
   "schema_version": "087.1.0"

@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 068 — Fuga pelas Sombras do Agitador (2026-12-11) — sessão `insurgencia - fuga pelas sombras`
+
+- **Sessão**: `20261211T211151Z-ciclo-068-fuga-sombras`. Branch `feature/068-fuga-pelas-sombras`, base `origin/dev = 08c4cc6`. Abertura: 0 PRs abertos; promoção #93 já mergeada pelo SWE em `main`; checkout compartilhado preservado (paths desconhecidos intocados).
+- **Decisão 80/20 (R1 `go`, 324/3125)**: **BF-002 Agitador W** — Fuga pelas Sombras (GDD §10.4). Alternativas: Resiliência (162), BF-004 (150), Discurso Inspirador/Carga de Piquete (144), Sabotagem Estrutural (96); BF-013 eliminado pelo filtro de consumidor; BF-001/003b/006/009/010 inelegíveis por autorização/decisão canônica.
+- **DoD**: invisibilidade 90/150 ticks (barricada ≤3 m), custo 25, recarga 360, quebra ao atacar/usar habilidade instantânea, recusas tipadas sem débito/monotônicos; consumidor = jogador no cliente (tecla `I` + HUD) e CLI headless derivado do validador.
+- **Implementação ([EV])**: token 19 no núcleo (campos serializados no hash), tecla/HUD no cliente, 5 testes novos. `./verify.sh` → `ALL STAGES OK`, **216 testes**; sondas CLI de recusa por nível/destino coladas em `evidence.md`.
+- **R4/R7**: `validate.md` aprovado antes de `release.md` (PATCH local); `converge.md` criado (1ª entrada) com baseline regenerado (+1 entrada 068). R6 N/A (BF-007).
+- **[NV]**: CI remoto no head do PR, ACR independente, captura visual da HUD. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 067 (herança) — Crítico da Ilha Meio (2026-12-11) — sessão `insurgencia - critico da Ilha Meio (heranca)`
 
 - **Sessão/herança**: `20261211T121658Z-ciclo-067-heranca`, herdando a sessão órfã `20261208T120000Z-ciclo-067-critico-ilha-meio` (heartbeat 2026-12-08T12:48Z, sem worktree/stash). Drenagem do PR #91 (https://github.com/lfgranja/insurgencia/pull/91): VERMELHO (`gates` FAIL/`rust` PASS no head `909116e`, diff só de spec) corrigido em branch própria `feature/067-critico-ilha-meio-heranca` a partir desse head. O commit local não enviado `f3f8e5e` (que truncava `crates/sim/src/lib.rs`) fica preservado-unmerged, sem reutilização de código.
