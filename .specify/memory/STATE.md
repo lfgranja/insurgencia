@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 077 — Bots locais determinísticos (2026-12-12) — sessão `insurgencia - diagnostico 077`
+
+- **Sessão**: `20261212T130449Z-ciclo-077-diagnostico`. Branch `feature/077-bots-locais`, base `origin/dev = 4c22a02`. Abertura `[EV]` (2026-12-12T13:04Z): PR #113 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: rede/spike inelegíveis (NC-3 do assess 076 pendente de decisão do SWE); bots locais (opção C) elegíveis com consumidor nomeado (testador solo) — placar 768 refeito no diagnóstico (correção <786px rebaixada: geometricamente impossível satisfazer painel+medidor+molduras <786,24px sem encolher/ocultar superfície, confiança refeita). R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — policy pura `comandos_bots` na lib (1 `propaganda_no` pré-validado/líder: Nó exato, nível ≥3, 1× via `no_alvo`) + flag opt-in `--bots` (peers 4..=10, system antes de `avancar_simulacao`) + rótulo permanente `Bots locais: 7 (espelho, sem rede)`. Sem a flag, comportamento do 075 intacto. `sim`/`servidor`/`contratos` intocados; sem dependência nova.
+- **Prova ([EV])**: lib 27/27 PASS incl. harness tick-a-tick até `Vitoria` <4000 ticks com `hash_estado()` idêntico em 2 execuções; capturas headless sem janela 1280×720 sem/com bots (rótulo visível, layout íntegro) em `docs/evidencias/ciclo-077-bots/`; 5/5 gates Python PASS. Custo de frame em GUI `[NV]`. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Assess 076 — Rede real (ADR-004), prospectivo (2026-12-12) — sessão `insurgencia - rede real`
 
 - **Sessão**: `20261212T122805Z-ciclo-076-rede-real`. Branch `assess/076-rede-real`, base `origin/dev = e56161f`. Abertura (snapshot `[EV]` via `gh`/`git fetch` em 2026-12-12T12:28Z): PR #111 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); checkout compartilhado sujo de terceiros preservado intocável. Pós-abertura `[EV]` (observado via `gh` em 2026-12-12): #111 mergeado pelo SWE às 12:31:19Z (`origin/main = 0546545`). Escopo deste disparo: **só o assess** — nenhuma implementação de rede, nenhum spec novo.
