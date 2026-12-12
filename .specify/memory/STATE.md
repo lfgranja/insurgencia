@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 082 — PNJs extras dinâmicos no cliente (2026-12-12) — sessão `insurgencia - ciclo 082`
+
+- **Sessão**: `20261212T213157Z-ciclo-082`. Branch `feature/082-pnj-dinamicos`, base `origin/dev = f0b6b04`. Abertura `[EV]` (2026-12-12T21:31Z): 0 PRs abertos (#122 mergeado pelo SWE às 21:31Z; `main` contém 076–081); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: renderização dinâmica dos extras nº1 (2000) — guardas que atacam invisíveis desde o 081; Agitador E nº2 (576, próxima fatia de sim já desenhada); molduras de líderes/pausa inelegíveis e canal 3D só-evidência (filtro de consumidor). R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — decisão pura `marcadores_pnj_a_sincronizar` na lib + quarto mapa `pnjs` no reconciliador dinâmico (molde barreiras): malha presente ⟺ PNJ dinâmico ativo no espelho; estáticos 1–4 intocados. `sim`/`servidor` intocados.
+- **Prova ([EV])**: teste da decisão pura verde; capturas headless sem janela com câmera 3D composta no render target da cópia descartável (extras visíveis junto às alavancas no depois, invisíveis no antes — recortes versionados); 5/5 gates Python PASS. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 081 — Penalidade de grupo ×2 da Ilha do Topo (2026-12-12) — sessão `insurgencia - ciclo 081`
 
 - **Sessão**: `20261212T200611Z-ciclo-081`. Branch `feature/081-penalidade-topo`, base `origin/dev = 70df576`. Abertura `[EV]` (2026-12-12T20:06Z): 0 PRs abertos (#120 mergeado pelo SWE às 20:04Z; `main` contém 076–080); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.

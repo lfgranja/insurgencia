@@ -9,7 +9,7 @@
 //! facetas ficam visíveis.
 
 use std::collections::btree_map::Entry;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::TAU;
 use std::path::Path;
 
@@ -26,10 +26,11 @@ use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, deve_armar_latch_falha,
     direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
     fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
-    linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-    rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
+    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
+    objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
+    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
+    POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -327,6 +328,7 @@ struct MarcadoresDinamicos {
     barreiras: BTreeMap<u64, Entity>,
     pontes: BTreeMap<u64, Entity>,
     armadilhas: BTreeMap<u64, Entity>,
+    pnjs: BTreeMap<u64, Entity>,
 }
 
 fn main() {
@@ -2853,6 +2855,45 @@ fn sincronizar_marcadores_dinamicos(
         .collect();
     for id in removidas {
         if let Some(entidade) = dinamicos.armadilhas.remove(&id) {
+            comandos.entity(entidade).despawn();
+        }
+    }
+    // PNJs dinâmicos (fora do conjunto de boot): malha presente ⟺ ativo no
+    // espelho. O posicionamento/visibilidade por frame é do sync estático
+    // (`MarcadorPnj`); aqui só se decide existência, pela decisão pura da lib.
+    // Invariante: `PNJS_INICIAIS` espelha a seed de boot do `sim` — se um id
+    // entrar para a seed, sai do filtro dinâmico (senão duplicaria a malha).
+    let presentes: BTreeSet<u64> = dinamicos.pnjs.keys().copied().collect();
+    let ativos_dinamicos: BTreeSet<u64> = simulacao
+        .0
+        .pnjs
+        .values()
+        .filter(|pnj| {
+            pnj.ativo
+                && !PNJS_INICIAIS
+                    .iter()
+                    .any(|&(id_inicial, _)| id_inicial == pnj.id)
+        })
+        .map(|pnj| pnj.id)
+        .collect();
+    let (a_spawn, a_remover) = marcadores_pnj_a_sincronizar(&presentes, &ativos_dinamicos);
+    for id in a_spawn {
+        if let Some(pnj) = simulacao.0.pnjs.get(&id) {
+            let entidade = spawnear_marcador(
+                &mut comandos,
+                &mut malhas,
+                &mut materiais,
+                MarcadorPnj(id),
+                achatar(ConeMeshBuilder::new(9.0, 30.0, 6)),
+                Color::srgb(0.80, 0.30, 0.22),
+                pnj.posicao,
+                12.0,
+            );
+            dinamicos.pnjs.insert(id, entidade);
+        }
+    }
+    for id in a_remover {
+        if let Some(entidade) = dinamicos.pnjs.remove(&id) {
             comandos.entity(entidade).despawn();
         }
     }
