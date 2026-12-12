@@ -23,17 +23,17 @@ use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha, direcao_caridal,
-    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
-    hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud,
-    objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
-    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, deve_armar_latch_falha,
+    direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
+    fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
+    montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
+    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
+    EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_FUGA_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
     TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
@@ -54,6 +54,12 @@ const PEER_SINAL_3: u64 = 3;
 
 /// Posição fixa do terceiro par local no plano do mapa.
 const POSICAO_PEER_SINAL_3: (f64, f64) = (0.0, 4.0);
+
+/// Peers dos bots locais (opt-in `--bots`): 4,5,6 são os líderes nos Nós; 7..=10 ficam em patrulha determinística.
+const BOTS_PEERS: [u64; 7] = [4, 5, 6, 7, 8, 9, 10];
+
+/// Posições fixas dos bots não-líderes (grade determinística fora dos Nós).
+const POSICOES_BOTS_IDLE: [(f64, f64); 4] = [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
 
 /// Tolerância máxima, em metros, para alinhar o avatar à posição exata de um Nó.
 const TOLERANCIA_NO_M: f64 = 1.0;
@@ -108,6 +114,10 @@ struct AccumuladorTick(f64);
 /// Quando verdadeiro, a janela inicia minizada (opção `--minimizado`).
 #[derive(Resource)]
 struct ModoJanela(bool);
+
+/// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
+#[derive(Resource)]
+struct ModoBots(bool);
 
 /// Marca a entidade raiz do avatar.
 #[derive(Component)]
@@ -319,8 +329,10 @@ struct MarcadoresDinamicos {
 
 fn main() {
     let minimizado = std::env::args().any(|arg| arg == "--minimizado");
+    let bots = std::env::args().any(|arg| arg == "--bots");
     App::new()
         .insert_resource(ModoJanela(minimizado))
+        .insert_resource(ModoBots(bots))
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -353,6 +365,7 @@ fn main() {
                     .chain(),
                 (
                     responsivo_escala,
+                    executar_bots,
                     avancar_simulacao,
                     sincronizar_sim,
                     sincronizar_avatar,
@@ -1647,6 +1660,7 @@ fn configurar(
     mut materiais: ResMut<Assets<StandardMaterial>>,
     mut janelas: Query<&mut Window, With<PrimaryWindow>>,
     modo: Res<ModoJanela>,
+    modo_bots: Res<ModoBots>,
     fontes: Res<AssetServer>,
 ) {
     if modo.0 {
@@ -1755,6 +1769,24 @@ fn configurar(
     }
     // Semente estática prototípica: ilhas, súditos e nós tornam a vitória observável no cliente.
     insurgencia_sim::semear_espelho_local(&mut sim);
+    if modo_bots.0 {
+        for &peer_id in &BOTS_PEERS {
+            sim.adicionar_jogador(peer_id);
+        }
+        for (indice, &(_, posicao_no)) in POSICOES_NOS_LOCAIS.iter().enumerate() {
+            let lider = u64::try_from(indice)
+                .unwrap_or(0)
+                .saturating_add(BOTS_PEERS[0]);
+            if let Some(jogador) = sim.jogadores.get_mut(&lider) {
+                jogador.posicao = posicao_no;
+            }
+        }
+        for (&peer_id, &posicao) in BOTS_PEERS[3..].iter().zip(POSICOES_BOTS_IDLE.iter()) {
+            if let Some(jogador) = sim.jogadores.get_mut(&peer_id) {
+                jogador.posicao = posicao;
+            }
+        }
+    }
     if let Some(alvo) = sim.jogadores.get_mut(&PEER_ALVO_TREINO) {
         alvo.posicao = ALVO_TREINO_POSICAO;
     }
@@ -3336,6 +3368,23 @@ fn sincronizar_sim(mut jogador: ResMut<JogadorLocal>, simulacao: Res<Simulacao>)
     jogador.0.posicao = metros_para_pixels(remoto.posicao);
 }
 
+/// Agenda as decisões dos bots locais (policy pura da lib) antes do avanço.
+///
+/// Sem `--bots` é no-op. É espelho de apresentação (1 decisão/frame), não
+/// oráculo de hash: a prova determinística é o harness tick-a-tick da lib.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn executar_bots(modo_bots: Res<ModoBots>, mut simulacao: ResMut<Simulacao>) {
+    if !modo_bots.0 {
+        return;
+    }
+    for comando in comandos_bots(&simulacao.0, &BOTS_PEERS) {
+        simulacao.0.agendar_comando(comando);
+    }
+}
+
 /// Avança a simulação em passos fixos, com teto de quatro ticks por frame.
 #[expect(
     clippy::needless_pass_by_value,
@@ -3451,6 +3500,7 @@ struct DadosHud {
     objetivo: String,
     canal_tipo_interrompido: Option<u8>,
     sincronia_texto: String,
+    bots: u32,
 }
 
 /// Flags de apresentação já resolvidas pelos sistemas de sync para a montagem do texto.
@@ -3460,6 +3510,7 @@ struct ApresentacaoHud {
     sucesso_recente: bool,
     falha_recente: bool,
     canal_tipo_interrompido: Option<u8>,
+    bots: u32,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
@@ -3542,6 +3593,7 @@ fn coletar_dados_hud(
             apresentacao.falha_recente,
             i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1),
         ),
+        bots: apresentacao.bots,
     }
 }
 
@@ -3679,10 +3731,15 @@ fn texto_hud(
     apresentacao: ApresentacaoHud,
 ) -> (String, String) {
     let dados = coletar_dados_hud(jogador, simulacao, apresentacao);
+    let linha_bots = if dados.bots > 0 {
+        format!("Bots locais: {} (espelho, sem rede)\n", dados.bots)
+    } else {
+        String::new()
+    };
     let estado = format!(
         concat!(
             "Ilha: {ilha} · {funcao} nv{nivel}/{NIVEL_MAXIMO}\nIlhas: {ilhas}/4 · Nós: {nos}/3 · Alavancas: {alavancas}\n",
-            "{objetivo}\nInteração: {prompt}\n",
+            "{objetivo}\n{linha_bots}Interação: {prompt}\n",
         ),
         ilha = dados.ilha,
         ilhas = dados.ilhas_controladas,
@@ -3692,6 +3749,7 @@ fn texto_hud(
         nivel = dados.nivel,
         NIVEL_MAXIMO = NIVEL_MAXIMO,
         objetivo = dados.objetivo,
+        linha_bots = linha_bots,
         prompt = dados.prompt,
     );
     let rotulo = " · INTERROMPIDA";
@@ -4066,6 +4124,7 @@ fn atualizar_texto(
     jogador: Res<JogadorLocal>,
     simulacao: Res<Simulacao>,
     debug_aberto: Res<DebugAberto>,
+    modo_bots: Res<ModoBots>,
     estado_sincronia: Res<EstadoHudSincronia>,
     canal_interrompido: Res<CanalInterrompido>,
     mut consultas: ParamSet<(
@@ -4090,6 +4149,11 @@ fn atualizar_texto(
                 Some(canal_interrompido.tipo)
             } else {
                 None
+            },
+            bots: if modo_bots.0 {
+                u32::try_from(BOTS_PEERS.len()).unwrap_or(0)
+            } else {
+                0
             },
         },
     );
