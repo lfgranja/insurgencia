@@ -13,7 +13,7 @@
   larguras ≥640px — aritmética nos testes + capturas pareadas a 720/640px
   com sincronia aberta `[EV]`.
 - FR-078-4: a 800px geometria exata `{300,−60}` travada por teste; a
-  1280×720 captura byte-idêntica à do 075 `[EV]`.
+  1280×720 captura visualmente equivalente à do 075 `[EV]`.
 
 ## Ressalvas (não bloqueiam R4)
 

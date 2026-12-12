@@ -11,8 +11,9 @@
   na lib do cliente devolve `{largura_px, translacao_x_px}` em px de layout
   (pré-`UiScale`): `W ≥ 900 → {300, −150}`; no compacto, caixa física
   contida entre `painel_direita + 6px` e `molduras_esquerda − 6px`, com
-  larguras derivadas das constantes atuais (painel `14px/min(430,55%)`,
-  molduras `14px/min(238,42%)`, deslocamento compacto atual de 60px) e
+  larguras físicas derivadas das constantes dos spawns (painel
+  `14px/min(430·f, 43%·W)` no compacto, molduras
+  `right 14px/min(238·f, 42%·W)`, deslocamento compacto atual de 60px) e
   piso de largura de 180px de layout. Testes de fronteira em
   1280/900/800/720/640/600.
 - **FR-078-2 — Aplicação contínua**: o sistema responsivo aplica a
@@ -20,7 +21,9 @@
   900px), via `Node.width` + `UiTransform.translation.x` da raiz do medidor,
   sem pré-multiplicar pelo fator (`Val::Px` já escala na resolução — lição
   do 075). O teto `max_width 72%` do spawn é aposentado (quem manda é o
-  helper); o trilho da barra passa a `Percent(100)`.
+  helper); o trilho da barra passa a `Percent(100)`. No modo compacto o
+  painel principal ganha teto de largura de 43% (contra 55% do spawn),
+  que abre o vão do medidor a 640px sem mudar a caixa do painel a 800px.
 - **FR-078-3 — Aceite ≥640px**: para `640 ≤ W < 900`, zero interseção entre
   a caixa do medidor e as caixas do painel principal e das molduras
   (aritmética dos testes + capturas headless com sincronia aberta a 720px e

@@ -23,3 +23,17 @@
   `analyze.md`, sem simulação de issue.
 - Baseline append-only: entrada de `specs/078-medidor-estreito/converge.md`
   adicionada ao `converge-append-only-baseline.json` (+1).
+
+## Errata registrada pela ACR rodada 1 (2026-12-12, append-only)
+
+- Onde a 1ª entrada diz “contida entre painel (direita + 6px)”, leia-se o
+  modelo físico corrigido: percentuais resolvem no espaço de UI já
+  escalado, logo a largura física é `min(layout·fator, percentual·W)` —
+  a fórmula inicial tratava o percentual como px de layout e subestimava
+  o painel em ~60px a 640px (medido por pixel nas capturas). Correção:
+  painel compacto com teto de 43% (a 800px os 430px de layout ainda
+  vencem; regressão zero travada por teste) e a mesma correção no termo
+  das molduras. A caixa do medidor a 640px (≈292–437) não mudou; quem
+  abriu o vão foi o painel, que termina em ≈286px (medido: 285).
+- A guarda de aplicação contínua ganhou a troca de fator como gatilho,
+  fechando a descontinuidade de 900px (Δlargura ≤ 0,5px ao cruzar).

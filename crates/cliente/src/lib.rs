@@ -537,6 +537,12 @@ pub fn fator_escala_responsiva(largura_janela: f32) -> f32 {
 /// Folga lateral (px físicos exibidos) entre o medidor e painel/molduras.
 pub const FOLGA_LATERAL_MEDIDOR_PX: f32 = 6.0;
 
+/// Teto de largura do painel principal no modo compacto (% da janela).
+///
+/// 43% (não os 55% do spawn) abre o vão do medidor a 640px: a 800px os
+/// 430px de layout ainda vencem (`min(430·f, 43%·W)`), sem regressão.
+pub const LARGURA_MAX_PAINEL_COMPACTO_PERCENT: f32 = 43.0;
+
 /// Largura mínima do medidor (px de layout) para o conteúdo caber legível.
 pub const LARGURA_MINIMA_MEDIDOR_PX: f32 = 180.0;
 
@@ -552,11 +558,16 @@ pub struct GeometriaMedidorSincronia {
 /// Geometria do medidor para a largura dada, cabendo no vão painel→molduras.
 ///
 /// Espelha as constantes dos spawns do cliente: painel principal em
-/// `left 14px`, largura `430px` com teto de 55% da janela; molduras em
-/// `right 14px`, largura `238px` com teto de 42%. Na faixa compacta o
-/// medidor parte do deslocamento atual (`W/2 − 60` em layout) e encolhe
-/// até caber com `FOLGA_LATERAL_MEDIDOR_PX` de cada lado, sem ficar abaixo
-/// de `LARGURA_MINIMA_MEDIDOR_PX` (abaixo de ~640px o piso vence e a
+/// `left 14px`, largura `430px` (no compacto, teto de
+/// `LARGURA_MAX_PAINEL_COMPACTO_PERCENT`% da janela); molduras em
+/// `right 14px`, largura `238px` com teto de 42%. Percentuais resolvem no
+/// espaço de UI já escalado, logo a largura física é
+/// `min(largura_layout·fator, percentual·W)` — multiplicar o percentual
+/// pelo fator como se fosse px de layout subestima o painel (ACR 078).
+/// Na faixa compacta o medidor parte do deslocamento atual
+/// (`W/2 − 60` em layout) e encolhe até caber com
+/// `FOLGA_LATERAL_MEDIDOR_PX` de cada lado, sem ficar abaixo de
+/// `LARGURA_MINIMA_MEDIDOR_PX` (abaixo de ~640px o piso vence e a
 /// sobreposição com as molduras é limitação documentada, não corrigida).
 /// O retorno é em px de layout: nunca pré-multiplicar pelo fator, porque
 /// `Val::Px` já é escalado pelo `UiScale` na resolução.
@@ -569,8 +580,10 @@ pub fn geometria_medidor_sincronia(largura_janela: f32) -> GeometriaMedidorSincr
             translacao_x_px: -150.0,
         };
     }
-    let painel_direita = fator * (14.0 + 430.0_f32.min(0.55 * largura_janela));
-    let molduras_esquerda = largura_janela - fator * (14.0 + 238.0_f32.min(0.42 * largura_janela));
+    let painel_direita = fator * 14.0
+        + (430.0 * fator).min(LARGURA_MAX_PAINEL_COMPACTO_PERCENT / 100.0 * largura_janela);
+    let molduras_esquerda =
+        largura_janela - fator * 14.0 - (238.0 * fator).min(0.42 * largura_janela);
     let esquerda =
         (largura_janela / 2.0 - fator * 60.0).max(painel_direita + FOLGA_LATERAL_MEDIDOR_PX);
     let disponivel = molduras_esquerda - FOLGA_LATERAL_MEDIDOR_PX - esquerda;
@@ -1013,8 +1026,10 @@ mod testes {
             let geometria = geometria_medidor_sincronia(largura);
             let esquerda = largura / 2.0 + geometria.translacao_x_px * fator;
             let direita = esquerda + geometria.largura_px * fator;
-            let painel_direita = fator * (14.0 + 430.0_f32.min(0.55 * largura));
-            let molduras_esquerda = largura - fator * (14.0 + 238.0_f32.min(0.42 * largura));
+            // Modelo físico correto (percentual resolve no espaço já escalado):
+            // painel compacto com teto de 43%, molduras com teto de 42%.
+            let painel_direita = fator * 14.0 + (430.0 * fator).min(0.43 * largura);
+            let molduras_esquerda = largura - fator * 14.0 - (238.0 * fator).min(0.42 * largura);
             assert!(
                 esquerda >= painel_direita + 6.0 - 0.6,
                 "W={largura}: esquerda {esquerda} toca o painel ({painel_direita})"
@@ -1028,6 +1043,26 @@ mod testes {
         // Abaixo do piso declarado, quem vence é a largura mínima (180px).
         let seiscentos = geometria_medidor_sincronia(600.0);
         assert!((seiscentos.largura_px - super::LARGURA_MINIMA_MEDIDOR_PX).abs() < 0.6);
+
+        // Âncoras numéricas independentes (medidas nas capturas do ciclo):
+        // 720px → caixa ≈326–517 (painel termina ≈320, molduras em ≈523);
+        // 640px → caixa ≈292–437 (painel termina ≈286, molduras em ≈443).
+        for (largura, caixa_esperada) in [(720.0, (326.5, 517.4)), (640.0, (292.1, 437.4))] {
+            let fator = fator_escala_responsiva(largura);
+            let geometria = geometria_medidor_sincronia(largura);
+            let esquerda = largura / 2.0 + geometria.translacao_x_px * fator;
+            let direita = esquerda + geometria.largura_px * fator;
+            assert!(
+                (esquerda - caixa_esperada.0).abs() < 1.0,
+                "W={largura}: esquerda {esquerda}, esperada {}",
+                caixa_esperada.0
+            );
+            assert!(
+                (direita - caixa_esperada.1).abs() < 1.0,
+                "W={largura}: direita {direita}, esperada {}",
+                caixa_esperada.1
+            );
+        }
     }
 
     /// Mundo semeado com um bot-líder (peer 4) no Nó 1, em nível dado.

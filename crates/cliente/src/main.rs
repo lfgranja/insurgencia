@@ -28,8 +28,8 @@ use insurgencia_cliente::{
     fracao_recarga, geometria_medidor_sincronia, hash_curto, ilha_em, linha_sincronia_hud,
     metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
     posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y,
-    POSICOES_BOTS_IDLE, VELOCIDADE,
+    rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -3834,10 +3834,13 @@ fn responsivo_escala(
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let fator = fator_escala_responsiva(largura);
+    let fator_mudou = (escala.0 - fator).abs() > f32::EPSILON;
     // Geometria do medidor a cada mudança de largura (não só ao cruzar
     // 900px): encolhe ao vão painel→molduras abaixo de ~786px. Valores em
     // px de layout — o UiScale já escala na resolução (lição do 075).
-    if (*ultima_largura - largura).abs() > 0.5 {
+    // A troca de fator força reaplicação mesmo com Δlargura ≤ 0,5px na
+    // descontinuidade de 900px (ACR 078).
+    if (*ultima_largura - largura).abs() > 0.5 || fator_mudou {
         *ultima_largura = largura;
         let geometria = geometria_medidor_sincronia(largura);
         for mut node in &mut transacoes.p5() {
@@ -3865,6 +3868,13 @@ fn responsivo_escala(
         }
         for mut node in &mut transacoes.p4() {
             node.max_height = Val::Percent(if compacto { 58.0 } else { 92.0 });
+            // Painel mais estreito no compacto libera o vão do medidor
+            // (a 800px os 430px de layout ainda vencem: sem regressão).
+            node.max_width = Val::Percent(if compacto {
+                LARGURA_MAX_PAINEL_COMPACTO_PERCENT
+            } else {
+                55.0
+            });
         }
     }
 }
