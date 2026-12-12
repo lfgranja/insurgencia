@@ -1698,6 +1698,7 @@ fn configurar(
             width: px(430.0),
             max_width: Val::Percent(55.0),
             max_height: Val::Percent(92.0),
+            overflow: Overflow::hidden(),
             padding: UiRect::all(px(10.0)),
             ..default()
         },
@@ -3765,11 +3766,17 @@ fn responsivo_escala(
     if (escala.0 - fator).abs() > f32::EPSILON {
         escala.0 = fator;
         let compacto = fator < 1.0;
+        // Translações Px já são escaladas pelo UiScale na resolução (Val::resolve):
+        // constantes aqui; no compacto o medidor só desloca para a direita do painel.
         for mut transform in &mut transacoes.p0() {
-            transform.translation.x = Val::Px(-150.0 * fator);
+            transform.translation.x = if compacto {
+                Val::Px(-60.0)
+            } else {
+                Val::Px(-150.0)
+            };
         }
         for mut transform in &mut transacoes.p1() {
-            transform.translation.x = Val::Px(-280.0 * fator);
+            transform.translation.x = Val::Px(-280.0);
         }
         for mut vis in &mut transacoes.p2() {
             *vis = if compacto {
