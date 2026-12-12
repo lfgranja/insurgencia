@@ -6,6 +6,7 @@
 //! Esta crate não depende da Bevy: o binário apenas consome as descrições
 //! geométricas e o estado devolvidos aqui para desenhar a cena.
 
+use std::collections::BTreeSet;
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
 use insurgencia_sim::{Comando, Mundo, ValidacaoComandos, POSICOES_NOS_LOCAIS};
@@ -818,6 +819,21 @@ pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
     comandos
 }
 
+/// Diferenças ordenadas entre malhas dinâmicas presentes e PNJs ativos.
+///
+/// Devolve `(a_spawn, a_remover)`: spawn = ativos − presentes (novos ou
+/// reativados), remover = presentes − ativos (inativos ou ausentes).
+/// Conjuntos de entrada já deduplicados por construção (`BTreeSet`).
+#[must_use]
+pub fn marcadores_pnj_a_sincronizar(
+    presentes: &BTreeSet<u64>,
+    ativos: &BTreeSet<u64>,
+) -> (Vec<u64>, Vec<u64>) {
+    let a_spawn: Vec<u64> = ativos.difference(presentes).copied().collect();
+    let a_remover: Vec<u64> = presentes.difference(ativos).copied().collect();
+    (a_spawn, a_remover)
+}
+
 /// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
 #[must_use]
 pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
@@ -834,10 +850,11 @@ mod testes {
         aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_patrulha,
         deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,
         fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
-        geometria_vertical_janela, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
-        montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-        prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
-        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        geometria_vertical_janela, hash_curto, ilha_em, linha_sincronia_hud,
+        marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+        pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+        rotulo_canal_interrompido, rotulo_evento_sinal, Forma, ILHAS, LIMITE_X, LIMITE_Y,
+        POSICAO_INICIAL,
     };
     use insurgencia_sim::{semear_espelho_local, Mundo, ResultadoPartida, ValidacaoComandos};
 
@@ -1313,6 +1330,23 @@ mod testes {
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);
         assert!((novecentos480.teto_altura_painel_percent - 43.3).abs() < 0.6);
+    }
+
+    #[test]
+    fn marcadores_pnj_decidem_spawn_e_despawn() {
+        use std::collections::BTreeSet;
+        let presentes: BTreeSet<u64> = [101, 102].into_iter().collect();
+        let ativos: BTreeSet<u64> = [102, 103, 104].into_iter().collect();
+        let (spawn, remover) = marcadores_pnj_a_sincronizar(&presentes, &ativos);
+        assert_eq!(spawn, vec![103, 104]);
+        assert_eq!(remover, vec![101]);
+
+        let vazio: BTreeSet<u64> = BTreeSet::new();
+        let (spawn, remover) = marcadores_pnj_a_sincronizar(&vazio, &vazio);
+        assert!(spawn.is_empty() && remover.is_empty());
+
+        let (spawn, remover) = marcadores_pnj_a_sincronizar(&ativos, &ativos);
+        assert!(spawn.is_empty() && remover.is_empty());
     }
 
     /// Mundo semeado com um bot-líder (peer 4) no Nó 1, em nível dado.
