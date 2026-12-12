@@ -34,10 +34,12 @@ para o estado fechado — verificado em captura).
   comando legítimo (destino = posição do jogador, nível ≥2, materiais
   ≥20 — guardas do sim em `sim:373,3706-3713`): log do cenário
   `construcao=Some((0.0,-2.36))` nos marcos 15/30 e texto
-  `Construindo: ---------- 2/45` na captura. Mas cancela antes de
-  concluir mesmo realimentando a cada 5 frames (provável validação de
-  tile/ilhas posterior — o jogador nasce fora de ilha: `Ilha: nenhuma`),
-  sem recusa registrada. A barra mesh sobre o avatar segue `[NV]`
+  `Construindo: ---------- 2/45` na captura. Ela **conclui** em 45 ticks
+  (`TICKS_CONSTRUCAO_BARREIRA`, auto-avanço em `sim:2426-2447`) e o
+  re-feed do cenário a reinicia — o `None` no marco 60 do log é a janela
+  pós-conclusão, não cancelamento (o auto-cancel do sim exige
+  ponto≠posição ou materiais<20, ausentes aqui). A barra mesh sobre o
+  avatar segue `[NV]`
   visual (o alvo headless aqui é só a UI); o rótulo de interrupção
   roteado por tipo está coberto por teste puro.
 - **800×600**: sobreposições visíveis na captura — limitação conhecida,

@@ -24,3 +24,15 @@
   `analyze.md`, sem simulação de issue.
 - Baseline append-only: entrada de `specs/074-mapa-escala/converge.md`
   adicionada ao `converge-append-only-baseline.json` (+1).
+
+## Errata registrada pela ACR rodada 2 (2026-12-12, append-only)
+
+- Onde a 1ª entrada diz “destino fora de tile válido sem início” /
+  sugere cancelamento por tile, leia-se: a canalização **engaja** com
+  destino = posição do jogador (guarda do sim) + nível ≥2 + materiais
+  ≥20 e **conclui em 45 ticks** (`TICKS_CONSTRUCAO_BARREIRA`), reiniciando
+  com o re-feed do cenário — o `construcao=None` observado é a janela
+  pós-conclusão, não cancelamento (o auto-cancel do sim exige
+  ponto≠posição ou materiais<20). A barra mesh 3D segue `[NV]` visual.
+- Os nós do mapa foram de 72px para 88px (rótulos completos) no commit
+  `c33f8c6`, após a captura inicial do mapa neste ciclo.

@@ -206,8 +206,8 @@
       "sha256": "44ecb99a49c3bfab271b026207e53cf307fefbf262bc124b757c832f7d9283d2"
     },
     "specs/074-mapa-escala/converge.md": {
-      "bytes": 1521,
-      "sha256": "994ee2336cfdaba9783c3c20a5bf692f767e5b6fff3a85725a66e52a56ef15a8"
+      "bytes": 2231,
+      "sha256": "be7273ed18e97ba3e450efcfe586d5b109403a3fa32a0446974eb691b26c5ccb"
     }
   },
   "schema_version": "087.1.0"

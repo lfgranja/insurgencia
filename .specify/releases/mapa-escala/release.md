@@ -26,4 +26,4 @@
 ## Rollback
 
 Reverter os commits do ciclo; nenhuma migração de dados. Ressalvas
-(canalização `[NV]` com causa demonstrada, 800×600) na evidence.
+(barra de canalização 3D `[NV]` com engajamento/conclusão provados, 800×600) na evidence.
