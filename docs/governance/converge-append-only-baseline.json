@@ -220,6 +220,10 @@
     "specs/078-medidor-estreito/converge.md": {
       "bytes": 2670,
       "sha256": "4193c77b149787d9dd5ad955aa2328b5037ce28c70e47e61b690ed392ae7b5a8"
+    },
+    "specs/079-vertical-baixa/converge.md": {
+      "bytes": 1579,
+      "sha256": "49a8b6bf2010b96e5625f206cdcb632998a903270c50d33d9524a773340028ff"
     }
   },
   "schema_version": "087.1.0"

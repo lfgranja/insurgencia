@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 079 — Geometria vertical em janelas baixas (2026-12-12) — sessão `insurgencia - ciclo 079`
+
+- **Sessão**: `20261212T174326Z-ciclo-079`. Branch `feature/079-vertical-baixa`, base `origin/dev = 96ecf7d`. Abertura `[EV]` (2026-12-12T17:43Z): 0 PRs abertos (#116 mergeado pelo SWE às 17:09Z; `main` contém 076–078); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: colisões verticais <600px nº1 (576) à frente de patrulha de bots (432; invisível sem marcadores — desenho pronto p/ ciclo seguinte); molduras de líderes, pausa e ocultar molduras inelegíveis pelo filtro de consumidor. 076 docs → 077/078 implementação → este ciclo entrega em `dev/`. R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — helper puro `geometria_vertical_janela(largura, altura)` (minimapa 132px layout se H<600; slots com bottom derivado da sobreposição horizontal; teto do painel calculado só para H<600 com folga de 8px) + aplicação contínua por (W,H) no `responsivo_escala` com marcador `RaizMinimapa`. H≥600 idêntico ao 078. Sim intocado.
+- **Prova ([EV])**: testes de geometria verdes (regressões exatas 1280×720/800×600/900×720 + faixa 480≤H<600 sem interseções); capturas headless sem janela antes/depois a 720×540 e 640×480 (depois sem cruzamentos painel×minimapa×slots); regressões 800×600 e 1280×720 (720p byte-idêntico ao 075); 5/5 gates Python PASS. Resize em GUI real `[NV]`. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 078 — Medidor em janelas estreitas (2026-12-12) — sessão `insurgencia - ciclo 078`
 
 - **Sessão**: `20261212T155207Z-ciclo-078`. Branch `feature/078-medidor-estreito`, base `origin/dev = 0e100d1`. Abertura `[EV]` (2026-12-12T15:52Z): PR #113 (`dev→main`, carrega 076+077) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
