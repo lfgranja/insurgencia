@@ -423,19 +423,17 @@ pub fn linha_sincronia_hud(
 ) -> String {
     if escalonada_ticks > 0 {
         format!(
-            "Sincronia: FALHOU — entrada escalonada ({} ticks); sinalizar agora atrai gas",
-            escalonada_ticks
+            "Sincronia: FALHOU — entrada escalonada ({escalonada_ticks} ticks); sinalizar agora atrai gás"
         )
     } else if falha_recente {
-        "Sincronia: FALHOU — gas aplicado na entrada escalonada".to_owned()
+        "Sincronia: FALHOU — gás aplicado na entrada escalonada".to_owned()
     } else if sucesso_recente {
         "Sincronia: concluida (3/3)".to_owned()
     } else if sincronia_ticks > 0 {
+        let sinais3 = sinais.min(3);
         format!(
-            "Sincronia: {} sinais {}/3 · {} ticks",
-            barra_texto(sincronia_ticks, janela, 12),
-            sinais.min(3),
-            sincronia_ticks
+            "Sincronia: {} sinais {sinais3}/3 · {sincronia_ticks} ticks",
+            barra_texto(sincronia_ticks, janela, 12)
         )
     } else {
         "Sincronia: —".to_owned()
@@ -705,12 +703,12 @@ mod testes {
         // Entrada escalonada precede qualquer latch: o texto grita FALHOU como o medidor.
         assert_eq!(
             linha_sincronia_hud(0, 42, 0, true, true, 150),
-            "Sincronia: FALHOU — entrada escalonada (42 ticks); sinalizar agora atrai gas"
+            "Sincronia: FALHOU — entrada escalonada (42 ticks); sinalizar agora atrai gás"
         );
         // Falha já aplicada (latch) precede o sucesso recente.
         assert_eq!(
             linha_sincronia_hud(0, 0, 0, true, true, 150),
-            "Sincronia: FALHOU — gas aplicado na entrada escalonada"
+            "Sincronia: FALHOU — gás aplicado na entrada escalonada"
         );
         // Sucesso recente espelha o latch verde "3/3" do medidor.
         assert_eq!(

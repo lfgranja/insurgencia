@@ -1239,6 +1239,14 @@ fn criar_alvo_treino(
         });
 }
 
+/// Insere os recursos de estado inicial da HUD (mapa/debug fechados, sincronia zerada).
+fn inserir_estado_hud(comandos: &mut Commands) {
+    comandos.insert_resource(MapaAberto(false));
+    comandos.insert_resource(DebugAberto(false));
+    comandos.insert_resource(EstadoHudSincronia::default());
+    comandos.insert_resource(CanalInterrompido(false));
+}
+
 #[expect(
     clippy::needless_pass_by_value,
     reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
@@ -1349,10 +1357,7 @@ fn configurar(
     }
     criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &sim);
     commands.insert_resource(MarcadoresDinamicos::default());
-    commands.insert_resource(MapaAberto(false));
-    commands.insert_resource(DebugAberto(false));
-    commands.insert_resource(EstadoHudSincronia::default());
-    commands.insert_resource(CanalInterrompido(false));
+    inserir_estado_hud(&mut commands);
     commands.insert_resource(JogadorLocal(jogador));
     commands.insert_resource(ComandoLocal {
         seq: 0,
@@ -3034,13 +3039,23 @@ struct DadosHud {
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
 #[must_use]
-fn coletar_dados_hud(
-    jogador: &JogadorLocal,
-    simulacao: &Simulacao,
+/// Flags de apresentação já resolvidas pelos sistemas de sync para a montagem do texto.
+#[derive(Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "quatro flags independentes lidas juntas na montagem do texto da HUD"
+)]
+struct ApresentacaoHud {
     debug_aberto: bool,
     sucesso_recente: bool,
     falha_recente: bool,
     canal_interrompido: bool,
+}
+
+fn coletar_dados_hud(
+    jogador: &JogadorLocal,
+    simulacao: &Simulacao,
+    apresentacao: ApresentacaoHud,
 ) -> DadosHud {
     let (x, y) = jogador.0.posicao;
     let remoto = simulacao.0.jogadores.get(&PEER_ID);
@@ -3106,7 +3121,7 @@ fn coletar_dados_hud(
         sinais: simulacao.0.sinais.len(),
         sincronias: simulacao.0.sincronias_iniciadas,
         resultado: texto_resultado(simulacao),
-        hash: if debug_aberto {
+        hash: if apresentacao.debug_aberto {
             hash_curto(&simulacao.0.hash_estado())
         } else {
             String::new()
@@ -3118,13 +3133,13 @@ fn coletar_dados_hud(
         invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
         prompt: texto_prompt(simulacao, pos_m),
         objetivo: texto_objetivo(simulacao, pos_m),
-        canal_interrompido,
+        canal_interrompido: apresentacao.canal_interrompido,
         sincronia_texto: linha_sincronia_hud(
             i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0),
             i64::try_from(simulacao.0.escalonada_ticks_restantes).unwrap_or(0),
             simulacao.0.sinalizadores_sincronia.len(),
-            sucesso_recente,
-            falha_recente,
+            apresentacao.sucesso_recente,
+            apresentacao.falha_recente,
             i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1),
         ),
     }
@@ -3254,19 +3269,9 @@ const DICA_TECLAS: &str = concat!(
 fn texto_hud(
     jogador: &JogadorLocal,
     simulacao: &Simulacao,
-    debug_aberto: bool,
-    sucesso_recente: bool,
-    falha_recente: bool,
-    canal_interrompido: bool,
+    apresentacao: ApresentacaoHud,
 ) -> (String, String) {
-    let dados = coletar_dados_hud(
-        jogador,
-        simulacao,
-        debug_aberto,
-        sucesso_recente,
-        falha_recente,
-        canal_interrompido,
-    );
+    let dados = coletar_dados_hud(jogador, simulacao, apresentacao);
     let estado = format!(
         concat!(
             "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
@@ -3368,10 +3373,12 @@ fn atualizar_texto(
     let (principal, debug) = texto_hud(
         &jogador,
         &simulacao,
-        debug_aberto.0,
-        sucesso_recente,
-        falha_recente,
-        canal_interrompido.0,
+        ApresentacaoHud {
+            debug_aberto: debug_aberto.0,
+            sucesso_recente,
+            falha_recente,
+            canal_interrompido: canal_interrompido.0,
+        },
     );
     for mut texto in &mut consultas.p0() {
         if **texto != principal {
