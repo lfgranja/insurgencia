@@ -2425,15 +2425,17 @@ fn sincronizar_rotulos_hud(
 /// Sincroniza o medidor central de sincronia (visível só com janela/falha aberta).
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa pips/barra/texto"
 )]
 fn sincronizar_medidor_sincronia(
     simulacao: Res<Simulacao>,
     mut raiz: Query<(&MedidorSincroniaRaiz, &mut Visibility)>,
-    mut pips: Query<(&PipSincronia, &mut BackgroundColor)>,
-    mut preenchimento: Query<&mut Node, With<BarraSincroniaFill>>,
-    mut cores: Query<&mut BackgroundColor, With<BarraSincroniaFill>>,
-    mut texto: Query<&mut Text, With<RotuloSincronia>>,
+    mut consultas: ParamSet<(
+        Query<(&PipSincronia, &mut BackgroundColor)>,
+        Query<(&mut Node, &mut BackgroundColor), With<BarraSincroniaFill>>,
+        Query<&mut Text, With<RotuloSincronia>>,
+    )>,
 ) {
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
@@ -2446,7 +2448,7 @@ fn sincronizar_medidor_sincronia(
         };
     }
     let sinais = simulacao.0.sinalizadores_sincronia.len();
-    for (pip, mut fundo) in &mut pips {
+    for (pip, mut fundo) in &mut consultas.p0() {
         fundo.0 = if escalonada {
             Color::srgb(0.85, 0.25, 0.20)
         } else if pip.0 < sinais {
@@ -2457,15 +2459,13 @@ fn sincronizar_medidor_sincronia(
     }
     let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0);
     let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1);
-    for mut node in &mut preenchimento {
-        node.width = Val::Percent(fracao(restantes, janela) * 100.0);
-    }
     let cor_barra = if escalonada {
         Color::srgb(0.85, 0.25, 0.20)
     } else {
         Color::srgb(0.35, 0.85, 0.40)
     };
-    for mut fundo in &mut cores {
+    for (mut node, mut fundo) in &mut consultas.p1() {
+        node.width = Val::Percent(fracao(restantes, janela) * 100.0);
         fundo.0 = cor_barra;
     }
     let rotulo = if escalonada {
@@ -2473,7 +2473,7 @@ fn sincronizar_medidor_sincronia(
     } else {
         format!("SINCRONIA {}/3", sinais.min(3))
     };
-    for mut texto in &mut texto {
+    for mut texto in &mut consultas.p2() {
         (**texto).clone_from(&rotulo);
     }
 }
@@ -2481,14 +2481,17 @@ fn sincronizar_medidor_sincronia(
 /// Sincroniza o preenchimento dos nós/arestas do mapa de rotas com o controle das ilhas.
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa nos/arestas"
 )]
 fn sincronizar_mapa(
     simulacao: Res<Simulacao>,
-    mut nos: Query<(&NoMapa, &mut BackgroundColor)>,
-    mut arestas: Query<(&ArestaMapa, &mut BackgroundColor)>,
+    mut consultas: ParamSet<(
+        Query<(&NoMapa, &mut BackgroundColor)>,
+        Query<(&ArestaMapa, &mut BackgroundColor)>,
+    )>,
 ) {
-    for (no, mut fundo) in &mut nos {
+    for (no, mut fundo) in &mut consultas.p0() {
         let base = no.1.to_srgba();
         let fator = if simulacao
             .0
@@ -2502,7 +2505,7 @@ fn sincronizar_mapa(
         };
         fundo.0 = Color::srgb(base.red * fator, base.green * fator, base.blue * fator);
     }
-    for (aresta, mut fundo) in &mut arestas {
+    for (aresta, mut fundo) in &mut consultas.p1() {
         let ambas = [aresta.0, aresta.1].iter().all(|id| {
             simulacao
                 .0
