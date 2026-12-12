@@ -684,7 +684,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
         .spawn((
             Node {
                 position_type: PositionType::Absolute,
-                left: px(14.0),
+                right: px(14.0),
                 bottom: px(14.0),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(4.0),
