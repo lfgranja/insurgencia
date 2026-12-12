@@ -2546,20 +2546,23 @@ struct EstadoCanalizacao {
 /// Sincroniza a barra de canalização sobre o avatar (verde; vermelha ao interromper).
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa fundo/fill"
 )]
 fn sincronizar_canalizacao(
     simulacao: Res<Simulacao>,
     mut materiais: ResMut<Assets<StandardMaterial>>,
-    mut fundo: Query<(&mut Transform, &mut Visibility), With<BarraCanalFundo>>,
-    mut preenchimento: Query<
-        (
-            &mut Transform,
-            &MeshMaterial3d<StandardMaterial>,
-            &mut Visibility,
-        ),
-        With<BarraCanalFill>,
-    >,
+    mut consultas: ParamSet<(
+        Query<(&mut Transform, &mut Visibility), With<BarraCanalFundo>>,
+        Query<
+            (
+                &mut Transform,
+                &MeshMaterial3d<StandardMaterial>,
+                &mut Visibility,
+            ),
+            With<BarraCanalFill>,
+        >,
+    )>,
     mut estado: Local<EstadoCanalizacao>,
 ) {
     let atual = canalizacao_atual(&simulacao);
@@ -2576,7 +2579,7 @@ fn sincronizar_canalizacao(
         None
     });
     let visivel = exibida.is_some() || estado.flash > 0;
-    for (_, mut visibilidade) in &mut fundo {
+    for (_, mut visibilidade) in &mut consultas.p0() {
         *visibilidade = if visivel {
             Visibility::Visible
         } else {
@@ -2588,7 +2591,7 @@ fn sincronizar_canalizacao(
     } else {
         Color::srgb(0.35, 0.85, 0.40)
     };
-    for (mut transform, material, mut visibilidade) in &mut preenchimento {
+    for (mut transform, material, mut visibilidade) in &mut consultas.p1() {
         *visibilidade = if visivel {
             Visibility::Visible
         } else {
