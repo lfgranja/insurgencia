@@ -4,15 +4,17 @@
 > `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
 > `origin/main=d88c654` (contém 076–082 via merges do SWE #116/#118/#120/#122/#124);
-> **0 PRs abertos**; runs `deterministic-gates` recentes `success` nos heads mergeados;
-> 80 specs / 108 assessments / 79 validations / 79 releases / 14 research versionados
+> **0 PRs abertos antes desta nota**; runs `deterministic-gates` recentes `success` nos heads mergeados;
+> 80 specs / 108 assessments / 79 validations / 79 releases / 14 arquivos em docs/research/ (incl. índice) versionados
 > (`git ls-tree` na árvore de `origin/dev`). A nota de 2026-11-24T12:15Z e as seções
 > seguintes são **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
 >
 > **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
-> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** materializada na stack Rust vigente
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** com equivalentes presentes na stack Rust vigente
 >   (ADR-004): contratos versionados, `sim` determinístico, servidor headless CLI,
->   manifesto+gate de compatibilidade e evidência auditável (PRs + CI verdes contínuos).
+>   manifesto+gate de compatibilidade e evidência auditável (PRs + CI verdes contínuos);
+>   as provas originais CE-2/CE-5 (UDP/`make check`) eram da era Godot e não foram
+>   reexecutadas nesta stack.
 >   A Fatia GDScript original foi aposentada como registro histórico.
 > - **Camada 2 (MVP GDD §16.4):** as mecânicas do MVP estão implementadas e testadas
 >   no `sim` solo — Ilha Meio (sincronia+gás), Ilha Topo (3 alavancas), Ilha Inferior
@@ -28,7 +30,7 @@
 >   Guerreiro E/R, Camponês W/R, Aliança Mercantil inteira), o editor de conteúdo
 >   (capacidade/UI nova) e a governança de comunidade.
 >
-> **Falta para 100%:** (a) rede autoritativa real (assess 076 = `needs-clarification`:
+> **Falta para a implementação completa:** (a) rede autoritativa real (assess 076 = `needs-clarification`:
 > NC-3 autorização do SWE + spike A1×B1 pendentes; Lightyear ausente do Cargo);
 > (b) habilidades restantes da Fase 5 acima; (c) editor; (d) deploy/publicação
 > (exclusivos do SWE; nenhum job de deploy no workflow) e federação forte **[NV]**;

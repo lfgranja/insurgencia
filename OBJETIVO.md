@@ -3,15 +3,15 @@
 > **Nota datada (2026-12-12T22:36Z) — vigente.** Estado pós-ciclos 076–082, sessões
 > `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
-> `origin/main=d88c654` (contém 076–082); **0 PRs abertos**; CI `deterministic-gates`
+> `origin/main=d88c654` (contém 076–082); **0 PRs abertos antes desta nota**; CI `deterministic-gates`
 > verde nos heads mergeados; 80 specs / 108 assessments / 79 validations / 79 releases
-> versionados. A nota de 2026-11-24T12:15Z e as seções seguintes são **histórico**.
+> versionados (14 arquivos em docs/research/, incl. índice). A nota de 2026-11-24T12:15Z e as seções seguintes são **histórico**.
 >
 > **O objetivo** (inalterado): framework FOSS de MOBA onde comunidades hospedam suas
 > próprias versões do jogo — Núcleo de regras determinístico + Módulos declarativos,
 > vitória por **Autogestão na Ilha Central**, sem autoridade central, conta
 > corporativa ou servidor único. **O que já funciona de forma verificada:** núcleo
-> `sim` completo e determinístico (19 ações, hash canônico, validação anti-replay),
+> `sim` completo no escopo MVP/local e determinístico (19 ações, hash canônico, validação anti-replay),
 > cliente Bevy jogável solo (HUD completa, minimapa, bots locais determinísticos com
 > patrulha, penalidade de grupo ×2 da Ilha do Topo com guardas renderizados,
 > geometria responsiva 640px/480px), servidor headless CLI autoritativo em lote,
