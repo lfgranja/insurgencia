@@ -1,11 +1,13 @@
 # Rede real — segurança e operação de um servidor autoritativo 5v5 exposto
 
-- **Data:** 2026-12-12 · **Natureza:** pesquisa (sem implementação) · **Veredito:**
-  `go` **condicional** para MVP **convite-only** em servidor público **do operador**
-  (IP público + 1 porta UDP aberta/redirecionada); `no-go` para servidor público
-  anônimo, autenticação `Manual`, replicação integral do estado ou sem limites de
-  taxa. Sem conta central — compatível com o princípio IV
-  (`.specify/memory/constitution.md:29-33`).
+- **Data:** 2026-12-12 · **Natureza:** pesquisa (sem implementação) · **Veredito
+  de desenho:** `go` **condicional** para MVP **convite-only** em servidor
+  público **do operador** (IP público + 1 porta UDP aberta/redirecionada) —
+  condicional de desenho, pendente de NC-3 (autorização SWE) + spike; o
+  `decision.md` do assess é `needs-clarification` e nada aqui autoriza specify.
+  `no-go` para servidor público anônimo, autenticação `Manual`, replicação
+  integral do estado ou sem limites de taxa. Sem conta central — compatível
+  com o princípio IV (`.specify/memory/constitution.md:29-33`).
 - **Estado do repo:** Lightyear está só na ADR-004; ausente de `Cargo.toml`/`Cargo.lock`
   (grep em 2026-12-12: 0 ocorrências) e o servidor atual é CLI por `stdin`
   (`crates/servidor/src/main.rs:4-7`). Nada abaixo afirma rede existente.
@@ -115,7 +117,7 @@
   token/chaves, `user_data` do token sem PII (E5 traz 256 bytes livres — não usar
   para dados pessoais). Base legal BR (LGPD): **[NV]** — não avaliada aqui.
 
-## Fontes primárias (acesso em 2026-12-12; ≥2 por afirmação externa carregada)
+## Fontes primárias (acesso em 2026-12-12; afirmações carregadas buscam ≥2 fontes, subclaims de fonte única marcados no texto)
 
 | ID | Título — acesso 2026-12-12 |
 |---|---|

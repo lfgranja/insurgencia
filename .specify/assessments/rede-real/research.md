@@ -20,7 +20,7 @@ sair do espelho local para rede autoritativa multi-cliente?"*
 | NC | Destino |
 |---|---|
 | NC-1 Lightyear 0.31 × Bevy 0.20.1 | Respondida com fonte: pacote existe, declara Bevy 0.20 e Rust ≥1.97.1 (atende 1.99.1); docs.rs acusa falha de build da 0.31.0 e há divergência UI de Releases — maturidade `[NV]` até spike |
-| NC-2 Escopo mínimo/hosting | Respondida como fronteira: GDD §16.3/§19 mandam conexão direta 2–4 jogadores sem lobby/matchmaking; loopback/LAN é a fatia demonstrável; hosting público/deploy é do SWE |
+| NC-2 Escopo mínimo/hosting | Respondida como fronteira: GDD §16.3/§19 mandam conexão direta 2–4 jogadores sem lobby/matchmaking; a demonstração loopback = processos locais na mesma máquina (sem hosting, sem porta pública); hosting público/deploy é do SWE |
 | NC-3 Autorização SWE p/ networking | **Bloqueante para specify**: `AGENTS.md` lista networking como non-goal sem autorização explícita; ADR-004 autorizou a stack (Bevy+Lightyear), não cada fatia de rede |
 | NC-4 Identidade anti-forja | Respondida com condições na nota de segurança/operação: identidade sempre do transporte (nunca do payload), emissor de token por operador, validação autoritativa no caminho de rede, tetos de taxa e replicação mínima pública são bloqueadores de desenho para qualquer servidor exposto |
 
@@ -33,7 +33,7 @@ sair do espelho local para rede autoritativa multi-cliente?"*
 | CL-3 | Lightyear 0.31.0 é compatível no papel com Bevy 0.20/Rust 1.99.1 e traz autoridade/replicação/predição/UDP | `[EV-ext, média]` crates.io/README/docs.rs; build docs.rs falhou | Carrega opção A com ressalvas |
 | CL-4 | UDP fino próprio reutiliza o máximo do código, mas confiabilidade/ordenação/congestionamento viram subsistema próprio | `[EV-ext]` RFC 768/8085 + std — `[EV, alta]` desenho; custo `[INF]` | Carrega opção B e seu critério de parada |
 | CL-5 | Bots locais 5v5 fecham valor jogável sem rede e sem dependência, mas não provam multiplayer | `[EV, alta]` desenho; falsa-confiança nomeada | Carrega opção C como valor imediato |
-| CL-6 | Lobby/matchmaking/contas/NAT não são fornecidos pelo Lightyear (escopo além da fatia mínima) | `[EV-ext, média]` escopo documentado; ausência `[NV]` | Bounda o escopo (GDD §19 concorda) |
+| CL-6 | Lobby/matchmaking/contas/NAT não são fornecidos pelo Lightyear (escopo além da fatia mínima) | `[NV]` ausência inferida do escopo documentado (`[EV-ext]` p/ o escopo) | Bounda o escopo (GDD §19 concorda) |
 | CL-7 | Servidor exposto sem identidade-do-transporte, token por operador, revalidação no caminho de rede, limites de taxa e replicação mínima é forjável/inundável/vazante | `[EV, alta]` código + `[EV-ext, alta]` Netcode/RFCs na nota de segurança/operação | Carrega condições obrigatórias de qualquer opção exposta; loopback confiável reduz, não elimina |
 
 Contrafactual: se CL-1 fosse falsa (já houvesse transporte/sessão), o ciclo

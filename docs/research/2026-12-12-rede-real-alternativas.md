@@ -2,7 +2,7 @@
 
 - **Data**: 2026-12-12 · **Tipo**: research (arquitetura, sem implementação) · **HEAD**: `e56161f`
 - **Pergunta**: como sair de servidor CLI `stdin` (sem sockets) para rede autoritativa 5v5, dado o `sim` determinístico atual?
-- **Método**: código local lido no worktree + fontes primárias externas consultadas em 2026-12-12 (título+URL na lista final). Afirmação externa carregada ([`EXT`]) traz ≥2 fontes independentes; sem fonte viva verificada ⇒ `[NV]`. Esforços relativos são estimativa `[INF]` do autor, não fato externo.
+- **Método**: código local lido no worktree + fontes primárias externas consultadas em 2026-12-12 (título+URL na lista final). Afirmações externas carregadas buscam ≥2 fontes independentes; subclaims com fonte única ficam marcados no texto e sem fonte viva verificada ⇒ `[NV]`. Esforços relativos são estimativa `[INF]` do autor, não fato externo.
 
 ## 0. Base local verificada (o que existe para reutilizar)
 
@@ -52,7 +52,7 @@
 
 1. **C primeiro** — fecha o 5v5 jogável e valida regras/vitória já no ciclo atual, com risco e dependência zero; é a fatia demonstrável mínima.
 2. **B em seguida** — caminho público soberano que reutiliza o determinismo (comandos+hash+`seq`) em vez de reescrever o jogo em ECS; loopback→LAN→snapshot antes de qualquer NAT/congestionamento.
-3. **A por último (ADR-004 em espera)** — predição/replicação prontas, mas churn duplo Bevy+Lightyear (`[NV]` na 0.31) e adapter ECS↔`Mundo` custam mais que o problema até existir servidor ECS; reabrir só com novo ADR e spike A1 verde.
+3. **A por último (ADR-004 em espera)** — predição/replicação prontas, mas churn duplo Bevy+Lightyear (`[NV]` na 0.31) e adapter ECS↔`Mundo` custam mais que o problema até existir servidor ECS; reabrir com spike A1 verde sob a ADR-004 vigente (novo ADR só para divergir dela, i.e. opção B).
 
 > Nota de governança: B/C divergem da letra da ADR-004 (“servidor … de `lightyear`”) — adoção exige novo ADR/autorização SWE; nada aqui autoriza implementar rede sem essa decisão.
 

@@ -49,17 +49,20 @@ o gate, então appetite/custo de A e B são `[INF]`, não prova. Nem `kill`
 
 ### Clarificações exigidas para redecidir (uma por vez, R3)
 
-1. **NC-3 (autorização)**: o SWE autoriza networking além de loopback/LAN
-   confiável? E aceita divergir da ADR-004 (novo ADR p/ UDP próprio) ou
-   mantém Lightyear como única via?
-2. **Spike primeiro**: autoriza-se um ciclo-spike (sem mudar o `sim`)
+1. **NC-3a (autorização de escopo)**: o SWE autoriza networking além de
+   loopback (processos locais, sem hosting) em LAN confiável? Hosting
+   público/deploy segue fora, como hoje.
+2. **NC-3b (via ADR)**: aceita divergir da ADR-004 (novo ADR p/ UDP próprio)
+   ou mantém Lightyear como única via de rede?
+3. **Spike primeiro**: autoriza-se um ciclo-spike (sem mudar o `sim`)
    compilando A1 (exemplo oficial Lightyear headless) e B1 (`UdpSocket`
    loopback 2 peers) sob `./verify.sh`, com relatório de custo/banda?
-3. **Operador do token (só se houver exposição)**: quem emite `ConnectToken`
+4. **Operador do token (só se houver exposição)**: quem emite `ConnectToken`
    por servidor (chave fora de repo/cliente) no modelo convite-only?
 
-Respondidas 1–2, este assess pode ser redecidido para `go` restrito à
-fatia vencedora do spike — sem novo ciclo de pesquisa.
+Respondidas 1–3 (4 só se houver exposição), este assess pode ser
+redecidido para `go` restrito à fatia vencedora do spike — sem novo
+ciclo de pesquisa.
 
 ## If go (futuro) — Handoff
 

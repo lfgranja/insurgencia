@@ -70,8 +70,9 @@ promessa federada do GDD §14.3 permanece documental.
 - NC-1 (compatibilidade Lightyear 0.31 × Bevy 0.20.1): respondida com
   fonte na nota Lightyear (viável-com-ressalvas); o spike local de
   compilação segue `[NV]`.
-- NC-2 (escopo mínimo/hosting): loopback/LAN primeiro; quem hospeda o
-  servidor de demonstração é decisão do SWE no `decision.md`.
+- NC-2 (escopo mínimo/hosting): fechada — loopback/LAN primeiro, sendo a
+  demonstração loopback = processos locais na mesma máquina (sem hosting);
+  hosting público/deploy segue decisão do SWE (clarificação 1 do `decision.md`).
 - NC-3 (autorização do SWE para networking): bloqueante para specify —
   o `AGENTS.md` lista networking como non-goal sem autorização explícita.
 - NC-4 (identidade anti-forja): respondida com condições — identidade do

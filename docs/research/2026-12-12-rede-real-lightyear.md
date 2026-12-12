@@ -41,3 +41,4 @@ Pergunta: Lightyear (pin histórico 0.31.0, ADR-004) é viável com Bevy 0.20.1 
 - **[NV]** Rota `sim`→Lightyear (mensagens vs replicação só-de-inputs vs port ECS) e custo de CPU/banda para 10 peers a 30 Hz: nenhuma fonte primária lida mede isso.
 - **[NV]** Ausência de lobby/matchmaking/contas/NAT: inferida do escopo documentado/layout de crates, não de declaração negativa explícita.
 - **[NV]** Release 0.31.0 sem notas de migração publicadas na tag lida (página só traz "Lightyear 0.31.0") [S5]; causa da falha docs.rs [S3] não investigada.
+- **[NV]** Nomes de API citados do book/`latest` (ex.: `Client`/`Server`, `Predicted`) podem divergir da API da 0.31.0 pinada — conferir na versão fixada antes de qualquer adoção (mesma ressalva de `Authentication::Manual` na nota de segurança).
