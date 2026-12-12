@@ -1,6 +1,34 @@
 # OBJETIVO.md — Insurgência
 
-> **Nota datada (2026-11-24T12:15Z) — vigente.** Baseline do ciclo 057 no worktree
+> **Nota datada (2026-12-12T22:36Z) — vigente.** Estado pós-ciclos 076–082, sessões
+> `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
+> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
+> `origin/main=d88c654` (contém 076–082); **0 PRs abertos antes desta nota**; CI `deterministic-gates`
+> verde nos heads mergeados; 80 specs / 108 assessments / 79 validations / 79 releases
+> versionados (14 arquivos em docs/research/, incl. índice). A nota de 2026-11-24T12:15Z e as seções seguintes são **histórico**.
+>
+> **O objetivo** (inalterado): framework FOSS de MOBA onde comunidades hospedam suas
+> próprias versões do jogo — Núcleo de regras determinístico + Módulos declarativos,
+> vitória por **Autogestão na Ilha Central**, sem autoridade central, conta
+> corporativa ou servidor único. **O que já funciona de forma verificada:** núcleo
+> `sim` completo no escopo MVP/local e determinístico (19 ações, hash canônico, validação anti-replay),
+> cliente Bevy jogável solo (HUD completa, minimapa, bots locais determinísticos com
+> patrulha, penalidade de grupo ×2 da Ilha do Topo com guardas renderizados,
+> geometria responsiva 640px/480px), servidor headless CLI autoritativo em lote,
+> contratos v1, exportação soberana e telemetria sintética. **O que falta para o
+> objetivo estar completo:** (1) rede autoritativa real multi-cliente na stack Rust
+> (hoje zero sockets — Lightyear só no papel da ADR-004; assess 076 parou em
+> `needs-clarification` aguardando autorização NC-3 do SWE + spike); (2) habilidades
+> restantes da Fase 5 (Intelectual Q/R, Artesão R/W, Agitador E/R, Guerreiro E/R,
+> Camponês W/R, Aliança Mercantil) e editor de conteúdo; (3) deploy/publicação
+> (exclusivos do SWE; sem job no workflow) e federação forte **[NV]**; (4) R6 segue
+> não executável (BF-007). **O que o projeto nunca fará** (GDD): anti-cheat de kernel
+> proprietário, dependência proprietária ou serviço central obrigatório no caminho
+> crítico, lobby/matchmaking centralizado como porta de entrada, magia/campeão
+> solitário como regra de vitória.
+
+> **Nota datada (2026-11-24T12:15Z) — histórica** (superada pela nota vigente de
+> 2026-12-12T22:36Z). Baseline do ciclo 057 no worktree
 > `feature/057-armadilha-improvisada` (base `661890f`), sessão
 > `20261124T121311Z-armadilha-improvisada`, título `insurgencia - armadilha improvisada`. Fatos
 > **[EV]** verificados no baseline: ALVO `origin/dev=661890f` (`origin/main=2acf9e5`; checkout
