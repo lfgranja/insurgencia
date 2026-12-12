@@ -25,10 +25,11 @@ use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, deve_armar_latch_falha,
     direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
-    fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
-    montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
+    fracao_recarga, geometria_medidor_sincronia, hash_curto, ilha_em, linha_sincronia_hud,
+    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+    rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -937,7 +938,6 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
                 top: px(14.0),
                 left: Val::Percent(50.0),
                 width: px(300.0),
-                max_width: Val::Percent(72.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 row_gap: px(4.0),
@@ -985,7 +985,7 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
             medidor
                 .spawn((
                     Node {
-                        width: px(280.0),
+                        width: Val::Percent(100.0),
                         height: px(14.0),
                         ..default()
                     },
@@ -3828,22 +3828,31 @@ fn responsivo_escala(
         Query<&mut Visibility, With<RaizFeed>>,
         Query<&mut Node, With<RaizSlots>>,
         Query<&mut Node, With<RaizPainelEstado>>,
+        Query<&mut Node, With<MedidorSincroniaRaiz>>,
     )>,
+    mut ultima_largura: Local<f32>,
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let fator = fator_escala_responsiva(largura);
+    let fator_mudou = (escala.0 - fator).abs() > f32::EPSILON;
+    // Geometria do medidor a cada mudança de largura (não só ao cruzar
+    // 900px): encolhe ao vão painel→molduras abaixo de ~786px. Valores em
+    // px de layout — o UiScale já escala na resolução (lição do 075).
+    // A troca de fator força reaplicação mesmo com Δlargura ≤ 0,5px na
+    // descontinuidade de 900px (ACR 078).
+    if (*ultima_largura - largura).abs() > 0.5 || fator_mudou {
+        *ultima_largura = largura;
+        let geometria = geometria_medidor_sincronia(largura);
+        for mut node in &mut transacoes.p5() {
+            node.width = px(geometria.largura_px);
+        }
+        for mut transform in &mut transacoes.p0() {
+            transform.translation.x = Val::Px(geometria.translacao_x_px);
+        }
+    }
     if (escala.0 - fator).abs() > f32::EPSILON {
         escala.0 = fator;
         let compacto = fator < 1.0;
-        // Translações Px já são escaladas pelo UiScale na resolução (Val::resolve):
-        // constantes aqui; no compacto o medidor só desloca para a direita do painel.
-        for mut transform in &mut transacoes.p0() {
-            transform.translation.x = if compacto {
-                Val::Px(-60.0)
-            } else {
-                Val::Px(-150.0)
-            };
-        }
         for mut transform in &mut transacoes.p1() {
             transform.translation.x = Val::Px(-280.0);
         }
@@ -3859,6 +3868,13 @@ fn responsivo_escala(
         }
         for mut node in &mut transacoes.p4() {
             node.max_height = Val::Percent(if compacto { 58.0 } else { 92.0 });
+            // Painel mais estreito no compacto libera o vão do medidor
+            // (a 800px os 430px de layout ainda vencem: sem regressão).
+            node.max_width = Val::Percent(if compacto {
+                LARGURA_MAX_PAINEL_COMPACTO_PERCENT
+            } else {
+                55.0
+            });
         }
     }
 }
