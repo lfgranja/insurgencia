@@ -35,3 +35,12 @@
   (painel termina em y269; slots começam em y285). As asserções do teste
   de faixa também foram reescritas em coordenadas corretas (a forma
   anterior media o fundo do painel a partir da base).
+
+## Errata registrada pela ACR rodada 2 (2026-12-12, append-only)
+
+- Onde a errata da rodada 1 diz “folga real medida é de ~16px (painel
+  termina em y269)”, leia-se: a borda da caixa do painel termina em
+  y276 (transição para o fundo da cena); y269 era o último run escuro
+  antes dos glifos clipados. A folga real painel×slots a 640×480 é de
+  ~8px (slots em y285), conforme a fórmula — sem interseção. O teto
+  exato a 640×480 é 55,433%.

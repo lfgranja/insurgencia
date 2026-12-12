@@ -25,7 +25,7 @@ ciclo); “depois” = binário deste ciclo. Parâmetros pareados: cenário
 - A 640×480 o texto do painel continua cortado no teto (conteúdo maior
   que a caixa) — pré-existente, fora do aceite (que cobre caixas, não o
   conteúdo clipado); a dica completa segue no debug. Folga medida por
-  pixel: painel termina em y269 e a fileira começa em y285 (gap ≈16px).
+  pixel: a borda da caixa do painel termina em y276 e a fileira começa em y285 (gap ≈9px).
 - Abaixo de 480px de altura as caixas podem voltar a se cruzar —
   limitação documentada na spec, nunca alegada como corrigida.
 - Originais descartáveis em `~/.cache/cap074/out/hl079-*.png`; esta pasta é

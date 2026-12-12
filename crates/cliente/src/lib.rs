@@ -1234,7 +1234,7 @@ mod testes {
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
-        assert!((baixa640.teto_altura_painel_percent - 55.6).abs() < 0.6);
+        assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);
         assert!((novecentos480.teto_altura_painel_percent - 43.3).abs() < 0.6);
     }
