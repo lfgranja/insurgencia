@@ -46,6 +46,7 @@ bash scripts/dco-check.sh   # Signed-off-by: in latest commit only; not in verif
 - Agents always launch the client with `--minimizado`; never open a normal window on the shared notebook without an explicit SE request.
 - Toolchain: `rust-toolchain.toml` pins **1.99.1** (+ rustfmt/clippy); CI mirrors it explicitly and installs Wayland/X11/ALSA/GL system libs Bevy needs. Dependencies are pinned with `=` (`bevy =0.20.1` features `3d,ui`; `thiserror =2.0.21`; `serde_json =1.0.140`; `sha2 =0.10.9`); `--locked` is in the gate — update `Cargo.lock` only together with a dependency change.
 - No `README`, no `opencode.json`, no coverage tooling/threshold, no `requirements.txt`/`package.json`: Python gates are stdlib-only, Cargo is the only package manager. Green = all tests pass; never quote test counts from docs (they decay) — run the gate or `cargo nextest list`.
+- **MANDATORY for any PR that changes UI/UX/interface design: include before/after screenshots demonstrating the changes** — embedded in the PR body **and** versioned under `docs/evidencias/<cycle>/`, with capture venue recorded. Captures must never open windows on the operator's display: use a private virtual display (Xvfb), the Bevy screenshot API, or headless readback only.
 
 ## Conventions & traps
 
