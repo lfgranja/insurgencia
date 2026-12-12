@@ -23,10 +23,11 @@ use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal, estado_inicial, fracao,
-    hash_curto, ilha_em, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-    pixels_para_metros, prompt_interacao, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X,
-    LIMITE_Y, VELOCIDADE,
+    aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal,
+    escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em, linha_sincronia_hud,
+    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, EstadoJogador, Geometria3d,
+    Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -224,6 +225,20 @@ struct MapaAberto(bool);
 /// Estado do painel de debug recolhível (tecla F1).
 #[derive(Resource)]
 struct DebugAberto(bool);
+
+/// Estado compartilhado da sincronia entre medidor e texto (latches de sucesso/falha).
+#[derive(Resource, Default)]
+struct EstadoHudSincronia {
+    iniciadas_prev: u64,
+    sucesso_expira_tick: i64,
+    falha_expira_tick: i64,
+    escalonada_antes: bool,
+    gas_local_prev: i64,
+}
+
+/// Canalização interrompida no frame (rótulo textual além do vermelho).
+#[derive(Resource)]
+struct CanalInterrompido(bool);
 
 /// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
 #[derive(Resource, Default)]
@@ -707,7 +722,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 Text::new("Vida".to_owned()),
                 TextFont {
                     font: fonte.clone().into(),
-                    font_size: FontSize::Px(16.0),
+                    font_size: FontSize::Px(18.0),
                     ..default()
                 },
                 TextColor(Color::srgb(0.92, 0.94, 1.0)),
@@ -737,7 +752,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 Text::new("Fôlego".to_owned()),
                 TextFont {
                     font: fonte.clone().into(),
-                    font_size: FontSize::Px(16.0),
+                    font_size: FontSize::Px(18.0),
                     ..default()
                 },
                 TextColor(Color::srgb(0.92, 0.94, 1.0)),
@@ -796,7 +811,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                             Text::new(rotulo.to_owned()),
                             TextFont {
                                 font: fonte.clone().into(),
-                                font_size: FontSize::Px(16.0),
+                                font_size: FontSize::Px(18.0),
                                 ..default()
                             },
                             TextColor(Color::srgb(0.92, 0.94, 1.0)),
@@ -807,7 +822,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                             Text::new(rotulo.to_owned()),
                             TextFont {
                                 font: fonte.clone().into(),
-                                font_size: FontSize::Px(16.0),
+                                font_size: FontSize::Px(18.0),
                                 ..default()
                             },
                             TextColor(Color::srgb(0.92, 0.94, 1.0)),
@@ -820,7 +835,7 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 Text::new("Ilha: —".to_owned()),
                 TextFont {
                     font: fonte.clone().into(),
-                    font_size: FontSize::Px(16.0),
+                    font_size: FontSize::Px(18.0),
                     ..default()
                 },
                 TextColor(Color::srgb(0.92, 0.94, 1.0)),
@@ -999,7 +1014,7 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                         Text::new(ilha.nome.to_owned()),
                         TextFont {
                             font: fonte.clone().into(),
-                            font_size: FontSize::Px(14.0),
+                            font_size: FontSize::Px(18.0),
                             ..default()
                         },
                         TextColor(Color::srgb(0.10, 0.10, 0.12)),
@@ -1286,8 +1301,11 @@ fn configurar(
             position_type: PositionType::Absolute,
             top: px(14.0),
             left: px(14.0),
+            width: Val::Percent(38.0),
+            padding: UiRect::all(px(10.0)),
             ..default()
         },
+        BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.78)),
         TextoEstado,
     ));
 
@@ -1295,7 +1313,7 @@ fn configurar(
         Text::new(String::new()),
         TextFont {
             font: fonte.clone().into(),
-            font_size: FontSize::Px(16.0),
+            font_size: FontSize::Px(18.0),
             ..default()
         },
         TextColor(Color::srgb(0.80, 0.82, 0.88)),
@@ -1306,6 +1324,8 @@ fn configurar(
             width: px(340.0),
             ..default()
         },
+        BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.78)),
+        Visibility::Hidden,
         TextoDebug,
     ));
 
@@ -1330,7 +1350,9 @@ fn configurar(
     criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &sim);
     commands.insert_resource(MarcadoresDinamicos::default());
     commands.insert_resource(MapaAberto(false));
-    commands.insert_resource(DebugAberto(true));
+    commands.insert_resource(DebugAberto(false));
+    commands.insert_resource(EstadoHudSincronia::default());
+    commands.insert_resource(CanalInterrompido(false));
     commands.insert_resource(JogadorLocal(jogador));
     commands.insert_resource(ComandoLocal {
         seq: 0,
@@ -2209,6 +2231,8 @@ fn sincronizar_marcadores_estaticos(
         if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
             *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(sudito.posicao, 6.0);
+            let [sx, sy, sz] = escala_sudito_convertido(sudito.convertido);
+            transform.scale = Vec3::new(sx, sy, sz);
             let alvo = if sudito.convertido {
                 Color::srgb(0.35, 0.75, 0.40)
             } else {
@@ -2227,6 +2251,7 @@ fn sincronizar_marcadores_estaticos(
         if let Some(no) = simulacao.0.nos.get(&marcador.0) {
             *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(no.posicao, 14.0);
+            transform.rotation = Quat::from_rotation_x(rotacao_no_convertido(no.convertido));
             let alvo = if no.convertido {
                 Color::srgb(0.95, 0.80, 0.25)
             } else {
@@ -2523,13 +2548,6 @@ fn sincronizar_rotulos_hud(
     }
 }
 
-/// Estado local do latch de conclusão da sincronia (verde 3/3 breve).
-#[derive(Default)]
-struct EstadoSincronia {
-    iniciadas_prev: u64,
-    latch_expira_tick: i64,
-}
-
 /// Sincroniza o medidor central de sincronia (visível só com janela/falha/conclusão recente).
 #[expect(
     clippy::needless_pass_by_value,
@@ -2544,20 +2562,35 @@ fn sincronizar_medidor_sincronia(
         Query<(&mut Node, &mut BackgroundColor), With<BarraSincroniaFill>>,
         Query<&mut Text, With<RotuloSincronia>>,
     )>,
-    mut estado: Local<EstadoSincronia>,
+    mut estado: ResMut<EstadoHudSincronia>,
 ) {
+    let tick = simulacao.0.tick;
     let iniciadas = simulacao.0.sincronias_iniciadas;
     if iniciadas > estado.iniciadas_prev {
-        estado.latch_expira_tick = simulacao.0.tick + 45;
+        estado.sucesso_expira_tick = tick + 45;
     }
     estado.iniciadas_prev = iniciadas;
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
-    if aberta || escalonada {
-        estado.latch_expira_tick = 0;
+    let gas_local = simulacao
+        .0
+        .jogadores
+        .get(&PEER_ID)
+        .map_or(0, |jogador| jogador.gas_lacrimogeneo_ticks);
+    if estado.escalonada_antes && gas_local > estado.gas_local_prev {
+        estado.falha_expira_tick = tick + 45;
     }
-    let concluida = !aberta && !escalonada && simulacao.0.tick < estado.latch_expira_tick;
-    let visivel = aberta || escalonada || concluida;
+    estado.escalonada_antes = escalonada;
+    estado.gas_local_prev = gas_local;
+    if aberta || escalonada {
+        estado.sucesso_expira_tick = 0;
+        estado.falha_expira_tick = 0;
+    }
+    let sucesso_recente = !aberta && !escalonada && tick < estado.sucesso_expira_tick;
+    let falha_recente = !aberta && !escalonada && tick < estado.falha_expira_tick;
+    let concluida = sucesso_recente;
+    let falhou = escalonada || falha_recente;
+    let visivel = aberta || falhou || concluida;
     for (_, mut visibilidade) in &mut raiz {
         let alvo = if visivel {
             Visibility::Visible
@@ -2573,7 +2606,7 @@ fn sincronizar_medidor_sincronia(
     }
     let sinais = simulacao.0.sinalizadores_sincronia.len();
     for (pip, mut fundo) in &mut consultas.p0() {
-        let cor = if escalonada {
+        let cor = if falhou {
             Color::srgb(0.85, 0.25, 0.20)
         } else if concluida || pip.0 < sinais {
             Color::srgb(0.35, 0.85, 0.40)
@@ -2586,12 +2619,14 @@ fn sincronizar_medidor_sincronia(
     }
     let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0);
     let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1);
-    let cor_barra = if escalonada {
+    let cor_barra = if falhou {
         Color::srgb(0.85, 0.25, 0.20)
     } else {
         Color::srgb(0.35, 0.85, 0.40)
     };
-    let largura = if concluida && !aberta {
+    let largura = if falhou {
+        0.0
+    } else if concluida && !aberta {
         100.0
     } else {
         fracao(restantes, janela) * 100.0
@@ -2602,7 +2637,7 @@ fn sincronizar_medidor_sincronia(
             fundo.0 = cor_barra;
         }
     }
-    let rotulo = if escalonada {
+    let rotulo = if falhou {
         "SINCRONIA FALHOU".to_owned()
     } else if concluida && !aberta {
         "SINCRONIA 3/3".to_owned()
@@ -2743,6 +2778,7 @@ fn sincronizar_canalizacao(
             With<BarraCanalFill>,
         >,
     )>,
+    mut canal_interrompido: ResMut<CanalInterrompido>,
     mut estado: Local<EstadoCanalizacao>,
 ) {
     let atual = canalizacao_atual(&simulacao);
@@ -2802,6 +2838,7 @@ fn sincronizar_canalizacao(
     if estado.flash == 0 {
         estado.congelada = None;
     }
+    canal_interrompido.0 = estado.flash > 0 && estado.anterior.is_none();
 }
 
 /// Alterna mapa de rotas (M) e painel de debug (F1) por visibilidade.
@@ -2961,9 +2998,6 @@ struct DadosHud {
     ilha: &'static str,
     funcao: &'static str,
     nivel: u8,
-    suprimentos: i64,
-    materiais: i64,
-    folego: i64,
     escudo_pv: i64,
     escudo_ticks: i64,
     silenciado_ticks: i64,
@@ -2971,7 +3005,6 @@ struct DadosHud {
     coleta_eficiente_ticks: i64,
     coleta_eficiente_recarga_ticks: i64,
     gas_lacrimogeneo_ticks: i64,
-    vida: i64,
     vida_alvo: i64,
     pnjs: usize,
     analise: usize,
@@ -2995,14 +3028,20 @@ struct DadosHud {
     invisivel_ticks: i64,
     prompt: String,
     objetivo: String,
-    vida_barra: String,
-    folego_barra: String,
+    canal_interrompido: bool,
     sincronia_texto: String,
 }
 
 /// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
 #[must_use]
-fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud {
+fn coletar_dados_hud(
+    jogador: &JogadorLocal,
+    simulacao: &Simulacao,
+    debug_aberto: bool,
+    sucesso_recente: bool,
+    falha_recente: bool,
+    canal_interrompido: bool,
+) -> DadosHud {
     let (x, y) = jogador.0.posicao;
     let remoto = simulacao.0.jogadores.get(&PEER_ID);
     let pos_m = remoto.map_or_else(
@@ -3016,9 +3055,6 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         ilha: ilha_em((x, y)).map_or("nenhuma", |atual| atual.nome),
         funcao: remoto.map_or("Artesão", |j| j.funcao.nome()),
         nivel: remoto.map_or(1, |j| j.nivel),
-        suprimentos: remoto.map_or(0, |j| j.suprimentos),
-        materiais: remoto.map_or(0, |j| j.materiais),
-        folego: remoto.map_or(0, |j| j.folego),
         escudo_pv: remoto.map_or(0, |j| j.escudo_pv),
         escudo_ticks: remoto.map_or(0, |j| j.escudo_ticks),
         silenciado_ticks: remoto.map_or(0, |j| j.silenciado_ticks),
@@ -3026,7 +3062,6 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         coleta_eficiente_ticks: remoto.map_or(0, |j| j.coleta_eficiente_ticks),
         coleta_eficiente_recarga_ticks: remoto.map_or(0, |j| j.coleta_eficiente_recarga_ticks),
         gas_lacrimogeneo_ticks: remoto.map_or(0, |j| j.gas_lacrimogeneo_ticks),
-        vida: remoto.map_or(0, |j| j.vida),
         vida_alvo: simulacao
             .0
             .jogadores
@@ -3071,7 +3106,11 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         sinais: simulacao.0.sinais.len(),
         sincronias: simulacao.0.sincronias_iniciadas,
         resultado: texto_resultado(simulacao),
-        hash: hash_curto(&simulacao.0.hash_estado()),
+        hash: if debug_aberto {
+            hash_curto(&simulacao.0.hash_estado())
+        } else {
+            String::new()
+        },
         construindo,
         coletando,
         ponto_coleta: texto_ponto_coleta(simulacao),
@@ -3079,9 +3118,15 @@ fn coletar_dados_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> DadosHud 
         invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
         prompt: texto_prompt(simulacao, pos_m),
         objetivo: texto_objetivo(simulacao, pos_m),
-        vida_barra: barra_texto(remoto.map_or(0, |j| j.vida), VIDA_MAXIMA, 12),
-        folego_barra: barra_texto(remoto.map_or(0, |j| j.folego), FOLEGO_MAXIMO, 12),
-        sincronia_texto: texto_sincronia_hud(simulacao),
+        canal_interrompido,
+        sincronia_texto: linha_sincronia_hud(
+            i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0),
+            i64::try_from(simulacao.0.escalonada_ticks_restantes).unwrap_or(0),
+            simulacao.0.sinalizadores_sincronia.len(),
+            sucesso_recente,
+            falha_recente,
+            i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1),
+        ),
     }
 }
 
@@ -3161,22 +3206,6 @@ fn texto_prompt(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         .map_or_else(|| "—".to_owned(), ToOwned::to_owned)
 }
 
-/// Linha de medidor da janela de sincronia (ou descanso quando fechada).
-fn texto_sincronia_hud(simulacao: &Simulacao) -> String {
-    if simulacao.0.sincronia_ticks_restantes > 0 {
-        let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(i64::MAX);
-        let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(i64::MAX);
-        format!(
-            "Sincronia: {} sinais {}/3 · {} ticks",
-            barra_texto(restantes, janela, 12),
-            simulacao.0.sinalizadores_sincronia.len(),
-            simulacao.0.sincronia_ticks_restantes
-        )
-    } else {
-        "Sincronia: —".to_owned()
-    }
-}
-
 /// Descreve o registro do crítico da Ilha Meio do jogador local para a HUD.
 #[must_use]
 fn texto_critico(simulacao: &Simulacao) -> String {
@@ -3222,14 +3251,26 @@ const DICA_TECLAS: &str = concat!(
 
 /// Monta o texto do painel a partir do estado local e do espelho da simulação.
 #[must_use]
-fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) {
-    let dados = coletar_dados_hud(jogador, simulacao);
+fn texto_hud(
+    jogador: &JogadorLocal,
+    simulacao: &Simulacao,
+    debug_aberto: bool,
+    sucesso_recente: bool,
+    falha_recente: bool,
+    canal_interrompido: bool,
+) -> (String, String) {
+    let dados = coletar_dados_hud(
+        jogador,
+        simulacao,
+        debug_aberto,
+        sucesso_recente,
+        falha_recente,
+        canal_interrompido,
+    );
     let estado = format!(
         concat!(
             "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
             "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
-            "Vida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
-            "Fôlego: {folego_barra} {folego}/{FOLEGO_MAXIMO}\nSuprimentos: {suprimentos}\nMateriais: {materiais}\n",
             "Escudo: {escudo_pv} ({escudo_ticks})\n",
             "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
             "Gás lacrimogêneo: {gas} ticks\nAlvo: {vida_alvo}\n",
@@ -3242,14 +3283,6 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) 
         NIVEL_MAXIMO = NIVEL_MAXIMO,
         objetivo = dados.objetivo,
         prompt = dados.prompt,
-        vida_barra = dados.vida_barra,
-        vida = dados.vida,
-        VIDA_MAXIMA = VIDA_MAXIMA,
-        folego_barra = dados.folego_barra,
-        folego = dados.folego,
-        FOLEGO_MAXIMO = FOLEGO_MAXIMO,
-        suprimentos = dados.suprimentos,
-        materiais = dados.materiais,
         escudo_pv = dados.escudo_pv,
         escudo_ticks = dados.escudo_ticks,
         recarga = dados.vandalismo_recarga_ticks,
@@ -3260,11 +3293,12 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) 
     let progresso = format!(
         concat!(
             "Resultado: {resultado}\n",
-            "Construindo: {construindo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
+            "Construindo: {construindo}{canal_rotulo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
         ),
         resultado = dados.resultado,
         construindo = dados.construindo,
+        canal_rotulo = rotulo_canal_interrompido(dados.canal_interrompido),
         coletando = dados.coletando,
         ponto_coleta = dados.ponto_coleta,
         buff = dados.coleta_eficiente_ticks,
@@ -3317,12 +3351,28 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) 
 fn atualizar_texto(
     jogador: Res<JogadorLocal>,
     simulacao: Res<Simulacao>,
+    debug_aberto: Res<DebugAberto>,
+    estado_sincronia: Res<EstadoHudSincronia>,
+    canal_interrompido: Res<CanalInterrompido>,
     mut consultas: ParamSet<(
         Query<&mut Text, With<TextoEstado>>,
         Query<&mut Text, With<TextoDebug>>,
     )>,
 ) {
-    let (principal, debug) = texto_hud(&jogador, &simulacao);
+    let aberta = simulacao.0.sincronia_ticks_restantes > 0;
+    let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
+    let sucesso_recente =
+        !aberta && !escalonada && simulacao.0.tick < estado_sincronia.sucesso_expira_tick;
+    let falha_recente =
+        !aberta && !escalonada && simulacao.0.tick < estado_sincronia.falha_expira_tick;
+    let (principal, debug) = texto_hud(
+        &jogador,
+        &simulacao,
+        debug_aberto.0,
+        sucesso_recente,
+        falha_recente,
+        canal_interrompido.0,
+    );
     for mut texto in &mut consultas.p0() {
         if **texto != principal {
             (**texto).clone_from(&principal);
