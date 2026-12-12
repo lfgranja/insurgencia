@@ -1,5 +1,14 @@
 # STATE.md — Insurgência
 
+## Assess 076 — Rede real (ADR-004), prospectivo (2026-12-12) — sessão `insurgencia - rede real`
+
+- **Sessão**: `20261212T122805Z-ciclo-076-rede-real`. Branch `assess/076-rede-real`, base `origin/dev = e56161f`. Abertura (snapshot `[EV]` via `gh`/`git fetch` em 2026-12-12T12:28Z): PR #111 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); checkout compartilhado sujo de terceiros preservado intocável. Pós-abertura `[EV]` (observado via `gh` em 2026-12-12): #111 mergeado pelo SWE às 12:31:19Z (`origin/main = 0546545`). Escopo deste disparo: **só o assess** — nenhuma implementação de rede, nenhum spec novo.
+- **Diagnóstico 80/20**: candidatos DEFER sem consumidor executável hoje (customização, pausa/velocidade, lentes) inelegíveis pelo filtro de consumidor (Anexo F); rede é a capacidade que daria consumidor a eles, mas é salto de infraestrutura — por isso assess prospectivo, não implementação direta. R6 não executável (BF-007).
+- **Evidência**: `[EV]` inventário read-only prova 0 sockets/sessões/snapshots (servidor = CLI `stdin`; cliente = espelho local) com núcleo reutilizável (tick 30 Hz, fila ordenada, anti-replay, `hash_estado`) e 5/5 gates Python PASS no worktree; `[EV-ext]` Lightyear 0.31.0 × Bevy 0.20 viável-com-ressalvas por primárias (sem lobby/matchmaking/NAT; churn pré-1.0; docs.rs falho) e condições de segurança p/ servidor exposto (CL-7); `[INF]` alternativas ranqueiam bots-locais > UDP fino > Lightyear integral (esforços relativos do autor da nota). Detalhe: `.specify/assessments/rede-real/` + `docs/research/2026-12-12-rede-real-*.md`.
+- **Decisão**: `Verdict: needs-clarification` — trava do `go` não satisfeita: NC-3 (autorização explícita do SWE p/ networking, hoje non-goal; divergência da ADR-004 se UDP próprio) + spike A1/B1 não executado (`[NV]` carregante). Clarificações numeradas no `decision.md` (autorização → spike → operador do token). Specify só com gatilho novo citando R1 + NC-3 decidida.
+- **Merge**: PR do assess para `dev` com tríade (CI verde no head exato + gates evidenciados + ACR independente). Promoção `dev→main`/deploy exclusivos do SWE. Nenhuma janela aberta neste ciclo.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 075 — Escala responsiva 800px (2026-12-12) — sessão `insurgencia - escala 800`
 
 - **Sessão**: `20261212T111210Z-ciclo-075-escala-800`. Branch `feature/075-escala-800`, base `origin/dev = c603a3b`. Abertura: 0 PRs abertos (#109 mergeado pelo SWE em `main` às 11:06Z, verificado ao vivo); paths desconhecidos do checkout compartilhado preservados intocados.
