@@ -232,6 +232,10 @@
     "specs/081-penalidade-topo/converge.md": {
       "bytes": 1327,
       "sha256": "f65c83948a7e0bd912cec318549043d726e19056ad400466ac95d7dd87aa4422"
+    },
+    "specs/082-pnj-dinamicos/converge.md": {
+      "bytes": 1299,
+      "sha256": "8bcd562680600f12859d9117f7188bb5f69b4423f8fadce7b1ff5c7d715d34eb"
     }
   },
   "schema_version": "087.1.0"
