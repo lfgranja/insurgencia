@@ -1,5 +1,24 @@
 # STATE.md — Insurgência
 
+## Ciclo 077 — Bots locais determinísticos (2026-12-12) — sessão `insurgencia - diagnostico 077`
+
+- **Sessão**: `20261212T130449Z-ciclo-077-diagnostico`. Branch `feature/077-bots-locais`, base `origin/dev = 4c22a02`. Abertura `[EV]` (2026-12-12T13:04Z): PR #113 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: rede/spike inelegíveis (NC-3 do assess 076 pendente de decisão do SWE); bots locais (opção C) elegíveis com consumidor nomeado (testador solo) — placar 768 refeito no diagnóstico (correção <786px rebaixada: geometricamente impossível satisfazer painel+medidor+molduras <786,24px sem encolher/ocultar superfície, confiança refeita). R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — policy pura `comandos_bots` na lib (1 `propaganda_no` pré-validado/líder: Nó exato, nível ≥3, 1× via `no_alvo`) + flag opt-in `--bots` (peers 4..=10, system antes de `avancar_simulacao`) + rótulo permanente `Bots locais: 7 (espelho, sem rede)`. Sem a flag, comportamento do 075 intacto. `sim`/`servidor`/`contratos` intocados; sem dependência nova.
+- **Prova ([EV])**: lib 27/27 PASS incl. harness tick-a-tick até `Vitoria` <4000 ticks com `hash_estado()` idêntico em 2 execuções; capturas headless sem janela 1280×720 sem/com bots (rótulo visível, layout íntegro) em `docs/evidencias/ciclo-077-bots/`; 5/5 gates Python PASS. Custo de frame em GUI `[NV]`. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Assess 076 — Rede real (ADR-004), prospectivo (2026-12-12) — sessão `insurgencia - rede real`
+
+- **Sessão**: `20261212T122805Z-ciclo-076-rede-real`. Branch `assess/076-rede-real`, base `origin/dev = e56161f`. Abertura (snapshot `[EV]` via `gh`/`git fetch` em 2026-12-12T12:28Z): PR #111 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); checkout compartilhado sujo de terceiros preservado intocável. Pós-abertura `[EV]` (observado via `gh` em 2026-12-12): #111 mergeado pelo SWE às 12:31:19Z (`origin/main = 0546545`). Escopo deste disparo: **só o assess** — nenhuma implementação de rede, nenhum spec novo.
+- **Diagnóstico 80/20**: candidatos DEFER sem consumidor executável hoje (customização, pausa/velocidade, lentes) inelegíveis pelo filtro de consumidor (Anexo F); rede é a capacidade que daria consumidor a eles, mas é salto de infraestrutura — por isso assess prospectivo, não implementação direta. R6 não executável (BF-007).
+- **Evidência**: `[EV]` inventário read-only prova 0 sockets/sessões/snapshots (servidor = CLI `stdin`; cliente = espelho local) com núcleo reutilizável (tick 30 Hz, fila ordenada, anti-replay, `hash_estado`) e 5/5 gates Python PASS no worktree; `[EV-ext]` Lightyear 0.31.0 × Bevy 0.20 viável-com-ressalvas por primárias (sem lobby/matchmaking/NAT; churn pré-1.0; docs.rs falho) e condições de segurança p/ servidor exposto (CL-7); `[INF]` alternativas ranqueiam bots-locais > UDP fino > Lightyear integral (esforços relativos do autor da nota). Detalhe: `.specify/assessments/rede-real/` + `docs/research/2026-12-12-rede-real-*.md`.
+- **Decisão**: `Verdict: needs-clarification` — trava do `go` não satisfeita: NC-3 (autorização explícita do SWE p/ networking, hoje non-goal; divergência da ADR-004 se UDP próprio) + spike A1/B1 não executado (`[NV]` carregante). Clarificações numeradas no `decision.md` (autorização → spike → operador do token). Specify só com gatilho novo citando R1 + NC-3 decidida.
+- **Merge**: PR do assess para `dev` com tríade (CI verde no head exato + gates evidenciados + ACR independente). Promoção `dev→main`/deploy exclusivos do SWE. Nenhuma janela aberta neste ciclo.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 075 — Escala responsiva 800px (2026-12-12) — sessão `insurgencia - escala 800`
 
 - **Sessão**: `20261212T111210Z-ciclo-075-escala-800`. Branch `feature/075-escala-800`, base `origin/dev = c603a3b`. Abertura: 0 PRs abertos (#109 mergeado pelo SWE em `main` às 11:06Z, verificado ao vivo); paths desconhecidos do checkout compartilhado preservados intocados.
