@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 081 — Penalidade de grupo ×2 da Ilha do Topo (2026-12-12) — sessão `insurgencia - ciclo 081`
+
+- **Sessão**: `20261212T200611Z-ciclo-081`. Branch `feature/081-penalidade-topo`, base `origin/dev = 70df576`. Abertura `[EV]` (2026-12-12T20:06Z): 0 PRs abertos (#120 mergeado pelo SWE às 20:04Z; `main` contém 076–080); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: residuais de HUD reprovados no filtro de consumidor (molduras de líderes, pausa, canal 3D só-evidência, <640/<480 sem demanda, HiDPI sem premissa demonstrada); a mineração do backlog formal achou a Fase 5 do GDD com condição de revisão satisfeita — penalidade ×2 escolhida como menor fatia (sem ação nova, sem mecânica inexistente). R6 não executável (BF-007).
+- **Implementação ([EV])**: `sim` — latch `penalidade_ativa` no `DesafioAlavanca` (serializado no hash): ≥2 vivos da mesma equipe a ≤4m das alavancas inserem os guardas reservados 101–104 uma única vez + sinal `penalidade_topo:<ilha>`; captura desativa os extras. Cliente: rótulo no feed. Nenhuma ação nova; servidor/contratos intocados.
+- **Prova ([EV])**: 3 testes novos de integração (dobra/equipe/latch/captura) + regressões das alavancas verdes; capturas headless sem janela com debug aberto (`PNJs: 8` depois × 4 antes, com e sem `--bots`); 5/5 gates Python PASS. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 080 — Patrulha dos bots locais (2026-12-12) — sessão `insurgencia - ciclo 080`
 
 - **Sessão**: `20261212T191128Z-ciclo-080`. Branch `feature/080-patrulha-bots`, base `origin/dev = 9038dc0`. Abertura `[EV]` (2026-12-12T19:11Z): 0 PRs abertos (#118 mergeado pelo SWE às 19:09Z; `main` contém 076–079); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.

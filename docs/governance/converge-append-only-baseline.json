@@ -228,6 +228,10 @@
     "specs/080-patrulha-bots/converge.md": {
       "bytes": 1591,
       "sha256": "60d19b32ae5a743a4a0da26dcae9a4c02dd6d107ae51046ad2616a0f6a6b45c5"
+    },
+    "specs/081-penalidade-topo/converge.md": {
+      "bytes": 1327,
+      "sha256": "f65c83948a7e0bd912cec318549043d726e19056ad400466ac95d7dd87aa4422"
     }
   },
   "schema_version": "087.1.0"
