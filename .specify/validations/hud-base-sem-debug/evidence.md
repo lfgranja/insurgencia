@@ -14,7 +14,7 @@ Head local da implementação: `feature/072-hud-base-sem-debug` (base
 | P6 | Canalização ativa/interrompida | Rótulo puro testado (P1); preset de canal foi cancelado pelo sim (materiais) e o frame saiu idêntico ao inicial — descartado | `[NV]` visual | — |
 | P7 | Preset de mapa aberto | Schematic de ilhas/arestas sobre a tela primária | PASS `[EV]` | `depois-mapa.png` |
 | P8 | Viewport 800×600 | Frame preto descartado; nenhuma recaptura após a ordem do operador | `[NV]` | — |
-| P9 | `./verify.sh` no head | ver §gate abaixo | (preenchido na execução) | — |
+| P9 | `./verify.sh` no head `23160b9` | `ALL STAGES OK` — 233 tests run, 233 passed; clippy pedantic limpo; fmt por último | PASS `[EV]` | — |
 | P10 | CI remoto + ACR no PR | `[NV]` até observação ao vivo no head exato do PR | `[NV]` | URL do PR no relatório |
 
 ## §venue (ordem do operador)
@@ -35,4 +35,4 @@ do ciclo 071), que dispensa display por completo.
   `No issues found` `[EV]` (após agrupar flags em `ApresentacaoHud` com
   `#[expect]` justificado e extrair `inserir_estado_hud`).
 - `cargo fmt --all` aplicado antes do gate; `./verify.sh` completo no head
-  final registrado no PR/relatório.
+  `23160b9` → `ALL STAGES OK`, 233/233 testes `[EV]` (2026-12-12).
