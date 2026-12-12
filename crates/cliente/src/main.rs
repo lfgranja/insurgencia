@@ -28,7 +28,7 @@ use insurgencia_cliente::{
     fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
     montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
     prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -57,9 +57,6 @@ const POSICAO_PEER_SINAL_3: (f64, f64) = (0.0, 4.0);
 
 /// Peers dos bots locais (opt-in `--bots`): 4,5,6 são os líderes nos Nós; 7..=10 ficam em patrulha determinística.
 const BOTS_PEERS: [u64; 7] = [4, 5, 6, 7, 8, 9, 10];
-
-/// Posições fixas dos bots não-líderes (grade determinística fora dos Nós).
-const POSICOES_BOTS_IDLE: [(f64, f64); 4] = [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
 
 /// Tolerância máxima, em metros, para alinhar o avatar à posição exata de um Nó.
 const TOLERANCIA_NO_M: f64 = 1.0;

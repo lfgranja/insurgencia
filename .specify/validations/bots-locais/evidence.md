@@ -10,7 +10,7 @@ Head: `feature/077-bots-locais` (base `origin/dev` @ `4c22a02`). Selos:
 | P2 | Harness tick-a-tick (teste `bots_vencem_*`) | `Vitoria` <4000 ticks; 2ª execução com mesmo `hash_estado()`/tick | PASS `[EV]` | — |
 | P3 | `git diff --name-only` do ciclo | só `crates/cliente/src/{lib,main}.rs` (+docs/evidence) — `sim`/`servidor`/`contratos` intocados | PASS `[EV]` | — |
 | P4 | Headless 1280×720, frame 120, sem janela (cópia descartável) | sem `--bots`: layout do 075 sem linha de bots; com `--bots`: `Bots locais: 7 (espelho, sem rede)` permanente, layout íntegro | PASS `[EV]` | `docs/evidencias/ciclo-077-bots/{antes-sem-bots-720,depois-com-bots-720}.png` |
-| P5 | `./verify.sh` + 5 gates Python + ACR | `./verify.sh` → `ALL STAGES OK` (240 testes) `[EV]`; 5/5 gates Python PASS `[EV]`; ACR rodada 1 sem blockers (4 advisories corrigidos) `[EV]`; CI remoto no head exato do PR (ver relatório) | PASS local `[EV]` | PR (URL no relatório) |
+| P5 | `./verify.sh` + 5 gates Python + ACR | `./verify.sh` → `ALL STAGES OK` (240 testes) `[EV]`; 5/5 gates Python PASS `[EV]`; ACR rodadas 1–2 sem blockers (advisories corrigidos) `[EV]`; CI remoto no head exato do PR (ver relatório) | PASS local `[EV]` | PR (URL no relatório) |
 
 ## §venue
 

@@ -534,6 +534,10 @@ pub fn fator_escala_responsiva(largura_janela: f32) -> f32 {
     }
 }
 
+/// Posições fixas dos bots não-líderes (grade determinística fora dos Nós).
+pub const POSICOES_BOTS_IDLE: [(f64, f64); 4] =
+    [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
+
 /// Decisão pura dos bots locais: um `propaganda_no` por bot-líder, uma única vez.
 ///
 /// Determinística e sem estado paralelo: só emite para peer presente em
@@ -995,6 +999,20 @@ mod testes {
 
         // Ordem/duplicata do chamador não mudam a decisão.
         assert_eq!(comandos_bots(&mundo, &[4, 4]).len(), 1);
+        let mut dois_lideres = mundo_com_lider(3);
+        dois_lideres.adicionar_jogador(5);
+        if let Some(lider) = dois_lideres.jogadores.get_mut(&5) {
+            lider.posicao = insurgencia_sim::POSICOES_NOS_LOCAIS[1].1;
+            lider.nivel = 3;
+        }
+        let invertidos = comandos_bots(&dois_lideres, &[5, 4]);
+        assert_eq!(
+            invertidos
+                .iter()
+                .map(|comando| comando.peer_id)
+                .collect::<Vec<_>>(),
+            vec![4, 5]
+        );
 
         // Disparo já enfileirado (frame de GUI sem tick): não reemite.
         let mut enfileirado = mundo_com_lider(3);
@@ -1021,9 +1039,8 @@ mod testes {
                 jogador.posicao = posicao;
             }
         }
-        // Idles na mesma grade fixa da GUI (`POSICOES_BOTS_IDLE`).
-        let grade_idle: [(f64, f64); 4] = [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
-        for (peer_id, posicao) in (7..=10).zip(grade_idle) {
+        // Idles na mesma grade fixa da GUI (constante única da lib).
+        for (peer_id, posicao) in (7..=10).zip(super::POSICOES_BOTS_IDLE) {
             if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
                 jogador.posicao = posicao;
             }

@@ -4,8 +4,8 @@ Assess enxuto com `go` em `.specify/assessments/bots-locais/decision.md`
 (sequência C do assess `rede-real`; NC-3 não invocada — zero rede).
 
 1. **Lib (policy)**: `comandos_bots(mundo, bots)` puro em
-   `crates/cliente/src/lib.rs` — para cada peer (ordem do slice, ascendente
-   por construção), se `posicao` ∈ `POSICOES_NOS_LOCAIS` (igualdade exata de
+   `crates/cliente/src/lib.rs` — para cada peer (slice ordenado e sem
+   duplicatas internamente), se `posicao` ∈ `POSICOES_NOS_LOCAIS` (igualdade exata de
    campo, como o `sim`), `nivel >= 3` e `no_alvo.is_none()`, pré-valida com
    `ValidacaoComandos::validar` (`seq+1`/`request_id+1` do próprio
    `Jogador`) e emite 1 `propaganda_no`. Sem estado paralelo: `no_alvo`
