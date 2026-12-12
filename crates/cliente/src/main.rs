@@ -1052,8 +1052,8 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                         position_type: PositionType::Absolute,
                         left: Val::Percent(x_pct),
                         top: Val::Percent(y_pct),
-                        width: px(72.0),
-                        height: px(72.0),
+                        width: px(88.0),
+                        height: px(88.0),
                         border: UiRect::all(px(borda)),
                         justify_content: JustifyContent::Center,
                         align_items: AlignItems::Center,
@@ -1066,7 +1066,7 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                         Color::srgb(0.70, 0.72, 0.80)
                     }),
                     UiTransform {
-                        translation: Val2::new(Val::Px(-36.0), Val::Px(-36.0)),
+                        translation: Val2::new(Val::Px(-44.0), Val::Px(-44.0)),
                         ..default()
                     },
                     NoMapa(u64::try_from(indice).unwrap_or(0) + 1, cor_base),
@@ -1083,10 +1083,10 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                     ));
                     let id_ilha = u64::try_from(indice).unwrap_or(0) + 1;
                     for (left, top, width, height) in [
-                        (px(6.0), px(0.0), px(60.0), px(4.0)),
-                        (px(6.0), px(68.0), px(60.0), px(4.0)),
-                        (px(0.0), px(6.0), px(4.0), px(60.0)),
-                        (px(68.0), px(6.0), px(4.0), px(60.0)),
+                        (px(6.0), px(0.0), px(76.0), px(4.0)),
+                        (px(6.0), px(84.0), px(76.0), px(4.0)),
+                        (px(0.0), px(6.0), px(4.0), px(76.0)),
+                        (px(84.0), px(6.0), px(4.0), px(76.0)),
                     ] {
                         no.spawn((
                             Node {
