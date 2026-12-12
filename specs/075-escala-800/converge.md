@@ -19,3 +19,15 @@
   `analyze.md`, sem simulação de issue.
 - Baseline append-only: entrada de `specs/075-escala-800/converge.md`
   adicionada ao `converge-append-only-baseline.json` (+1).
+
+## Errata registrada pela ACR rodada 1 (2026-12-12, append-only)
+
+- Onde a 1ª entrada diz “translações Px de centragem com fator”, leia-se:
+  as translações ficam **constantes** — `Val::Px` já é multiplicado pelo
+  `UiScale` na resolução (`bevy_ui`), então multiplicar pelo fator as
+  escalaria duas vezes (medidor/mapa descentrados a <900px). No compacto
+  o medidor é deslocado para a direita do painel (`-60px` → borda em
+  353px a 800px, painel termina em 346px).
+- O painel principal ganhou `Overflow::Hidden`: com teto de altura, o
+  texto não vaza mais para fora do fundo no compacto (a dica completa
+  continua no debug).
