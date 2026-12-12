@@ -6389,3 +6389,103 @@ fn resiliencia_continua_durante_coleta_e_entra_no_hash() {
         "sem serializar o acumulador, os hashes seriam iguais"
     );
 }
+
+/// Mundo com alavancas, 2 jogadores e os 4 guardas base longe do desafio.
+fn mundo_com_base_e_dois_jogadores() -> Mundo {
+    let mut mundo = mundo_com_alavancas();
+    mundo.adicionar_jogador(2);
+    for id in 1..=4 {
+        mundo.adicionar_pnj(id, (50.0, 50.0));
+    }
+    mundo
+}
+
+/// Quantidade de PNJs extras da penalidade que estão ativos.
+fn guardas_extras_ativos(mundo: &Mundo) -> usize {
+    [101_u64, 102, 103, 104]
+        .iter()
+        .filter(|&&id| mundo.pnjs.get(&id).is_some_and(|pnj| pnj.ativo))
+        .count()
+}
+
+#[test]
+fn penalidade_dobra_guardas_com_segundo_aliado_da_mesma_equipe() {
+    let mut mundo = mundo_com_base_e_dois_jogadores();
+    posicionar(&mut mundo, (0.0, 0.0));
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (0.5, 0.0);
+    }
+    let hash_antes = mundo.hash_estado();
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+    assert!(mundo.desafios_alavanca[&1].penalidade_ativa);
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal.as_str() == "penalidade_topo:1"));
+    assert_ne!(mundo.hash_estado(), hash_antes);
+}
+
+#[test]
+fn penalidade_respeita_solo_equipe_e_latch() {
+    let mut mundo = mundo_com_base_e_dois_jogadores();
+    posicionar(&mut mundo, (0.0, 0.0));
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (100.0, 100.0);
+    }
+    // Solo: nenhum extra, mesmo junto à alavanca.
+    for _ in 0..3 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(guardas_extras_ativos(&mundo), 0);
+    // Segundo jogador de OUTRA equipe na vizinhança: não dispara.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (0.5, 0.0);
+        jogador.equipe = 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 0);
+    // Mesma equipe: dispara; terceiro aliado não dobra de novo.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.equipe = 0;
+    }
+    mundo.adicionar_jogador(3);
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (1.0, 0.0);
+    }
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+    // Latch: aliados saem, os extras permanecem.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (100.0, 100.0);
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (100.0, 100.0);
+    }
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+    assert!(mundo.desafios_alavanca[&1].penalidade_ativa);
+}
+
+#[test]
+fn penalidade_desativa_quando_a_ilha_e_capturada() {
+    let mut mundo = mundo_com_base_e_dois_jogadores();
+    posicionar(&mut mundo, (0.0, 0.0));
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (0.5, 0.0);
+    }
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+
+    let mut seq = 0;
+    for posicao in [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0)] {
+        posicionar(&mut mundo, posicao);
+        seq += 1;
+        agendar_sinalizar_alavanca(&mut mundo, seq, seq);
+        mundo.avancar_tick();
+    }
+    assert!(mundo.desafios_alavanca[&1].capturada);
+    mundo.avancar_tick();
+    assert_eq!(guardas_extras_ativos(&mundo), 0);
+    assert!(!mundo.desafios_alavanca[&1].penalidade_ativa);
+}
