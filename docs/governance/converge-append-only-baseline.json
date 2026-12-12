@@ -218,8 +218,8 @@
       "sha256": "7983dfb7d3b3c645d67ec82b229fd05ab703d0b91dbb9760e81381992d145ec6"
     },
     "specs/078-medidor-estreito/converge.md": {
-      "bytes": 2393,
-      "sha256": "d557d212aca703a6427006596a629aac15642ee06cf3873c1db02ade64c20f26"
+      "bytes": 2670,
+      "sha256": "4193c77b149787d9dd5ad955aa2328b5037ce28c70e47e61b690ed392ae7b5a8"
     }
   },
   "schema_version": "087.1.0"

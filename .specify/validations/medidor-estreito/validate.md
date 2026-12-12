@@ -24,4 +24,7 @@
 3. A 640px a folga real é de ~6px por lado: o texto do medidor fica
    visualmente justo contra o painel — legibilidade preservada, sem folga
    para crescer (registrado para o ciclo seguinte, se houver).
-4. Custo ms/frame `[NV]` sem profiling. R6 não executável (BF-007).
+4. O modelo físico pressupõe `target_scaling = 1` (capturas headless e
+   default): em HiDPI, `Window::width` lógico e o percentual físico
+   divergem — suposição pré-existente do 075, não introduzida aqui.
+5. Custo ms/frame `[NV]` sem profiling. R6 não executável (BF-007).

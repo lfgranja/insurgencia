@@ -37,3 +37,7 @@
   abriu o vão foi o painel, que termina em ≈286px (medido: 285).
 - A guarda de aplicação contínua ganhou a troca de fator como gatilho,
   fechando a descontinuidade de 900px (Δlargura ≤ 0,5px ao cruzar).
+- A cláusula “720p byte-idêntico ao do 075” da 1ª entrada está superada:
+  a recaptura atual difere em bytes do PNG do 075 (`4700497a…` vs
+  `4130c3f9…`, estado de frame); vale “layout visualmente equivalente”
+  (README/evidence/validate/STATE já corrigidos).
