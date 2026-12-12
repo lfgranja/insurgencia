@@ -269,6 +269,14 @@ struct PontoMinimap(u64);
 #[derive(Component)]
 struct RotuloFeed;
 
+/// Raiz do feed de eventos (ocultável no modo compacto <900px).
+#[derive(Component)]
+struct RaizFeed;
+
+/// Raiz da fileira de slots de ação (reposicionável no modo compacto).
+#[derive(Component)]
+struct RaizSlots;
+
 /// Slot de ação do jogador local (índice em `SLOTS_ACAO`).
 #[derive(Component)]
 struct SlotAcao(u8);
@@ -1244,6 +1252,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 ..default()
             },
             BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
+            RaizFeed,
         ))
         .with_children(|feed| {
             feed.spawn((
@@ -1288,6 +1297,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 translation: Val2::new(Val::Percent(-50.0), Val::Px(0.0)),
                 ..default()
             },
+            RaizSlots,
         ))
         .with_children(|fileira| {
             for (indice, (tecla, nome)) in SLOTS_ACAO.iter().enumerate() {
@@ -3735,21 +3745,44 @@ fn texto_hud(
 }
 
 /// Ajusta a escala da UI para janelas estreitas e recentraliza medidor/mapa (translações Px).
+#[expect(
+    clippy::type_complexity,
+    reason = "ParamSet separa as consultas do modo compacto (<900px)"
+)]
 fn responsivo_escala(
     janelas: Query<&Window, With<PrimaryWindow>>,
     mut escala: ResMut<bevy::ui::UiScale>,
-    mut medidor: Query<&mut UiTransform, With<MedidorSincroniaRaiz>>,
-    mut mapa: Query<&mut UiTransform, With<PainelMapaRaiz>>,
+    mut transacoes: ParamSet<(
+        Query<&mut UiTransform, With<MedidorSincroniaRaiz>>,
+        Query<&mut UiTransform, With<PainelMapaRaiz>>,
+        Query<&mut Visibility, With<RaizFeed>>,
+        Query<&mut Node, With<RaizSlots>>,
+        Query<&mut Node, With<TextoEstado>>,
+    )>,
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let fator = fator_escala_responsiva(largura);
     if (escala.0 - fator).abs() > f32::EPSILON {
         escala.0 = fator;
-        for mut transform in &mut medidor {
+        let compacto = fator < 1.0;
+        for mut transform in &mut transacoes.p0() {
             transform.translation.x = Val::Px(-150.0 * fator);
         }
-        for mut transform in &mut mapa {
+        for mut transform in &mut transacoes.p1() {
             transform.translation.x = Val::Px(-280.0 * fator);
+        }
+        for mut vis in &mut transacoes.p2() {
+            *vis = if compacto {
+                Visibility::Hidden
+            } else {
+                Visibility::Visible
+            };
+        }
+        for mut node in &mut transacoes.p3() {
+            node.bottom = if compacto { px(210.0) } else { px(14.0) };
+        }
+        for mut node in &mut transacoes.p4() {
+            node.max_height = Val::Percent(if compacto { 58.0 } else { 92.0 });
         }
     }
 }
