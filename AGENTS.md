@@ -16,11 +16,11 @@ contratos (leaf) ← sim ← metricas      exportacao (independent)
 servidor: sim only                     cliente: bevy + sim
 ```
 
-- `crates/sim/src/lib.rs` is a **single ~3.5k-line file holding the whole engine-free core** on `dev` (no submodules). Search inside it and edit surgically; never rewrite it wholesale. If you find a tiny placeholder file instead, you are on a broken checkout — the real core is on `origin/dev`.
+- `crates/sim/src/lib.rs` is a **single ~3.9k-line file holding the whole engine-free core** on `dev` (no submodules). Search inside it and edit surgically; never rewrite it wholesale. If you find a tiny placeholder file instead, you are on a broken checkout — the real core is on `origin/dev`.
 - Tick flow: commands queue via `agendar_comando` (`VecDeque`); `avancar_tick` runs an explicit ordered sequence (`fase_prepare` → timed subsystems → `fase_skills` → `fase_defesa` → `fase_ataque_pnjs` → `fase_controle_ilhas` → `fase_vitoria` → `fase_finish` → reversões → `tick += 1` → `fase_derrota`) at 30 Hz (`PASSO_SEGUNDOS = 1/30`). Phase order is part of determinism and the hash — do not reorder.
 - Actions: the single registry is `ACOES_PERMITIDAS` in `sim` (19 tokens on `dev`). Adding an action touches all of: `sim` token + logic (+ hash serialization if it adds state), `servidor` (it validates against this list), `cliente` key/HUD if playable, and tests. Exact costs/durations are the `TICKS_*`/`CUSTO_*` constants in `sim` — reference them, never duplicate numbers in client/server/docs.
 - `hash_estado()` is SHA-256 over a canonical, `BTreeMap`-ordered serialization (players, structures, nodes, collection points, islands/levers/synchrony, result, last refusal, …). Changing what it covers silently changes every golden hash and CLI/HUD comparison. The client HUD shows a 12-char prefix via the pure, Bevy-free `hash_curto()` in `crates/cliente/src/lib.rs` — keep hashing in `sim`, truncation in the client lib.
-- `crates/cliente/src/main.rs`: Bevy mirror (`Simulacao(Mundo)`), WASD/arrows + many action keys (read the file; key lists in old docs go stale), bounded fixed-step accumulator. Pure geometry/HUD helpers live in `crates/cliente/src/lib.rs` and are unit-tested without launching a window.
+- `crates/cliente/src/main.rs`: Bevy mirror (`Simulacao(Mundo)`), WASD/arrows + many action keys (read the file; key lists in old docs go stale), bounded fixed-step accumulator. Pure geometry/HUD helpers live in `crates/cliente/src/lib.rs` and are unit-tested without launching a window. Flags: `--minimizado` (mandatory for agents) and opt-in `--bots` (deterministic local bots 4–10 + patrol 7–10 + minimap markers; default off = solo identical). Responsive layout is pure helpers in the lib: `fator_escala_responsiva` (<900px → `UiScale` 0.78), `geometria_medidor_sincronia`, `geometria_vertical_janela` — applied continuously by `responsivo_escala` on any (W,H) change. Dynamic markers (barriers/bridges/traps/extra PNJs 101–104) reconcile by id each frame; boot PNJs 1–4 are static spawns.
 - `crates/servidor/src/main.rs`: stdin lines `peer_id acao seq request_id [x y]`; only accepted form is `--ticks N` (N > 0); rejects unknown actions, non-monotonic seq/request_id, and missing destination for `acao_exige_destino` actions; prints `<tick>\t<sha256>` per tick. No clock, network, or randomness.
 - `crates/contratos/src/lib.rs`: `PROTOCOL_VERSION = 1`; `normalizar_pacote` overwrites with contract keys only and never trusts client-supplied keys. `exportacao` = ordered JSON import/export (`BTreeMap`); `metricas` = synthetic deterministic telemetry (`correr_partidas`), **not** network measurement — never present it as real metrics.
 
@@ -33,6 +33,8 @@ servidor: sim only                     cliente: bevy + sim
 
 cargo test -p insurgencia-sim --test simulacao <nome>   # single test
 cargo nextest run -p insurgencia-cliente --lib          # pure lib tests, no window
+cargo nextest run -p insurgencia-cliente --lib -E 'test(<nome>)'   # focused lib test(s)
+cargo clippy -p insurgencia-cliente --all-targets -- -D warnings   # client-only lint
 cargo run -p insurgencia-cliente -- --minimizado        # mandatory for agents
 cargo run -p insurgencia-servidor -- --ticks 3 < comandos.txt
 
@@ -46,13 +48,26 @@ bash scripts/dco-check.sh   # Signed-off-by: in latest commit only; not in verif
 - Agents always launch the client with `--minimizado`; never open a normal window on the shared notebook without an explicit SE request.
 - Toolchain: `rust-toolchain.toml` pins **1.99.1** (+ rustfmt/clippy); CI mirrors it explicitly and installs Wayland/X11/ALSA/GL system libs Bevy needs. Dependencies are pinned with `=` (`bevy =0.20.1` features `3d,ui`; `thiserror =2.0.21`; `serde_json =1.0.140`; `sha2 =0.10.9`); `--locked` is in the gate — update `Cargo.lock` only together with a dependency change.
 - No `README`, no `opencode.json`, no coverage tooling/threshold, no `requirements.txt`/`package.json`: Python gates are stdlib-only, Cargo is the only package manager. Green = all tests pass; never quote test counts from docs (they decay) — run the gate or `cargo nextest list`.
-- **MANDATORY for any PR that changes UI/UX/interface design: include before/after screenshots demonstrating the changes** — embedded in the PR body **and** versioned under `docs/evidencias/<cycle>/`, with capture venue recorded. Captures must never open windows on the operator's display: use a private virtual display (Xvfb), the Bevy screenshot API, or headless readback only.
+- **MANDATORY for any PR that changes UI/UX/interface design: include before/after screenshots demonstrating the changes** — embedded in the PR body **and** versioned under `docs/evidencias/<cycle>/`, with capture venue recorded. Proven venue (cycles 073–082): disposable copy of `crates/cliente` with Winit disabled + `ScheduleRunnerPlugin` + `Camera2d` → `RenderTarget::Image` (`COPY_SRC` usage) + `Screenshot::image`, run with `env -u DISPLAY -u WAYLAND_DISPLAY`; preset scenarios + `CAPTURE_W/H` fallbacks live only in the disposable copy, never versioned. Xvfb windowed capture fails present-mode (`Fallback system failed to choose present mode`, no DRI3) — do not retry it. To prove 3D meshes, also redirect the `Camera3d` entity's `RenderTarget` component to the same image (order −1) and set the UI camera `ClearColorConfig::None` (order 1). After merge, rewrite PR screenshot embeds from the feature branch to `dev` URLs (branch URLs die on deletion) and verify HTTP 200.
 
 ## Conventions & traps
 
 - Every `.rs` (including tests) starts with `#![forbid(unsafe_code)]` + `#![deny(clippy::pedantic)]`. No production `unwrap`/`expect`, no `anyhow`, no `async`, no global mutable state, no DI framework. Errors are typed `thiserror` enums (`CodigoRecusa`, `ErroProtocolo`, `ErroExportacao`, `ErroMetricas`, `ErroServidor`) with `# Errors` docs. Justified lints use scoped `#[expect(clippy::lint, reason = "...")]`; the only existing `#[allow]`s are `module_name_repetitions` in `contratos/src/manifesto.rs`, `exportacao`, `metricas` — don't add new ones casually. `clippy.toml` allowlists duplicate crates from Bevy's transitive tree; don't "fix" those duplicates.
 - Determinism is mandatory: `BTreeMap`/`BTreeSet`/`VecDeque`, integer-seeded mixing, canonical SHA-256, stable error strings (CLI tests assert exact stdout/stderr/exit codes). No `HashMap` iteration in state paths, no wall clock/rand in `sim`.
 - Names, comments, and docs in pt-BR; gloss foreign terms on first use. Unit tests inline under `#[cfg(test)] mod testes`; integration tests use only the public API: `crates/sim/tests/simulacao.rs`, `crates/servidor/tests/cli.rs` (spawns the real binary via `CARGO_BIN_EXE_insurgencia-servidor`), `crates/contratos/tests/{protocolo,manifesto}.rs`, `crates/metricas/tests/corredor.rs`.
+
+## Responsive geometry (hard-won)
+
+- `Val::Px` is already scaled by `UiScale` in Bevy's resolve: keep translation values **constant** (never multiply by the responsive factor — double-scaling bug, cycle 075).
+- `Val::Percent` resolves in the already-scaled UI space: physical size = `min(layout · fator, pct · dimensão física)`. Treating a percent as layout px underestimates panels below the cap crossover (cycle 078 blocker, caught by pixel-measuring captures).
+- Declared acceptance floors (below = documented limitation, never claim fixed): meter vs panel/frames ≥640px wide (075/078); vertical panel/minimap/slots ≥480px high (079). Above the floors geometry must be regression-identical to the previous cycle, locked by exact-value unit tests.
+- Measure captures by pixels before claiming layout fixes — arithmetic tests that replicate the helper's own formula auto-confirm (078/079 ACR rounds both caught real overlaps this way). Slot-row height measured ~96 layout px, not 56 (079).
+
+## Worktrees & PR flow
+
+- Work only in a fresh worktree from `origin/dev` under `.specify/queue/worktrees/<slug>/` (gitignored) and claim paths in `.specify/queue/concurrency.jsonl`. The shared checkout may sit on a broken/old branch with third-party dirt — never build, stage, or commit from it; preserve its paths untouched.
+- Cold first build in a new worktree takes ~7–20 min; subsequent builds are incremental. Concurrent cargo from other sessions can flake lint stages — rerun serialized before calling it a defect.
+- An open `dev → main` promotion PR tracks the `dev` head automatically: when `dev` advances, watch CI on the new head and post an updated escalation comment instead of opening a duplicate promotion PR.
 
 ## Governance (local rules win)
 
