@@ -511,6 +511,7 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
         "ilha_perdida" => "Ilha perdida para a Corporação".to_owned(),
         "alavanca_reiniciada" => "Alavanca reiniciada".to_owned(),
         "ponto_esgotado" => "Ponto de coleta esgotado".to_owned(),
+        "penalidade_topo" => "Penalidade da Ilha do Topo: guardas dobrados".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
 }
@@ -1142,6 +1143,10 @@ mod testes {
         assert_eq!(
             rotulo_evento_sinal("ponto_esgotado:1"),
             "Ponto de coleta esgotado"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("penalidade_topo:1"),
+            "Penalidade da Ilha do Topo: guardas dobrados"
         );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
     }

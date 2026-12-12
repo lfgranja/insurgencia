@@ -238,6 +238,13 @@ pub const ALCANCE_ATAQUE_PNJ_M: f64 = ALCANCE_CONTATO_M;
 /// Efetivo padrão de PNJs do protótipo (`[HIPÓTESE]`/GDD §8.1, não cânone).
 pub const TOTAL_PNJS_PADRAO: usize = 4;
 
+/// Raio de presença da penalidade de grupo, em metros: `[HIPÓTESE]` de
+/// protótipo (o critério canônico fala em entrar na ilha, GDD §380).
+pub const RAIO_PRESENCA_PENALIDADE_M: f64 = 4.0;
+
+/// Ids reservados dos guardas extras da penalidade de grupo (nunca 1–4).
+pub const IDS_PENALIDADE_GRUPO: [u64; 4] = [101, 102, 103, 104];
+
 /// Nome alternativo do custo na spec 047 (`[HIPÓTESE]`/protótipo, não cânone).
 pub const CUSTO_ATAQUE_FORTE: i64 = CUSTO_ATAQUE_FOLEGO;
 
@@ -678,6 +685,8 @@ pub struct DesafioAlavanca {
     pub ticks_restantes: u64,
     /// `true` quando a sequência completa foi acionada e a ilha foi capturada.
     pub capturada: bool,
+    /// Latch da penalidade de grupo ×2 (GDD §380): guardas extras ativos.
+    pub penalidade_ativa: bool,
 }
 
 /// Nó de Controle cuja conversão depende de Propaganda canalizada.
@@ -1110,6 +1119,7 @@ impl Mundo {
                 bloqueado_ticks: 0,
                 ticks_restantes: TICKS_LIMITE_ALAVANCA,
                 capturada: false,
+                penalidade_ativa: false,
             },
         );
     }
@@ -1554,25 +1564,122 @@ impl Mundo {
     /// Avança os desafios de alavanca: janela entre passos, bloqueio por erro e
     /// orçamento total. Um desafio já capturado não é tocado.
     fn avancar_desafios_alavanca(&mut self) {
-        for desafio in self.desafios_alavanca.values_mut() {
-            if desafio.capturada {
+        let ilhas: Vec<u64> = self.desafios_alavanca.keys().copied().collect();
+        for ilha_id in ilhas {
+            let (capturada, penalidade_ativa) = self
+                .desafios_alavanca
+                .get(&ilha_id)
+                .map_or((true, false), |desafio| {
+                    (desafio.capturada, desafio.penalidade_ativa)
+                });
+            if capturada {
+                if penalidade_ativa {
+                    // Ids são globais: outra ilha com latch ativo mantém os
+                    // extras ligados (a captura desta ilha não os desliga).
+                    let outra_ativa = self.desafios_alavanca.iter().any(|(&outra_id, desafio)| {
+                        outra_id != ilha_id && desafio.penalidade_ativa
+                    });
+                    if !outra_ativa {
+                        for id in IDS_PENALIDADE_GRUPO {
+                            if let Some(pnj) = self.pnjs.get_mut(&id) {
+                                pnj.ativo = false;
+                            }
+                        }
+                    }
+                    if let Some(desafio) = self.desafios_alavanca.get_mut(&ilha_id) {
+                        desafio.penalidade_ativa = false;
+                    }
+                }
                 continue;
             }
-            desafio.bloqueado_ticks = desafio.bloqueado_ticks.saturating_sub(1);
-            desafio.ticks_restantes = desafio.ticks_restantes.saturating_sub(1);
-            if desafio.progresso > 0 {
-                desafio.ticks_janela = desafio.ticks_janela.saturating_add(1);
-                if desafio.ticks_janela > TICKS_JANELA_ALAVANCA {
+            if let Some(desafio) = self.desafios_alavanca.get_mut(&ilha_id) {
+                desafio.bloqueado_ticks = desafio.bloqueado_ticks.saturating_sub(1);
+                desafio.ticks_restantes = desafio.ticks_restantes.saturating_sub(1);
+                if desafio.progresso > 0 {
+                    desafio.ticks_janela = desafio.ticks_janela.saturating_add(1);
+                    if desafio.ticks_janela > TICKS_JANELA_ALAVANCA {
+                        desafio.progresso = 0;
+                        desafio.ticks_janela = 0;
+                    }
+                }
+                if desafio.ticks_restantes == 0 {
                     desafio.progresso = 0;
                     desafio.ticks_janela = 0;
+                    desafio.ticks_restantes = TICKS_LIMITE_ALAVANCA;
                 }
             }
-            if desafio.ticks_restantes == 0 {
-                desafio.progresso = 0;
-                desafio.ticks_janela = 0;
-                desafio.ticks_restantes = TICKS_LIMITE_ALAVANCA;
+            if penalidade_ativa {
+                continue;
+            }
+            self.ativar_penalidade_se_grupo(ilha_id);
+        }
+    }
+
+    /// Ativa a penalidade ×2 da ilha se ≥2 vivos da mesma equipe estão a
+    /// ≤`RAIO_PRESENCA_PENALIDADE_M` de uma alavanca (latch único + sinal).
+    fn ativar_penalidade_se_grupo(&mut self, ilha_id: u64) {
+        let posicoes_alavancas: Vec<(f64, f64)> = self
+            .alavancas
+            .values()
+            .filter(|alavanca| alavanca.ilha_id == ilha_id)
+            .map(|alavanca| alavanca.posicao)
+            .collect();
+        let mut por_equipe: BTreeMap<u8, usize> = BTreeMap::new();
+        for jogador in self.jogadores.values() {
+            if jogador.vida > 0
+                && posicoes_alavancas.iter().any(|&posicao| {
+                    (jogador.posicao.0 - posicao.0).hypot(jogador.posicao.1 - posicao.1)
+                        <= RAIO_PRESENCA_PENALIDADE_M
+                })
+            {
+                *por_equipe.entry(jogador.equipe).or_insert(0) += 1;
             }
         }
+        if !por_equipe.values().any(|&presentes| presentes >= 2) {
+            return;
+        }
+        let ordem: Vec<u64> = self
+            .desafios_alavanca
+            .get(&ilha_id)
+            .map(|desafio| desafio.ordem.clone())
+            .unwrap_or_default();
+        let mut extras: Vec<(f64, f64)> = ordem
+            .iter()
+            .filter_map(|id| self.alavancas.get(id))
+            .map(|alavanca| (alavanca.posicao.0, alavanca.posicao.1 - 1.2))
+            .collect();
+        if extras.len() >= 2 {
+            let primeira = extras[0];
+            let ultima = extras[extras.len() - 1];
+            extras.push((
+                f64::midpoint(primeira.0, ultima.0),
+                f64::midpoint(primeira.1, ultima.1) - 0.3,
+            ));
+        }
+        extras.truncate(IDS_PENALIDADE_GRUPO.len());
+        for (&id, &posicao) in IDS_PENALIDADE_GRUPO.iter().zip(extras.iter()) {
+            self.pnjs.entry(id).or_insert(Pnj {
+                id,
+                posicao,
+                pv: PV_PNJ,
+                ativo: true,
+                ataque_ticks: 0,
+                marca_ticks: 0,
+            });
+            if let Some(pnj) = self.pnjs.get_mut(&id) {
+                // Seed pré-existente morto (pv=0) renasce cheio na ativação;
+                // seed vivo preserva pv/posição.
+                if pnj.pv <= 0 {
+                    pnj.pv = PV_PNJ;
+                    pnj.posicao = posicao;
+                }
+                pnj.ativo = true;
+            }
+        }
+        if let Some(desafio) = self.desafios_alavanca.get_mut(&ilha_id) {
+            desafio.penalidade_ativa = true;
+        }
+        self.sinais.push_back(format!("penalidade_topo:{ilha_id}"));
     }
 
     /// Aciona a alavanca mais próxima do jogador, quando estiver ao alcance.
@@ -3175,7 +3282,7 @@ impl Mundo {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    concat!("{}:{}:{}:{}:{}:{}:{}",),
+                    concat!("{}:{}:{}:{}:{}:{}:{}:{}",),
                     desafio.ilha_id,
                     ordem,
                     desafio.progresso,
@@ -3183,6 +3290,7 @@ impl Mundo {
                     desafio.bloqueado_ticks,
                     desafio.ticks_restantes,
                     desafio.capturada,
+                    desafio.penalidade_ativa,
                 )
             })
             .collect::<Vec<_>>()
