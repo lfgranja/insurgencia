@@ -20,6 +20,7 @@
    documentado; o piso de 18px vale a ≥900px.
 2. Barras dos slots “H Vandal.”/“E Armad.” desalinham (rótulos de 2
    linhas) — cosmético, sem sobreposição entre superfícies.
-3. Translações Px pequenas de marcadores do minimapa (±6px a 0,78)
-   não são corrigidas pelo sistema — resíduo documentado.
+3. Translações Px escalam automaticamente com o `UiScale` (resolução em
+   `bevy_ui`); o medidor é deslocado de propósito no compacto para não
+   tocar o painel — centragens das demais superfícies não mudam.
 4. Custo ms/frame `[NV]` sem profiling. R6 não executável (BF-007).
