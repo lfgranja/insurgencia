@@ -1,0 +1,28 @@
+# Evidência de validação — 071-hud-grafica
+
+**Data:** 2026-12-12 (sessão `20261212T002150Z-ciclo-071-hud`)
+**Âncora:** branch `feature/071-hud-grafica`, base `origin/dev = 29b5b6b`.
+
+## Tabela de passos
+
+| # | Ação | Saída observada | Resultado |
+|---|---|---|---|
+| 1–2 | Lib pura (`fracao`, `contar_presentes`) | Testes unitários novos PASS (suíte do cliente 18 testes) | PASS |
+| 3 | Painel de recursos (widgets) | Na captura depois: painel inferior direito com barras coloridas e rótulos Materiais/Suprimentos visíveis (antes estavam sob o texto — posição corrigida no commit `fix(cliente)` de painel) | PASS (captura) |
+| 4 | Medidor de sincronia | Oculto em idle por desenho (janela fechada); lógica de pips/barra/contador por leitura de código + fração testada na lib | PASS parcial / visual **[NV]** com janela aberta |
+| 5 | Barra de canalização | Oculta em idle por desenho; flash de interrupção por código (Local de estado) — visual **[NV]** sem canalização ativa no frame capturado | PASS parcial / **[NV]** visual |
+| 6 | Mapa M | Fechado por padrão (toggle M); estado inicial oculto por desenho | PASS parcial / **[NV]** aberto |
+| 7 | Capturas antes/depois | Antes: headless readback sem janela (4020 cores únicas, cena sem marcadores). Depois: screenshot API sob Xvfb próprio (`passo-depois` do ciclo, ver sha256 abaixo) com marcadores/blocos/barras. Nenhuma janela no display do operador em nenhuma das duas | PASS com assimetria declarada |
+| 8 | Gate completo | `./verify.sh` → `ALL STAGES OK` (contagem final no commit de validação) + 5 gates Python PASS | PASS |
+
+## Capturas (versionadas em docs/evidencias/ciclo-071-hud/)
+
+- `antes.png` — cena pré-071 sem marcadores (headless, câmera 3D apenas; a UI de texto antiga não entra no render target — assimetria declarada).
+- `depois.png` — head do ciclo: marcadores (nós/alavancas), blocos [Estado]/[Progresso]/[Debug] ordenados, objetivo/prompt, painel de recursos no canto inferior direito.
+- Venue: antes = `env -u DISPLAY` (nenhuma janela criada, log sem “Creating new window”); depois = screenshot API sob Xvfb dedicado (`:101`), nunca o display do operador.
+
+## Não verificado
+
+- Medidor de sincronia aberto, barra de canalização ativa e mapa M aberto em captura (**[NV]** — exigem interação/janela aberta; lógica coberta por código/testes).
+- CI remoto no head exato do PR (**[NV]** até observação ao vivo).
+- ACR independente (etapa própria do PR).

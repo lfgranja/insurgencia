@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 071 — HUD gráfica, widgets GDD §12 (2026-12-12) — sessão `insurgencia - hud grafica`
+
+- **Sessão**: `20261212T002150Z-ciclo-071-hud`. Branch `feature/071-hud-grafica`, base `origin/dev = 29b5b6b`. Abertura: 0 PRs abertos (#99 mergeado e revertido pelo SWE via #100); paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: feedback do operador (“070 entregou texto, ZERO HUD”) + desenho-alvo GDD §12 → assess enxuto Option A widgets (`hud-grafica/decision.md`, go). R6 N/A (BF-007).
+- **Implementação ([EV])**: só cliente — painel de recursos com barras gráficas e flash de gasto, medidor central de sincronia (pips/barra/contador), barra de canalização sobre o avatar com flash, contador de presença, mapa de rotas M, debug F1; helpers puros na lib com testes; sementes PNJ/súdito reescaladas para metros. `./verify.sh` verde no head de código.
+- **Visual ([EV]/[NV])**: antes via readback headless (sem janela, `DISPLAY` removido); depois via screenshot API sob Xvfb próprio dedicado — marcadores/painel/barras evidenciados. Medidor/barra/mapa abertos **[NV]** (ocultos em idle por desenho). Nenhuma janela aberta no display do operador neste ciclo após sua instrução de venue.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **[NV]**: CI remoto no head do PR, ACR independente, capturas dos estados interativos. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 070 — HUD base e indicadores visuais (2026-12-11) — sessão `insurgencia - hud indicadores visuais`
 
 - **Sessão**: `20261211T224404Z-ciclo-070-hud`. Branch `feature/070-hud-indicadores-visuais`, base `origin/dev = fa7d06b`; assess `hud-indicadores-visuais` herdado (Option A, `Verdict: go`) copiado da sessão anterior.
