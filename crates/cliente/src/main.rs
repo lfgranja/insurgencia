@@ -213,6 +213,10 @@ struct SegmentoBordaMapa(u64);
 #[derive(Component)]
 struct ArestaMapa(u64, u64);
 
+/// Anel dourado interno do nó da Ilha Central no mapa de rotas.
+#[derive(Component)]
+struct AnelCentralMapa;
+
 /// Preenchimento da barra de canalização sobre o avatar.
 #[derive(Component)]
 struct BarraCanalFill;
@@ -1111,6 +1115,7 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                             },
                             BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.0)),
                             BorderColor::all(Color::srgb(0.95, 0.80, 0.25)),
+                            AnelCentralMapa,
                         ));
                     }
                 });
@@ -1138,7 +1143,7 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
                 left: px(14.0),
                 bottom: px(14.0),
                 width: px(264.0),
-                max_width: Val::Percent(42.0),
+                max_width: Val::Percent(30.0),
                 height: px(188.0),
                 border: UiRect::all(px(2.0)),
                 ..default()
@@ -1289,7 +1294,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 fileira
                     .spawn((Node {
                         flex_direction: FlexDirection::Column,
-                        width: px(92.0),
+                        width: px(76.0),
                         row_gap: px(4.0),
                         ..default()
                     },))
@@ -1679,7 +1684,8 @@ fn configurar(
             position_type: PositionType::Absolute,
             top: px(14.0),
             left: px(14.0),
-            width: Val::Percent(38.0),
+            width: px(430.0),
+            max_width: Val::Percent(55.0),
             max_height: Val::Percent(92.0),
             padding: UiRect::all(px(10.0)),
             ..default()
@@ -3233,6 +3239,10 @@ fn alternar_paineis(
     mut consultas: ParamSet<(
         Query<&mut Visibility, With<PainelMapaRaiz>>,
         Query<&mut Visibility, With<TextoDebug>>,
+        Query<&mut Visibility, With<NoMapa>>,
+        Query<&mut Visibility, With<ArestaMapa>>,
+        Query<&mut Visibility, With<SegmentoBordaMapa>>,
+        Query<&mut Visibility, With<AnelCentralMapa>>,
     )>,
 ) {
     if teclado.just_pressed(KeyCode::KeyM) {
@@ -3243,6 +3253,20 @@ fn alternar_paineis(
             Visibility::Hidden
         };
         for mut vis in &mut consultas.p0() {
+            *vis = visibilidade;
+        }
+        // Filhos do mapa nascem sob a raiz Hidden: a visibilidade herdada não
+        // se recupera ao abrir (fill/rótulos somem) — alternar juntos.
+        for mut vis in &mut consultas.p2() {
+            *vis = visibilidade;
+        }
+        for mut vis in &mut consultas.p3() {
+            *vis = visibilidade;
+        }
+        for mut vis in &mut consultas.p4() {
+            *vis = visibilidade;
+        }
+        for mut vis in &mut consultas.p5() {
             *vis = visibilidade;
         }
     }
