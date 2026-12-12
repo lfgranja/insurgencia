@@ -522,6 +522,16 @@ pub fn fracao_recarga(restantes: i64, total: i64) -> f32 {
     fracao(total - restantes, total)
 }
 
+/// Fator de escala da UI para janelas estreitas (abaixo de 900px: 0,78).
+#[must_use]
+pub fn fator_escala_responsiva(largura_janela: f32) -> f32 {
+    if largura_janela < 900.0 {
+        0.78
+    } else {
+        1.0
+    }
+}
+
 /// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
 #[must_use]
 pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
@@ -536,11 +546,11 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
 mod testes {
     use super::{
         aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
-        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, fracao_recarga,
-        hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud,
-        objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
-        rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, Forma, ILHAS,
-        LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
+        fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
+        montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
+        prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
+        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -855,5 +865,14 @@ mod testes {
         assert!((fracao_recarga(300, 300) - 0.0).abs() < f32::EPSILON);
         assert!((fracao_recarga(150, 300) - 0.5).abs() < 1e-6);
         assert!((fracao_recarga(10, 0) - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn fator_escala_responsiva_reduz_abaixo_de_900px() {
+        assert_eq!(fator_escala_responsiva(1280.0), 1.0);
+        assert_eq!(fator_escala_responsiva(900.0), 1.0);
+        assert_eq!(fator_escala_responsiva(899.0), 0.78);
+        assert_eq!(fator_escala_responsiva(800.0), 0.78);
+        assert_eq!(fator_escala_responsiva(360.0), 0.78);
     }
 }

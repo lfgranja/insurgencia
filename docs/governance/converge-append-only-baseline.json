@@ -208,6 +208,10 @@
     "specs/074-mapa-escala/converge.md": {
       "bytes": 2231,
       "sha256": "be7273ed18e97ba3e450efcfe586d5b109403a3fa32a0446974eb691b26c5ccb"
+    },
+    "specs/075-escala-800/converge.md": {
+      "bytes": 1833,
+      "sha256": "67b57f2d56ca13d276c4d79effa74ae17fbb67c0466663071027d8bd85569511"
     }
   },
   "schema_version": "087.1.0"
