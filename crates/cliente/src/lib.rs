@@ -8,6 +8,8 @@
 
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
+use insurgencia_sim::{Comando, Mundo, ValidacaoComandos, POSICOES_NOS_LOCAIS};
+
 /// Meia-largura da área jogável, em unidades de tela.
 pub const LIMITE_X: f32 = 580.0;
 
@@ -532,6 +534,71 @@ pub fn fator_escala_responsiva(largura_janela: f32) -> f32 {
     }
 }
 
+/// Posições fixas dos bots não-líderes (grade determinística fora dos Nós).
+pub const POSICOES_BOTS_IDLE: [(f64, f64); 4] =
+    [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
+
+/// Decisão pura dos bots locais: um `propaganda_no` por bot-líder, uma única vez.
+///
+/// Determinística e sem estado paralelo: só emite para peer presente em
+/// `bots` (iterados em ordem ascendente, sem duplicatas, qualquer que seja
+/// a ordem do chamador), posicionado exatamente num Nó de Controle, com
+/// nível ≥ 3 e ainda sem alvo (`no_alvo` é o registro de "já agiu" — o `sim`
+/// o fixa ao aplicar a Propaganda). Um disparo já enfileirado e ainda não
+/// aplicado também cancela a reemissão (GUI pode decidir em frames sem
+/// tick). Cada comando é pré-validado com `seq`/`request_id` = monotônicos
+/// do próprio `Jogador` + 1; o chamador só agenda o retorno.
+#[must_use]
+pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
+    let mut ordenados: Vec<u64> = bots.to_vec();
+    ordenados.sort_unstable();
+    ordenados.dedup();
+    let mut comandos = Vec::new();
+    for &peer_id in &ordenados {
+        let Some(jogador) = mundo.jogadores.get(&peer_id) else {
+            continue;
+        };
+        if jogador.nivel < 3 || jogador.no_alvo.is_some() {
+            continue;
+        }
+        let Some(&(_, posicao)) = POSICOES_NOS_LOCAIS
+            .iter()
+            .find(|&&(_, posicao_no)| posicao_no == jogador.posicao)
+        else {
+            continue;
+        };
+        let ja_enfileirado = mundo.comandos_pendentes.iter().any(|comando| {
+            comando.peer_id == peer_id
+                && comando.acao == "propaganda_no"
+                && comando.destino == Some(posicao)
+        });
+        if ja_enfileirado {
+            continue;
+        }
+        let seq = jogador.seq.saturating_add(1);
+        let request_id = jogador.request_id.saturating_add(1);
+        if ValidacaoComandos::validar(
+            mundo,
+            peer_id,
+            "propaganda_no",
+            seq,
+            request_id,
+            Some(posicao),
+        )
+        .is_ok()
+        {
+            comandos.push(Comando {
+                peer_id,
+                acao: "propaganda_no".to_owned(),
+                seq,
+                request_id,
+                destino: Some(posicao),
+            });
+        }
+    }
+    comandos
+}
+
 /// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
 #[must_use]
 pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
@@ -545,13 +612,14 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
-        direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
-        fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
-        montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-        prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
-        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar,
+        deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,
+        fator_escala_responsiva, fracao, fracao_recarga, hash_curto, ilha_em, linha_sincronia_hud,
+        metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+        posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+        rotulo_evento_sinal, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
+    use insurgencia_sim::{semear_espelho_local, Mundo, ResultadoPartida, ValidacaoComandos};
 
     #[test]
     fn estado_inicial_dentro_dos_limites() {
@@ -874,5 +942,127 @@ mod testes {
         assert_eq!(fator_escala_responsiva(899.0), 0.78);
         assert_eq!(fator_escala_responsiva(800.0), 0.78);
         assert_eq!(fator_escala_responsiva(360.0), 0.78);
+    }
+
+    /// Mundo semeado com um bot-líder (peer 4) no Nó 1, em nível dado.
+    fn mundo_com_lider(nivel: u8) -> Mundo {
+        let mut mundo = Mundo::new();
+        semear_espelho_local(&mut mundo);
+        mundo.adicionar_jogador(4);
+        if let Some(lider) = mundo.jogadores.get_mut(&4) {
+            lider.posicao = insurgencia_sim::POSICOES_NOS_LOCAIS[0].1;
+            lider.nivel = nivel;
+        }
+        mundo
+    }
+
+    #[test]
+    fn comandos_bots_so_age_no_no_com_nivel_e_uma_unica_vez() {
+        // Antes do nível 3 e fora do Nó: silêncio.
+        assert!(comandos_bots(&mundo_com_lider(2), &[4]).is_empty());
+        let mut fora_do_no = mundo_com_lider(3);
+        if let Some(lider) = fora_do_no.jogadores.get_mut(&4) {
+            lider.posicao = (0.0, 0.0);
+        }
+        assert!(comandos_bots(&fora_do_no, &[4]).is_empty());
+        assert!(comandos_bots(&mundo_com_lider(3), &[999]).is_empty());
+
+        // No Nó, nível 3, sem alvo: exatamente um comando válido.
+        let mundo = mundo_com_lider(3);
+        let comandos = comandos_bots(&mundo, &[4]);
+        assert_eq!(comandos.len(), 1);
+        let comando = &comandos[0];
+        assert_eq!(comando.peer_id, 4);
+        assert_eq!(comando.acao, "propaganda_no");
+        assert_eq!(comando.seq, 1);
+        assert_eq!(comando.request_id, 1);
+        assert_eq!(
+            comando.destino,
+            Some(insurgencia_sim::POSICOES_NOS_LOCAIS[0].1)
+        );
+        assert!(ValidacaoComandos::validar(
+            &mundo,
+            comando.peer_id,
+            &comando.acao,
+            comando.seq,
+            comando.request_id,
+            comando.destino,
+        )
+        .is_ok());
+
+        // Já agiu (`no_alvo` fixado pelo sim): nunca repete.
+        let mut ja_ageu = mundo_com_lider(3);
+        if let Some(lider) = ja_ageu.jogadores.get_mut(&4) {
+            lider.no_alvo = Some(1);
+        }
+        assert!(comandos_bots(&ja_ageu, &[4]).is_empty());
+
+        // Ordem/duplicata do chamador não mudam a decisão.
+        assert_eq!(comandos_bots(&mundo, &[4, 4]).len(), 1);
+        let mut dois_lideres = mundo_com_lider(3);
+        dois_lideres.adicionar_jogador(5);
+        if let Some(lider) = dois_lideres.jogadores.get_mut(&5) {
+            lider.posicao = insurgencia_sim::POSICOES_NOS_LOCAIS[1].1;
+            lider.nivel = 3;
+        }
+        let invertidos = comandos_bots(&dois_lideres, &[5, 4]);
+        assert_eq!(
+            invertidos
+                .iter()
+                .map(|comando| comando.peer_id)
+                .collect::<Vec<_>>(),
+            vec![4, 5]
+        );
+
+        // Disparo já enfileirado (frame de GUI sem tick): não reemite.
+        let mut enfileirado = mundo_com_lider(3);
+        enfileirado.agendar_comando(insurgencia_sim::Comando {
+            peer_id: 4,
+            acao: "propaganda_no".to_owned(),
+            seq: 1,
+            request_id: 1,
+            destino: Some(insurgencia_sim::POSICOES_NOS_LOCAIS[0].1),
+        });
+        assert!(comandos_bots(&enfileirado, &[4]).is_empty());
+    }
+
+    /// Roda a partida de bots tick-a-tick (1 decisão/tick) até o desfecho.
+    fn executar_partida_bots() -> (Option<ResultadoPartida>, String, i64) {
+        let mut mundo = Mundo::new();
+        semear_espelho_local(&mut mundo);
+        for peer_id in 1..=10 {
+            mundo.adicionar_jogador(peer_id);
+        }
+        for (indice, &(_, posicao)) in insurgencia_sim::POSICOES_NOS_LOCAIS.iter().enumerate() {
+            let lider = u64::try_from(indice + 4).unwrap_or(4);
+            if let Some(jogador) = mundo.jogadores.get_mut(&lider) {
+                jogador.posicao = posicao;
+            }
+        }
+        // Idles na mesma grade fixa da GUI (constante única da lib).
+        for (peer_id, posicao) in (7..=10).zip(super::POSICOES_BOTS_IDLE) {
+            if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
+                jogador.posicao = posicao;
+            }
+        }
+        let bots: Vec<u64> = (4..=10).collect();
+        while mundo.resultado.is_none() && mundo.tick < 4000 {
+            for comando in comandos_bots(&mundo, &bots) {
+                mundo.agendar_comando(comando);
+            }
+            mundo.avancar_tick();
+        }
+        (mundo.resultado, mundo.hash_estado(), mundo.tick)
+    }
+
+    #[test]
+    fn bots_vencem_a_partida_local_com_hash_reproduzivel() {
+        let (resultado, hash, ticks) = executar_partida_bots();
+        assert_eq!(resultado, Some(ResultadoPartida::Vitoria));
+        assert!(ticks < 4000);
+        let (resultado2, hash2, ticks2) = executar_partida_bots();
+        assert_eq!(resultado2, Some(ResultadoPartida::Vitoria));
+        assert_eq!(hash2, hash);
+        assert_eq!(ticks2, ticks);
     }
 }
