@@ -255,11 +255,292 @@ pub fn aproximar_no(
     (dx.hypot(dy) <= tolerancia_m).then_some(destino)
 }
 
+/// Alcance (m) para o prompt de alavanca — espelha a validação existente (≤2 m).
+pub const ALCANCE_PROMPT_ALAVANCA_M: f64 = 2.0;
+
+/// Alcance (m) para o prompt do ponto de coleta — espelha `ALCANCE_PONTO_COLETA_M` do núcleo.
+pub const ALCANCE_PROMPT_PONTO_M: f64 = 1.0;
+
+/// Alcance (m) para o prompt de nó — espelha a ancoragem do cliente (`TOLERANCIA_NO_M`, 1 m).
+pub const ALCANCE_PROMPT_NO_M: f64 = 1.0;
+
+/// Escolhe o candidato mais próximo da origem (desempate determinístico pelo índice).
+///
+/// Retorna `(índice, distância_m, rumo_graus)` com rumo 0 = Norte (+y da simulação),
+/// sentido horário até 360. A lista chega já ordenada pelo chamador (ordem de
+/// apresentação); empates exatos de distância mantêm o primeiro índice.
+#[must_use]
+pub fn objetivo_mais_proximo(
+    origem: (f64, f64),
+    candidatos: &[(f64, f64)],
+) -> Option<(usize, f64, f64)> {
+    let mut melhor: Option<(usize, f64, f64)> = None;
+    for (indice, &destino) in candidatos.iter().enumerate() {
+        let dx = destino.0 - origem.0;
+        let dy = destino.1 - origem.1;
+        let distancia = dx.hypot(dy);
+        let rumo = (dx.atan2(dy).to_degrees() + 360.0) % 360.0;
+        let trocar = match melhor {
+            None => true,
+            Some((_, melhor_distancia, _)) => distancia < melhor_distancia,
+        };
+        if trocar {
+            melhor = Some((indice, distancia, rumo));
+        }
+    }
+    melhor
+}
+
+/// Rótulo cardeal de um deslocamento (8 setores de 45°, centrado em cada direção).
+#[must_use]
+pub fn direcao_caridal(dx: f64, dy: f64) -> &'static str {
+    if !dx.is_finite() || !dy.is_finite() {
+        return "local";
+    }
+    if dx == 0.0 && dy == 0.0 {
+        return "local";
+    }
+    let rumo = (dx.atan2(dy).to_degrees() + 360.0) % 360.0;
+    if rumo < 22.5 || rumo >= 337.5 {
+        "N"
+    } else if rumo < 67.5 {
+        "NE"
+    } else if rumo < 112.5 {
+        "L"
+    } else if rumo < 157.5 {
+        "SE"
+    } else if rumo < 202.5 {
+        "S"
+    } else if rumo < 247.5 {
+        "SO"
+    } else if rumo < 292.5 {
+        "O"
+    } else {
+        "NO"
+    }
+}
+
+/// Texto do prompt contextual dada a distância (m) ao interagível de cada tipo.
+///
+/// Prioridade: alavanca, depois ponto de coleta, depois nó. `None` fora de alcance.
+#[must_use]
+pub fn prompt_interacao(
+    dist_alavanca: Option<f64>,
+    dist_ponto: Option<f64>,
+    dist_no: Option<f64>,
+) -> Option<&'static str> {
+    if dist_alavanca.is_some_and(|d| d <= ALCANCE_PROMPT_ALAVANCA_M) {
+        return Some("L - acionar alavanca");
+    }
+    if dist_ponto.is_some_and(|d| d <= ALCANCE_PROMPT_PONTO_M) {
+        return Some("J - coletar no ponto");
+    }
+    if dist_no.is_some_and(|d| d <= ALCANCE_PROMPT_NO_M) {
+        return Some("R/F - no a frente");
+    }
+    None
+}
+
+/// Medidor textual ASCII de `numerador/maximo` (clamp 0..=1, arredondamento inteira).
+#[must_use]
+pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
+    if largura == 0 {
+        return String::new();
+    }
+    if maximo <= 0 || numerador <= 0 {
+        return "-".repeat(largura);
+    }
+    let numerador = i128::from(numerador.min(maximo));
+    let maximo = i128::from(maximo);
+    let largura_i128 = i128::try_from(largura).unwrap_or(i128::MAX);
+    let preenchido = ((2 * numerador * largura_i128 + maximo) / (2 * maximo)).min(largura_i128);
+    let preenchido_usize = usize::try_from(preenchido).unwrap_or(largura);
+    let mut barra = "#".repeat(preenchido_usize);
+    barra.push_str(&"-".repeat(largura - preenchido_usize));
+    barra
+}
+
+/// Fração clampada `0..=1` de `atual/total` para medidores gráficos (total ≤ 0 resolve 0).
+#[must_use]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "valores de estado limitados a ticks/vida bem abaixo de 2^24, exatos em f32"
+)]
+pub fn fracao(atual: i64, total: i64) -> f32 {
+    if total <= 0 || atual <= 0 {
+        return 0.0;
+    }
+    if atual >= total {
+        return 1.0;
+    }
+    atual as f32 / total as f32
+}
+
+/// Conta posições (pixels) que caem na ilha greybox dada.
+#[must_use]
+pub fn contar_presentes(posicoes_px: &[(f32, f32)], ilha: &Ilha) -> usize {
+    posicoes_px
+        .iter()
+        .filter(|&&pos| ilha_em(pos).is_some_and(|atual| atual.nome == ilha.nome))
+        .count()
+}
+
+/// Monta o painel em blocos ordenados (Estado, Progresso, Debug) a partir das seções.
+#[must_use]
+pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
+    let mut painel = String::new();
+    if !estado.is_empty() {
+        painel.push_str("[Estado]\n");
+        painel.push_str(estado);
+        painel.push('\n');
+    }
+    if !progresso.is_empty() {
+        painel.push_str("[Progresso]\n");
+        painel.push_str(progresso);
+        painel.push('\n');
+    }
+    if !debug.is_empty() {
+        painel.push_str("[Debug]\n");
+        painel.push_str(debug);
+        painel.push('\n');
+    }
+    painel.trim_end().to_owned()
+}
+
+/// Linha textual da sincronia, espelho do medidor gráfico nos quatro estados.
+///
+/// Precedência: entrada escalonada (falha iminente) > falha já aplicada
+/// (latch) > sucesso recente (latch) > janela aberta > descanso. Assim o
+/// texto nunca contradiz o medidor central no mesmo frame.
+#[must_use]
+pub fn linha_sincronia_hud(
+    sincronia_ticks: i64,
+    escalonada_ticks: i64,
+    sinais: usize,
+    sucesso_recente: bool,
+    falha_recente: bool,
+    janela: i64,
+) -> String {
+    if escalonada_ticks > 0 {
+        format!(
+            "Sincronia: FALHOU — entrada escalonada ({escalonada_ticks} ticks); sinalizar agora atrai gás"
+        )
+    } else if falha_recente {
+        "Sincronia: FALHOU — gás aplicado na entrada escalonada".to_owned()
+    } else if sucesso_recente {
+        "Sincronia: concluida (3/3)".to_owned()
+    } else if sincronia_ticks > 0 {
+        let sinais3 = sinais.min(3);
+        format!(
+            "Sincronia: {} sinais {sinais3}/3 · {sincronia_ticks} ticks",
+            barra_texto(sincronia_ticks, janela, 12)
+        )
+    } else {
+        "Sincronia: —".to_owned()
+    }
+}
+
+/// Escala do marcador de súdito: achatado quando convertido (forma, além da cor).
+#[must_use]
+pub fn escala_sudito_convertido(convertido: bool) -> [f32; 3] {
+    if convertido {
+        [1.3, 0.55, 1.3]
+    } else {
+        [1.0, 1.0, 1.0]
+    }
+}
+
+/// Rotação em X do marcador de Nó (radianos): invertido quando convertido.
+#[must_use]
+pub fn rotacao_no_convertido(convertido: bool) -> f32 {
+    if convertido {
+        core::f32::consts::PI
+    } else {
+        0.0
+    }
+}
+
+/// Deve o latch de falha armar na transição observada pelo cliente?
+///
+/// Verdadeiro quando a janela está fechada, a memória escalonada não está
+/// ativa **e** a soma do gás dos jogadores aumentou — ou seja, o sim
+/// aplicou o gás (nos escalonados, não só no jogador local). Não exige a
+/// borda `escalonada_antes`: se criação e consumo da memória caem no
+/// mesmo tick (batch de até 4 ticks/frame), nenhum frame observa
+/// `escalonada=true`, mas a soma do gás ainda salta. A expiração natural
+/// da memória apenas decrementa o gás e nunca arma o latch.
+#[must_use]
+pub fn deve_armar_latch_falha(
+    aberta: bool,
+    escalonada_agora: bool,
+    soma_gas_antes: i64,
+    soma_gas_agora: i64,
+) -> bool {
+    !aberta && !escalonada_agora && soma_gas_agora > soma_gas_antes
+}
+
+/// Posição percentual (0–100) de um ponto do mundo (metros) no minimapa schematic.
+///
+/// Espelha a projeção do mapa de rotas (`ILHAS` em % sobre os limites do
+/// mundo) com clamp para dentro do painel, para qualquer entidade do
+/// espelho (`jogadores`, `pnjs`, `nos`, alavancas, ponto de coleta).
+#[must_use]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "coordenadas de mundo limitadas por LIMITE_X/Y, precisao de painel basta"
+)]
+pub fn posicao_minimapa(posicao_m: (f64, f64)) -> (f32, f32) {
+    let xm = posicao_m.0 as f32;
+    let ym = posicao_m.1 as f32;
+    let x = ((xm + LIMITE_X) / (2.0 * LIMITE_X) * 100.0).clamp(3.0, 97.0);
+    let y = ((LIMITE_Y - ym) / (2.0 * LIMITE_Y) * 100.0).clamp(6.0, 94.0);
+    (x, y)
+}
+
+/// Rótulo legível (pt-BR) de uma string de evento de `Mundo.sinais`.
+#[must_use]
+pub fn rotulo_evento_sinal(sinal: &str) -> String {
+    let tipo = sinal.split(':').next().unwrap_or(sinal);
+    match tipo {
+        "gas_lacrimogeneo" => "Gás lacrimogêneo aplicado".to_owned(),
+        "expulsao" => "Jogador expulso da sincronia".to_owned(),
+        "sincronia_iniciada" => "Sincronia iniciada".to_owned(),
+        "ilha_convertida" => "Ilha convertida".to_owned(),
+        "ilha_perdida" => "Ilha perdida para a Corporação".to_owned(),
+        "alavanca_reiniciada" => "Alavanca reiniciada".to_owned(),
+        "ponto_esgotado" => "Ponto de coleta esgotado".to_owned(),
+        _ => format!("Evento: {sinal}"),
+    }
+}
+
+/// Fração de prontidão de uma recarga: 1.0 = pronta, 0.0 = recém-disparada.
+#[must_use]
+pub fn fracao_recarga(restantes: i64, total: i64) -> f32 {
+    if total <= 0 {
+        return 1.0;
+    }
+    fracao(total - restantes, total)
+}
+
+/// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
+#[must_use]
+pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
+    if interrompida {
+        " · INTERROMPIDA"
+    } else {
+        ""
+    }
+}
+
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, deslocar, estado_inicial, hash_curto, ilha_em, metros_para_pixels,
-        pixels_para_metros, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
+        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, fracao_recarga,
+        hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud,
+        objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
+        rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, Forma, ILHAS,
+        LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -359,10 +640,220 @@ mod testes {
     }
 
     #[test]
+    fn montar_blocos_hud_ordena_estado_progresso_debug() {
+        let painel = montar_blocos_hud("VIDA", "PROGRESSO", "DEBUG");
+        let i_estado = painel.find("[Estado]").expect("bloco Estado");
+        let i_progresso = painel.find("[Progresso]").expect("bloco Progresso");
+        let i_debug = painel.find("[Debug]").expect("bloco Debug");
+        assert!(i_estado < i_progresso && i_progresso < i_debug);
+        assert!(
+            painel.contains("VIDA") && painel.contains("PROGRESSO") && painel.contains("DEBUG")
+        );
+        let sem_debug = montar_blocos_hud("E", "P", "");
+        assert!(!sem_debug.contains("[Debug]"));
+        assert!(sem_debug.contains("[Estado]"));
+    }
+
+    #[test]
+    fn fracao_clampa_nos_limites() {
+        assert_eq!(fracao(0, 100), 0.0);
+        assert_eq!(fracao(-5, 100), 0.0);
+        assert_eq!(fracao(50, 100), 0.5);
+        assert_eq!(fracao(100, 100), 1.0);
+        assert_eq!(fracao(150, 100), 1.0);
+        assert_eq!(fracao(10, 0), 0.0);
+        assert_eq!(fracao(10, -3), 0.0);
+    }
+
+    #[test]
+    fn contar_presentes_conta_apenas_na_ilha_dada() {
+        let topo = &ILHAS[0];
+        let central = &ILHAS[3];
+        let posicoes = [
+            topo.centro,
+            topo.centro,
+            central.centro,
+            (10_000.0, 10_000.0),
+        ];
+        assert_eq!(contar_presentes(&posicoes, topo), 2);
+        assert_eq!(contar_presentes(&posicoes, central), 1);
+        assert_eq!(contar_presentes(&[], topo), 0);
+        // Ponto interno junto a fronteira (quase no raio/largura) conta; além, não.
+        let (bx, by) = match topo.forma {
+            Forma::Losango { raio } => (topo.centro.0 + raio * 0.999, topo.centro.1),
+            Forma::Retangulo { largura, .. } => (topo.centro.0 + largura * 0.4995, topo.centro.1),
+        };
+        assert_eq!(contar_presentes(&[(bx, by)], topo), 1);
+        assert_eq!(contar_presentes(&[(bx + 1.0, by)], topo), 0);
+    }
+
+    #[test]
     fn metros_para_pixels_inverte_pixels_para_metros() {
         let p: (f32, f32) = (260.0, -236.0);
         let (x, y) = metros_para_pixels(pixels_para_metros(p));
         assert!((f64::from(x) - f64::from(p.0)).abs() < 1e-6);
         assert!((f64::from(y) - f64::from(p.1)).abs() < 1e-6);
+    }
+
+    #[test]
+    fn objetivo_mais_proximo_escolhe_menor_distancia_com_desempate_pelo_indice() {
+        assert_eq!(objetivo_mais_proximo((0.0, 0.0), &[]), None);
+        let (indice, distancia, rumo) =
+            objetivo_mais_proximo((0.0, 0.0), &[(3.0, 4.0), (1.0, 0.0), (0.0, -1.0)])
+                .expect("com candidatos");
+        assert_eq!(indice, 1, "empate a 1 m mantem o primeiro indice");
+        assert!((distancia - 1.0).abs() < 1e-9);
+        assert!((rumo - 90.0).abs() < 1e-9, "rumo Leste");
+    }
+
+    #[test]
+    fn direcao_caridal_cobre_os_oito_setores_e_o_centro() {
+        assert_eq!(direcao_caridal(0.0, 1.0), "N");
+        assert_eq!(direcao_caridal(1.0, 1.0), "NE");
+        assert_eq!(direcao_caridal(1.0, 0.0), "L");
+        assert_eq!(direcao_caridal(1.0, -1.0), "SE");
+        assert_eq!(direcao_caridal(0.0, -1.0), "S");
+        assert_eq!(direcao_caridal(-1.0, -1.0), "SO");
+        assert_eq!(direcao_caridal(-1.0, 0.0), "O");
+        assert_eq!(direcao_caridal(-1.0, 1.0), "NO");
+        assert_eq!(direcao_caridal(0.0, 0.0), "local");
+        // Fronteiras de setor: 22,5° ja e NE; 337,5° volta a N; NaN e "local".
+        assert_eq!(direcao_caridal(0.39, 0.92), "NE");
+        assert_eq!(direcao_caridal(-0.38, 0.92), "N");
+        assert_eq!(direcao_caridal(f64::NAN, 1.0), "local");
+        assert_eq!(direcao_caridal(1.0, f64::INFINITY), "local");
+    }
+
+    #[test]
+    fn prompt_interacao_respeita_prioridade_e_limiares() {
+        assert_eq!(
+            prompt_interacao(Some(2.0), Some(0.5), Some(0.5)),
+            Some("L - acionar alavanca")
+        );
+        assert_eq!(
+            prompt_interacao(Some(2.01), Some(1.0), Some(0.5)),
+            Some("J - coletar no ponto")
+        );
+        assert_eq!(
+            prompt_interacao(None, Some(1.01), Some(1.0)),
+            Some("R/F - no a frente")
+        );
+        assert_eq!(prompt_interacao(None, None, Some(1.01)), None);
+        assert_eq!(prompt_interacao(None, None, None), None);
+    }
+
+    #[test]
+    fn barra_texto_clampa_e_arredonda() {
+        assert_eq!(barra_texto(0, 100, 10), "----------");
+        assert_eq!(barra_texto(50, 100, 10), "#####-----");
+        assert_eq!(barra_texto(100, 100, 10), "##########");
+        assert_eq!(barra_texto(150, 100, 4), "####");
+        assert_eq!(barra_texto(-5, 100, 4), "----");
+        assert_eq!(barra_texto(5, 0, 4), "----");
+        assert_eq!(barra_texto(1, 3, 10), "###-------");
+        assert_eq!(barra_texto(50, 100, 0), "");
+        assert_eq!(barra_texto(i64::MAX, 100, 10), "##########");
+        assert_eq!(barra_texto(i64::MAX, i64::MAX, 10), "##########");
+    }
+
+    #[test]
+    fn linha_sincronia_hud_cobre_os_quatro_estados_sem_contradizer_o_medidor() {
+        // Janela aberta: contagem e barra como antes.
+        assert_eq!(
+            linha_sincronia_hud(75, 0, 2, false, false, 150),
+            "Sincronia: ######------ sinais 2/3 · 75 ticks"
+        );
+        // Entrada escalonada precede qualquer latch: o texto grita FALHOU como o medidor.
+        assert_eq!(
+            linha_sincronia_hud(0, 42, 0, true, true, 150),
+            "Sincronia: FALHOU — entrada escalonada (42 ticks); sinalizar agora atrai gás"
+        );
+        // Falha já aplicada (latch) precede o sucesso recente.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, true, true, 150),
+            "Sincronia: FALHOU — gás aplicado na entrada escalonada"
+        );
+        // Sucesso recente espelha o latch verde "3/3" do medidor.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, true, false, 150),
+            "Sincronia: concluida (3/3)"
+        );
+        // Descanso: nada aberto nem latcheado.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, false, false, 150),
+            "Sincronia: —"
+        );
+    }
+
+    #[test]
+    fn forma_convertido_difere_alem_da_cor_e_rotulo_marca_interrupcao() {
+        assert_eq!(escala_sudito_convertido(false), [1.0, 1.0, 1.0]);
+        assert_eq!(escala_sudito_convertido(true), [1.3, 0.55, 1.3]);
+        assert!((rotacao_no_convertido(false) - 0.0).abs() < f32::EPSILON);
+        assert!((rotacao_no_convertido(true) - core::f32::consts::PI).abs() < 1e-6);
+        assert_eq!(rotulo_canal_interrompido(true), " · INTERROMPIDA");
+        assert_eq!(rotulo_canal_interrompido(false), "");
+    }
+
+    #[test]
+    fn latch_falha_arma_no_gas_de_remotos_e_nao_na_expiracao_natural() {
+        // Gatilho escalonado: soma do gás sobe (aplicou nos escalonados) com a janela fechada.
+        assert!(deve_armar_latch_falha(false, false, 10, 180));
+        // Same-tick: memória criada e consumida entre duas amostras — nenhum
+        // frame viu escalonada=true, mas a soma saltou: arma do mesmo jeito.
+        assert!(deve_armar_latch_falha(false, false, 0, 180));
+        // Expiração natural da memória: gás só decresce, nunca arma.
+        assert!(!deve_armar_latch_falha(false, false, 180, 179));
+        // Ainda escalonado ou janela aberta: nada arma neste frame.
+        assert!(!deve_armar_latch_falha(false, true, 0, 90));
+        assert!(!deve_armar_latch_falha(true, false, 0, 90));
+        // Sem salto de gás: nada arma.
+        assert!(!deve_armar_latch_falha(false, false, 90, 90));
+    }
+
+    #[test]
+    fn posicao_minimapa_projeta_e_clampa_nos_limites_do_mundo() {
+        assert_eq!(posicao_minimapa((0.0, 0.0)), (50.0, 50.0));
+        assert_eq!(posicao_minimapa((-580.0, 310.0)), (3.0, 6.0));
+        assert_eq!(posicao_minimapa((580.0, -310.0)), (97.0, 94.0));
+        assert_eq!(posicao_minimapa((10_000.0, -10_000.0)), (97.0, 94.0));
+    }
+
+    #[test]
+    fn rotulo_evento_sinal_cobre_os_tipos_do_sim_e_desconhecidos() {
+        assert_eq!(
+            rotulo_evento_sinal("gas_lacrimogeneo:123"),
+            "Gás lacrimogêneo aplicado"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("expulsao:2:123"),
+            "Jogador expulso da sincronia"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("sincronia_iniciada:9"),
+            "Sincronia iniciada"
+        );
+        assert_eq!(rotulo_evento_sinal("ilha_convertida:3"), "Ilha convertida");
+        assert_eq!(
+            rotulo_evento_sinal("ilha_perdida:3"),
+            "Ilha perdida para a Corporação"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("alavanca_reiniciada:7"),
+            "Alavanca reiniciada"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("ponto_esgotado:1"),
+            "Ponto de coleta esgotado"
+        );
+        assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
+    }
+
+    #[test]
+    fn fracao_recarga_cheia_quando_pronta_e_vazia_quando_dispara() {
+        assert!((fracao_recarga(0, 300) - 1.0).abs() < f32::EPSILON);
+        assert!((fracao_recarga(300, 300) - 0.0).abs() < f32::EPSILON);
+        assert!((fracao_recarga(150, 300) - 0.5).abs() < 1e-6);
+        assert!((fracao_recarga(10, 0) - 1.0).abs() < 1e-6);
     }
 }

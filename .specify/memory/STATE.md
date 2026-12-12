@@ -1,5 +1,45 @@
 # STATE.md — Insurgência
 
+## Ciclo 073 — HUD consolidada dos gêneros (2026-12-12) — sessão `insurgencia - hud consolidada`
+
+- **Sessão**: `20261212T021841Z-ciclo-073-hud-consolidada`. Branch `feature/073-hud-consolidada-generos`, base `origin/dev = cd7d06d`. Abertura: PR #103 GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: assess completo `hud-consolidada-generos` (5 eixos, `Verdict: go`, Opção B consolidada fatiada, appetite large) após rejeição repetida do operador à HUD 072. R6 não executável (BF-007) — registrado, sem simulação.
+- **Implementação ([EV])**: só cliente — latch de sincronia sem ponto cego same-tick (soma de gás de todos os peers, helper puro), minimapa schematic persistente do espelho (self-dot, peers, objetivo, nós, ponto), vitória sempre visível no Estado, feed de `sinais` por cursor read-only, slots de ação com recarga em barra, molduras rotuladas dos peers do espelho, contraste do mapa/debug fechado por construção, painel sem truncamento a 720p (dica curta; completa no debug), higiene de docs do 072 (erratas append-only). Sim intocado (hash preservado). `./verify.sh` verde local (237 testes) e CI remoto verde no head exato do PR.
+- **Visual ([EV]/[NV])**: antes/depois + sincronia/escalonada/falha/feed/mapa/canal/800 versionados em `docs/evidencias/ciclo-073-hud/` via Screenshot API com consentimento expresso do operador (foreground, computador sem uso). Canalização ativa `[NV]` (comando presetado recusado); fill/rótulos do mapa `M` não renderizaram na captura (`[NV]` causa; minimapa cobre); 800×600 com sobreposições = limitação conhecida fora do aceite.
+- **ACR**: independente, 2 rodadas (ver PR). **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE — PR #103 reescalonado com pacote Anexo D.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Ciclo 072 — HUD base sem depender de debug (2026-12-12) — sessão `insurgencia - hud base sem debug`
+
+- **Sessão**: `20261212T021841Z-ciclo-072-hud-base`. Branch `feature/072-hud-base-sem-debug`, base `origin/dev = 1bb578f`. Abertura: PR #103 (promoção) GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: assess completo `hud-base-sem-debug` (intake→research 5 eixos→define→shape→decide, `Verdict: go`, Opção A appetite medium). R6 não executável (BF-007) — registrado, sem simulação.
+- **Implementação ([EV])**: só cliente — debug nasce recolhido e sincronizado; painel principal delimitado (fundo/largura percentual) sem duplicar recursos; sincronia com fonte única (`linha_sincronia_hud` pura + recurso com latch de falha armado pela soma do gás de todos os peers); convertido com forma além da cor; interrupção de canal com rótulo roteado por tipo; piso de fontes ≥18px; hash só com debug aberto. `./verify.sh` verde local (234 testes) e CI remoto verde no head exato do PR #105.
+- **Visual ([EV]/[NV])**: antes/depois + sincronia aberta + escalonada + mapa versionados em `docs/evidencias/ciclo-072-hud/` (Screenshot API, display virtual). Falha aplicada, canalização ativa/interrompida e viewport 800×600 **[NV]** visuais (bug de present-mode sob Xvfb/X11 + ordem do operador de não abrir janelas; cobertura por testes puros). Nenhuma captura nova após a ordem expressa do operador neste ciclo.
+- **ACR**: 2 rodadas independentes — rodada 1 achou blocker crítico (latch só armava com gás local; corrigido com helper puro + teste da sequência de rotação), rodada 2 sem blockers (advisories de roteamento corrigidas).
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR #105 mergeado em `dev` (`d19dc58`) com tríade completa (CI verde no head `fdd3231` + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE — PR #103 reescalonado com pacote Anexo D.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Ciclo 071 — HUD gráfica, widgets GDD §12 (2026-12-12) — sessão `insurgencia - hud grafica`
+
+- **Sessão**: `20261212T002150Z-ciclo-071-hud`. Branch `feature/071-hud-grafica`, base `origin/dev = 29b5b6b`. Abertura: 0 PRs abertos (#99 mergeado e revertido pelo SWE via #100); paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: feedback do operador (“070 entregou texto, ZERO HUD”) + desenho-alvo GDD §12 → assess enxuto Option A widgets (`hud-grafica/decision.md`, go). R6 N/A (BF-007).
+- **Implementação ([EV])**: só cliente — painel de recursos com barras gráficas e flash de gasto, medidor central de sincronia (pips/barra/contador), barra de canalização sobre o avatar com flash, contador de presença, mapa de rotas M, debug F1; helpers puros na lib com testes; sementes já em metros desde o ciclo 070 (sem mudança de semente neste ciclo). `./verify.sh` verde no head de código.
+- **Visual ([EV]/[NV])**: antes via readback headless (sem janela, `DISPLAY` removido); depois via screenshot API sob Xvfb próprio dedicado — marcadores/painel/barras evidenciados. Medidor/barra/mapa abertos **[NV]** (ocultos em idle por desenho). Nenhuma janela aberta no display do operador neste ciclo após sua instrução de venue.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **[NV]**: CI remoto no head do PR, ACR independente, capturas dos estados interativos. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Ciclo 070 — HUD base e indicadores visuais (2026-12-11) — sessão `insurgencia - hud indicadores visuais`
+
+- **Sessão**: `20261211T224404Z-ciclo-070-hud`. Branch `feature/070-hud-indicadores-visuais`, base `origin/dev = fa7d06b`; assess `hud-indicadores-visuais` herdado (Option A, `Verdict: go`) copiado da sessão anterior.
+- **Implementação ([EV])**: só cliente — helpers puros na lib (objetivo/direção/prompt/barra) com 4 testes novos; marcadores procedurais sincronizados do espelho (estáticos + dinâmicos reconciliados por id); painel em [Estado]/[Progresso]/[Debug] com medidores. Núcleo/servidor intactos. `./verify.sh` → `ALL STAGES OK`, **229 testes**.
+- **Visual (com ressalva)**: captura via screenshot API sob Xvfb próprio evidenciou marcadores/objetivo/prompt/barras; ordenação dos blocos foi corrigida após a captura (verificação por código/testes). Recaptura e captura do antes **bloqueadas por instrução expressa do operador** (nenhuma janela no display dele — uma execução inicial sem display virtual abriu janela e foi encerrada; registrado na evidence §7a). Painel final: **[NV]** visual.
+- **R4/R7**: `validate.md` aprovado com ressalva antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1. R6 N/A (BF-007).
+- **[NV]**: CI remoto no head do PR, ACR independente, recaptura pós-correção. Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 069 — Resiliência do Camponês (2026-12-11) — sessão `insurgencia - resiliencia do campones`
 
 - **Sessão**: `20261211T214841Z-ciclo-069-resiliencia`. Branch `feature/069-resiliencia-campones`, base `origin/dev = 40ac672`. Abertura: PR #95 GREEN na fila do SWE (sem ação); paths desconhecidos do checkout compartilhado preservados intocados.
