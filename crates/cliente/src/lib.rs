@@ -462,18 +462,64 @@ pub fn rotacao_no_convertido(convertido: bool) -> f32 {
 
 /// Deve o latch de falha armar na transição observada pelo cliente?
 ///
-/// Verdadeiro somente quando havia memória escalonada, ela acabou de sair
-/// de cena **e** a soma do gás dos jogadores aumentou — ou seja, o sim
-/// aplicou o gás (nos escalonados, não só no jogador local). A expiração
-/// natural da memória apenas decrementa o gás e nunca arma o latch.
+/// Verdadeiro quando a janela está fechada, a memória escalonada não está
+/// ativa **e** a soma do gás dos jogadores aumentou — ou seja, o sim
+/// aplicou o gás (nos escalonados, não só no jogador local). Não exige a
+/// borda `escalonada_antes`: se criação e consumo da memória caem no
+/// mesmo tick (batch de até 4 ticks/frame), nenhum frame observa
+/// `escalonada=true`, mas a soma do gás ainda salta. A expiração natural
+/// da memória apenas decrementa o gás e nunca arma o latch.
 #[must_use]
 pub fn deve_armar_latch_falha(
-    escalonada_antes: bool,
+    aberta: bool,
     escalonada_agora: bool,
     soma_gas_antes: i64,
     soma_gas_agora: i64,
 ) -> bool {
-    escalonada_antes && !escalonada_agora && soma_gas_agora > soma_gas_antes
+    !aberta && !escalonada_agora && soma_gas_agora > soma_gas_antes
+}
+
+/// Posição percentual (0–100) de um ponto do mundo (metros) no minimapa schematic.
+///
+/// Espelha a projeção do mapa de rotas (`ILHAS` em % sobre os limites do
+/// mundo) com clamp para dentro do painel, para qualquer entidade do
+/// espelho (`jogadores`, `pnjs`, `nos`, alavancas, ponto de coleta).
+#[must_use]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "coordenadas de mundo limitadas por LIMITE_X/Y, precisao de painel basta"
+)]
+pub fn posicao_minimapa(posicao_m: (f64, f64)) -> (f32, f32) {
+    let xm = posicao_m.0 as f32;
+    let ym = posicao_m.1 as f32;
+    let x = ((xm + LIMITE_X) / (2.0 * LIMITE_X) * 100.0).clamp(3.0, 97.0);
+    let y = ((LIMITE_Y - ym) / (2.0 * LIMITE_Y) * 100.0).clamp(6.0, 94.0);
+    (x, y)
+}
+
+/// Rótulo legível (pt-BR) de uma string de evento de `Mundo.sinais`.
+#[must_use]
+pub fn rotulo_evento_sinal(sinal: &str) -> String {
+    let tipo = sinal.split(':').next().unwrap_or(sinal);
+    match tipo {
+        "gas_lacrimogeneo" => "Gás lacrimogêneo aplicado".to_owned(),
+        "expulsao" => "Jogador expulso da sincronia".to_owned(),
+        "sincronia_iniciada" => "Sincronia iniciada".to_owned(),
+        "ilha_convertida" => "Ilha convertida".to_owned(),
+        "ilha_perdida" => "Ilha perdida para a Corporação".to_owned(),
+        "alavanca_reiniciada" => "Alavanca reiniciada".to_owned(),
+        "ponto_esgotado" => "Ponto de coleta esgotado".to_owned(),
+        _ => format!("Evento: {sinal}"),
+    }
+}
+
+/// Fração de prontidão de uma recarga: 1.0 = pronta, 0.0 = recém-disparada.
+#[must_use]
+pub fn fracao_recarga(restantes: i64, total: i64) -> f32 {
+    if total <= 0 {
+        return 1.0;
+    }
+    fracao(total - restantes, total)
 }
 
 /// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
@@ -490,10 +536,11 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
 mod testes {
     use super::{
         aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
-        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em,
-        linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-        pixels_para_metros, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, fracao_recarga,
+        hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud,
+        objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
+        rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, Forma, ILHAS,
+        LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -750,13 +797,63 @@ mod testes {
 
     #[test]
     fn latch_falha_arma_no_gas_de_remotos_e_nao_na_expiracao_natural() {
-        // Gatilho escalonado: soma do gás sobe (aplicou nos escalonados) ao sair de cena.
-        assert!(deve_armar_latch_falha(true, false, 10, 180));
+        // Gatilho escalonado: soma do gás sobe (aplicou nos escalonados) com a janela fechada.
+        assert!(deve_armar_latch_falha(false, false, 10, 180));
+        // Same-tick: memória criada e consumida entre duas amostras — nenhum
+        // frame viu escalonada=true, mas a soma saltou: arma do mesmo jeito.
+        assert!(deve_armar_latch_falha(false, false, 0, 180));
         // Expiração natural da memória: gás só decresce, nunca arma.
-        assert!(!deve_armar_latch_falha(true, false, 180, 179));
-        // Ainda escalonado: nada arma.
-        assert!(!deve_armar_latch_falha(true, true, 0, 90));
-        // Nunca houve escalonado: nada arma.
-        assert!(!deve_armar_latch_falha(false, false, 0, 90));
+        assert!(!deve_armar_latch_falha(false, false, 180, 179));
+        // Ainda escalonado ou janela aberta: nada arma neste frame.
+        assert!(!deve_armar_latch_falha(false, true, 0, 90));
+        assert!(!deve_armar_latch_falha(true, false, 0, 90));
+        // Sem salto de gás: nada arma.
+        assert!(!deve_armar_latch_falha(false, false, 90, 90));
+    }
+
+    #[test]
+    fn posicao_minimapa_projeta_e_clampa_nos_limites_do_mundo() {
+        assert_eq!(posicao_minimapa((0.0, 0.0)), (50.0, 50.0));
+        assert_eq!(posicao_minimapa((-580.0, 310.0)), (3.0, 6.0));
+        assert_eq!(posicao_minimapa((580.0, -310.0)), (97.0, 94.0));
+        assert_eq!(posicao_minimapa((10_000.0, -10_000.0)), (97.0, 94.0));
+    }
+
+    #[test]
+    fn rotulo_evento_sinal_cobre_os_tipos_do_sim_e_desconhecidos() {
+        assert_eq!(
+            rotulo_evento_sinal("gas_lacrimogeneo:123"),
+            "Gás lacrimogêneo aplicado"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("expulsao:2:123"),
+            "Jogador expulso da sincronia"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("sincronia_iniciada:9"),
+            "Sincronia iniciada"
+        );
+        assert_eq!(rotulo_evento_sinal("ilha_convertida:3"), "Ilha convertida");
+        assert_eq!(
+            rotulo_evento_sinal("ilha_perdida:3"),
+            "Ilha perdida para a Corporação"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("alavanca_reiniciada:7"),
+            "Alavanca reiniciada"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("ponto_esgotado:1"),
+            "Ponto de coleta esgotado"
+        );
+        assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
+    }
+
+    #[test]
+    fn fracao_recarga_cheia_quando_pronta_e_vazia_quando_dispara() {
+        assert!((fracao_recarga(0, 300) - 1.0).abs() < f32::EPSILON);
+        assert!((fracao_recarga(300, 300) - 0.0).abs() < f32::EPSILON);
+        assert!((fracao_recarga(150, 300) - 0.5).abs() < 1e-6);
+        assert!((fracao_recarga(10, 0) - 1.0).abs() < 1e-6);
     }
 }

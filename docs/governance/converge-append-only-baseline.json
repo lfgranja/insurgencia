@@ -198,8 +198,12 @@
       "sha256": "b69074429f1409236db62e8500e13e48ae6136f13969e1eabc93d7470671de01"
     },
     "specs/072-hud-base-sem-debug/converge.md": {
-      "bytes": 1478,
-      "sha256": "4ff27bfdf3fcf8e295126cbb83a12cc10a64d42f86093ff2f585cd51e284e1b1"
+      "bytes": 1982,
+      "sha256": "e71d1aeca149ed952e7971d67d655fa6eacf991dc3ee1ade3bffa9a1e895d97c"
+    },
+    "specs/073-hud-consolidada-generos/converge.md": {
+      "bytes": 1659,
+      "sha256": "44ecb99a49c3bfab271b026207e53cf307fefbf262bc124b757c832f7d9283d2"
     }
   },
   "schema_version": "087.1.0"

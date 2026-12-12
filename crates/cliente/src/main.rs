@@ -24,15 +24,18 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha, direcao_caridal,
-    escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em, linha_sincronia_hud,
-    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, EstadoJogador, Geometria3d,
-    Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    escala_sudito_convertido, estado_inicial, fracao, fracao_recarga, hash_curto, ilha_em,
+    linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
+    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
+    RECARGA_FUGA_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
     TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
     TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
@@ -232,7 +235,6 @@ struct EstadoHudSincronia {
     iniciadas_prev: u64,
     sucesso_expira_tick: i64,
     falha_expira_tick: i64,
-    escalonada_antes: bool,
     soma_gas_prev: i64,
 }
 
@@ -242,6 +244,54 @@ struct CanalInterrompido {
     ativo: bool,
     tipo: u8,
 }
+
+/// Cursor de leitura (sem drenar) sobre os eventos já emitidos pelo sim.
+#[derive(Resource, Default)]
+struct CursorSinais {
+    vistos: usize,
+    ultimo: String,
+    ultimo_tick: i64,
+}
+
+/// Ilha do minimapa persistente (índice em `ILHAS`).
+#[derive(Component)]
+struct IlhaMinimap(usize);
+
+/// Marcador do minimapa persistente (0=self, 1/2=peers, 3=objetivo, 4=ponto, 100+id=nó).
+#[derive(Component)]
+struct PontoMinimap(u64);
+
+/// Rótulo do feed de eventos recentes.
+#[derive(Component)]
+struct RotuloFeed;
+
+/// Slot de ação do jogador local (índice em `SLOTS_ACAO`).
+#[derive(Component)]
+struct SlotAcao(u8);
+
+/// Preenchimento da barra de recarga de um slot.
+#[derive(Component)]
+struct BarraSlotFill;
+
+/// Rótulo textual de um slot (tecla + nome + estado/recarga).
+#[derive(Component)]
+struct RotuloSlot;
+
+/// Preenchimento de Vida na moldura de um peer do espelho.
+#[derive(Component)]
+struct BarraVidaMoldura(u64);
+
+/// Preenchimento de Fôlego na moldura de um peer do espelho.
+#[derive(Component)]
+struct BarraFolegoMoldura(u64);
+
+/// Rótulo numérico de Vida na moldura de um peer.
+#[derive(Component)]
+struct RotuloVidaMoldura(u64);
+
+/// Rótulo de estado (Fôlego/gás/imobilizado/silêncio) na moldura de um peer.
+#[derive(Component)]
+struct RotuloStatusMoldura(u64);
 
 /// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
 #[derive(Resource, Default)]
@@ -297,6 +347,10 @@ fn main() {
                     alternar_paineis,
                     sincronizar_mapa,
                     sincronizar_canalizacao,
+                    sincronizar_minimapa,
+                    sincronizar_feed,
+                    sincronizar_slots_acao,
+                    sincronizar_molduras,
                     atualizar_texto,
                 )
                     .chain(),
@@ -856,6 +910,7 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
                 top: px(14.0),
                 left: Val::Percent(50.0),
                 width: px(300.0),
+                max_width: Val::Percent(72.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 row_gap: px(4.0),
@@ -1068,6 +1123,313 @@ fn criar_widgets_hud(comandos: &mut Commands, fonte: &Handle<Font>) {
     criar_painel_recursos(comandos, fonte);
     criar_medidor_sincronia(comandos, fonte);
     criar_mapa_rotas(comandos, fonte);
+    criar_minimapa(comandos, fonte);
+    criar_feed_eventos(comandos, fonte);
+    criar_slots_acao(comandos, fonte);
+    criar_molduras_peers(comandos, fonte);
+}
+
+/// Painel persistente do minimapa schematic (inferior esquerdo), sempre visível.
+fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(14.0),
+                bottom: px(14.0),
+                width: px(264.0),
+                max_width: Val::Percent(42.0),
+                height: px(188.0),
+                border: UiRect::all(px(2.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.06, 0.07, 0.10, 0.92)),
+            BorderColor::all(Color::srgb(0.70, 0.72, 0.80)),
+        ))
+        .with_children(|mini| {
+            for (indice, ilha) in ILHAS.iter().enumerate() {
+                let x_pct = (ilha.centro.0 + 580.0) / 1160.0 * 100.0;
+                let y_pct = (310.0 - ilha.centro.1) / 620.0 * 100.0;
+                let cor_base = Color::srgb(ilha.cor.0, ilha.cor.1, ilha.cor.2);
+                mini.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Percent(x_pct),
+                        top: Val::Percent(y_pct),
+                        width: px(56.0),
+                        height: px(38.0),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    BackgroundColor(cor_base),
+                    UiTransform {
+                        translation: Val2::new(Val::Px(-28.0), Val::Px(-19.0)),
+                        ..default()
+                    },
+                    IlhaMinimap(indice),
+                ))
+                .with_children(|no| {
+                    let abrev: String = ilha.nome.chars().take(2).collect();
+                    no.spawn((
+                        Text::new(abrev),
+                        TextFont {
+                            font: fonte.clone().into(),
+                            font_size: FontSize::Px(18.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                        BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.72)),
+                    ));
+                });
+            }
+            // Marcadores: 0=self, 1/2=peers do espelho, 3=objetivo próximo, 4=ponto, 100+id=nós.
+            for id in [0_u64, 1, 2, 3, 4, 101, 102, 103] {
+                let (tamanho, cor, borda) = match id {
+                    0 => (14.0, Color::srgb(0.95, 0.95, 0.95), 3.0),
+                    1 => (10.0, Color::srgb(0.35, 0.85, 0.95), 1.0),
+                    2 => (10.0, Color::srgb(0.95, 0.35, 0.75), 1.0),
+                    3 => (16.0, Color::srgb(0.95, 0.75, 0.20), 2.0),
+                    4 => (12.0, Color::srgba(0.0, 0.0, 0.0, 0.0), 3.0),
+                    _ => (10.0, Color::srgb(0.55, 0.35, 0.85), 1.0),
+                };
+                mini.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Percent(50.0),
+                        top: Val::Percent(50.0),
+                        width: px(tamanho),
+                        height: px(tamanho),
+                        border: UiRect::all(px(borda)),
+                        ..default()
+                    },
+                    BackgroundColor(cor),
+                    BorderColor::all(Color::srgb(0.10, 0.10, 0.12)),
+                    UiTransform {
+                        translation: Val2::new(Val::Px(-tamanho / 2.0), Val::Px(-tamanho / 2.0)),
+                        rotation: if id == 3 {
+                            Rot2::radians(core::f32::consts::FRAC_PI_4)
+                        } else {
+                            Rot2::default()
+                        },
+                        ..default()
+                    },
+                    PontoMinimap(id),
+                ));
+            }
+        });
+}
+
+/// Feed transitório dos eventos recentes do sim, sobre o minimapa.
+fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(50.0),
+                bottom: px(100.0),
+                width: px(420.0),
+                max_width: Val::Percent(60.0),
+                padding: UiRect::all(px(8.0)),
+                ..default()
+            },
+            UiTransform {
+                translation: Val2::new(Val::Percent(-50.0), Val::Px(0.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
+        ))
+        .with_children(|feed| {
+            feed.spawn((
+                Text::new("Evento: —".to_owned()),
+                TextFont {
+                    font: fonte.clone().into(),
+                    font_size: FontSize::Px(18.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                RotuloFeed,
+            ));
+        });
+}
+
+/// Ações do jogador local com recarga no sim: (tecla, nome curto).
+const SLOTS_ACAO: [(&str, &str); 6] = [
+    ("V", "Escudo"),
+    ("Y", "Análise"),
+    ("H", "Vandal."),
+    ("E", "Armad."),
+    ("K", "Col. ef."),
+    ("I", "Fuga"),
+];
+
+/// Fileira de slots de ação com barra de recarga, centrada na base.
+fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(50.0),
+                bottom: px(14.0),
+                max_width: Val::Percent(90.0),
+                flex_direction: FlexDirection::Row,
+                column_gap: px(8.0),
+                padding: UiRect::all(px(8.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
+            UiTransform {
+                translation: Val2::new(Val::Percent(-50.0), Val::Px(0.0)),
+                ..default()
+            },
+        ))
+        .with_children(|fileira| {
+            for (indice, (tecla, nome)) in SLOTS_ACAO.iter().enumerate() {
+                let idx = u8::try_from(indice).unwrap_or(0);
+                fileira
+                    .spawn((Node {
+                        flex_direction: FlexDirection::Column,
+                        width: px(92.0),
+                        row_gap: px(4.0),
+                        ..default()
+                    },))
+                    .with_children(|slot| {
+                        slot.spawn((
+                            Text::new(format!("{tecla} {nome}")),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(18.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            SlotAcao(idx),
+                            RotuloSlot,
+                        ));
+                        slot.spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: px(10.0),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                        ))
+                        .with_children(|trilho| {
+                            trilho.spawn((
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(Color::srgb(0.35, 0.85, 0.40)),
+                                SlotAcao(idx),
+                                BarraSlotFill,
+                            ));
+                        });
+                    });
+            }
+        });
+}
+
+/// Molduras dos peers do espelho local (rotuladas como espelho/scaffold).
+fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>) {
+    let peers: [(u64, &str); 3] = [
+        (PEER_ID, "P1 · você (espelho)"),
+        (PEER_ALVO_TREINO, "P2 · alvo (espelho)"),
+        (PEER_SINAL_3, "P3 · sinal (espelho)"),
+    ];
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(14.0),
+                top: px(14.0),
+                width: px(238.0),
+                max_width: Val::Percent(42.0),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(8.0),
+                padding: UiRect::all(px(10.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
+        ))
+        .with_children(|painel| {
+            for (peer, nome) in peers {
+                painel
+                    .spawn((Node {
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(3.0),
+                        ..default()
+                    },))
+                    .with_children(|moldura| {
+                        moldura.spawn((
+                            Text::new(nome.to_owned()),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(18.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                        ));
+                        moldura.spawn((
+                            Text::new("Vida —".to_owned()),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(18.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            RotuloVidaMoldura(peer),
+                        ));
+                        for (altura, cor, is_vida) in [
+                            (8.0, Color::srgb(0.35, 0.85, 0.40), true),
+                            (6.0, Color::srgb(0.35, 0.55, 0.95), false),
+                        ] {
+                            moldura
+                                .spawn((
+                                    Node {
+                                        width: Val::Percent(100.0),
+                                        height: px(altura),
+                                        ..default()
+                                    },
+                                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                                ))
+                                .with_children(|trilho| {
+                                    if is_vida {
+                                        trilho.spawn((
+                                            Node {
+                                                width: Val::Percent(100.0),
+                                                height: Val::Percent(100.0),
+                                                ..default()
+                                            },
+                                            BackgroundColor(cor),
+                                            BarraVidaMoldura(peer),
+                                        ));
+                                    } else {
+                                        trilho.spawn((
+                                            Node {
+                                                width: Val::Percent(100.0),
+                                                height: Val::Percent(100.0),
+                                                ..default()
+                                            },
+                                            BackgroundColor(cor),
+                                            BarraFolegoMoldura(peer),
+                                        ));
+                                    }
+                                });
+                        }
+                        moldura.spawn((
+                            Text::new("Fôlego — · gás 0".to_owned()),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(18.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            RotuloStatusMoldura(peer),
+                        ));
+                    });
+            }
+        });
 }
 
 /// Converte a posição (metros) de uma entidade do espelho ao plano 3D dos marcadores.
@@ -1251,11 +1613,13 @@ fn inserir_estado_hud(comandos: &mut Commands) {
         ativo: false,
         tipo: 0,
     });
+    comandos.insert_resource(CursorSinais::default());
 }
 
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::too_many_lines,
+    reason = "SystemParam Bevy 0.20 exige Res<T> por valor; startup declarativo: cena + HUD completa"
 )]
 fn configurar(
     mut commands: Commands,
@@ -1316,6 +1680,7 @@ fn configurar(
             top: px(14.0),
             left: px(14.0),
             width: Val::Percent(38.0),
+            max_height: Val::Percent(92.0),
             padding: UiRect::all(px(10.0)),
             ..default()
         },
@@ -1330,7 +1695,7 @@ fn configurar(
             font_size: FontSize::Px(18.0),
             ..default()
         },
-        TextColor(Color::srgb(0.80, 0.82, 0.88)),
+        TextColor(Color::srgb(0.92, 0.94, 1.0)),
         Node {
             position_type: PositionType::Absolute,
             top: px(14.0),
@@ -2589,15 +2954,9 @@ fn sincronizar_medidor_sincronia(
         .values()
         .map(|jogador| jogador.gas_lacrimogeneo_ticks)
         .sum();
-    if deve_armar_latch_falha(
-        estado.escalonada_antes,
-        escalonada,
-        estado.soma_gas_prev,
-        soma_gas,
-    ) {
+    if deve_armar_latch_falha(aberta, escalonada, estado.soma_gas_prev, soma_gas) {
         estado.falha_expira_tick = tick + 45;
     }
-    estado.escalonada_antes = escalonada;
     estado.soma_gas_prev = soma_gas;
     if aberta || escalonada {
         estado.sucesso_expira_tick = 0;
@@ -2693,7 +3052,7 @@ fn sincronizar_mapa(
             .ilhas
             .get(&no.0)
             .is_some_and(|ilha| ilha.controlada);
-        let fator = if controlada { 1.0 } else { 0.35 };
+        let fator = if controlada { 1.0 } else { 0.62 };
         fundo.0 = Color::srgb(base.red * fator, base.green * fator, base.blue * fator);
         *borda = if controlada {
             BorderColor::all(if no.0 == 4 {
@@ -3013,19 +3372,11 @@ fn contar_pnjs_analisados(simulacao: &Simulacao) -> usize {
 
 /// Valores exibidos no painel, coletados do espelho autoritativo e do jogador.
 struct DadosHud {
-    x: f32,
-    y: f32,
     ilha: &'static str,
     funcao: &'static str,
     nivel: u8,
-    escudo_pv: i64,
-    escudo_ticks: i64,
-    silenciado_ticks: i64,
-    vandalismo_recarga_ticks: i64,
     coleta_eficiente_ticks: i64,
     coleta_eficiente_recarga_ticks: i64,
-    gas_lacrimogeneo_ticks: i64,
-    vida_alvo: i64,
     pnjs: usize,
     analise: usize,
     autogestao: i64,
@@ -3076,23 +3427,11 @@ fn coletar_dados_hud(
     );
     let (construindo, coletando) = texto_progresso(simulacao);
     DadosHud {
-        x,
-        y,
         ilha: ilha_em((x, y)).map_or("nenhuma", |atual| atual.nome),
         funcao: remoto.map_or("Artesão", |j| j.funcao.nome()),
         nivel: remoto.map_or(1, |j| j.nivel),
-        escudo_pv: remoto.map_or(0, |j| j.escudo_pv),
-        escudo_ticks: remoto.map_or(0, |j| j.escudo_ticks),
-        silenciado_ticks: remoto.map_or(0, |j| j.silenciado_ticks),
-        vandalismo_recarga_ticks: remoto.map_or(0, |j| j.vandalismo_recarga_ticks),
         coleta_eficiente_ticks: remoto.map_or(0, |j| j.coleta_eficiente_ticks),
         coleta_eficiente_recarga_ticks: remoto.map_or(0, |j| j.coleta_eficiente_recarga_ticks),
-        gas_lacrimogeneo_ticks: remoto.map_or(0, |j| j.gas_lacrimogeneo_ticks),
-        vida_alvo: simulacao
-            .0
-            .jogadores
-            .get(&PEER_ALVO_TREINO)
-            .map_or(0, |alvo| alvo.vida),
         pnjs: simulacao.0.pnjs.values().filter(|pnj| pnj.ativo).count(),
         analise: contar_pnjs_analisados(simulacao),
         autogestao: remoto.map_or(0, |j| j.pontos_autogestao),
@@ -3157,9 +3496,11 @@ fn coletar_dados_hud(
 }
 
 /// Objetivo interagível mais próximo do jogador local, com direção e distância.
-fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
-    let mut rotulos: Vec<&'static str> = Vec::new();
-    let mut posicoes: Vec<(f64, f64)> = Vec::new();
+/// Candidatos a objetivo na ordem canônica: próxima alavanca do desafio
+/// ativo, nós não convertidos, pontos prontos e PNJs ativos. Fonte única
+/// do texto de objetivo e do marcador do minimapa (sem divergência).
+fn candidatos_objetivo(simulacao: &Simulacao) -> Vec<(&'static str, (f64, f64))> {
+    let mut candidatos: Vec<(&'static str, (f64, f64))> = Vec::new();
     if let Some(desafio) = simulacao
         .0
         .desafios_alavanca
@@ -3168,14 +3509,12 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
     {
         if let Some(alavanca_id) = desafio.ordem.get(desafio.progresso) {
             if let Some(alavanca) = simulacao.0.alavancas.get(alavanca_id) {
-                rotulos.push("Alavanca");
-                posicoes.push(alavanca.posicao);
+                candidatos.push(("Alavanca", alavanca.posicao));
             }
         }
     }
     for no in simulacao.0.nos.values().filter(|no| !no.convertido) {
-        rotulos.push("No");
-        posicoes.push(no.posicao);
+        candidatos.push(("No", no.posicao));
     }
     for ponto in simulacao
         .0
@@ -3183,20 +3522,24 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         .values()
         .filter(|ponto| ponto.ciclos_restantes > 0 && ponto.recarga_ticks == 0)
     {
-        rotulos.push("Ponto de coleta");
-        posicoes.push(ponto.posicao);
+        candidatos.push(("Ponto de coleta", ponto.posicao));
     }
     for pnj in simulacao.0.pnjs.values().filter(|pnj| pnj.ativo) {
-        rotulos.push("PNJ");
-        posicoes.push(pnj.posicao);
+        candidatos.push(("PNJ", pnj.posicao));
     }
+    candidatos
+}
+
+fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
+    let candidatos = candidatos_objetivo(simulacao);
+    let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
     objetivo_mais_proximo(origem, &posicoes).map_or_else(
         || "Objetivo: —".to_owned(),
         |(indice, distancia, _rumo)| {
             let (dx, dy) = (posicoes[indice].0 - origem.0, posicoes[indice].1 - origem.1);
             format!(
                 "Objetivo: {} a {distancia:.1} m ({})",
-                rotulos[indice],
+                candidatos[indice].0,
                 direcao_caridal(dx, dy)
             )
         },
@@ -3262,7 +3605,10 @@ fn texto_desafio_alavanca(simulacao: &Simulacao) -> String {
     )
 }
 
-/// Dica de teclas exibida no rodapé da HUD; `Y` força análise e `V` ergue o escudo.
+/// Dica curta da tela primária (a completa fica no painel de debug).
+const DICA_CURTA: &str = "WASD mover · B barreira · P ponte · C/J coletar · G/R propaganda · F/No atacar · Q atacar · L alavanca · Espaço sincronia · M mapa · F1 debug";
+
+/// Dica de teclas completa, exibida no painel de debug; `Y` força análise e `V` ergue o escudo.
 const DICA_TECLAS: &str = concat!(
     "WASD ou setas para mover · B para construir barreira · P para construir ponte · ",
     "C para coletar materiais · G para propaganda · R para propaganda no Nó · ",
@@ -3285,26 +3631,18 @@ fn texto_hud(
     let dados = coletar_dados_hud(jogador, simulacao, apresentacao);
     let estado = format!(
         concat!(
-            "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
-            "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
-            "Escudo: {escudo_pv} ({escudo_ticks})\n",
-            "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
-            "Gás lacrimogêneo: {gas} ticks\nAlvo: {vida_alvo}\n",
+            "Ilha: {ilha} · {funcao} nv{nivel}/{NIVEL_MAXIMO}\nIlhas: {ilhas}/4 · Nós: {nos}/3 · Alavancas: {alavancas}\n",
+            "{objetivo}\nInteração: {prompt}\n",
         ),
-        x = dados.x,
-        y = dados.y,
         ilha = dados.ilha,
+        ilhas = dados.ilhas_controladas,
+        nos = dados.nos_convertidos,
+        alavancas = dados.alavancas,
         funcao = dados.funcao,
         nivel = dados.nivel,
         NIVEL_MAXIMO = NIVEL_MAXIMO,
         objetivo = dados.objetivo,
         prompt = dados.prompt,
-        escudo_pv = dados.escudo_pv,
-        escudo_ticks = dados.escudo_ticks,
-        recarga = dados.vandalismo_recarga_ticks,
-        silencio = dados.silenciado_ticks,
-        gas = dados.gas_lacrimogeneo_ticks,
-        vida_alvo = dados.vida_alvo,
     );
     let rotulo = " · INTERROMPIDA";
     let (rotulo_construindo, rotulo_coleta, rotulo_ponto, rotulo_resultado) =
@@ -3340,7 +3678,7 @@ fn texto_hud(
             "Pontes: {pontes}\nArmadilhas: {armadilhas}\nAlavancas: {alavancas}\n",
             "Súditos: {suditos}\nResistência: {resistencia}\nNós: {nos_convertidos}/3\n",
             "Ilhas: {ilhas_controladas}\nSinais: {sinais}\nSincronias: {sincronias}\n",
-            "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\n",
+            "Hash: {hash}\nCrítico Ilha Meio: {critico}\nInvisível: {invisivel} ticks\nDicas completas: {dica_completa}\n",
         ),
         LIMITE_X = LIMITE_X,
         LIMITE_Y = LIMITE_Y,
@@ -3360,14 +3698,263 @@ fn texto_hud(
         hash = dados.hash,
         critico = dados.critico,
         invisivel = dados.invisivel_ticks,
+        dica_completa = DICA_TECLAS,
     );
     let principal = format!(
         "INSURGÊNCIA — low-poly\n{}\n{dica}",
         montar_blocos_hud(&estado, &progresso, ""),
-        dica = DICA_TECLAS
+        dica = DICA_CURTA
     );
     let isolado_debug = montar_blocos_hud("", "", &debug);
     (principal, isolado_debug)
+}
+
+/// Sincroniza o minimapa persistente (ilhas por controle; marcadores do espelho).
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa marcadores/ilhas do minimapa"
+)]
+fn sincronizar_minimapa(
+    simulacao: Res<Simulacao>,
+    mut consultas: ParamSet<(
+        Query<(
+            &PontoMinimap,
+            &mut Node,
+            &mut UiTransform,
+            &mut Visibility,
+            &mut BackgroundColor,
+        )>,
+        Query<(&IlhaMinimap, &mut BackgroundColor)>,
+    )>,
+) {
+    for (ilha, mut fundo) in &mut consultas.p1() {
+        let id = u64::try_from(ilha.0).unwrap_or(0) + 1;
+        let controlada = simulacao
+            .0
+            .ilhas
+            .get(&id)
+            .is_some_and(|atual| atual.controlada);
+        let cor = ILHAS[ilha.0.min(ILHAS.len() - 1)].cor;
+        let fator = if controlada { 1.0 } else { 0.45 };
+        let alvo = Color::srgb(cor.0 * fator, cor.1 * fator, cor.2 * fator);
+        if fundo.0 != alvo {
+            fundo.0 = alvo;
+        }
+    }
+    let pos_jogadores = |peer: u64| simulacao.0.jogadores.get(&peer).map(|j| j.posicao);
+    let objetivo_pos = pos_jogadores(PEER_ID).and_then(|origem| {
+        let candidatos = candidatos_objetivo(&simulacao);
+        let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
+        objetivo_mais_proximo(origem, &posicoes).map(|(indice, _, _)| posicoes[indice])
+    });
+    for (ponto, mut node, mut transform, mut visibilidade, mut fundo) in &mut consultas.p0() {
+        let mut alvo_pos: Option<(f64, f64)> = None;
+        match ponto.0 {
+            0 => alvo_pos = pos_jogadores(PEER_ID),
+            1 => alvo_pos = pos_jogadores(PEER_ALVO_TREINO),
+            2 => alvo_pos = pos_jogadores(PEER_SINAL_3),
+            3 => alvo_pos = objetivo_pos,
+            4 => {
+                alvo_pos = simulacao
+                    .0
+                    .pontos_coleta
+                    .values()
+                    .any(|p| {
+                        p.posicao == POSICAO_PONTO_COLETA
+                            && p.ciclos_restantes > 0
+                            && p.recarga_ticks == 0
+                    })
+                    .then_some(POSICAO_PONTO_COLETA);
+            }
+            id if id >= 100 => {
+                if let Some(no) = simulacao.0.nos.get(&(id - 100)) {
+                    alvo_pos = Some(no.posicao);
+                    let cor = if no.convertido {
+                        Color::srgb(0.95, 0.80, 0.25)
+                    } else {
+                        Color::srgb(0.55, 0.35, 0.85)
+                    };
+                    if fundo.0 != cor {
+                        fundo.0 = cor;
+                    }
+                    transform.rotation = Rot2::radians(if no.convertido {
+                        core::f32::consts::FRAC_PI_4
+                    } else {
+                        0.0
+                    });
+                }
+            }
+            _ => {}
+        }
+        if let Some(pos) = alvo_pos {
+            let (x, y) = posicao_minimapa(pos);
+            if node.left != Val::Percent(x) {
+                node.left = Val::Percent(x);
+            }
+            if node.top != Val::Percent(y) {
+                node.top = Val::Percent(y);
+            }
+            *visibilidade = Visibility::Visible;
+        } else {
+            *visibilidade = Visibility::Hidden;
+        }
+    }
+}
+
+/// Sincroniza o feed de eventos recentes a partir de `sinais` (cursor read-only, sem drenar).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn sincronizar_feed(
+    simulacao: Res<Simulacao>,
+    mut cursor: ResMut<CursorSinais>,
+    mut rotulo: Query<&mut Text, With<RotuloFeed>>,
+) {
+    if simulacao.0.sinais.len() < cursor.vistos {
+        cursor.vistos = 0;
+    }
+    if simulacao.0.sinais.len() > cursor.vistos {
+        if let Some(ultimo) = simulacao.0.sinais.back() {
+            cursor.ultimo = rotulo_evento_sinal(ultimo);
+            cursor.ultimo_tick = simulacao.0.tick;
+        }
+        cursor.vistos = simulacao.0.sinais.len();
+    }
+    let texto = if !cursor.ultimo.is_empty() && simulacao.0.tick - cursor.ultimo_tick <= 300 {
+        format!("Evento: {}", cursor.ultimo)
+    } else {
+        "Evento: —".to_owned()
+    };
+    for mut t in &mut rotulo {
+        if **t != texto {
+            (**t).clone_from(&texto);
+        }
+    }
+}
+
+/// Sincroniza as barras/textos de recarga dos slots de ação do jogador local.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa preenchimentos/rótulos"
+)]
+fn sincronizar_slots_acao(
+    simulacao: Res<Simulacao>,
+    mut consultas: ParamSet<(
+        Query<(&SlotAcao, &mut Node), With<BarraSlotFill>>,
+        Query<(&SlotAcao, &mut Text), With<RotuloSlot>>,
+    )>,
+) {
+    let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    let dados: [(i64, i64); 6] = [
+        (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
+        (
+            jogador.analise_recarga_ticks,
+            RECARGA_ANALISE_MATERIALISTA_TICKS,
+        ),
+        (jogador.vandalismo_recarga_ticks, RECARGA_VANDALISMO_TICKS),
+        (jogador.armadilha_recarga_ticks, RECARGA_ARMADILHA_TICKS),
+        (
+            jogador.coleta_eficiente_recarga_ticks,
+            RECARGA_COLETA_EFICIENTE_TICKS,
+        ),
+        (jogador.fuga_recarga_ticks, RECARGA_FUGA_TICKS),
+    ];
+    let morto = jogador.vida <= 0;
+    for (slot, mut node) in &mut consultas.p0() {
+        let (restantes, total) = dados[usize::from(slot.0).min(5)];
+        let largura = Val::Percent(if morto {
+            0.0
+        } else {
+            fracao_recarga(restantes, total) * 100.0
+        });
+        if node.width != largura {
+            node.width = largura;
+        }
+    }
+    for (slot, mut texto) in &mut consultas.p1() {
+        let indice = usize::from(slot.0).min(5);
+        let (restantes, _) = dados[indice];
+        let (tecla, nome) = SLOTS_ACAO[indice];
+        let rotulo = if morto {
+            format!("{tecla} {nome} —")
+        } else if restantes <= 0 {
+            format!("{tecla} {nome} pronta")
+        } else {
+            format!("{tecla} {nome} {restantes}t")
+        };
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
+}
+
+/// Sincroniza as molduras dos peers do espelho (Vida/Fôlego em barra+número, estados).
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa barras/rótulos das molduras"
+)]
+fn sincronizar_molduras(
+    simulacao: Res<Simulacao>,
+    mut consultas: ParamSet<(
+        Query<(&BarraVidaMoldura, &mut Node)>,
+        Query<(&BarraFolegoMoldura, &mut Node)>,
+        Query<(&RotuloVidaMoldura, &mut Text)>,
+        Query<(&RotuloStatusMoldura, &mut Text)>,
+    )>,
+) {
+    for (moldura, mut node) in &mut consultas.p0() {
+        let largura = Val::Percent(
+            simulacao
+                .0
+                .jogadores
+                .get(&moldura.0)
+                .map_or(0.0, |j| fracao(j.vida, VIDA_MAXIMA) * 100.0),
+        );
+        if node.width != largura {
+            node.width = largura;
+        }
+    }
+    for (moldura, mut node) in &mut consultas.p1() {
+        let largura = Val::Percent(
+            simulacao
+                .0
+                .jogadores
+                .get(&moldura.0)
+                .map_or(0.0, |j| fracao(j.folego, FOLEGO_MAXIMO) * 100.0),
+        );
+        if node.width != largura {
+            node.width = largura;
+        }
+    }
+    for (moldura, mut texto) in &mut consultas.p2() {
+        let rotulo = simulacao.0.jogadores.get(&moldura.0).map_or_else(
+            || "Vida —".to_owned(),
+            |j| format!("Vida {}/{}", j.vida, VIDA_MAXIMA),
+        );
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
+    for (moldura, mut texto) in &mut consultas.p3() {
+        let rotulo = simulacao.0.jogadores.get(&moldura.0).map_or_else(
+            || "Fôlego —".to_owned(),
+            |j| {
+                format!(
+                    "Fôlego {} · gás {} · imob. {} · silênc. {}",
+                    j.folego, j.gas_lacrimogeneo_ticks, j.imobilizado_ticks, j.silenciado_ticks
+                )
+            },
+        );
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
 }
 
 /// Atualiza o painel principal e o bloco de debug com o texto montado por [`texto_hud`].

@@ -21,3 +21,12 @@
   `analyze.md`, sem simulação de issue. `T###` rastreados nas tasks e no PR.
 - Baseline append-only: entrada de `specs/072-hud-base-sem-debug/converge.md`
   adicionada ao `converge-append-only-baseline.json` (+1).
+
+## Errata registrada pelo ciclo 073 (2026-12-12, append-only)
+
+- Onde esta entrada diz “latch de falha armado pela subida do gás do jogador
+  local”, leia-se: armado pela **soma do gás de todos os peers** (correção
+  da ACR rodada 1, commit `86f8f1d`, já vigente no código entregue). A
+  redação original acima permanece por integridade append-only.
+- Tasks T001–T013 do 072 foram concluídas e mergeadas via PR #105
+  (`d19dc58`); os checkboxes em `tasks.md` foram marcados no ciclo 073.

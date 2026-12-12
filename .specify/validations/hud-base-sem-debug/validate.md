@@ -16,7 +16,8 @@ conhecidos.
 - FR-072-3 (sincronia fonte única): `linha_sincronia_hud` pura com precedência
   escalonada > falha > sucesso > aberta > descanso; recurso
   `EstadoHudSincronia` compartilhado medidor/texto; latch de falha de
-  45 ticks armado na transição escalonada→gás local. Visual: aberta e
+  45 ticks armado na transição escalonada→gás aplicado (soma de todos os
+  peers; errata 073) — visual: aberta e
   escalonada capturadas concordando `[EV]`; falha aplicada `[NV]` visual
   (teste puro verde).
 - FR-072-4 (não-cor): súdito convertido achatado (`escala_sudito_convertido`),

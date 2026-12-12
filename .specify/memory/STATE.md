@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 073 — HUD consolidada dos gêneros (2026-12-12) — sessão `insurgencia - hud consolidada`
+
+- **Sessão**: `20261212T021841Z-ciclo-073-hud-consolidada`. Branch `feature/073-hud-consolidada-generos`, base `origin/dev = cd7d06d`. Abertura: PR #103 GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: assess completo `hud-consolidada-generos` (5 eixos, `Verdict: go`, Opção B consolidada fatiada, appetite large) após rejeição repetida do operador à HUD 072. R6 não executável (BF-007) — registrado, sem simulação.
+- **Implementação ([EV])**: só cliente — latch de sincronia sem ponto cego same-tick (soma de gás de todos os peers, helper puro), minimapa schematic persistente do espelho (self-dot, peers, objetivo, nós, ponto), vitória sempre visível no Estado, feed de `sinais` por cursor read-only, slots de ação com recarga em barra, molduras rotuladas dos peers do espelho, contraste do mapa/debug fechado por construção, painel sem truncamento a 720p (dica curta; completa no debug), higiene de docs do 072 (erratas append-only). Sim intocado (hash preservado). `./verify.sh` verde local (237 testes) e CI remoto verde no head exato do PR.
+- **Visual ([EV]/[NV])**: antes/depois + sincronia/escalonada/falha/feed/mapa/canal/800 versionados em `docs/evidencias/ciclo-073-hud/` via Screenshot API com consentimento expresso do operador (foreground, computador sem uso). Canalização ativa `[NV]` (comando presetado recusado); fill/rótulos do mapa `M` não renderizaram na captura (`[NV]` causa; minimapa cobre); 800×600 com sobreposições = limitação conhecida fora do aceite.
+- **ACR**: independente, 2 rodadas (ver PR). **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE — PR #103 reescalonado com pacote Anexo D.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 072 — HUD base sem depender de debug (2026-12-12) — sessão `insurgencia - hud base sem debug`
 
 - **Sessão**: `20261212T021841Z-ciclo-072-hud-base`. Branch `feature/072-hud-base-sem-debug`, base `origin/dev = 1bb578f`. Abertura: PR #103 (promoção) GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
