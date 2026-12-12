@@ -24,11 +24,11 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha, direcao_caridal,
-    escala_sudito_convertido, estado_inicial, fracao, fracao_recarga, hash_curto, ilha_em,
-    linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-    rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LIMITE_X, LIMITE_Y, VELOCIDADE,
+    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud,
+    objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
+    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
@@ -340,6 +340,7 @@ fn main() {
                 )
                     .chain(),
                 (
+                    responsivo_escala,
                     avancar_simulacao,
                     sincronizar_sim,
                     sincronizar_avatar,
@@ -3731,6 +3732,29 @@ fn texto_hud(
     );
     let isolado_debug = montar_blocos_hud("", "", &debug);
     (principal, isolado_debug)
+}
+
+/// Ajusta a escala da UI para janelas estreitas e recentraliza medidor/mapa (translações Px).
+fn responsivo_escala(
+    janelas: Query<&Window, With<PrimaryWindow>>,
+    mut escala: ResMut<bevy::ui::UiScale>,
+    mut medidor: Query<&mut UiTransform, With<MedidorSincroniaRaiz>>,
+    mut mapa: Query<&mut UiTransform, With<PainelMapaRaiz>>,
+) {
+    let largura = janelas
+        .iter()
+        .next()
+        .map_or(1280.0, |janela| janela.width());
+    let fator = fator_escala_responsiva(largura);
+    if (escala.0 - fator).abs() > f32::EPSILON {
+        escala.0 = fator;
+        for mut transform in &mut medidor {
+            transform.translation.x = Val::Px(-150.0 * fator);
+        }
+        for mut transform in &mut mapa {
+            transform.translation.x = Val::Px(-280.0 * fator);
+        }
+    }
 }
 
 /// Sincroniza o minimapa persistente (ilhas por controle; marcadores do espelho).
