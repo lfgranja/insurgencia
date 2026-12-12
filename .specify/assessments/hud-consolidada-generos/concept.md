@@ -2,7 +2,7 @@
 
 - **Slug**: hud-consolidada-generos
 - **Created**: 2026-12-12
-- **Recommended option**: B — Base consolidada fatiada
+- Recommended option: B — Base consolidada fatiada
 
 ## Options
 

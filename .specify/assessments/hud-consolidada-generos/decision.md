@@ -2,7 +2,7 @@
 
 - **Slug**: hud-consolidada-generos
 - **Decided**: 2026-12-12
-- **Verdict**: go
+- Verdict: go
 - **Artifacts reviewed**: intake.md (presente) | research.md (presente) | problem.md (presente) | concept.md (presente)
 - **Concept**: .specify/assessments/hud-consolidada-generos/concept.md@2026-12-12
 
