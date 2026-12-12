@@ -25,10 +25,10 @@ use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, deve_armar_latch_falha,
     direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
-    fracao_recarga, geometria_medidor_sincronia, hash_curto, ilha_em, linha_sincronia_hud,
-    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
     LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
@@ -288,6 +288,10 @@ struct RaizFeed;
 /// Raiz da fileira de slots de ação (reposicionável no modo compacto).
 #[derive(Component)]
 struct RaizSlots;
+
+/// Raiz do painel do minimapa (altura ajustável em janelas baixas).
+#[derive(Component)]
+struct RaizMinimapa;
 
 /// Slot de ação do jogador local (índice em `SLOTS_ACAO`).
 #[derive(Component)]
@@ -1173,6 +1177,7 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
             },
             BackgroundColor(Color::srgba(0.06, 0.07, 0.10, 0.92)),
             BorderColor::all(Color::srgb(0.70, 0.72, 0.80)),
+            RaizMinimapa,
         ))
         .with_children(|mini| {
             for (indice, ilha) in ILHAS.iter().enumerate() {
@@ -3829,25 +3834,42 @@ fn responsivo_escala(
         Query<&mut Node, With<RaizSlots>>,
         Query<&mut Node, With<RaizPainelEstado>>,
         Query<&mut Node, With<MedidorSincroniaRaiz>>,
+        Query<&mut Node, With<RaizMinimapa>>,
     )>,
-    mut ultima_largura: Local<f32>,
+    mut ultima_dimensao: Local<(f32, f32)>,
 ) {
-    let largura = janelas.iter().next().map_or(1280.0, Window::width);
+    let janela = janelas.iter().next();
+    let largura = janela.map_or(1280.0, Window::width);
+    let altura = janela.map_or(720.0, Window::height);
     let fator = fator_escala_responsiva(largura);
     let fator_mudou = (escala.0 - fator).abs() > f32::EPSILON;
     // Geometria do medidor a cada mudança de largura (não só ao cruzar
     // 900px): encolhe ao vão painel→molduras abaixo de ~786px. Valores em
     // px de layout — o UiScale já escala na resolução (lição do 075).
     // A troca de fator força reaplicação mesmo com Δlargura ≤ 0,5px na
-    // descontinuidade de 900px (ACR 078).
-    if (*ultima_largura - largura).abs() > 0.5 || fator_mudou {
-        *ultima_largura = largura;
+    // descontinuidade de 900px (ACR 078). O eixo vertical reaplica junto:
+    // minimapa/slots/painel sem interseções a 480≤H<600 (ciclo 079).
+    if (ultima_dimensao.0 - largura).abs() > 0.5
+        || (ultima_dimensao.1 - altura).abs() > 0.5
+        || fator_mudou
+    {
+        *ultima_dimensao = (largura, altura);
         let geometria = geometria_medidor_sincronia(largura);
         for mut node in &mut transacoes.p5() {
             node.width = px(geometria.largura_px);
         }
         for mut transform in &mut transacoes.p0() {
             transform.translation.x = Val::Px(geometria.translacao_x_px);
+        }
+        let vertical = geometria_vertical_janela(largura, altura);
+        for mut node in &mut transacoes.p6() {
+            node.height = px(vertical.altura_minimapa_px);
+        }
+        for mut node in &mut transacoes.p3() {
+            node.bottom = px(vertical.bottom_slots_px);
+        }
+        for mut node in &mut transacoes.p4() {
+            node.max_height = Val::Percent(vertical.teto_altura_painel_percent);
         }
     }
     if (escala.0 - fator).abs() > f32::EPSILON {
@@ -3863,11 +3885,9 @@ fn responsivo_escala(
                 Visibility::Visible
             };
         }
-        for mut node in &mut transacoes.p3() {
-            node.bottom = if compacto { px(210.0) } else { px(14.0) };
-        }
+        // `bottom` dos slots e teto de altura do painel são da geometria
+        // vertical (aplicadas acima, inclusive na troca de fator).
         for mut node in &mut transacoes.p4() {
-            node.max_height = Val::Percent(if compacto { 58.0 } else { 92.0 });
             // Painel mais estreito no compacto libera o vão do medidor
             // (a 800px os 430px de layout ainda vencem: sem regressão).
             node.max_width = Val::Percent(if compacto {
