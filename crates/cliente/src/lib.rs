@@ -594,6 +594,93 @@ pub fn geometria_medidor_sincronia(largura_janela: f32) -> GeometriaMedidorSincr
     }
 }
 
+/// Altura do minimapa em px de layout em janelas altas (H ≥ 600).
+pub const ALTURA_MINIMAPA_LAYOUT_PX: f32 = 188.0;
+
+/// Altura do minimapa em px de layout em janelas baixas (H < 600).
+pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
+
+/// Altura ocupada da fileira de slots em px de layout (conteúdo + respiro).
+///
+/// Medida nas capturas do ciclo 079: ~75px físicos a fator 0,78
+/// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
+pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
+
+/// Largura ocupada da fileira de slots em px de layout (6 slots + respiro).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 512.0;
+
+/// Fronteira de altura (px físicos) entre janela baixa e alta.
+pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
+
+/// Geometria vertical da janela em px de layout (exceto o percentual).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GeometriaVerticalJanela {
+    /// `bottom` da fileira de slots.
+    pub bottom_slots_px: f32,
+    /// Altura do painel do minimapa.
+    pub altura_minimapa_px: f32,
+    /// Teto de altura do painel principal (% da altura da janela).
+    pub teto_altura_painel_percent: f32,
+}
+
+/// Geometria vertical para a janela dada, sem interseções a 480≤H<600.
+///
+/// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
+/// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
+/// reduzida em janelas baixas); slots centrados com 512px de layout.
+/// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
+/// slots elevados só no compacto quando cruzam o minimapa, tetos de
+/// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
+/// físicos de folga ao obstáculo mais alto que cruza horizontalmente o
+/// painel (topo do minimapa ou dos slots), com clamp inferior de 28%.
+#[must_use]
+pub fn geometria_vertical_janela(
+    largura_janela: f32,
+    altura_janela: f32,
+) -> GeometriaVerticalJanela {
+    let fator = fator_escala_responsiva(largura_janela);
+    let compacto = fator < 1.0;
+    let altura_minimapa = if altura_janela < ALTURA_CORTE_BAIXA_PX {
+        ALTURA_MINIMAPA_BAIXA_LAYOUT_PX
+    } else {
+        ALTURA_MINIMAPA_LAYOUT_PX
+    };
+    let slots_esquerda = (largura_janela - LARGURA_SLOTS_LAYOUT_PX * fator) / 2.0;
+    let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura_janela);
+    // Elevar os slots fora do compacto só em janela baixa: a H≥600 e
+    // W≥900 o teto cheio do painel cruzaria a fileira elevada.
+    let eleva_slots =
+        slots_esquerda < minimapa_direita && (compacto || altura_janela < ALTURA_CORTE_BAIXA_PX);
+    let bottom_slots = if eleva_slots {
+        14.0 + altura_minimapa + 8.0
+    } else {
+        14.0
+    };
+    let teto_atual = if compacto { 58.0 } else { 92.0 };
+    let teto_altura_painel_percent = if altura_janela >= ALTURA_CORTE_BAIXA_PX {
+        teto_atual
+    } else {
+        let painel_percentual = if compacto {
+            LARGURA_MAX_PAINEL_COMPACTO_PERCENT
+        } else {
+            55.0
+        };
+        let painel_direita =
+            14.0 * fator + (430.0 * fator).min(painel_percentual / 100.0 * largura_janela);
+        let mut obstaculo = (14.0 + altura_minimapa) * fator;
+        if slots_esquerda < painel_direita {
+            obstaculo = obstaculo.max((bottom_slots + ALTURA_SLOTS_LAYOUT_PX) * fator);
+        }
+        let teto = (altura_janela - 14.0 * fator - 8.0 - obstaculo) / altura_janela * 100.0;
+        teto.clamp(28.0, teto_atual)
+    };
+    GeometriaVerticalJanela {
+        bottom_slots_px: bottom_slots,
+        altura_minimapa_px: altura_minimapa,
+        teto_altura_painel_percent,
+    }
+}
+
 /// Posições fixas dos bots não-líderes (grade determinística fora dos Nós).
 pub const POSICOES_BOTS_IDLE: [(f64, f64); 4] =
     [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
@@ -674,11 +761,11 @@ mod testes {
     use super::{
         aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar,
         deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,
-        fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia, hash_curto,
-        ilha_em, linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-        pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-        rotulo_canal_interrompido, rotulo_evento_sinal, Forma, ILHAS, LIMITE_X, LIMITE_Y,
-        POSICAO_INICIAL,
+        fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
+        geometria_vertical_janela, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
+        montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
+        prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
+        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
     use insurgencia_sim::{semear_espelho_local, Mundo, ResultadoPartida, ValidacaoComandos};
 
@@ -1063,6 +1150,93 @@ mod testes {
                 caixa_esperada.1
             );
         }
+    }
+
+    #[test]
+    fn geometria_vertical_preserva_janelas_altas() {
+        // Regressões exatas do comportamento atual (075–078).
+        let grande = geometria_vertical_janela(1280.0, 720.0);
+        assert_eq!(grande.bottom_slots_px, 14.0);
+        assert_eq!(grande.altura_minimapa_px, 188.0);
+        assert_eq!(grande.teto_altura_painel_percent, 92.0);
+        let oitocentos = geometria_vertical_janela(800.0, 600.0);
+        assert_eq!(oitocentos.bottom_slots_px, 210.0);
+        assert_eq!(oitocentos.altura_minimapa_px, 188.0);
+        assert_eq!(oitocentos.teto_altura_painel_percent, 58.0);
+        // 900×720 (fator 1): slots NÃO elevam (teto cheio cruzaria a fileira).
+        let novecentos = geometria_vertical_janela(900.0, 720.0);
+        assert_eq!(novecentos.bottom_slots_px, 14.0);
+        assert_eq!(novecentos.altura_minimapa_px, 188.0);
+        assert_eq!(novecentos.teto_altura_painel_percent, 92.0);
+    }
+
+    #[test]
+    fn geometria_vertical_separa_painel_minimapa_e_slots_em_janelas_baixas() {
+        for (largura, altura) in [
+            (640.0, 480.0),
+            (640.0, 540.0),
+            (640.0, 599.0),
+            (720.0, 480.0),
+            (720.0, 540.0),
+            (720.0, 599.0),
+            (900.0, 480.0),
+            (900.0, 540.0),
+            (1280.0, 480.0),
+            (1280.0, 540.0),
+            (1280.0, 599.0),
+        ] {
+            let fator = fator_escala_responsiva(largura);
+            let geometria = geometria_vertical_janela(largura, altura);
+            // Caixas físicas em y a partir do topo: minimapa/slots sobem da
+            // base; o painel desce do topo (14px) até o seu teto.
+            let minimapa_topo = (14.0 + geometria.altura_minimapa_px) * fator;
+            let slots_topo = (geometria.bottom_slots_px + super::ALTURA_SLOTS_LAYOUT_PX) * fator;
+            let painel_base = 14.0 * fator + geometria.teto_altura_painel_percent / 100.0 * altura;
+            let slots_esquerda = (largura - super::LARGURA_SLOTS_LAYOUT_PX * fator) / 2.0;
+            let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura);
+            let painel_percentual = if fator < 1.0 {
+                super::LARGURA_MAX_PAINEL_COMPACTO_PERCENT
+            } else {
+                55.0
+            };
+            let painel_direita =
+                14.0 * fator + (430.0 * fator).min(painel_percentual / 100.0 * largura);
+            if slots_esquerda < minimapa_direita {
+                // Slots elevados: a base da fileira fica acima do topo do minimapa.
+                let slots_fundo = geometria.bottom_slots_px * fator;
+                assert!(
+                    slots_fundo >= minimapa_topo - 0.6,
+                    "{largura}x{altura}: slots (base {slots_fundo}) cruzam minimapa {minimapa_topo}"
+                );
+            }
+            if slots_esquerda < painel_direita {
+                assert!(
+                    painel_base <= altura - slots_topo - 8.0 + 0.6,
+                    "{largura}x{altura}: painel (base {painel_base}) cruza slots (topo {})",
+                    altura - slots_topo
+                );
+            }
+            assert!(
+                painel_base <= altura - minimapa_topo - 8.0 + 0.6,
+                "{largura}x{altura}: painel (base {painel_base}) cruza minimapa (topo {})",
+                altura - minimapa_topo
+            );
+        }
+        // Âncoras numéricas do desenho.
+        let baixa720 = geometria_vertical_janela(720.0, 540.0);
+        assert_eq!(baixa720.bottom_slots_px, 154.0);
+        assert_eq!(baixa720.altura_minimapa_px, 132.0);
+        assert_eq!(baixa720.teto_altura_painel_percent, 58.0);
+        let larga540 = geometria_vertical_janela(1280.0, 540.0);
+        assert_eq!(larga540.bottom_slots_px, 14.0);
+        assert!((larga540.teto_altura_painel_percent - 68.9).abs() < 0.6);
+        // Com a altura real dos slots (96px), o teto cai abaixo de 58%
+        // no piso do aceite e em 900px baixos — sem isso o painel cruza
+        // a fileira (medido nas capturas da rodada 1 da ACR).
+        let baixa640 = geometria_vertical_janela(640.0, 480.0);
+        assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
+        let novecentos480 = geometria_vertical_janela(900.0, 480.0);
+        assert!((novecentos480.teto_altura_painel_percent - 43.3).abs() < 0.6);
     }
 
     /// Mundo semeado com um bot-líder (peer 4) no Nó 1, em nível dado.
