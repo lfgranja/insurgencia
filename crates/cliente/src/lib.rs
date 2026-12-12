@@ -407,12 +407,93 @@ pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
     painel.trim_end().to_owned()
 }
 
+/// Linha textual da sincronia, espelho do medidor gráfico nos quatro estados.
+///
+/// Precedência: entrada escalonada (falha iminente) > falha já aplicada
+/// (latch) > sucesso recente (latch) > janela aberta > descanso. Assim o
+/// texto nunca contradiz o medidor central no mesmo frame.
+#[must_use]
+pub fn linha_sincronia_hud(
+    sincronia_ticks: i64,
+    escalonada_ticks: i64,
+    sinais: usize,
+    sucesso_recente: bool,
+    falha_recente: bool,
+    janela: i64,
+) -> String {
+    if escalonada_ticks > 0 {
+        format!(
+            "Sincronia: FALHOU — entrada escalonada ({escalonada_ticks} ticks); sinalizar agora atrai gás"
+        )
+    } else if falha_recente {
+        "Sincronia: FALHOU — gás aplicado na entrada escalonada".to_owned()
+    } else if sucesso_recente {
+        "Sincronia: concluida (3/3)".to_owned()
+    } else if sincronia_ticks > 0 {
+        let sinais3 = sinais.min(3);
+        format!(
+            "Sincronia: {} sinais {sinais3}/3 · {sincronia_ticks} ticks",
+            barra_texto(sincronia_ticks, janela, 12)
+        )
+    } else {
+        "Sincronia: —".to_owned()
+    }
+}
+
+/// Escala do marcador de súdito: achatado quando convertido (forma, além da cor).
+#[must_use]
+pub fn escala_sudito_convertido(convertido: bool) -> [f32; 3] {
+    if convertido {
+        [1.3, 0.55, 1.3]
+    } else {
+        [1.0, 1.0, 1.0]
+    }
+}
+
+/// Rotação em X do marcador de Nó (radianos): invertido quando convertido.
+#[must_use]
+pub fn rotacao_no_convertido(convertido: bool) -> f32 {
+    if convertido {
+        core::f32::consts::PI
+    } else {
+        0.0
+    }
+}
+
+/// Deve o latch de falha armar na transição observada pelo cliente?
+///
+/// Verdadeiro somente quando havia memória escalonada, ela acabou de sair
+/// de cena **e** a soma do gás dos jogadores aumentou — ou seja, o sim
+/// aplicou o gás (nos escalonados, não só no jogador local). A expiração
+/// natural da memória apenas decrementa o gás e nunca arma o latch.
+#[must_use]
+pub fn deve_armar_latch_falha(
+    escalonada_antes: bool,
+    escalonada_agora: bool,
+    soma_gas_antes: i64,
+    soma_gas_agora: i64,
+) -> bool {
+    escalonada_antes && !escalonada_agora && soma_gas_agora > soma_gas_antes
+}
+
+/// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
+#[must_use]
+pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
+    if interrompida {
+        " · INTERROMPIDA"
+    } else {
+        ""
+    }
+}
+
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal, estado_inicial,
-        fracao, hash_curto, ilha_em, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
-        pixels_para_metros, prompt_interacao, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
+        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em,
+        linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+        pixels_para_metros, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -626,5 +707,56 @@ mod testes {
         assert_eq!(barra_texto(50, 100, 0), "");
         assert_eq!(barra_texto(i64::MAX, 100, 10), "##########");
         assert_eq!(barra_texto(i64::MAX, i64::MAX, 10), "##########");
+    }
+
+    #[test]
+    fn linha_sincronia_hud_cobre_os_quatro_estados_sem_contradizer_o_medidor() {
+        // Janela aberta: contagem e barra como antes.
+        assert_eq!(
+            linha_sincronia_hud(75, 0, 2, false, false, 150),
+            "Sincronia: ######------ sinais 2/3 · 75 ticks"
+        );
+        // Entrada escalonada precede qualquer latch: o texto grita FALHOU como o medidor.
+        assert_eq!(
+            linha_sincronia_hud(0, 42, 0, true, true, 150),
+            "Sincronia: FALHOU — entrada escalonada (42 ticks); sinalizar agora atrai gás"
+        );
+        // Falha já aplicada (latch) precede o sucesso recente.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, true, true, 150),
+            "Sincronia: FALHOU — gás aplicado na entrada escalonada"
+        );
+        // Sucesso recente espelha o latch verde "3/3" do medidor.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, true, false, 150),
+            "Sincronia: concluida (3/3)"
+        );
+        // Descanso: nada aberto nem latcheado.
+        assert_eq!(
+            linha_sincronia_hud(0, 0, 0, false, false, 150),
+            "Sincronia: —"
+        );
+    }
+
+    #[test]
+    fn forma_convertido_difere_alem_da_cor_e_rotulo_marca_interrupcao() {
+        assert_eq!(escala_sudito_convertido(false), [1.0, 1.0, 1.0]);
+        assert_eq!(escala_sudito_convertido(true), [1.3, 0.55, 1.3]);
+        assert!((rotacao_no_convertido(false) - 0.0).abs() < f32::EPSILON);
+        assert!((rotacao_no_convertido(true) - core::f32::consts::PI).abs() < 1e-6);
+        assert_eq!(rotulo_canal_interrompido(true), " · INTERROMPIDA");
+        assert_eq!(rotulo_canal_interrompido(false), "");
+    }
+
+    #[test]
+    fn latch_falha_arma_no_gas_de_remotos_e_nao_na_expiracao_natural() {
+        // Gatilho escalonado: soma do gás sobe (aplicou nos escalonados) ao sair de cena.
+        assert!(deve_armar_latch_falha(true, false, 10, 180));
+        // Expiração natural da memória: gás só decresce, nunca arma.
+        assert!(!deve_armar_latch_falha(true, false, 180, 179));
+        // Ainda escalonado: nada arma.
+        assert!(!deve_armar_latch_falha(true, true, 0, 90));
+        // Nunca houve escalonado: nada arma.
+        assert!(!deve_armar_latch_falha(false, false, 0, 90));
     }
 }
