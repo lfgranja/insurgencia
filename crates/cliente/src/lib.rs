@@ -360,6 +360,31 @@ pub fn barra_texto(numerador: i64, maximo: i64, largura: usize) -> String {
     barra
 }
 
+/// Fração clampada `0..=1` de `atual/total` para medidores gráficos (total ≤ 0 resolve 0).
+#[must_use]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "valores de estado limitados a ticks/vida bem abaixo de 2^24, exatos em f32"
+)]
+pub fn fracao(atual: i64, total: i64) -> f32 {
+    if total <= 0 || atual <= 0 {
+        return 0.0;
+    }
+    if atual >= total {
+        return 1.0;
+    }
+    atual as f32 / total as f32
+}
+
+/// Conta posições (pixels) que caem na ilha greybox dada.
+#[must_use]
+pub fn contar_presentes(posicoes_px: &[(f32, f32)], ilha: &Ilha) -> usize {
+    posicoes_px
+        .iter()
+        .filter(|&&pos| ilha_em(pos).is_some_and(|atual| atual.nome == ilha.nome))
+        .count()
+}
+
 /// Monta o painel em blocos ordenados (Estado, Progresso, Debug) a partir das seções.
 #[must_use]
 pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
@@ -369,9 +394,9 @@ pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
-        metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-        prompt_interacao, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal, estado_inicial,
+        fracao, hash_curto, ilha_em, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+        pixels_para_metros, prompt_interacao, Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -480,6 +505,32 @@ mod testes {
         assert!(
             painel.contains("VIDA") && painel.contains("PROGRESSO") && painel.contains("DEBUG")
         );
+    }
+
+    #[test]
+    fn fracao_clampa_nos_limites() {
+        assert_eq!(fracao(0, 100), 0.0);
+        assert_eq!(fracao(-5, 100), 0.0);
+        assert_eq!(fracao(50, 100), 0.5);
+        assert_eq!(fracao(100, 100), 1.0);
+        assert_eq!(fracao(150, 100), 1.0);
+        assert_eq!(fracao(10, 0), 0.0);
+        assert_eq!(fracao(10, -3), 0.0);
+    }
+
+    #[test]
+    fn contar_presentes_conta_apenas_na_ilha_dada() {
+        let topo = &ILHAS[0];
+        let central = &ILHAS[3];
+        let posicoes = [
+            topo.centro,
+            topo.centro,
+            central.centro,
+            (10_000.0, 10_000.0),
+        ];
+        assert_eq!(contar_presentes(&posicoes, topo), 2);
+        assert_eq!(contar_presentes(&posicoes, central), 1);
+        assert_eq!(contar_presentes(&[], topo), 0);
     }
 
     #[test]
