@@ -41,5 +41,6 @@ protótipo de caixas, GDD §380); novas ações; rede; dependências.
    3º aliado não dobra de novo; equipe diferente não dispara; latch
    persiste após a saída; captura desativa os extras.
 2. Captura headless sem janela com `--bots` e debug aberto: PNJs ativos
-   8 (líderes já estão na vizinhança das alavancas) × 4 antes/sem flag.
+   8 (líderes já estão na vizinhança das alavancas) × 4 antes;
+   sem flag também 8 (local + dummy já são 2 aliados).
 3. `./verify.sh` verde local e CI verde no head exato; ACR ≤2 rodadas.

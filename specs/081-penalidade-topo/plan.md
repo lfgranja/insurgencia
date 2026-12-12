@@ -7,7 +7,7 @@ desenho reverificado contra o código no ciclo 081.
    (inicializado `false` em `adicionar_alavanca`, serializado ao fim de
    `serializar_desafios_alavanca` — muda o hash de mundos com desafio,
    esperado e travado pelos testes novos). Constantes:
-   `RAIO_PRESENCA_PENALIDADE_M = 4.0` `[HIPÓTESE]`, `IDS_PENALIDADE_TOPO = [101,102,103,104]`.
+   `RAIO_PRESENCA_PENALIDADE_M = 4.0` `[HIPÓTESE]`, `IDS_PENALIDADE_GRUPO = [101,102,103,104]`.
 2. **Sim — ativação**: reestruturar `avancar_desafios_alavanca` por ilha
    (ids coletados antes do laço): capturada com latch ⇒ desativa extras e
    libera o latch; senão decrementa contadores (comportamento atual) e,
@@ -21,5 +21,6 @@ desenho reverificado contra o código no ciclo 081.
    moldes de `mundo_com_alavancas`; hash antes/depois da ativação difere.
 5. **Prova**: captura headless com debug forçado na cópia descartável —
    com `--bots` os líderes já estão a ≤4m das alavancas: PNJs 8 depois ×
-   4 antes; sem flag, idêntico ao 079/080.
+   4 antes; sem flag também 8 (local+dummy
+   já são 2 aliados) — o resto da tela é idêntico ao 079/080.
 6. **Docs**: roadmap/evidence/validate/release/converge + baseline; STATE 081.

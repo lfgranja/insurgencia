@@ -6489,3 +6489,54 @@ fn penalidade_desativa_quando_a_ilha_e_capturada() {
     assert_eq!(guardas_extras_ativos(&mundo), 0);
     assert!(!mundo.desafios_alavanca[&1].penalidade_ativa);
 }
+
+#[test]
+fn penalidade_eh_por_ilha_e_revive_semente_morta() {
+    // Duas ilhas de alavancas, dois pares de aliados (mesma equipe 0).
+    let mut mundo = Mundo::new();
+    mundo.adicionar_ilha(1);
+    mundo.adicionar_ilha(2);
+    for peer_id in 1..=4 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    for (indice, x) in [0.0, 10.0, 20.0].into_iter().enumerate() {
+        let base = u64::try_from(indice).unwrap_or(0);
+        mundo.adicionar_alavanca(base + 1, 1, (x, 0.0));
+        mundo.adicionar_alavanca(base + 4, 2, (x, 50.0));
+    }
+    // Seed morto ocupando um id reservado: a ativação o revive cheio.
+    mundo.adicionar_pnj(101, (0.0, -1.2));
+    if let Some(pnj) = mundo.pnjs.get_mut(&101) {
+        pnj.pv = 0;
+        pnj.ativo = false;
+    }
+    let colocar = |mundo: &mut Mundo, peer_id: u64, posicao: (f64, f64)| {
+        if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
+            jogador.posicao = posicao;
+        }
+    };
+    colocar(&mut mundo, 1, (0.0, 0.0));
+    colocar(&mut mundo, 2, (0.5, 0.0));
+    colocar(&mut mundo, 3, (0.0, 50.0));
+    colocar(&mut mundo, 4, (0.5, 50.0));
+    mundo.avancar_tick();
+    assert!(mundo.desafios_alavanca[&1].penalidade_ativa);
+    assert!(mundo.desafios_alavanca[&2].penalidade_ativa);
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+    assert_eq!(mundo.pnjs[&101].pv, PV_PNJ);
+
+    // Captura a ilha 1 (peer 1 nas três alavancas): extras seguem ativos
+    // porque a ilha 2 mantém o latch (ids são globais).
+    let mut seq = 0;
+    for posicao in [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0)] {
+        posicionar(&mut mundo, posicao);
+        seq += 1;
+        agendar_sinalizar_alavanca(&mut mundo, seq, seq);
+        mundo.avancar_tick();
+    }
+    assert!(mundo.desafios_alavanca[&1].capturada);
+    mundo.avancar_tick();
+    assert!(!mundo.desafios_alavanca[&1].penalidade_ativa);
+    assert!(mundo.desafios_alavanca[&2].penalidade_ativa);
+    assert_eq!(guardas_extras_ativos(&mundo), 4);
+}
