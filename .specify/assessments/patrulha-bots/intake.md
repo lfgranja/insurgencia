@@ -14,7 +14,7 @@ em movimento — sem tocar o `sim`.
 ## Restated
 
 Acrescentar ao ramo de patrulha da policy pura um `mover` stateless por
-tick (perímetro do quadrado do idle, passo de 1m pré-validado) e
+tick (cantos distantes ±120/±90m, passo de 0,9m pré-validado) e
 marcadores 7–10 no minimapa que somem sem a flag.
 
 ## Origin & Context
@@ -24,5 +24,5 @@ marcadores 7–10 no minimapa que somem sem a flag.
 
 ## First-Glance Unknowns
 
-- [NEEDS CLARIFICATION: NC-P1 — O passo de 1,0m exato entre waypoints do perímetro passa na validação de `mover` (limite >1,0m recusa)? (confirmado na reverificação: `hypot > 1.0` recusa; passo =1,0 exato em coordenadas inteiras)]
+- [NEEDS CLARIFICATION: NC-P1 — O passo de 1,0m exato entre waypoints do perímetro passa na validação de `mover` (limite >1,0m recusa)? (confirmado na reverificação: `hypot > 1.0` recusa; desenho final usa clamp de 0,9m rumo a cantos distantes)]
 - [NEEDS CLARIFICATION: NC-P2 — `mover` pode vazar p/ líderes e cancelar o canal de Propaganda? (não: ramo estrito `peer>=7`; `mover` zera só canais do próprio peer)]

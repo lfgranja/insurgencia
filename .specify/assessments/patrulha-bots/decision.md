@@ -13,9 +13,10 @@ verticais (576, entregues no 079). Molduras de líderes e pausa seguem
 inelegíveis (filtro de consumidor); rede bloqueada por NC-3 (SWE).
 
 **Escopo**: ramo estrito `peer>=7` em `comandos_bots` (patrulha
-stateless por perímetro ±1m ao redor do idle, passo de exatamente 1,0m
-pré-validado por `ValidacaoComandos`, guardas de imobilizado e de
-`mover` já enfileirado) + marcadores 7–10 no minimapa (spawn permanente,
+stateless rumo aos cantos (±120,±90)m ciclando por tick, passo clampado
+de 0,9m pré-validado por `ValidacaoComandos`, guardas de imobilizado e de
+`mover` já enfileirado) — retificado na implementação: o perímetro de ±1m
+colidia no centro do minimapa (ver converge do ciclo) + marcadores 7–10 no minimapa (spawn permanente,
 ocultos quando o peer está ausente — sem `--bots` somem sozinhos).
 Fora: patrulha de líderes 4–6, avatares 3D dos bots, molduras 4–10,
 qualquer toque em `sim`/`servidor`/`contratos`, rede.

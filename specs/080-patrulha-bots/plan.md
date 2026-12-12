@@ -17,6 +17,6 @@ desenho reverificado contra o código no ciclo 080.
 3. **Testes**: unidade (passo/guarda/lote) + harness de 20 ticks contido no
    quadrado; `bots_vencem_*` do 077 deve seguir verde (hash novo, ainda
    determinístico entre runs).
-4. **Prova**: captura headless `--bots` 1280×720 em frame avançado (240)
+4. **Prova**: captura headless `--bots` 1280×720 em frame avançado (180)
    mostrando marcadores deslocados; captura sem flag como regressão.
 5. **Docs**: roadmap/evidence/validate/release/converge + baseline; STATE 080.

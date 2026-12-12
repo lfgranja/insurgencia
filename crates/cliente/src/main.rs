@@ -1243,6 +1243,9 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
                     },
                     BackgroundColor(cor),
                     BorderColor::all(Color::srgb(0.10, 0.10, 0.12)),
+                    // Nascem ocultos: a sincronização decide a visibilidade
+                    // antes do primeiro render (sem --bots, 7–10 somem).
+                    Visibility::Hidden,
                     UiTransform {
                         translation: Val2::new(Val::Px(-tamanho / 2.0), Val::Px(-tamanho / 2.0)),
                         rotation: if id == 3 {

@@ -1400,6 +1400,11 @@ mod testes {
         let passo = (destino.0 - 1.0).hypot(destino.1 - 1.0);
         assert!(passo > 0.8 && passo <= 0.91, "passo {passo}");
         assert_eq!(destino_patrulha((120.0, 90.0), 0, 8), (120.0, 90.0));
+        // A troca de fase (300 ticks) muda o canto corrente.
+        assert_ne!(
+            destino_patrulha((0.0, 0.0), 299, 8),
+            destino_patrulha((0.0, 0.0), 300, 8)
+        );
 
         let mut mundo = Mundo::new();
         semear_espelho_local(&mut mundo);
@@ -1455,6 +1460,14 @@ mod testes {
             bot.posicao = (0.5, 0.5);
         }
         assert_eq!(comandos_bots(&fora, &[7]).len(), 1);
+
+        // Já sobre o canto corrente: a guarda destino==posição silencia via policy.
+        let mut no_canto = Mundo::new();
+        no_canto.adicionar_jogador(8);
+        if let Some(bot) = no_canto.jogadores.get_mut(&8) {
+            bot.posicao = (120.0, 90.0);
+        }
+        assert!(comandos_bots(&no_canto, &[8]).is_empty());
     }
 
     #[test]
