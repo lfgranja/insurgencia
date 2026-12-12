@@ -26,7 +26,12 @@ background foi **encerrado e verificado sem processos** (`pgrep` limpo) e
 nenhuma captura nova foi tentada. Estados P5/P6/P8 ficam `[NV]` por essa
 ordem, não por limitação técnica — oportunidade de automação futura:
 captura headless por render target (readback sem janela, como o `antes.png`
-do ciclo 071), que dispensa display por completo.
+do ciclo 071), que dispensa display por completo. Tentativas posteriores
+estritamente virtuais (Xvfb X11 explícito, `WAYLAND_DISPLAY` removido,
+backend Vulkan e GL/software) falham no bug de present-mode do
+Bevy 0.20.1 sem DRI3 (`Fallback system failed to choose present mode`,
+logs das cópias descartáveis) — nenhuma janela fora do display virtual;
+por isso P5/P6/P8 permanecem `[NV]` visuais.
 
 ## §gate
 

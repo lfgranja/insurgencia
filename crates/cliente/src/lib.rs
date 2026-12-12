@@ -460,6 +460,22 @@ pub fn rotacao_no_convertido(convertido: bool) -> f32 {
     }
 }
 
+/// Deve o latch de falha armar na transição observada pelo cliente?
+///
+/// Verdadeiro somente quando havia memória escalonada, ela acabou de sair
+/// de cena **e** a soma do gás dos jogadores aumentou — ou seja, o sim
+/// aplicou o gás (nos escalonados, não só no jogador local). A expiração
+/// natural da memória apenas decrementa o gás e nunca arma o latch.
+#[must_use]
+pub fn deve_armar_latch_falha(
+    escalonada_antes: bool,
+    escalonada_agora: bool,
+    soma_gas_antes: i64,
+    soma_gas_agora: i64,
+) -> bool {
+    escalonada_antes && !escalonada_agora && soma_gas_agora > soma_gas_antes
+}
+
 /// Sufixo textual da canalização interrompida (além do vermelho/congelamento).
 #[must_use]
 pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
@@ -473,11 +489,11 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal,
-        escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em, linha_sincronia_hud,
-        metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-        prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, Forma, ILHAS, LIMITE_X,
-        LIMITE_Y, POSICAO_INICIAL,
+        aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha,
+        direcao_caridal, escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em,
+        linha_sincronia_hud, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+        pixels_para_metros, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+        Forma, ILHAS, LIMITE_X, LIMITE_Y, POSICAO_INICIAL,
     };
 
     #[test]
@@ -730,5 +746,17 @@ mod testes {
         assert!((rotacao_no_convertido(true) - core::f32::consts::PI).abs() < 1e-6);
         assert_eq!(rotulo_canal_interrompido(true), " · INTERROMPIDA");
         assert_eq!(rotulo_canal_interrompido(false), "");
+    }
+
+    #[test]
+    fn latch_falha_arma_no_gas_de_remotos_e_nao_na_expiracao_natural() {
+        // Gatilho escalonado: soma do gás sobe (aplicou nos escalonados) ao sair de cena.
+        assert!(deve_armar_latch_falha(true, false, 10, 180));
+        // Expiração natural da memória: gás só decresce, nunca arma.
+        assert!(!deve_armar_latch_falha(true, false, 180, 179));
+        // Ainda escalonado: nada arma.
+        assert!(!deve_armar_latch_falha(true, true, 0, 90));
+        // Nunca houve escalonado: nada arma.
+        assert!(!deve_armar_latch_falha(false, false, 0, 90));
     }
 }

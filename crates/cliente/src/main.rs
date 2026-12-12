@@ -23,7 +23,7 @@ use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal,
+    aproximar_no, barra_texto, contar_presentes, deslocar, deve_armar_latch_falha, direcao_caridal,
     escala_sudito_convertido, estado_inicial, fracao, hash_curto, ilha_em, linha_sincronia_hud,
     metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
     prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, EstadoJogador, Geometria3d,
@@ -233,12 +233,15 @@ struct EstadoHudSincronia {
     sucesso_expira_tick: i64,
     falha_expira_tick: i64,
     escalonada_antes: bool,
-    gas_local_prev: i64,
+    soma_gas_prev: i64,
 }
 
 /// Canalização interrompida no frame (rótulo textual além do vermelho).
 #[derive(Resource)]
-struct CanalInterrompido(bool);
+struct CanalInterrompido {
+    ativo: bool,
+    tipo: u8,
+}
 
 /// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
 #[derive(Resource, Default)]
@@ -1244,7 +1247,10 @@ fn inserir_estado_hud(comandos: &mut Commands) {
     comandos.insert_resource(MapaAberto(false));
     comandos.insert_resource(DebugAberto(false));
     comandos.insert_resource(EstadoHudSincronia::default());
-    comandos.insert_resource(CanalInterrompido(false));
+    comandos.insert_resource(CanalInterrompido {
+        ativo: false,
+        tipo: 0,
+    });
 }
 
 #[expect(
@@ -2577,16 +2583,22 @@ fn sincronizar_medidor_sincronia(
     estado.iniciadas_prev = iniciadas;
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
-    let gas_local = simulacao
+    let soma_gas: i64 = simulacao
         .0
         .jogadores
-        .get(&PEER_ID)
-        .map_or(0, |jogador| jogador.gas_lacrimogeneo_ticks);
-    if estado.escalonada_antes && gas_local > estado.gas_local_prev {
+        .values()
+        .map(|jogador| jogador.gas_lacrimogeneo_ticks)
+        .sum();
+    if deve_armar_latch_falha(
+        estado.escalonada_antes,
+        escalonada,
+        estado.soma_gas_prev,
+        soma_gas,
+    ) {
         estado.falha_expira_tick = tick + 45;
     }
     estado.escalonada_antes = escalonada;
-    estado.gas_local_prev = gas_local;
+    estado.soma_gas_prev = soma_gas;
     if aberta || escalonada {
         estado.sucesso_expira_tick = 0;
         estado.falha_expira_tick = 0;
@@ -2759,6 +2771,7 @@ fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
 struct EstadoCanalizacao {
     anterior: Option<(u8, i64, i64)>,
     congelada: Option<f32>,
+    congelada_tipo: u8,
     flash: u32,
     tick_prev: i64,
 }
@@ -2790,12 +2803,13 @@ fn sincronizar_canalizacao(
     let delta = (simulacao.0.tick - estado.tick_prev).max(0);
     estado.tick_prev = simulacao.0.tick;
     if atual.is_none() {
-        if let Some((_, atual_ticks, total)) = estado.anterior {
+        if let Some((tipo, atual_ticks, total)) = estado.anterior {
             // Borda aceita: interromper no último tick lê como conclusão (delta cobre o resto).
             let completou = atual_ticks + delta >= total;
             if !completou {
                 estado.flash = 24;
                 estado.congelada = Some(fracao(atual_ticks, total));
+                estado.congelada_tipo = tipo;
             }
         }
     }
@@ -2843,7 +2857,8 @@ fn sincronizar_canalizacao(
     if estado.flash == 0 {
         estado.congelada = None;
     }
-    canal_interrompido.0 = estado.flash > 0 && estado.anterior.is_none();
+    canal_interrompido.ativo = estado.flash > 0 && estado.anterior.is_none();
+    canal_interrompido.tipo = estado.congelada_tipo;
 }
 
 /// Alterna mapa de rotas (M) e painel de debug (F1) por visibilidade.
@@ -3033,25 +3048,21 @@ struct DadosHud {
     invisivel_ticks: i64,
     prompt: String,
     objetivo: String,
-    canal_interrompido: bool,
+    canal_tipo_interrompido: Option<u8>,
     sincronia_texto: String,
 }
 
-/// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
-#[must_use]
 /// Flags de apresentação já resolvidas pelos sistemas de sync para a montagem do texto.
 #[derive(Clone, Copy)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "quatro flags independentes lidas juntas na montagem do texto da HUD"
-)]
 struct ApresentacaoHud {
     debug_aberto: bool,
     sucesso_recente: bool,
     falha_recente: bool,
-    canal_interrompido: bool,
+    canal_tipo_interrompido: Option<u8>,
 }
 
+/// Reúne em uma passagem os dados exibidos pela HUD, sem efeitos colaterais.
+#[must_use]
 fn coletar_dados_hud(
     jogador: &JogadorLocal,
     simulacao: &Simulacao,
@@ -3133,7 +3144,7 @@ fn coletar_dados_hud(
         invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
         prompt: texto_prompt(simulacao, pos_m),
         objetivo: texto_objetivo(simulacao, pos_m),
-        canal_interrompido: apresentacao.canal_interrompido,
+        canal_tipo_interrompido: apresentacao.canal_tipo_interrompido,
         sincronia_texto: linha_sincronia_hud(
             i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0),
             i64::try_from(simulacao.0.escalonada_ticks_restantes).unwrap_or(0),
@@ -3295,16 +3306,26 @@ fn texto_hud(
         gas = dados.gas_lacrimogeneo_ticks,
         vida_alvo = dados.vida_alvo,
     );
+    let rotulo = " · INTERROMPIDA";
+    let (rotulo_construindo, rotulo_coleta, rotulo_resultado) = match dados.canal_tipo_interrompido
+    {
+        Some(0 | 1) => (rotulo_canal_interrompido(true), "", ""),
+        Some(2 | 3) => ("", rotulo_canal_interrompido(true), rotulo),
+        Some(_) => ("", "", rotulo),
+        None => ("", "", ""),
+    };
     let progresso = format!(
         concat!(
-            "Resultado: {resultado}\n",
-            "Construindo: {construindo}{canal_rotulo}\nColeta: {coletando}\nPonto: {ponto_coleta}\n",
+            "Resultado: {resultado}{rotulo_resultado}\n",
+            "Construindo: {construindo}{rotulo_construindo}\nColeta: {coletando}{rotulo_coleta}\nPonto: {ponto_coleta}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
         ),
         resultado = dados.resultado,
+        rotulo_resultado = rotulo_resultado,
         construindo = dados.construindo,
-        canal_rotulo = rotulo_canal_interrompido(dados.canal_interrompido),
+        rotulo_construindo = rotulo_construindo,
         coletando = dados.coletando,
+        rotulo_coleta = rotulo_coleta,
         ponto_coleta = dados.ponto_coleta,
         buff = dados.coleta_eficiente_ticks,
         rec = dados.coleta_eficiente_recarga_ticks,
@@ -3377,7 +3398,11 @@ fn atualizar_texto(
             debug_aberto: debug_aberto.0,
             sucesso_recente,
             falha_recente,
-            canal_interrompido: canal_interrompido.0,
+            canal_tipo_interrompido: if canal_interrompido.ativo {
+                Some(canal_interrompido.tipo)
+            } else {
+                None
+            },
         },
     );
     for mut texto in &mut consultas.p0() {
