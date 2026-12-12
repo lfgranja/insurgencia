@@ -14,22 +14,26 @@ use std::f32::consts::TAU;
 use std::path::Path;
 
 use bevy::asset::{AssetPlugin, RenderAssetUsages};
+use bevy::math::Rot2;
 use bevy::mesh::{
     ConeMeshBuilder, CylinderMeshBuilder, Mesh, PrimitiveTopology, SphereKind, SphereMeshBuilder,
 };
 use bevy::prelude::*;
 use bevy::text::FontSize;
+use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, deslocar, direcao_caridal, estado_inicial, hash_curto, ilha_em,
-    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
-    prompt_interacao, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X, LIMITE_Y, VELOCIDADE,
+    aproximar_no, barra_texto, contar_presentes, deslocar, direcao_caridal, estado_inicial, fracao,
+    hash_curto, ilha_em, metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo,
+    pixels_para_metros, prompt_interacao, EstadoJogador, Geometria3d, Ilha, ILHAS, LIMITE_X,
+    LIMITE_Y, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
-    TICKS_JANELA_SINCRONIA, VIDA_MAXIMA,
+    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -109,9 +113,13 @@ struct Avatar;
 #[derive(Component)]
 struct AlvoTreino;
 
-/// Marca o texto de estado exibido na tela.
+/// Marca o texto de estado exibido na tela (corpo principal da HUD).
 #[derive(Component)]
 struct TextoEstado;
+
+/// Marca o texto de debug recolhível (hash/contadores crus), alternável com F1.
+#[derive(Component)]
+struct TextoDebug;
 
 /// Marca a entidade visual de um PNJ do espelho (id do núcleo).
 #[derive(Component)]
@@ -132,6 +140,90 @@ struct MarcadorAlavanca(u64);
 /// Marca a entidade visual do ponto de coleta do espelho.
 #[derive(Component)]
 struct MarcadorPonto(u64);
+
+/// Preenchimento gráfico da barra de vida (painel de recursos).
+#[derive(Component)]
+struct BarraVidaFill;
+
+/// Preenchimento gráfico da barra de fôlego (painel de recursos).
+#[derive(Component)]
+struct BarraFolegoFill;
+
+/// Rótulo numérico da vida (painel de recursos).
+#[derive(Component)]
+struct RotuloVida;
+
+/// Rótulo numérico do fôlego (painel de recursos).
+#[derive(Component)]
+struct RotuloFolego;
+
+/// Linha de materiais (fundo pisca ao gastar).
+#[derive(Component)]
+struct LinhaMateriais;
+
+/// Rótulo de materiais (painel de recursos).
+#[derive(Component)]
+struct RotuloMateriais;
+
+/// Linha de suprimentos (fundo pisca ao gastar).
+#[derive(Component)]
+struct LinhaSuprimentos;
+
+/// Rótulo de suprimentos (painel de recursos).
+#[derive(Component)]
+struct RotuloSuprimentos;
+
+/// Texto de presença na ilha (painel de recursos).
+#[derive(Component)]
+struct RotuloPresenca;
+
+/// Raiz do medidor central de sincronia.
+#[derive(Component)]
+struct MedidorSincroniaRaiz;
+
+/// Pip do contador de sincronia (índice 0..3).
+#[derive(Component)]
+struct PipSincronia(usize);
+
+/// Preenchimento da barra de tempo da janela de sincronia.
+#[derive(Component)]
+struct BarraSincroniaFill;
+
+/// Rótulo do contador de sincronia.
+#[derive(Component)]
+struct RotuloSincronia;
+
+/// Raiz do mapa de rotas (tecla M).
+#[derive(Component)]
+struct PainelMapaRaiz;
+
+/// Nó de ilha no mapa de rotas (id do sim + cor base).
+#[derive(Component)]
+struct NoMapa(u64, Color);
+
+/// Segmento da borda tracejada de uma ilha não capturada no mapa.
+#[derive(Component)]
+struct SegmentoBordaMapa(u64);
+
+/// Aresta do mapa de rotas entre duas ilhas (ids do sim).
+#[derive(Component)]
+struct ArestaMapa(u64, u64);
+
+/// Preenchimento da barra de canalização sobre o avatar.
+#[derive(Component)]
+struct BarraCanalFill;
+
+/// Fundo da barra de canalização sobre o avatar.
+#[derive(Component)]
+struct BarraCanalFundo;
+
+/// Estado do mapa de rotas (tecla M).
+#[derive(Resource)]
+struct MapaAberto(bool);
+
+/// Estado do painel de debug recolhível (tecla F1).
+#[derive(Resource)]
+struct DebugAberto(bool);
 
 /// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
 #[derive(Resource, Default)]
@@ -181,6 +273,12 @@ fn main() {
                     sincronizar_avatar,
                     sincronizar_marcadores_estaticos,
                     sincronizar_marcadores_dinamicos,
+                    sincronizar_barras_hud,
+                    sincronizar_rotulos_hud,
+                    sincronizar_medidor_sincronia,
+                    alternar_paineis,
+                    sincronizar_mapa,
+                    sincronizar_canalizacao,
                     atualizar_texto,
                 )
                     .chain(),
@@ -546,7 +644,412 @@ fn criar_avatar(
                 MeshMaterial3d(cabeca),
                 Transform::from_xyz(0.0, 47.0, 0.0),
             ));
+            let material_fundo = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.12, 0.12, 0.14),
+                perceptual_roughness: 0.9,
+                ..default()
+            });
+            filho.spawn((
+                Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(2.6, 46.0, 4)))),
+                MeshMaterial3d(material_fundo),
+                Transform::from_xyz(0.0, 62.0, 0.0).with_rotation(Quat::from_euler(
+                    EulerRot::XYZ,
+                    0.0,
+                    0.0,
+                    std::f32::consts::FRAC_PI_2,
+                )),
+                BarraCanalFundo,
+                Visibility::Hidden,
+            ));
+            let material_canal = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.35, 0.85, 0.40),
+                perceptual_roughness: 0.6,
+                ..default()
+            });
+            filho.spawn((
+                Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(2.0, 44.0, 4)))),
+                MeshMaterial3d(material_canal),
+                Transform::from_xyz(-23.0, 62.0, 0.8)
+                    .with_rotation(Quat::from_euler(
+                        EulerRot::XYZ,
+                        0.0,
+                        0.0,
+                        std::f32::consts::FRAC_PI_2,
+                    ))
+                    .with_scale(Vec3::new(1.0, 0.001, 1.0)),
+                BarraCanalFill,
+                Visibility::Hidden,
+            ));
         });
+}
+
+/// Cria o painel de recursos (widgets) no canto inferior esquerdo.
+#[expect(
+    clippy::too_many_lines,
+    reason = "spawn declarativo repetitivo de linhas do painel de recursos"
+)]
+fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(14.0),
+                bottom: px(14.0),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(4.0),
+                padding: UiRect::all(px(10.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
+        ))
+        .with_children(|painel| {
+            painel.spawn((
+                Text::new("Vida".to_owned()),
+                TextFont {
+                    font: fonte.clone().into(),
+                    font_size: FontSize::Px(16.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                RotuloVida,
+            ));
+            painel
+                .spawn((
+                    Node {
+                        width: px(210.0),
+                        height: px(16.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
+                .with_children(|trilho| {
+                    trilho.spawn((
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb(0.35, 0.85, 0.40)),
+                        BarraVidaFill,
+                    ));
+                });
+            painel.spawn((
+                Text::new("Fôlego".to_owned()),
+                TextFont {
+                    font: fonte.clone().into(),
+                    font_size: FontSize::Px(16.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                RotuloFolego,
+            ));
+            painel
+                .spawn((
+                    Node {
+                        width: px(210.0),
+                        height: px(16.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
+                .with_children(|trilho| {
+                    trilho.spawn((
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb(0.35, 0.60, 0.95)),
+                        BarraFolegoFill,
+                    ));
+                });
+            for (rotulo, cor, marcador_linha) in [
+                ("Materiais 0", Color::srgb(0.95, 0.75, 0.20), 0),
+                ("Suprimentos 0", Color::srgb(0.30, 0.85, 0.75), 1),
+            ] {
+                let mut linha = painel.spawn((
+                    Node {
+                        flex_direction: FlexDirection::Row,
+                        align_items: AlignItems::Center,
+                        column_gap: px(6.0),
+                        padding: UiRect::all(px(3.0)),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.0)),
+                ));
+                if marcador_linha == 0 {
+                    linha.insert(LinhaMateriais);
+                } else {
+                    linha.insert(LinhaSuprimentos);
+                }
+                linha.with_children(|filho| {
+                    filho.spawn((
+                        Node {
+                            width: px(14.0),
+                            height: px(14.0),
+                            ..default()
+                        },
+                        BackgroundColor(cor),
+                    ));
+                    if marcador_linha == 0 {
+                        filho.spawn((
+                            Text::new(rotulo.to_owned()),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(16.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            RotuloMateriais,
+                        ));
+                    } else {
+                        filho.spawn((
+                            Text::new(rotulo.to_owned()),
+                            TextFont {
+                                font: fonte.clone().into(),
+                                font_size: FontSize::Px(16.0),
+                                ..default()
+                            },
+                            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            RotuloSuprimentos,
+                        ));
+                    }
+                });
+            }
+            painel.spawn((
+                Text::new("Ilha: —".to_owned()),
+                TextFont {
+                    font: fonte.clone().into(),
+                    font_size: FontSize::Px(16.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                RotuloPresenca,
+            ));
+        });
+}
+
+/// Cria o medidor central de sincronia (pips + barra + contador), oculto até abrir a janela.
+fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(14.0),
+                left: Val::Percent(50.0),
+                width: px(300.0),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: px(4.0),
+                padding: UiRect::all(px(10.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.85)),
+            UiTransform {
+                translation: Val2::new(Val::Px(-150.0), Val::Px(0.0)),
+                ..default()
+            },
+            MedidorSincroniaRaiz,
+            Visibility::Hidden,
+        ))
+        .with_children(|medidor| {
+            medidor.spawn((
+                Text::new("SINCRONIA 0/3".to_owned()),
+                TextFont {
+                    font: fonte.clone().into(),
+                    font_size: FontSize::Px(18.0),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                RotuloSincronia,
+            ));
+            medidor
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: px(6.0),
+                    ..default()
+                })
+                .with_children(|pips| {
+                    for indice in 0..3 {
+                        pips.spawn((
+                            Node {
+                                width: px(18.0),
+                                height: px(18.0),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgb(0.30, 0.30, 0.34)),
+                            PipSincronia(indice),
+                        ));
+                    }
+                });
+            medidor
+                .spawn((
+                    Node {
+                        width: px(280.0),
+                        height: px(14.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
+                .with_children(|trilho| {
+                    trilho.spawn((
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgb(0.35, 0.85, 0.40)),
+                        BarraSincroniaFill,
+                    ));
+                });
+        });
+}
+
+/// Cria o mapa de rotas schematic (tecla M): nós das ilhas e arestas das rotas.
+#[expect(
+    clippy::too_many_lines,
+    reason = "spawn declarativo das arestas e nos do mapa de rotas"
+)]
+fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
+    let percentual = |ilha: &Ilha| {
+        (
+            (ilha.centro.0 + 580.0) / 1160.0 * 100.0,
+            (310.0 - ilha.centro.1) / 620.0 * 100.0,
+        )
+    };
+    comandos
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(50.0),
+                top: px(110.0),
+                width: px(560.0),
+                height: px(400.0),
+                border: UiRect::all(px(2.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.06, 0.07, 0.10, 0.92)),
+            BorderColor::all(Color::srgb(0.70, 0.72, 0.80)),
+            UiTransform {
+                translation: Val2::new(Val::Px(-280.0), Val::Px(0.0)),
+                ..default()
+            },
+            PainelMapaRaiz,
+            Visibility::Hidden,
+        ))
+        .with_children(|mapa| {
+            for (a, b) in [(0_usize, 3_usize), (1, 3), (2, 3), (1, 2)] {
+                let (ax, ay) = percentual(&ILHAS[a]);
+                let (bx, by) = percentual(&ILHAS[b]);
+                let dx = (bx - ax) / 100.0 * 560.0;
+                let dy = (by - ay) / 100.0 * 400.0;
+                let comprimento = dx.hypot(dy);
+                let angulo = dy.atan2(dx);
+                mapa.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Percent(f32::midpoint(ax, bx)),
+                        top: Val::Percent(f32::midpoint(ay, by)),
+                        width: px(comprimento),
+                        height: px(4.0),
+                        ..default()
+                    },
+                    UiTransform {
+                        translation: Val2::new(Val::Px(-comprimento / 2.0), Val::Px(-2.0)),
+                        rotation: Rot2::radians(angulo),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgba(0.80, 0.80, 0.85, 0.35)),
+                    ArestaMapa(
+                        u64::try_from(a).unwrap_or(0) + 1,
+                        u64::try_from(b).unwrap_or(0) + 1,
+                    ),
+                ));
+            }
+            for (indice, ilha) in ILHAS.iter().enumerate() {
+                let (x_pct, y_pct) = percentual(ilha);
+                let cor_base = Color::srgb(ilha.cor.0, ilha.cor.1, ilha.cor.2);
+                let borda = if indice == 3 { 5.0 } else { 2.0 };
+                mapa.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Percent(x_pct),
+                        top: Val::Percent(y_pct),
+                        width: px(72.0),
+                        height: px(72.0),
+                        border: UiRect::all(px(borda)),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    BackgroundColor(cor_base),
+                    BorderColor::all(if indice == 3 {
+                        Color::srgb(0.95, 0.80, 0.25)
+                    } else {
+                        Color::srgb(0.70, 0.72, 0.80)
+                    }),
+                    UiTransform {
+                        translation: Val2::new(Val::Px(-36.0), Val::Px(-36.0)),
+                        ..default()
+                    },
+                    NoMapa(u64::try_from(indice).unwrap_or(0) + 1, cor_base),
+                ))
+                .with_children(|no| {
+                    no.spawn((
+                        Text::new(ilha.nome.to_owned()),
+                        TextFont {
+                            font: fonte.clone().into(),
+                            font_size: FontSize::Px(14.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.10, 0.10, 0.12)),
+                    ));
+                    let id_ilha = u64::try_from(indice).unwrap_or(0) + 1;
+                    for (left, top, width, height) in [
+                        (px(6.0), px(0.0), px(60.0), px(4.0)),
+                        (px(6.0), px(68.0), px(60.0), px(4.0)),
+                        (px(0.0), px(6.0), px(4.0), px(60.0)),
+                        (px(68.0), px(6.0), px(4.0), px(60.0)),
+                    ] {
+                        no.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left,
+                                top,
+                                width,
+                                height,
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.92, 0.94, 1.0, 0.90)),
+                            SegmentoBordaMapa(id_ilha),
+                            Visibility::Hidden,
+                        ));
+                    }
+                    if indice == 3 {
+                        no.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: px(6.0),
+                                right: px(6.0),
+                                top: px(6.0),
+                                bottom: px(6.0),
+                                border: UiRect::all(px(3.0)),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.0)),
+                            BorderColor::all(Color::srgb(0.95, 0.80, 0.25)),
+                        ));
+                    }
+                });
+            }
+        });
+}
+
+/// Cria todos os widgets da HUD gráfica (recursos, sincronia, mapa).
+fn criar_widgets_hud(comandos: &mut Commands, fonte: &Handle<Font>) {
+    criar_painel_recursos(comandos, fonte);
+    criar_medidor_sincronia(comandos, fonte);
+    criar_mapa_rotas(comandos, fonte);
 }
 
 /// Converte a posição (metros) de uma entidade do espelho ao plano 3D dos marcadores.
@@ -770,10 +1273,11 @@ fn configurar(
     criar_avatar(&mut commands, &mut meshes, &mut materiais, jogador.posicao);
     criar_alvo_treino(&mut commands, &mut meshes, &mut materiais);
 
+    criar_widgets_hud(&mut commands, &fonte);
     commands.spawn((
         Text::new("INSURGÊNCIA — low-poly"),
         TextFont {
-            font: fonte.into(),
+            font: fonte.clone().into(),
             font_size: FontSize::Px(20.0),
             ..default()
         },
@@ -785,6 +1289,24 @@ fn configurar(
             ..default()
         },
         TextoEstado,
+    ));
+
+    commands.spawn((
+        Text::new(String::new()),
+        TextFont {
+            font: fonte.clone().into(),
+            font_size: FontSize::Px(16.0),
+            ..default()
+        },
+        TextColor(Color::srgb(0.80, 0.82, 0.88)),
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(14.0),
+            right: px(14.0),
+            width: px(340.0),
+            ..default()
+        },
+        TextoDebug,
     ));
 
     let mut sim = Mundo::new();
@@ -807,6 +1329,8 @@ fn configurar(
     }
     criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &sim);
     commands.insert_resource(MarcadoresDinamicos::default());
+    commands.insert_resource(MapaAberto(false));
+    commands.insert_resource(DebugAberto(true));
     commands.insert_resource(JogadorLocal(jogador));
     commands.insert_resource(ComandoLocal {
         seq: 0,
@@ -1859,6 +2383,466 @@ fn sincronizar_marcadores_dinamicos(
     }
 }
 
+/// Estado local do flash de gasto dos recursos (detecta queda de estoque).
+#[derive(Default)]
+struct EstadoRecursos {
+    mat_prev: i64,
+    sup_prev: i64,
+    flash_mat: u32,
+    flash_sup: u32,
+    iniciado: bool,
+    posicoes: Vec<(f32, f32)>,
+}
+
+/// Sincroniza as barras gráficas de vida/fôlego e seus rótulos numéricos.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "ParamSet das consultas disjuntas do painel; acesso sequencial por frame"
+)]
+fn sincronizar_barras_hud(
+    simulacao: Res<Simulacao>,
+    mut consultas: ParamSet<(
+        Query<&mut Node, With<BarraVidaFill>>,
+        Query<&mut Node, With<BarraFolegoFill>>,
+        Query<&mut Text, With<RotuloVida>>,
+        Query<&mut Text, With<RotuloFolego>>,
+    )>,
+) {
+    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let vida = remoto.map_or(0, |j| j.vida);
+    let folego = remoto.map_or(0, |j| j.folego);
+    for mut node in &mut consultas.p0() {
+        node.width = Val::Percent(fracao(vida, VIDA_MAXIMA) * 100.0);
+    }
+    for mut node in &mut consultas.p1() {
+        node.width = Val::Percent(fracao(folego, FOLEGO_MAXIMO) * 100.0);
+    }
+    for mut texto in &mut consultas.p2() {
+        let novo = format!("Vida {vida}/{VIDA_MAXIMA}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
+    }
+    for mut texto in &mut consultas.p3() {
+        let novo = format!("Fôlego {folego}/{FOLEGO_MAXIMO}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
+    }
+}
+
+/// Sincroniza rótulos de recursos/presença e o flash de gasto (âmbar ao baixar estoque).
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "ParamSet das consultas disjuntas do painel; acesso sequencial por frame"
+)]
+fn sincronizar_rotulos_hud(
+    simulacao: Res<Simulacao>,
+    jogador: Res<JogadorLocal>,
+    mut consultas: ParamSet<(
+        Query<&mut Text, With<RotuloMateriais>>,
+        Query<&mut Text, With<RotuloSuprimentos>>,
+        Query<&mut Text, With<RotuloPresenca>>,
+        Query<&mut BackgroundColor, With<LinhaMateriais>>,
+        Query<&mut BackgroundColor, With<LinhaSuprimentos>>,
+    )>,
+    mut estado: Local<EstadoRecursos>,
+) {
+    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let materiais = remoto.map_or(0, |j| j.materiais);
+    let suprimentos = remoto.map_or(0, |j| j.suprimentos);
+    for mut texto in &mut consultas.p0() {
+        let novo = format!("Materiais {materiais}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
+    }
+    for mut texto in &mut consultas.p1() {
+        let novo = format!("Suprimentos {suprimentos}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
+    }
+    if !estado.iniciado {
+        estado.mat_prev = materiais;
+        estado.sup_prev = suprimentos;
+        estado.iniciado = true;
+    }
+    if materiais < estado.mat_prev {
+        estado.flash_mat = 15;
+    }
+    if suprimentos < estado.sup_prev {
+        estado.flash_sup = 15;
+    }
+    estado.mat_prev = materiais;
+    estado.sup_prev = suprimentos;
+    let cor_mat = if estado.flash_mat > 0 {
+        Color::srgba(0.85, 0.65, 0.20, 0.55)
+    } else {
+        Color::srgba(0.0, 0.0, 0.0, 0.0)
+    };
+    let cor_sup = if estado.flash_sup > 0 {
+        Color::srgba(0.85, 0.65, 0.20, 0.55)
+    } else {
+        Color::srgba(0.0, 0.0, 0.0, 0.0)
+    };
+    for mut fundo in &mut consultas.p3() {
+        fundo.0 = cor_mat;
+    }
+    for mut fundo in &mut consultas.p4() {
+        fundo.0 = cor_sup;
+    }
+    estado.flash_mat = estado.flash_mat.saturating_sub(1);
+    estado.flash_sup = estado.flash_sup.saturating_sub(1);
+    estado.posicoes.clear();
+    estado.posicoes.extend(
+        simulacao
+            .0
+            .jogadores
+            .iter()
+            .filter(|(&peer_id, _)| peer_id != PEER_ALVO_TREINO && peer_id != PEER_SINAL_3)
+            .map(|(_, j)| metros_para_pixels(j.posicao)),
+    );
+    let posicoes = &estado.posicoes;
+    let texto_presenca = ilha_em(jogador.0.posicao).map_or_else(
+        || "Ilha: —".to_owned(),
+        |ilha| {
+            format!(
+                "Ilha {}: {} aqui",
+                ilha.nome,
+                contar_presentes(posicoes, ilha)
+            )
+        },
+    );
+    for mut texto in &mut consultas.p2() {
+        if **texto != texto_presenca {
+            (**texto).clone_from(&texto_presenca);
+        }
+    }
+}
+
+/// Estado local do latch de conclusão da sincronia (verde 3/3 breve).
+#[derive(Default)]
+struct EstadoSincronia {
+    iniciadas_prev: u64,
+    latch_expira_tick: i64,
+}
+
+/// Sincroniza o medidor central de sincronia (visível só com janela/falha/conclusão recente).
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa pips/barra/texto"
+)]
+fn sincronizar_medidor_sincronia(
+    simulacao: Res<Simulacao>,
+    mut raiz: Query<(&MedidorSincroniaRaiz, &mut Visibility)>,
+    mut consultas: ParamSet<(
+        Query<(&PipSincronia, &mut BackgroundColor)>,
+        Query<(&mut Node, &mut BackgroundColor), With<BarraSincroniaFill>>,
+        Query<&mut Text, With<RotuloSincronia>>,
+    )>,
+    mut estado: Local<EstadoSincronia>,
+) {
+    let iniciadas = simulacao.0.sincronias_iniciadas;
+    if iniciadas > estado.iniciadas_prev {
+        estado.latch_expira_tick = simulacao.0.tick + 45;
+    }
+    estado.iniciadas_prev = iniciadas;
+    let aberta = simulacao.0.sincronia_ticks_restantes > 0;
+    let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
+    if aberta || escalonada {
+        estado.latch_expira_tick = 0;
+    }
+    let concluida = !aberta && !escalonada && simulacao.0.tick < estado.latch_expira_tick;
+    let visivel = aberta || escalonada || concluida;
+    for (_, mut visibilidade) in &mut raiz {
+        let alvo = if visivel {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+        if *visibilidade != alvo {
+            *visibilidade = alvo;
+        }
+    }
+    if !visivel {
+        return;
+    }
+    let sinais = simulacao.0.sinalizadores_sincronia.len();
+    for (pip, mut fundo) in &mut consultas.p0() {
+        let cor = if escalonada {
+            Color::srgb(0.85, 0.25, 0.20)
+        } else if concluida || pip.0 < sinais {
+            Color::srgb(0.35, 0.85, 0.40)
+        } else {
+            Color::srgb(0.30, 0.30, 0.34)
+        };
+        if fundo.0 != cor {
+            fundo.0 = cor;
+        }
+    }
+    let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0);
+    let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1);
+    let cor_barra = if escalonada {
+        Color::srgb(0.85, 0.25, 0.20)
+    } else {
+        Color::srgb(0.35, 0.85, 0.40)
+    };
+    let largura = if concluida && !aberta {
+        100.0
+    } else {
+        fracao(restantes, janela) * 100.0
+    };
+    for (mut node, mut fundo) in &mut consultas.p1() {
+        node.width = Val::Percent(largura);
+        if fundo.0 != cor_barra {
+            fundo.0 = cor_barra;
+        }
+    }
+    let rotulo = if escalonada {
+        "SINCRONIA FALHOU".to_owned()
+    } else if concluida && !aberta {
+        "SINCRONIA 3/3".to_owned()
+    } else {
+        format!("SINCRONIA {}/3", sinais.min(3))
+    };
+    for mut texto in &mut consultas.p2() {
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
+}
+
+/// Sincroniza o preenchimento dos nós/arestas do mapa de rotas com o controle das ilhas.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa nos/arestas"
+)]
+fn sincronizar_mapa(
+    simulacao: Res<Simulacao>,
+    mapa: Res<MapaAberto>,
+    mut consultas: ParamSet<(
+        Query<(&NoMapa, &mut BackgroundColor, &mut BorderColor)>,
+        Query<(&ArestaMapa, &mut BackgroundColor)>,
+        Query<(&SegmentoBordaMapa, &mut Visibility)>,
+    )>,
+) {
+    if !mapa.0 {
+        return;
+    }
+    for (no, mut fundo, mut borda) in &mut consultas.p0() {
+        let base = no.1.to_srgba();
+        let controlada = simulacao
+            .0
+            .ilhas
+            .get(&no.0)
+            .is_some_and(|ilha| ilha.controlada);
+        let fator = if controlada { 1.0 } else { 0.35 };
+        fundo.0 = Color::srgb(base.red * fator, base.green * fator, base.blue * fator);
+        *borda = if controlada {
+            BorderColor::all(if no.0 == 4 {
+                Color::srgb(0.95, 0.80, 0.25)
+            } else {
+                Color::srgb(0.70, 0.72, 0.80)
+            })
+        } else {
+            BorderColor::all(Color::srgba(0.0, 0.0, 0.0, 0.0))
+        };
+    }
+    for (segmento, mut visibilidade) in &mut consultas.p2() {
+        let controlada = simulacao
+            .0
+            .ilhas
+            .get(&segmento.0)
+            .is_some_and(|ilha| ilha.controlada);
+        *visibilidade = if controlada {
+            Visibility::Hidden
+        } else {
+            Visibility::Visible
+        };
+    }
+    for (aresta, mut fundo) in &mut consultas.p1() {
+        let ambas = [aresta.0, aresta.1].iter().all(|id| {
+            simulacao
+                .0
+                .ilhas
+                .get(id)
+                .is_some_and(|ilha| ilha.controlada)
+        });
+        fundo.0 = Color::srgba(0.80, 0.80, 0.85, if ambas { 0.85 } else { 0.30 });
+    }
+}
+
+/// Canalização corrente do jogador local: (kind, ticks atuais, total).
+fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
+    let jogador = simulacao.0.jogadores.get(&PEER_ID)?;
+    if jogador.construcao_ponto.is_some() {
+        return Some((0, jogador.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA));
+    }
+    if jogador.ponte_ponto.is_some() {
+        return Some((1, jogador.ponte_ticks, TICKS_CONSTRUCAO_PONTE));
+    }
+    if jogador.coleta_ponto.is_some() {
+        return Some((2, jogador.coleta_ticks, TICKS_COLETA));
+    }
+    if let Some(ponto) = simulacao
+        .0
+        .pontos_coleta
+        .values()
+        .find(|ponto| ponto.coletor == Some(PEER_ID) && ponto.ciclo_ticks > 0)
+    {
+        return Some((3, ponto.ciclo_ticks, TICKS_CICLO_PONTO_COLETA));
+    }
+    if let Some(no_id) = jogador.no_alvo {
+        if let Some(no) = simulacao.0.nos.get(&no_id) {
+            if !no.convertido && no.inativo_ticks == 0 && no.propaganda_ticks > 0 {
+                return Some((4, no.propaganda_ticks, TICKS_PROPAGANDA_NO));
+            }
+        }
+    }
+    if let Some(alvo_id) = jogador.propaganda_alvo {
+        if let Some(sudito) = simulacao.0.suditos.get(&alvo_id) {
+            if !sudito.convertido && sudito.propaganda_ticks > 0 {
+                return Some((5, sudito.propaganda_ticks, TICKS_PROPAGANDA));
+            }
+        }
+    }
+    None
+}
+
+/// Estado local da barra de canalização (anterior, tick-mundo anterior, flash congelado).
+#[derive(Default)]
+struct EstadoCanalizacao {
+    anterior: Option<(u8, i64, i64)>,
+    congelada: Option<f32>,
+    flash: u32,
+    tick_prev: i64,
+}
+
+/// Sincroniza a barra de canalização sobre o avatar (verde; vermelha ao interromper).
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa fundo/fill"
+)]
+fn sincronizar_canalizacao(
+    simulacao: Res<Simulacao>,
+    mut materiais: ResMut<Assets<StandardMaterial>>,
+    mut consultas: ParamSet<(
+        Query<(&mut Transform, &mut Visibility), With<BarraCanalFundo>>,
+        Query<
+            (
+                &mut Transform,
+                &MeshMaterial3d<StandardMaterial>,
+                &mut Visibility,
+            ),
+            With<BarraCanalFill>,
+        >,
+    )>,
+    mut estado: Local<EstadoCanalizacao>,
+) {
+    let atual = canalizacao_atual(&simulacao);
+    let delta = (simulacao.0.tick - estado.tick_prev).max(0);
+    estado.tick_prev = simulacao.0.tick;
+    if atual.is_none() {
+        if let Some((_, atual_ticks, total)) = estado.anterior {
+            // Borda aceita: interromper no último tick lê como conclusão (delta cobre o resto).
+            let completou = atual_ticks + delta >= total;
+            if !completou {
+                estado.flash = 24;
+                estado.congelada = Some(fracao(atual_ticks, total));
+            }
+        }
+    }
+    let exibida = atual
+        .map(|(_, ticks, total)| fracao(ticks, total))
+        .or(if estado.flash > 0 {
+            estado.congelada
+        } else {
+            None
+        });
+    let visivel = exibida.is_some();
+    for (_, mut visibilidade) in &mut consultas.p0() {
+        *visibilidade = if visivel {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+    }
+    let cor = if estado.flash > 0 && atual.is_none() {
+        Color::srgb(0.90, 0.25, 0.20)
+    } else {
+        Color::srgb(0.35, 0.85, 0.40)
+    };
+    for (mut transform, material, mut visibilidade) in &mut consultas.p1() {
+        *visibilidade = if visivel {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+        let frac = exibida.unwrap_or(0.0);
+        transform.translation.x = -23.0 + 23.0 * frac;
+        transform.scale.y = frac.max(0.02);
+        if let Some(mut handle) = materiais.get_mut(&material.0) {
+            if handle.base_color != cor {
+                handle.base_color = cor;
+            }
+        }
+    }
+    if atual.is_some() {
+        estado.flash = 0;
+        estado.congelada = None;
+    }
+    estado.anterior = atual;
+    estado.flash = estado.flash.saturating_sub(1);
+    if estado.flash == 0 {
+        estado.congelada = None;
+    }
+}
+
+/// Alterna mapa de rotas (M) e painel de debug (F1) por visibilidade.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa as duas consultas de Visibility"
+)]
+fn alternar_paineis(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut mapa: ResMut<MapaAberto>,
+    mut debug: ResMut<DebugAberto>,
+    mut consultas: ParamSet<(
+        Query<&mut Visibility, With<PainelMapaRaiz>>,
+        Query<&mut Visibility, With<TextoDebug>>,
+    )>,
+) {
+    if teclado.just_pressed(KeyCode::KeyM) {
+        mapa.0 = !mapa.0;
+        let visibilidade = if mapa.0 {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+        for mut vis in &mut consultas.p0() {
+            *vis = visibilidade;
+        }
+    }
+    if teclado.just_pressed(KeyCode::F1) {
+        debug.0 = !debug.0;
+        let visibilidade = if debug.0 {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+        for mut vis in &mut consultas.p1() {
+            *vis = visibilidade;
+        }
+    }
+}
+
 /// Copia a posição do estado para a transformação 3D do avatar no plano do mapa.
 #[expect(
     clippy::needless_pass_by_value,
@@ -2233,16 +3217,16 @@ const DICA_TECLAS: &str = concat!(
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
     "mais próximo · Y para analisar em qualquer papel · V para erguer escudo · ",
     "Espaço para sinalizar sincronia · N para criticar a Ilha Meio (protótipo) · ",
-    "I para Fuga pelas Sombras (Agitador, protótipo)"
+    "I para Fuga pelas Sombras (Agitador, protótipo) · M mapa de rotas · F1 painel de debug"
 );
 
 /// Monta o texto do painel a partir do estado local e do espelho da simulação.
 #[must_use]
-fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
+fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) {
     let dados = coletar_dados_hud(jogador, simulacao);
     let estado = format!(
         concat!(
-            "INSURGÊNCIA — low-poly\nPosicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
+            "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
             "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
             "Vida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
             "Fôlego: {folego_barra} {folego}/{FOLEGO_MAXIMO}\nSuprimentos: {suprimentos}\nMateriais: {materiais}\n",
@@ -2315,25 +3299,38 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         critico = dados.critico,
         invisivel = dados.invisivel_ticks,
     );
-    format!(
-        "{}\n{dica}",
-        montar_blocos_hud(&estado, &progresso, &debug),
+    let principal = format!(
+        "INSURGÊNCIA — low-poly\n{}\n{dica}",
+        montar_blocos_hud(&estado, &progresso, ""),
         dica = DICA_TECLAS
-    )
+    );
+    let isolado_debug = montar_blocos_hud("", "", &debug);
+    (principal, isolado_debug)
 }
 
-/// Atualiza o painel com o texto montado por [`texto_hud`].
+/// Atualiza o painel principal e o bloco de debug com o texto montado por [`texto_hud`].
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa principal/debug"
 )]
 fn atualizar_texto(
     jogador: Res<JogadorLocal>,
     simulacao: Res<Simulacao>,
-    mut textos: Query<&mut Text, With<TextoEstado>>,
+    mut consultas: ParamSet<(
+        Query<&mut Text, With<TextoEstado>>,
+        Query<&mut Text, With<TextoDebug>>,
+    )>,
 ) {
-    let conteudo = texto_hud(&jogador, &simulacao);
-    for mut texto in &mut textos {
-        (**texto).clone_from(&conteudo);
+    let (principal, debug) = texto_hud(&jogador, &simulacao);
+    for mut texto in &mut consultas.p0() {
+        if **texto != principal {
+            (**texto).clone_from(&principal);
+        }
+    }
+    for mut texto in &mut consultas.p1() {
+        if **texto != debug {
+            (**texto).clone_from(&debug);
+        }
     }
 }
