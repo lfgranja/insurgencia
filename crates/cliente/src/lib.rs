@@ -685,16 +685,49 @@ pub fn geometria_vertical_janela(
 pub const POSICOES_BOTS_IDLE: [(f64, f64); 4] =
     [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
 
-/// Decisão pura dos bots locais: um `propaganda_no` por bot-líder, uma única vez.
+/// Próximo destino da patrulha: passo de 0,9m rumo ao canto corrente do ciclo.
+///
+/// Stateless: o canto vem de `(tick/300 + peer) mod 4` sobre
+/// `(±120,±90)m` — longe o bastante para o deslocamento aparecer no
+/// minimapa (o perímetro de ±1m colidia no centro, indistinguível).
+/// O passo clampado a 0,9m respeita o limite de 1,0m do `mover` validado.
+#[must_use]
+pub fn destino_patrulha(posicao: (f64, f64), tick: i64, peer_id: u64) -> (f64, f64) {
+    const CANTOS: [(f64, f64); 4] = [
+        (120.0, 90.0),
+        (-120.0, 90.0),
+        (-120.0, -90.0),
+        (120.0, -90.0),
+    ];
+    let fase = tick.div_euclid(300).rem_euclid(4);
+    let deslocamento = i64::try_from(peer_id % 4).unwrap_or(0);
+    let indice = usize::try_from((fase + deslocamento).rem_euclid(4)).unwrap_or(0);
+    let alvo = CANTOS[indice];
+    let (dx, dy) = (alvo.0 - posicao.0, alvo.1 - posicao.1);
+    let distancia = dx.hypot(dy);
+    if distancia <= 0.9 {
+        alvo
+    } else {
+        (
+            posicao.0 + dx / distancia * 0.9,
+            posicao.1 + dy / distancia * 0.9,
+        )
+    }
+}
+
+/// Decisão pura dos bots locais: `propaganda_no` 1×/líder e patrulha dos demais.
 ///
 /// Determinística e sem estado paralelo: só emite para peer presente em
 /// `bots` (iterados em ordem ascendente, sem duplicatas, qualquer que seja
-/// a ordem do chamador), posicionado exatamente num Nó de Controle, com
-/// nível ≥ 3 e ainda sem alvo (`no_alvo` é o registro de "já agiu" — o `sim`
-/// o fixa ao aplicar a Propaganda). Um disparo já enfileirado e ainda não
-/// aplicado também cancela a reemissão (GUI pode decidir em frames sem
-/// tick). Cada comando é pré-validado com `seq`/`request_id` = monotônicos
-/// do próprio `Jogador` + 1; o chamador só agenda o retorno.
+/// a ordem do chamador). Líderes (peer < 7): posicionados exatamente num Nó
+/// de Controle, com nível ≥ 3 e ainda sem alvo (`no_alvo` é o registro de
+/// "já agiu" — o `sim` o fixa ao aplicar a Propaganda); um disparo já
+/// enfileirado cancela a reemissão (GUI pode decidir em frames sem tick).
+/// Patrulha (peer ≥ 7, ramo estrito — `mover` zera os canais do próprio
+/// peer no `sim` e nunca pode tocar um líder): um `mover` por chamada rumo
+/// ao canto corrente do ciclo de patrulha, salvo imobilizado ou `mover` já
+/// enfileirado. Cada comando é pré-validado com
+/// `seq`/`request_id` = monotônicos do próprio `Jogador` + 1.
 #[must_use]
 pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
     let mut ordenados: Vec<u64> = bots.to_vec();
@@ -705,6 +738,44 @@ pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
         let Some(jogador) = mundo.jogadores.get(&peer_id) else {
             continue;
         };
+        if peer_id >= 7 {
+            // Só os quatro slots de idle (7..=10) têm perímetro definido.
+            let tem_idle = usize::try_from(peer_id - 7)
+                .ok()
+                .and_then(|indice| POSICOES_BOTS_IDLE.get(indice))
+                .is_some();
+            if !tem_idle {
+                continue;
+            }
+            if jogador.imobilizado_ticks > 0 {
+                continue;
+            }
+            let destino = destino_patrulha(jogador.posicao, mundo.tick, peer_id);
+            if destino == jogador.posicao {
+                continue;
+            }
+            let ja_enfileirado = mundo
+                .comandos_pendentes
+                .iter()
+                .any(|comando| comando.peer_id == peer_id && comando.acao == "mover");
+            if ja_enfileirado {
+                continue;
+            }
+            let seq = jogador.seq.saturating_add(1);
+            let request_id = jogador.request_id.saturating_add(1);
+            if ValidacaoComandos::validar(mundo, peer_id, "mover", seq, request_id, Some(destino))
+                .is_ok()
+            {
+                comandos.push(Comando {
+                    peer_id,
+                    acao: "mover".to_owned(),
+                    seq,
+                    request_id,
+                    destino: Some(destino),
+                });
+            }
+            continue;
+        }
         if jogador.nivel < 3 || jogador.no_alvo.is_some() {
             continue;
         }
@@ -759,7 +830,7 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
 #[cfg(test)]
 mod testes {
     use super::{
-        aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar,
+        aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_patrulha,
         deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,
         fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
         geometria_vertical_janela, hash_curto, ilha_em, linha_sincronia_hud, metros_para_pixels,
@@ -1319,6 +1390,139 @@ mod testes {
             destino: Some(insurgencia_sim::POSICOES_NOS_LOCAIS[0].1),
         });
         assert!(comandos_bots(&enfileirado, &[4]).is_empty());
+    }
+
+    #[test]
+    fn patrulha_emite_mover_de_1m_e_respeita_guardas() {
+        // Destino puro: passo clampado de 0,9m rumo ao canto do ciclo;
+        // já sobre o canto corrente, o destino é o próprio canto.
+        let destino = destino_patrulha((1.0, 1.0), 0, 7);
+        let passo = (destino.0 - 1.0).hypot(destino.1 - 1.0);
+        assert!(passo > 0.8 && passo <= 0.91, "passo {passo}");
+        assert_eq!(destino_patrulha((120.0, 90.0), 0, 8), (120.0, 90.0));
+        // A troca de fase (300 ticks) muda o canto corrente.
+        assert_ne!(
+            destino_patrulha((0.0, 0.0), 299, 8),
+            destino_patrulha((0.0, 0.0), 300, 8)
+        );
+
+        let mut mundo = Mundo::new();
+        semear_espelho_local(&mut mundo);
+        mundo.adicionar_jogador(7);
+        if let Some(bot) = mundo.jogadores.get_mut(&7) {
+            bot.posicao = (1.0, 1.0);
+        }
+        let comandos = comandos_bots(&mundo, &[7]);
+        assert_eq!(comandos.len(), 1);
+        assert_eq!(comandos[0].acao, "mover");
+        assert_eq!(
+            comandos[0].destino,
+            Some(destino_patrulha((1.0, 1.0), 0, 7))
+        );
+        assert!(ValidacaoComandos::validar(
+            &mundo,
+            7,
+            "mover",
+            comandos[0].seq,
+            comandos[0].request_id,
+            comandos[0].destino,
+        )
+        .is_ok());
+
+        // Imobilizado: silêncio.
+        let mut imobilizado = Mundo::new();
+        imobilizado.adicionar_jogador(7);
+        if let Some(bot) = imobilizado.jogadores.get_mut(&7) {
+            bot.posicao = (1.0, 1.0);
+            bot.imobilizado_ticks = 5;
+        }
+        assert!(comandos_bots(&imobilizado, &[7]).is_empty());
+
+        // Mover já enfileirado: não duplica.
+        let mut enfileirado = Mundo::new();
+        enfileirado.adicionar_jogador(7);
+        if let Some(bot) = enfileirado.jogadores.get_mut(&7) {
+            bot.posicao = (1.0, 1.0);
+        }
+        enfileirado.agendar_comando(insurgencia_sim::Comando {
+            peer_id: 7,
+            acao: "mover".to_owned(),
+            seq: 1,
+            request_id: 1,
+            destino: Some((0.0, 1.0)),
+        });
+        assert!(comandos_bots(&enfileirado, &[7]).is_empty());
+
+        // Qualquer posição válida emite rumo ao canto corrente.
+        let mut fora = Mundo::new();
+        fora.adicionar_jogador(7);
+        if let Some(bot) = fora.jogadores.get_mut(&7) {
+            bot.posicao = (0.5, 0.5);
+        }
+        assert_eq!(comandos_bots(&fora, &[7]).len(), 1);
+
+        // Já sobre o canto corrente: a guarda destino==posição silencia via policy.
+        let mut no_canto = Mundo::new();
+        no_canto.adicionar_jogador(8);
+        if let Some(bot) = no_canto.jogadores.get_mut(&8) {
+            bot.posicao = (120.0, 90.0);
+        }
+        assert!(comandos_bots(&no_canto, &[8]).is_empty());
+    }
+
+    #[test]
+    fn patrulha_fica_no_quadrado_e_nao_vaza_para_lideres() {
+        let mut mundo = Mundo::new();
+        semear_espelho_local(&mut mundo);
+        for peer_id in 1..=10 {
+            mundo.adicionar_jogador(peer_id);
+        }
+        for (peer_id, posicao) in [
+            (7_u64, (1.0, 1.0)),
+            (8, (-1.0, 1.0)),
+            (9, (1.0, -1.0)),
+            (10, (-1.0, -1.0)),
+        ] {
+            if let Some(bot) = mundo.jogadores.get_mut(&peer_id) {
+                bot.posicao = posicao;
+            }
+        }
+        for (indice, &(_, posicao)) in insurgencia_sim::POSICOES_NOS_LOCAIS.iter().enumerate() {
+            let lider = u64::try_from(indice + 4).unwrap_or(4);
+            if let Some(jogador) = mundo.jogadores.get_mut(&lider) {
+                jogador.posicao = posicao;
+            }
+        }
+        let bots: Vec<u64> = (4..=10).collect();
+        let inicial = mundo.jogadores.get(&7).map(|j| j.posicao);
+        for _ in 0..20 {
+            for comando in comandos_bots(&mundo, &bots) {
+                assert!(
+                    !(4..=6).contains(&comando.peer_id) || comando.acao != "mover",
+                    "patrulha vazou para o líder {}",
+                    comando.peer_id
+                );
+                assert!(
+                    comando.peer_id < 7 || comando.acao == "mover",
+                    "patrulha emitiu {}",
+                    comando.acao
+                );
+                mundo.agendar_comando(comando);
+            }
+            mundo.avancar_tick();
+            for peer_id in 7..=10 {
+                let posicao = mundo
+                    .jogadores
+                    .get(&peer_id)
+                    .map_or((999.0, 999.0), |j| j.posicao);
+                assert!(
+                    posicao.0.abs() <= 120.1 && posicao.1.abs() <= 90.1,
+                    "peer {peer_id} fora dos cantos de patrulha: {posicao:?}"
+                );
+            }
+        }
+        let final7 = mundo.jogadores.get(&7).map(|j| j.posicao);
+        assert_ne!(final7, inicial);
     }
 
     /// Roda a partida de bots tick-a-tick (1 decisão/tick) até o desfecho.

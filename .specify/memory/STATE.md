@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 080 — Patrulha dos bots locais (2026-12-12) — sessão `insurgencia - ciclo 080`
+
+- **Sessão**: `20261212T191128Z-ciclo-080`. Branch `feature/080-patrulha-bots`, base `origin/dev = 9038dc0`. Abertura `[EV]` (2026-12-12T19:11Z): 0 PRs abertos (#118 mergeado pelo SWE às 19:09Z; `main` contém 076–079); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: patrulha de bots nº2 do ciclo anterior (432) promovida a nº1 — colisões verticais haviam sido entregues no 079; molduras de líderes/pausa/ocultar-molduras inelegíveis (filtro de consumidor). Quarto ciclo de implementação consecutivo (077–080). R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — ramo estrito `peer>=7` em `comandos_bots` (mover stateless rumo a cantos (±120,±90)m ciclando por tick, passo de 0,9m pré-validado, guardas de imobilizado/enfileirado; líderes intocados) + marcadores 7–10 no minimapa (ocultos sem a flag). Sim intocado.
+- **Prova ([EV])**: lib com testes novos (guardas, lote sem vazamento, contenção 20 ticks, vitória do harness de 077 intacta); capturas headless sem janela com `--bots` (marcadores medidos por pixel: 64px de cor cada; antes 0px) e sem flag byte-idêntica ao 720p do 075; 5/5 gates Python PASS. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 079 — Geometria vertical em janelas baixas (2026-12-12) — sessão `insurgencia - ciclo 079`
 
 - **Sessão**: `20261212T174326Z-ciclo-079`. Branch `feature/079-vertical-baixa`, base `origin/dev = 96ecf7d`. Abertura `[EV]` (2026-12-12T17:43Z): 0 PRs abertos (#116 mergeado pelo SWE às 17:09Z; `main` contém 076–078); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
