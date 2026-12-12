@@ -33,9 +33,11 @@ foi alterada por este artefato.
   capturas pareadas (T010) — aceite definido na spec, não premissa.
 - Geometria px-fixa do mapa (560×400) fora do corte mínimo: em 800×600 cabe;
   abaixo disso é item 6 `DEFER` do assess, não regressão deste ciclo.
-- O latch de falha é armado pela subida do gás do jogador local — se o sim
-  mudar a semântica do gás escalonado, o helper continua puro, mas o
-  gatilho no cliente deve ser revisto junto.
+- O latch de falha é armado pela subida da **soma do gás de todos os
+  peers** (corrigido na ACR rodada 1 do 072, commit `86f8f1d`; redação
+  original desta linha dizia “jogador local”) — se o sim mudar a
+  semântica do gás escalonado, o helper continua puro, mas o gatilho no
+  cliente deve ser revisto junto. (Errata registrada no ciclo 073.)
 
 ## Veredito do analyze
 

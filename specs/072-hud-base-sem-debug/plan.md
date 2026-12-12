@@ -15,9 +15,10 @@ Tudo em `crates/cliente/` (binário + lib pura); sim intocado.
    `EstadoHudSincronia { iniciadas_prev, sucesso_expira_tick,
    falha_expira_tick, escalonada_antes, gas_local_prev }` substitui o
    `Local<EstadoSincronia>` do medidor — mesma fonte para medidor e texto;
-   falha arma quando `escalonada_antes && gas_local > gas_local_prev`
-   (o sim aplica o gás aos escalonados, incluindo o sinalizador) e dura
-   45 ticks. `CanalInterrompido(bool)` atualizado pelo sync de canalização.
+   falha arma quando a soma do gás de todos os peers sobe fora de janela
+   aberta (errata 073: o desenho original era `escalonada_antes &&
+   gas_local > gas_local_prev`; a ACR rodada 1 generalizou para a soma) e
+   dura 45 ticks. `CanalInterrompido(bool)` atualizado pelo sync de canalização.
 3. **Ordem de sistemas**: manter a cadeia atual; o sync do medidor roda
    antes de `atualizar_texto` (verificar na cadeia `Update` ao implementar),
    de modo que texto e medidor leem o mesmo estado do frame.
