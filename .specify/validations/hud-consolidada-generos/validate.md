@@ -19,7 +19,8 @@ PR; as ressalvas são visuais/de escala registradas, não defeitos ocultos.
   (`[NV]` causa; minimapa persistente renderiza nós+rótulos — ver P8).
 - FR-073-4 (sem truncamento a 720p): painel com `max_height` percentual +
   dica curta primária (completa no debug); captura inicial sem corte e sem
-  sobrepor minimapa/medidor `[EV]`.
+  colisão textual com minimapa/medidor (caixas se sobrepõem ~10px, sem
+  colisão de texto) `[EV]`.
 - FR-073-5 (minimapa persistente): schematic sempre visível com nós de
   ilha (rótulo+cor por controle), self-dot, peers, objetivo (losango) e
   ponto; sync por frame do espelho `[EV]` captura inicial.

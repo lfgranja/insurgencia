@@ -1184,9 +1184,11 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
                 });
             }
             // Marcadores: 0=self, 1/2=peers do espelho, 3=objetivo próximo, 4=ponto, 100+id=nós.
-            for id in [0_u64, 1, 2, 3, 4, 101, 102, 103, 104, 105, 106] {
+            for id in [0_u64, 1, 2, 3, 4, 101, 102, 103] {
                 let (tamanho, cor, borda) = match id {
                     0 => (14.0, Color::srgb(0.95, 0.95, 0.95), 3.0),
+                    1 => (10.0, Color::srgb(0.35, 0.85, 0.95), 1.0),
+                    2 => (10.0, Color::srgb(0.95, 0.35, 0.75), 1.0),
                     3 => (16.0, Color::srgb(0.95, 0.75, 0.20), 2.0),
                     4 => (12.0, Color::srgba(0.0, 0.0, 0.0, 0.0), 3.0),
                     _ => (10.0, Color::srgb(0.55, 0.35, 0.85), 1.0),
@@ -3494,9 +3496,11 @@ fn coletar_dados_hud(
 }
 
 /// Objetivo interagível mais próximo do jogador local, com direção e distância.
-fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
-    let mut rotulos: Vec<&'static str> = Vec::new();
-    let mut posicoes: Vec<(f64, f64)> = Vec::new();
+/// Candidatos a objetivo na ordem canônica: próxima alavanca do desafio
+/// ativo, nós não convertidos, pontos prontos e PNJs ativos. Fonte única
+/// do texto de objetivo e do marcador do minimapa (sem divergência).
+fn candidatos_objetivo(simulacao: &Simulacao) -> Vec<(&'static str, (f64, f64))> {
+    let mut candidatos: Vec<(&'static str, (f64, f64))> = Vec::new();
     if let Some(desafio) = simulacao
         .0
         .desafios_alavanca
@@ -3505,14 +3509,12 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
     {
         if let Some(alavanca_id) = desafio.ordem.get(desafio.progresso) {
             if let Some(alavanca) = simulacao.0.alavancas.get(alavanca_id) {
-                rotulos.push("Alavanca");
-                posicoes.push(alavanca.posicao);
+                candidatos.push(("Alavanca", alavanca.posicao));
             }
         }
     }
     for no in simulacao.0.nos.values().filter(|no| !no.convertido) {
-        rotulos.push("No");
-        posicoes.push(no.posicao);
+        candidatos.push(("No", no.posicao));
     }
     for ponto in simulacao
         .0
@@ -3520,20 +3522,24 @@ fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
         .values()
         .filter(|ponto| ponto.ciclos_restantes > 0 && ponto.recarga_ticks == 0)
     {
-        rotulos.push("Ponto de coleta");
-        posicoes.push(ponto.posicao);
+        candidatos.push(("Ponto de coleta", ponto.posicao));
     }
     for pnj in simulacao.0.pnjs.values().filter(|pnj| pnj.ativo) {
-        rotulos.push("PNJ");
-        posicoes.push(pnj.posicao);
+        candidatos.push(("PNJ", pnj.posicao));
     }
+    candidatos
+}
+
+fn texto_objetivo(simulacao: &Simulacao, origem: (f64, f64)) -> String {
+    let candidatos = candidatos_objetivo(simulacao);
+    let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
     objetivo_mais_proximo(origem, &posicoes).map_or_else(
         || "Objetivo: —".to_owned(),
         |(indice, distancia, _rumo)| {
             let (dx, dy) = (posicoes[indice].0 - origem.0, posicoes[indice].1 - origem.1);
             format!(
                 "Objetivo: {} a {distancia:.1} m ({})",
-                rotulos[indice],
+                candidatos[indice].0,
                 direcao_caridal(dx, dy)
             )
         },
@@ -3738,11 +3744,9 @@ fn sincronizar_minimapa(
     }
     let pos_jogadores = |peer: u64| simulacao.0.jogadores.get(&peer).map(|j| j.posicao);
     let objetivo_pos = pos_jogadores(PEER_ID).and_then(|origem| {
-        let mut candidatos: Vec<(f64, f64)> = Vec::new();
-        candidatos.extend(simulacao.0.alavancas.values().map(|a| a.posicao));
-        candidatos.extend(simulacao.0.nos.values().map(|n| n.posicao));
-        candidatos.extend(simulacao.0.pontos_coleta.values().map(|p| p.posicao));
-        objetivo_mais_proximo(origem, &candidatos).map(|(indice, _, _)| candidatos[indice])
+        let candidatos = candidatos_objetivo(&simulacao);
+        let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
+        objetivo_mais_proximo(origem, &posicoes).map(|(indice, _, _)| posicoes[indice])
     });
     for (ponto, mut node, mut transform, mut visibilidade, mut fundo) in &mut consultas.p0() {
         let mut alvo_pos: Option<(f64, f64)> = None;
@@ -3751,7 +3755,18 @@ fn sincronizar_minimapa(
             1 => alvo_pos = pos_jogadores(PEER_ALVO_TREINO),
             2 => alvo_pos = pos_jogadores(PEER_SINAL_3),
             3 => alvo_pos = objetivo_pos,
-            4 => alvo_pos = Some(POSICAO_PONTO_COLETA),
+            4 => {
+                alvo_pos = simulacao
+                    .0
+                    .pontos_coleta
+                    .values()
+                    .any(|p| {
+                        p.posicao == POSICAO_PONTO_COLETA
+                            && p.ciclos_restantes > 0
+                            && p.recarga_ticks == 0
+                    })
+                    .then_some(POSICAO_PONTO_COLETA);
+            }
             id if id >= 100 => {
                 if let Some(no) = simulacao.0.nos.get(&(id - 100)) {
                     alvo_pos = Some(no.posicao);
@@ -3797,6 +3812,9 @@ fn sincronizar_feed(
     mut cursor: ResMut<CursorSinais>,
     mut rotulo: Query<&mut Text, With<RotuloFeed>>,
 ) {
+    if simulacao.0.sinais.len() < cursor.vistos {
+        cursor.vistos = 0;
+    }
     if simulacao.0.sinais.len() > cursor.vistos {
         if let Some(ultimo) = simulacao.0.sinais.back() {
             cursor.ultimo = rotulo_evento_sinal(ultimo);
@@ -3846,9 +3864,14 @@ fn sincronizar_slots_acao(
         ),
         (jogador.fuga_recarga_ticks, RECARGA_FUGA_TICKS),
     ];
+    let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
         let (restantes, total) = dados[usize::from(slot.0).min(5)];
-        let largura = Val::Percent(fracao_recarga(restantes, total) * 100.0);
+        let largura = Val::Percent(if morto {
+            0.0
+        } else {
+            fracao_recarga(restantes, total) * 100.0
+        });
         if node.width != largura {
             node.width = largura;
         }
@@ -3857,7 +3880,9 @@ fn sincronizar_slots_acao(
         let indice = usize::from(slot.0).min(5);
         let (restantes, _) = dados[indice];
         let (tecla, nome) = SLOTS_ACAO[indice];
-        let rotulo = if restantes <= 0 {
+        let rotulo = if morto {
+            format!("{tecla} {nome} —")
+        } else if restantes <= 0 {
             format!("{tecla} {nome} pronta")
         } else {
             format!("{tecla} {nome} {restantes}t")

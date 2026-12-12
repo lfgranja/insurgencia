@@ -8,8 +8,8 @@
 
 - HUD consolidada dos gêneros (opção B do assess `hud-consolidada-generos`):
   minimapa schematic persistente derivado do espelho (self-dot, peers,
-  controle das ilhas, marcadores de objetivo/nós/ponto com forma+cor+
-  rótulo); faixa de vitória sempre visível (ilhas/nós/alavancas); feed de
+  controle das ilhas, marcadores de objetivo/nós/ponto por forma+cor,
+  rótulos nas ilhas); faixa de vitória sempre visível (ilhas/nós/alavancas); feed de
   eventos do sim (`sinais` por cursor read-only, sem tocar o hash) com
   rótulos pt-BR; fileira de slots de ação com barra de recarga para as
   seis ações com cooldown do jogador local; molduras dos peers do espelho
