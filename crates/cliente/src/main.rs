@@ -121,6 +121,10 @@ struct AlvoTreino;
 #[derive(Component)]
 struct TextoEstado;
 
+/// Raiz (contêiner) do painel principal, com teto de altura e clip do texto filho.
+#[derive(Component)]
+struct RaizPainelEstado;
+
 /// Marca o texto de debug recolhível (hash/contadores crus), alternável com F1.
 #[derive(Component)]
 struct TextoDebug;
@@ -1683,28 +1687,38 @@ fn configurar(
     criar_alvo_treino(&mut commands, &mut meshes, &mut materiais);
 
     criar_widgets_hud(&mut commands, &fonte);
-    commands.spawn((
-        Text::new("INSURGÊNCIA — low-poly"),
-        TextFont {
-            font: fonte.clone().into(),
-            font_size: FontSize::Px(20.0),
-            ..default()
-        },
-        TextColor(Color::srgb(0.92, 0.94, 1.0)),
-        Node {
-            position_type: PositionType::Absolute,
-            top: px(14.0),
-            left: px(14.0),
-            width: px(430.0),
-            max_width: Val::Percent(55.0),
-            max_height: Val::Percent(92.0),
-            overflow: Overflow::hidden(),
-            padding: UiRect::all(px(10.0)),
-            ..default()
-        },
-        BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.78)),
-        TextoEstado,
-    ));
+    // Container com teto de altura + overflow hidden: clipa o texto filho
+    // (Overflow na própria entidade de texto não clipa os próprios glifos).
+    commands
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(14.0),
+                left: px(14.0),
+                width: px(430.0),
+                max_width: Val::Percent(55.0),
+                max_height: Val::Percent(92.0),
+                overflow: Overflow::hidden(),
+                padding: UiRect::all(px(10.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.78)),
+            RaizPainelEstado,
+        ))
+        .with_child((
+            Text::new("INSURGÊNCIA — low-poly"),
+            TextFont {
+                font: fonte.clone().into(),
+                font_size: FontSize::Px(20.0),
+                ..default()
+            },
+            TextColor(Color::srgb(0.92, 0.94, 1.0)),
+            Node {
+                width: Val::Percent(100.0),
+                ..default()
+            },
+            TextoEstado,
+        ));
 
     commands.spawn((
         Text::new(String::new()),
@@ -3758,7 +3772,7 @@ fn responsivo_escala(
         Query<&mut UiTransform, With<PainelMapaRaiz>>,
         Query<&mut Visibility, With<RaizFeed>>,
         Query<&mut Node, With<RaizSlots>>,
-        Query<&mut Node, With<TextoEstado>>,
+        Query<&mut Node, With<RaizPainelEstado>>,
     )>,
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
