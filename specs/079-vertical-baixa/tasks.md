@@ -3,7 +3,7 @@
 Base: `origin/dev` @ `96ecf7d`. Correção direta com assess enxuto `go`;
 comportamento preservado declarado na spec. R6 não executável (BF-007).
 
-- [ ] T001 `feature.json` → `specs/079-vertical-baixa`; branch `feature/079-vertical-baixa`.
+- [x] T001 `feature.json` → `specs/079-vertical-baixa`; branch `feature/079-vertical-baixa`.
 - [x] T002 Lib: `geometria_vertical_janela` + constantes + testes (regressões + faixa H<600).
 - [x] T003 Sistema: `RaizMinimapa`, leitura de altura, aplicação contínua (minimapa/slots/painel).
 - [x] T004 Capturas headless antes/depois 720×540 e 640×480 (sincronia) + regressões 800/720p.

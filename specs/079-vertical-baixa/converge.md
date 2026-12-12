@@ -23,3 +23,15 @@
   `analyze.md`, sem simulação de issue.
 - Baseline append-only: entrada de `specs/079-vertical-baixa/converge.md`
   adicionada ao `converge-append-only-baseline.json` (+1).
+
+## Errata registrada pela ACR rodada 1 (2026-12-12, append-only)
+
+- Onde a 1ª entrada diz “`bottom` dos slots derivado…”, leia-se: a altura
+  ocupada da fileira de slots é de **96px de layout** (medida nas capturas:
+  ~75px físicos a fator 0,78, com rótulos de duas linhas), não 56px — a
+  constante inicial subestimava o obstáculo e deixava ~4px de interseção
+  painel×slots a 640×480 (medido por pixel pela ACR). Com a medida, o teto
+  do painel a 640×480 cai para ~55,6% e a folga real medida é de ~16px
+  (painel termina em y269; slots começam em y285). As asserções do teste
+  de faixa também foram reescritas em coordenadas corretas (a forma
+  anterior media o fundo do painel a partir da base).

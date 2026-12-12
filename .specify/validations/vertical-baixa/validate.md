@@ -23,9 +23,10 @@
 2. A 640×480 o conteúdo do painel continua clipado pelo teto de 58%
    (pré-existente); o aceite cobre caixas, não o conteúdo — dica completa
    no debug, como no 075.
-3. A altura real da fileira de slots com rótulos de duas linhas pode
-   exceder os 56px de layout assumidos, reduzindo a folga nominal de 8px
-   nas capturas — conferido visualmente sem cruzamento de caixas nos
-   tamanhos aceitos, mas resize em GUI real segue `[NV]`.
+3. A altura da fileira de slots foi medida nas capturas (~75px físicos a
+   0,78 ≈ 96px de layout, com rótulos de duas linhas) e a constante do
+   helper reflete a medida — a folga real a 640×480 é de ~16px (painel
+   termina em y269, slots em y285, medido por pixel); resize em GUI real
+   segue `[NV]`.
 4. O modelo físico pressupõe `target_scaling = 1` (suposição pré-existente
    do 075, registrada no 078). R6 não executável (BF-007).

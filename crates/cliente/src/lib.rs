@@ -601,7 +601,10 @@ pub const ALTURA_MINIMAPA_LAYOUT_PX: f32 = 188.0;
 pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 
 /// Altura ocupada da fileira de slots em px de layout (conteúdo + respiro).
-pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 56.0;
+///
+/// Medida nas capturas do ciclo 079: ~75px físicos a fator 0,78
+/// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
+pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
 /// Largura ocupada da fileira de slots em px de layout (6 slots + respiro).
 pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 512.0;
@@ -1184,11 +1187,11 @@ mod testes {
         ] {
             let fator = fator_escala_responsiva(largura);
             let geometria = geometria_vertical_janela(largura, altura);
-            // Caixas físicas (y a partir da base): minimapa, slots, painel.
+            // Caixas físicas em y a partir do topo: minimapa/slots sobem da
+            // base; o painel desce do topo (14px) até o seu teto.
             let minimapa_topo = (14.0 + geometria.altura_minimapa_px) * fator;
             let slots_topo = (geometria.bottom_slots_px + super::ALTURA_SLOTS_LAYOUT_PX) * fator;
-            let painel_fundo = altura - 14.0 * fator;
-            let painel_topo = painel_fundo - geometria.teto_altura_painel_percent / 100.0 * altura;
+            let painel_base = 14.0 * fator + geometria.teto_altura_painel_percent / 100.0 * altura;
             let slots_esquerda = (largura - super::LARGURA_SLOTS_LAYOUT_PX * fator) / 2.0;
             let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura);
             let painel_percentual = if fator < 1.0 {
@@ -1208,14 +1211,14 @@ mod testes {
             }
             if slots_esquerda < painel_direita {
                 assert!(
-                    painel_topo <= altura - slots_topo - 8.0 + 0.6,
-                    "{largura}x{altura}: painel {painel_topo} cruza slots (topo {})",
+                    painel_base <= altura - slots_topo - 8.0 + 0.6,
+                    "{largura}x{altura}: painel (base {painel_base}) cruza slots (topo {})",
                     altura - slots_topo
                 );
             }
             assert!(
-                painel_topo <= altura - minimapa_topo - 8.0 + 0.6,
-                "{largura}x{altura}: painel {painel_topo} cruza minimapa (topo {})",
+                painel_base <= altura - minimapa_topo - 8.0 + 0.6,
+                "{largura}x{altura}: painel (base {painel_base}) cruza minimapa (topo {})",
                 altura - minimapa_topo
             );
         }
@@ -1227,6 +1230,13 @@ mod testes {
         let larga540 = geometria_vertical_janela(1280.0, 540.0);
         assert_eq!(larga540.bottom_slots_px, 14.0);
         assert!((larga540.teto_altura_painel_percent - 68.9).abs() < 0.6);
+        // Com a altura real dos slots (96px), o teto cai abaixo de 58%
+        // no piso do aceite e em 900px baixos — sem isso o painel cruza
+        // a fileira (medido nas capturas da rodada 1 da ACR).
+        let baixa640 = geometria_vertical_janela(640.0, 480.0);
+        assert!((baixa640.teto_altura_painel_percent - 55.6).abs() < 0.6);
+        let novecentos480 = geometria_vertical_janela(900.0, 480.0);
+        assert!((novecentos480.teto_altura_painel_percent - 43.3).abs() < 0.6);
     }
 
     /// Mundo semeado com um bot-líder (peer 4) no Nó 1, em nível dado.
