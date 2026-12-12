@@ -3307,17 +3307,18 @@ fn texto_hud(
         vida_alvo = dados.vida_alvo,
     );
     let rotulo = " · INTERROMPIDA";
-    let (rotulo_construindo, rotulo_coleta, rotulo_resultado) = match dados.canal_tipo_interrompido
-    {
-        Some(0 | 1) => (rotulo_canal_interrompido(true), "", ""),
-        Some(2 | 3) => ("", rotulo_canal_interrompido(true), rotulo),
-        Some(_) => ("", "", rotulo),
-        None => ("", "", ""),
-    };
+    let (rotulo_construindo, rotulo_coleta, rotulo_ponto, rotulo_resultado) =
+        match dados.canal_tipo_interrompido {
+            Some(0 | 1) => (rotulo_canal_interrompido(true), "", "", ""),
+            Some(2) => ("", rotulo_canal_interrompido(true), "", ""),
+            Some(3) => ("", "", rotulo_canal_interrompido(true), ""),
+            Some(_) => ("", "", "", rotulo),
+            None => ("", "", "", ""),
+        };
     let progresso = format!(
         concat!(
             "Resultado: {resultado}{rotulo_resultado}\n",
-            "Construindo: {construindo}{rotulo_construindo}\nColeta: {coletando}{rotulo_coleta}\nPonto: {ponto_coleta}\n",
+            "Construindo: {construindo}{rotulo_construindo}\nColeta: {coletando}{rotulo_coleta}\nPonto: {ponto_coleta}{rotulo_ponto}\n",
             "Coleta eficiente: {buff} (recarga {rec})\n{sincronia_texto}\n",
         ),
         resultado = dados.resultado,
@@ -3327,6 +3328,7 @@ fn texto_hud(
         coletando = dados.coletando,
         rotulo_coleta = rotulo_coleta,
         ponto_coleta = dados.ponto_coleta,
+        rotulo_ponto = rotulo_ponto,
         buff = dados.coleta_eficiente_ticks,
         rec = dados.coleta_eficiente_recarga_ticks,
         sincronia_texto = dados.sincronia_texto,
