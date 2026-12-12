@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 074 — Mapa M legível + escala 800px (2026-12-12) — sessão `insurgencia - mapa e escala`
+
+- **Sessão**: `20261212T053346Z-ciclo-074-mapa-escala`. Branch `feature/074-mapa-escala`, base `origin/dev = aa4f929`. Abertura: 0 PRs abertos (#103 mergeado pelo SWE em `main` às 05:32Z, verificado ao vivo); paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão 80/20 (diagnóstico, sem novo assess)**: candidato “mapa M + escala 800 + canal provado” com consumidor nomeado (testador a 800px/leitor do mapa `M`), placar 576 contra customização persistente (144) e pausa/velocidade (216); escopo = ressalvas da evidence do 073. R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — `alternar_paineis` alterna a visibilidade de nós/arestas/segmentos/anel junto com a raiz do mapa de rotas (causa-raiz isolada por bisect com contagem de pixels: filhos nascidos sob raiz `Hidden` mantinham visibilidade herdada oculta ao abrir; só segmentos com `Visible` explícito renderizavam); clamps de escala (painel `px(430)`/`max 55%`, minimapa `max 30%`, slots 76px). Sim intocado.
+- **Visual ([EV]/[NV])**: capturas **headless sem janela** (render target + `Screenshot::image`, Winit desabilitado) — mapa `M` corrigido com fill/rótulos/arestas/anel provados por pixel; 800×600 com sobreposições residuais (limitação conhecida); canalização com causa de recusa demonstrada em log (nível → destino fora de tile), barra segue `[NV]`. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 073 — HUD consolidada dos gêneros (2026-12-12) — sessão `insurgencia - hud consolidada`
 
 - **Sessão**: `20261212T021841Z-ciclo-073-hud-consolidada`. Branch `feature/073-hud-consolidada-generos`, base `origin/dev = cd7d06d`. Abertura: PR #103 GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
