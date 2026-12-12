@@ -32,7 +32,8 @@ use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
     PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -112,9 +113,13 @@ struct Avatar;
 #[derive(Component)]
 struct AlvoTreino;
 
-/// Marca o texto de estado exibido na tela.
+/// Marca o texto de estado exibido na tela (corpo principal da HUD).
 #[derive(Component)]
 struct TextoEstado;
+
+/// Marca o texto de debug recolhível (hash/contadores crus), alternável com F1.
+#[derive(Component)]
+struct TextoDebug;
 
 /// Marca a entidade visual de um PNJ do espelho (id do núcleo).
 #[derive(Component)]
@@ -195,6 +200,10 @@ struct PainelMapaRaiz;
 /// Nó de ilha no mapa de rotas (id do sim + cor base).
 #[derive(Component)]
 struct NoMapa(u64, Color);
+
+/// Segmento da borda tracejada de uma ilha não capturada no mapa.
+#[derive(Component)]
+struct SegmentoBordaMapa(u64);
 
 /// Aresta do mapa de rotas entre duas ilhas (ids do sim).
 #[derive(Component)]
@@ -705,11 +714,14 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 RotuloVida,
             ));
             painel
-                .spawn(Node {
-                    width: px(210.0),
-                    height: px(16.0),
-                    ..default()
-                })
+                .spawn((
+                    Node {
+                        width: px(210.0),
+                        height: px(16.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
                 .with_children(|trilho| {
                     trilho.spawn((
                         Node {
@@ -732,11 +744,14 @@ fn criar_painel_recursos(comandos: &mut Commands, fonte: &Handle<Font>) {
                 RotuloFolego,
             ));
             painel
-                .spawn(Node {
-                    width: px(210.0),
-                    height: px(16.0),
-                    ..default()
-                })
+                .spawn((
+                    Node {
+                        width: px(210.0),
+                        height: px(16.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
                 .with_children(|trilho| {
                     trilho.spawn((
                         Node {
@@ -821,7 +836,7 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
             Node {
                 position_type: PositionType::Absolute,
                 top: px(14.0),
-                left: px(490.0),
+                left: Val::Percent(50.0),
                 width: px(300.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
@@ -830,6 +845,10 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
                 ..default()
             },
             BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.85)),
+            UiTransform {
+                translation: Val2::new(Val::Px(-150.0), Val::Px(0.0)),
+                ..default()
+            },
             MedidorSincroniaRaiz,
             Visibility::Hidden,
         ))
@@ -864,11 +883,14 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
                     }
                 });
             medidor
-                .spawn(Node {
-                    width: px(280.0),
-                    height: px(14.0),
-                    ..default()
-                })
+                .spawn((
+                    Node {
+                        width: px(280.0),
+                        height: px(14.0),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgb(0.13, 0.13, 0.16)),
+                ))
                 .with_children(|trilho| {
                     trilho.spawn((
                         Node {
@@ -884,6 +906,10 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Cria o mapa de rotas schematic (tecla M): nós das ilhas e arestas das rotas.
+#[expect(
+    clippy::too_many_lines,
+    reason = "spawn declarativo das arestas e nos do mapa de rotas"
+)]
 fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
     let percentual = |ilha: &Ilha| {
         (
@@ -895,7 +921,7 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
         .spawn((
             Node {
                 position_type: PositionType::Absolute,
-                left: px(360.0),
+                left: Val::Percent(50.0),
                 top: px(110.0),
                 width: px(560.0),
                 height: px(400.0),
@@ -904,6 +930,10 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
             },
             BackgroundColor(Color::srgba(0.06, 0.07, 0.10, 0.92)),
             BorderColor::all(Color::srgb(0.70, 0.72, 0.80)),
+            UiTransform {
+                translation: Val2::new(Val::Px(-280.0), Val::Px(0.0)),
+                ..default()
+            },
             PainelMapaRaiz,
             Visibility::Hidden,
         ))
@@ -974,6 +1004,42 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                         },
                         TextColor(Color::srgb(0.10, 0.10, 0.12)),
                     ));
+                    let id_ilha = u64::try_from(indice).unwrap_or(0) + 1;
+                    for (left, top, width, height) in [
+                        (px(6.0), px(0.0), px(60.0), px(4.0)),
+                        (px(6.0), px(68.0), px(60.0), px(4.0)),
+                        (px(0.0), px(6.0), px(4.0), px(60.0)),
+                        (px(68.0), px(6.0), px(4.0), px(60.0)),
+                    ] {
+                        no.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left,
+                                top,
+                                width,
+                                height,
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.92, 0.94, 1.0, 0.90)),
+                            SegmentoBordaMapa(id_ilha),
+                            Visibility::Hidden,
+                        ));
+                    }
+                    if indice == 3 {
+                        no.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: px(6.0),
+                                right: px(6.0),
+                                top: px(6.0),
+                                bottom: px(6.0),
+                                border: UiRect::all(px(3.0)),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.0)),
+                            BorderColor::all(Color::srgb(0.95, 0.80, 0.25)),
+                        ));
+                    }
                 });
             }
         });
@@ -1211,7 +1277,7 @@ fn configurar(
     commands.spawn((
         Text::new("INSURGÊNCIA — low-poly"),
         TextFont {
-            font: fonte.into(),
+            font: fonte.clone().into(),
             font_size: FontSize::Px(20.0),
             ..default()
         },
@@ -1223,6 +1289,24 @@ fn configurar(
             ..default()
         },
         TextoEstado,
+    ));
+
+    commands.spawn((
+        Text::new(String::new()),
+        TextFont {
+            font: fonte.clone().into(),
+            font_size: FontSize::Px(16.0),
+            ..default()
+        },
+        TextColor(Color::srgb(0.80, 0.82, 0.88)),
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(14.0),
+            right: px(14.0),
+            width: px(340.0),
+            ..default()
+        },
+        TextoDebug,
     ));
 
     let mut sim = Mundo::new();
@@ -2307,6 +2391,7 @@ struct EstadoRecursos {
     flash_mat: u32,
     flash_sup: u32,
     iniciado: bool,
+    posicoes: Vec<(f32, f32)>,
 }
 
 /// Sincroniza as barras gráficas de vida/fôlego e seus rótulos numéricos.
@@ -2317,7 +2402,6 @@ struct EstadoRecursos {
 )]
 fn sincronizar_barras_hud(
     simulacao: Res<Simulacao>,
-    jogador: Res<JogadorLocal>,
     mut consultas: ParamSet<(
         Query<&mut Node, With<BarraVidaFill>>,
         Query<&mut Node, With<BarraFolegoFill>>,
@@ -2335,12 +2419,17 @@ fn sincronizar_barras_hud(
         node.width = Val::Percent(fracao(folego, FOLEGO_MAXIMO) * 100.0);
     }
     for mut texto in &mut consultas.p2() {
-        (**texto).clone_from(&format!("Vida {vida}/{VIDA_MAXIMA}"));
+        let novo = format!("Vida {vida}/{VIDA_MAXIMA}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
     }
     for mut texto in &mut consultas.p3() {
-        (**texto).clone_from(&format!("Fôlego {folego}/{FOLEGO_MAXIMO}"));
+        let novo = format!("Fôlego {folego}/{FOLEGO_MAXIMO}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
     }
-    let _ = jogador;
 }
 
 /// Sincroniza rótulos de recursos/presença e o flash de gasto (âmbar ao baixar estoque).
@@ -2365,10 +2454,16 @@ fn sincronizar_rotulos_hud(
     let materiais = remoto.map_or(0, |j| j.materiais);
     let suprimentos = remoto.map_or(0, |j| j.suprimentos);
     for mut texto in &mut consultas.p0() {
-        (**texto).clone_from(&format!("Materiais {materiais}"));
+        let novo = format!("Materiais {materiais}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
     }
     for mut texto in &mut consultas.p1() {
-        (**texto).clone_from(&format!("Suprimentos {suprimentos}"));
+        let novo = format!("Suprimentos {suprimentos}");
+        if **texto != novo {
+            (**texto).clone_from(&novo);
+        }
     }
     if !estado.iniciado {
         estado.mat_prev = materiais;
@@ -2401,28 +2496,41 @@ fn sincronizar_rotulos_hud(
     }
     estado.flash_mat = estado.flash_mat.saturating_sub(1);
     estado.flash_sup = estado.flash_sup.saturating_sub(1);
-    let posicoes: Vec<(f32, f32)> = simulacao
-        .0
-        .jogadores
-        .values()
-        .map(|j| metros_para_pixels(j.posicao))
-        .collect();
+    estado.posicoes.clear();
+    estado.posicoes.extend(
+        simulacao
+            .0
+            .jogadores
+            .iter()
+            .filter(|(&peer_id, _)| peer_id != PEER_ALVO_TREINO && peer_id != PEER_SINAL_3)
+            .map(|(_, j)| metros_para_pixels(j.posicao)),
+    );
+    let posicoes = &estado.posicoes;
     let texto_presenca = ilha_em(jogador.0.posicao).map_or_else(
         || "Ilha: —".to_owned(),
         |ilha| {
             format!(
                 "Ilha {}: {} aqui",
                 ilha.nome,
-                contar_presentes(&posicoes, ilha)
+                contar_presentes(posicoes, ilha)
             )
         },
     );
     for mut texto in &mut consultas.p2() {
-        (**texto).clone_from(&texto_presenca);
+        if **texto != texto_presenca {
+            (**texto).clone_from(&texto_presenca);
+        }
     }
 }
 
-/// Sincroniza o medidor central de sincronia (visível só com janela/falha aberta).
+/// Estado local do latch de conclusão da sincronia (verde 3/3 breve).
+#[derive(Default)]
+struct EstadoSincronia {
+    iniciadas_prev: u64,
+    latch: u32,
+}
+
+/// Sincroniza o medidor central de sincronia (visível só com janela/falha/conclusão recente).
 #[expect(
     clippy::needless_pass_by_value,
     clippy::type_complexity,
@@ -2436,26 +2544,42 @@ fn sincronizar_medidor_sincronia(
         Query<(&mut Node, &mut BackgroundColor), With<BarraSincroniaFill>>,
         Query<&mut Text, With<RotuloSincronia>>,
     )>,
+    mut estado: Local<EstadoSincronia>,
 ) {
+    let iniciadas = simulacao.0.sincronias_iniciadas;
+    if iniciadas > estado.iniciadas_prev {
+        estado.latch = 45;
+    }
+    estado.iniciadas_prev = iniciadas;
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
-    let visivel = aberta || escalonada;
+    let concluida = estado.latch > 0 && !aberta && !escalonada;
+    let visivel = aberta || escalonada || concluida;
     for (_, mut visibilidade) in &mut raiz {
-        *visibilidade = if visivel {
+        let alvo = if visivel {
             Visibility::Visible
         } else {
             Visibility::Hidden
         };
+        if *visibilidade != alvo {
+            *visibilidade = alvo;
+        }
+    }
+    if !visivel {
+        return;
     }
     let sinais = simulacao.0.sinalizadores_sincronia.len();
     for (pip, mut fundo) in &mut consultas.p0() {
-        fundo.0 = if escalonada {
+        let cor = if escalonada {
             Color::srgb(0.85, 0.25, 0.20)
-        } else if pip.0 < sinais {
+        } else if concluida || pip.0 < sinais {
             Color::srgb(0.35, 0.85, 0.40)
         } else {
             Color::srgb(0.30, 0.30, 0.34)
         };
+        if fundo.0 != cor {
+            fundo.0 = cor;
+        }
     }
     let restantes = i64::try_from(simulacao.0.sincronia_ticks_restantes).unwrap_or(0);
     let janela = i64::try_from(TICKS_JANELA_SINCRONIA).unwrap_or(1);
@@ -2464,17 +2588,31 @@ fn sincronizar_medidor_sincronia(
     } else {
         Color::srgb(0.35, 0.85, 0.40)
     };
+    let largura = if concluida && !aberta {
+        100.0
+    } else {
+        fracao(restantes, janela) * 100.0
+    };
     for (mut node, mut fundo) in &mut consultas.p1() {
-        node.width = Val::Percent(fracao(restantes, janela) * 100.0);
-        fundo.0 = cor_barra;
+        node.width = Val::Percent(largura);
+        if fundo.0 != cor_barra {
+            fundo.0 = cor_barra;
+        }
     }
     let rotulo = if escalonada {
         "SINCRONIA FALHOU".to_owned()
+    } else if concluida && !aberta {
+        "SINCRONIA 3/3".to_owned()
     } else {
         format!("SINCRONIA {}/3", sinais.min(3))
     };
     for mut texto in &mut consultas.p2() {
-        (**texto).clone_from(&rotulo);
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
+    if concluida {
+        estado.latch = estado.latch.saturating_sub(1);
     }
 }
 
@@ -2486,24 +2624,46 @@ fn sincronizar_medidor_sincronia(
 )]
 fn sincronizar_mapa(
     simulacao: Res<Simulacao>,
+    mapa: Res<MapaAberto>,
     mut consultas: ParamSet<(
-        Query<(&NoMapa, &mut BackgroundColor)>,
+        Query<(&NoMapa, &mut BackgroundColor, &mut BorderColor)>,
         Query<(&ArestaMapa, &mut BackgroundColor)>,
+        Query<(&SegmentoBordaMapa, &mut Visibility)>,
     )>,
 ) {
-    for (no, mut fundo) in &mut consultas.p0() {
+    if !mapa.0 {
+        return;
+    }
+    for (no, mut fundo, mut borda) in &mut consultas.p0() {
         let base = no.1.to_srgba();
-        let fator = if simulacao
+        let controlada = simulacao
             .0
             .ilhas
             .get(&no.0)
-            .is_some_and(|ilha| ilha.controlada)
-        {
-            1.0
-        } else {
-            0.35
-        };
+            .is_some_and(|ilha| ilha.controlada);
+        let fator = if controlada { 1.0 } else { 0.35 };
         fundo.0 = Color::srgb(base.red * fator, base.green * fator, base.blue * fator);
+        *borda = if controlada {
+            BorderColor::all(if no.0 == 4 {
+                Color::srgb(0.95, 0.80, 0.25)
+            } else {
+                Color::srgb(0.70, 0.72, 0.80)
+            })
+        } else {
+            BorderColor::all(Color::srgba(0.0, 0.0, 0.0, 0.0))
+        };
+    }
+    for (segmento, mut visibilidade) in &mut consultas.p2() {
+        let controlada = simulacao
+            .0
+            .ilhas
+            .get(&segmento.0)
+            .is_some_and(|ilha| ilha.controlada);
+        *visibilidade = if controlada {
+            Visibility::Hidden
+        } else {
+            Visibility::Visible
+        };
     }
     for (aresta, mut fundo) in &mut consultas.p1() {
         let ambas = [aresta.0, aresta.1].iter().all(|id| {
@@ -2517,14 +2677,17 @@ fn sincronizar_mapa(
     }
 }
 
-/// Fração da canalização corrente do jogador local, se houver.
-fn canalizacao_atual(simulacao: &Simulacao) -> Option<f32> {
+/// Canalização corrente do jogador local: (kind, ticks atuais, total).
+fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
     let jogador = simulacao.0.jogadores.get(&PEER_ID)?;
     if jogador.construcao_ponto.is_some() {
-        return Some(fracao(jogador.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA));
+        return Some((0, jogador.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA));
+    }
+    if jogador.ponte_ponto.is_some() {
+        return Some((1, jogador.ponte_ticks, TICKS_CONSTRUCAO_PONTE));
     }
     if jogador.coleta_ponto.is_some() {
-        return Some(fracao(jogador.coleta_ticks, TICKS_COLETA));
+        return Some((2, jogador.coleta_ticks, TICKS_COLETA));
     }
     if let Some(ponto) = simulacao
         .0
@@ -2532,18 +2695,32 @@ fn canalizacao_atual(simulacao: &Simulacao) -> Option<f32> {
         .values()
         .find(|ponto| ponto.coletor == Some(PEER_ID) && ponto.ciclo_ticks > 0)
     {
-        return Some(fracao(ponto.ciclo_ticks, TICKS_CICLO_PONTO_COLETA));
+        return Some((3, ponto.ciclo_ticks, TICKS_CICLO_PONTO_COLETA));
     }
-    let no_id = jogador.no_alvo?;
-    let no = simulacao.0.nos.get(&no_id)?;
-    (no.propaganda_ticks > 0).then(|| fracao(no.propaganda_ticks, TICKS_PROPAGANDA_NO))
+    if let Some(no_id) = jogador.no_alvo {
+        if let Some(no) = simulacao.0.nos.get(&no_id) {
+            if !no.convertido && no.inativo_ticks == 0 && no.propaganda_ticks > 0 {
+                return Some((4, no.propaganda_ticks, TICKS_PROPAGANDA_NO));
+            }
+        }
+    }
+    if let Some(alvo_id) = jogador.propaganda_alvo {
+        if let Some(sudito) = simulacao.0.suditos.get(&alvo_id) {
+            if sudito.propaganda_ticks > 0 {
+                return Some((5, sudito.propaganda_ticks, TICKS_PROPAGANDA));
+            }
+        }
+    }
+    None
 }
 
-/// Estado local da barra de canalização (fração anterior + flash de interrupção).
+/// Estado local da barra de canalização (anterior, tick-mundo anterior, flash congelado).
 #[derive(Default)]
 struct EstadoCanalizacao {
-    anterior: Option<f32>,
+    anterior: Option<(u8, i64, i64)>,
+    congelada: Option<f32>,
     flash: u32,
+    tick_prev: i64,
 }
 
 /// Sincroniza a barra de canalização sobre o avatar (verde; vermelha ao interromper).
@@ -2569,19 +2746,25 @@ fn sincronizar_canalizacao(
     mut estado: Local<EstadoCanalizacao>,
 ) {
     let atual = canalizacao_atual(&simulacao);
+    let delta = (simulacao.0.tick - estado.tick_prev).max(0);
+    estado.tick_prev = simulacao.0.tick;
     if atual.is_none() {
-        if let Some(frac_anterior) = estado.anterior {
-            if frac_anterior < 1.0 {
+        if let Some((_, atual_ticks, total)) = estado.anterior {
+            let completou = atual_ticks + delta >= total;
+            if !completou {
                 estado.flash = 24;
+                estado.congelada = Some(fracao(atual_ticks, total));
             }
         }
     }
-    let exibida = atual.or(if estado.flash > 0 {
-        estado.anterior
-    } else {
-        None
-    });
-    let visivel = exibida.is_some() || estado.flash > 0;
+    let exibida = atual
+        .map(|(_, ticks, total)| fracao(ticks, total))
+        .or(if estado.flash > 0 {
+            estado.congelada
+        } else {
+            None
+        });
+    let visivel = exibida.is_some();
     for (_, mut visibilidade) in &mut consultas.p0() {
         *visibilidade = if visivel {
             Visibility::Visible
@@ -2589,7 +2772,7 @@ fn sincronizar_canalizacao(
             Visibility::Hidden
         };
     }
-    let cor = if estado.flash > 0 {
+    let cor = if estado.flash > 0 && atual.is_none() {
         Color::srgb(0.90, 0.25, 0.20)
     } else {
         Color::srgb(0.35, 0.85, 0.40)
@@ -2609,8 +2792,15 @@ fn sincronizar_canalizacao(
             }
         }
     }
+    if atual.is_some() {
+        estado.flash = 0;
+        estado.congelada = None;
+    }
     estado.anterior = atual;
     estado.flash = estado.flash.saturating_sub(1);
+    if estado.flash == 0 {
+        estado.congelada = None;
+    }
 }
 
 /// Alterna mapa de rotas (M) e painel de debug (F1) por visibilidade.
@@ -2625,7 +2815,7 @@ fn alternar_paineis(
     mut debug: ResMut<DebugAberto>,
     mut consultas: ParamSet<(
         Query<&mut Visibility, With<PainelMapaRaiz>>,
-        Query<&mut Visibility, With<TextoEstado>>,
+        Query<&mut Visibility, With<TextoDebug>>,
     )>,
 ) {
     if teclado.just_pressed(KeyCode::KeyM) {
@@ -3026,12 +3216,12 @@ const DICA_TECLAS: &str = concat!(
     "T para atacar o PNJ mais próximo · E para armadilha (Artesão) ou analisar o PNJ ",
     "mais próximo · Y para analisar em qualquer papel · V para erguer escudo · ",
     "Espaço para sinalizar sincronia · N para criticar a Ilha Meio (protótipo) · ",
-    "I para Fuga pelas Sombras (Agitador, protótipo)"
+    "I para Fuga pelas Sombras (Agitador, protótipo) · M mapa de rotas · F1 painel de debug"
 );
 
 /// Monta o texto do painel a partir do estado local e do espelho da simulação.
 #[must_use]
-fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
+fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> (String, String) {
     let dados = coletar_dados_hud(jogador, simulacao);
     let estado = format!(
         concat!(
@@ -3108,25 +3298,38 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         critico = dados.critico,
         invisivel = dados.invisivel_ticks,
     );
-    format!(
+    let principal = format!(
         "INSURGÊNCIA — low-poly\n{}\n{dica}",
-        montar_blocos_hud(&estado, &progresso, &debug),
+        montar_blocos_hud(&estado, &progresso, ""),
         dica = DICA_TECLAS
-    )
+    );
+    let isolado_debug = montar_blocos_hud("", "", &debug);
+    (principal, isolado_debug)
 }
 
-/// Atualiza o painel com o texto montado por [`texto_hud`].
+/// Atualiza o painel principal e o bloco de debug com o texto montado por [`texto_hud`].
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+    clippy::type_complexity,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa principal/debug"
 )]
 fn atualizar_texto(
     jogador: Res<JogadorLocal>,
     simulacao: Res<Simulacao>,
-    mut textos: Query<&mut Text, With<TextoEstado>>,
+    mut consultas: ParamSet<(
+        Query<&mut Text, With<TextoEstado>>,
+        Query<&mut Text, With<TextoDebug>>,
+    )>,
 ) {
-    let conteudo = texto_hud(&jogador, &simulacao);
-    for mut texto in &mut textos {
-        (**texto).clone_from(&conteudo);
+    let (principal, debug) = texto_hud(&jogador, &simulacao);
+    for mut texto in &mut consultas.p0() {
+        if **texto != principal {
+            (**texto).clone_from(&principal);
+        }
+    }
+    for mut texto in &mut consultas.p1() {
+        if **texto != debug {
+            (**texto).clone_from(&debug);
+        }
     }
 }

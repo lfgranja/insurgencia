@@ -388,7 +388,23 @@ pub fn contar_presentes(posicoes_px: &[(f32, f32)], ilha: &Ilha) -> usize {
 /// Monta o painel em blocos ordenados (Estado, Progresso, Debug) a partir das seções.
 #[must_use]
 pub fn montar_blocos_hud(estado: &str, progresso: &str, debug: &str) -> String {
-    format!("[Estado]\n{estado}\n[Progresso]\n{progresso}\n[Debug]\n{debug}")
+    let mut painel = String::new();
+    if !estado.is_empty() {
+        painel.push_str("[Estado]\n");
+        painel.push_str(estado);
+        painel.push('\n');
+    }
+    if !progresso.is_empty() {
+        painel.push_str("[Progresso]\n");
+        painel.push_str(progresso);
+        painel.push('\n');
+    }
+    if !debug.is_empty() {
+        painel.push_str("[Debug]\n");
+        painel.push_str(debug);
+        painel.push('\n');
+    }
+    painel.trim_end().to_owned()
 }
 
 #[cfg(test)]
@@ -505,6 +521,9 @@ mod testes {
         assert!(
             painel.contains("VIDA") && painel.contains("PROGRESSO") && painel.contains("DEBUG")
         );
+        let sem_debug = montar_blocos_hud("E", "P", "");
+        assert!(!sem_debug.contains("[Debug]"));
+        assert!(sem_debug.contains("[Estado]"));
     }
 
     #[test]
@@ -531,6 +550,13 @@ mod testes {
         assert_eq!(contar_presentes(&posicoes, topo), 2);
         assert_eq!(contar_presentes(&posicoes, central), 1);
         assert_eq!(contar_presentes(&[], topo), 0);
+        // Ponto interno junto a fronteira (quase no raio/largura) conta; além, não.
+        let (bx, by) = match topo.forma {
+            Forma::Losango { raio } => (topo.centro.0 + raio * 0.999, topo.centro.1),
+            Forma::Retangulo { largura, .. } => (topo.centro.0 + largura * 0.4995, topo.centro.1),
+        };
+        assert_eq!(contar_presentes(&[(bx, by)], topo), 1);
+        assert_eq!(contar_presentes(&[(bx + 1.0, by)], topo), 0);
     }
 
     #[test]
