@@ -32,3 +32,8 @@
 - `docs/evidencias/ciclo-071-hud/antes.png` — base `29b5b6b`, readback headless sem janela (`DISPLAY` removido, Winit desabilitado na cópia descartável; warmup de 600 frames; sha256 `7284b76f…` completo no README da pasta).
 - `docs/evidencias/ciclo-071-hud/depois.png` — head do ciclo, screenshot API sob Xvfb próprio `:101` (sha256 `a9ad9380…`): marcadores, blocos ordenados, objetivo/prompt e painel de recursos no canto inferior direito visíveis.
 - Nenhuma das capturas abriu janela no display do operador; o Xvfb foi do processo foi encerrado ao fim (verificado por `pgrep`).
+
+## Pós-ACR (rodada 1)
+
+- Correções de prompt/canalização/medidor/debug/mapa/perf aplicadas e cobertas por testes da lib onde puras; suíte completa verde (231).
+- A captura `depois.png` versionada é anterior às correções de prompt/debug/mapa (pré-data a separação do debug em entidade própria): layout final pós-correção **[NV] visual** por instrução de venue do operador (nenhuma janela aberta para recapturar).

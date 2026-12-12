@@ -19,4 +19,4 @@
 7. **Capturas antes/depois:** antes = base `29b5b6b` headless readback (câmera 3D, sem UI — assimetria declarada); depois = head do ciclo via screenshot API sob Xvfb. Automatizável: sim (ferramenta), com a assimetria registrada.
 8. **Gate completo + Python:** `./verify.sh` e 5/5 PASS. Automatizável: sim.
 
-**Rollback:** reverter os commits do ciclo (nenhum estado no núcleo além da semente reescalada).
+**Rollback:** reverter os commits do ciclo (nenhum estado no núcleo; sementes já em metros desde o ciclo 070).

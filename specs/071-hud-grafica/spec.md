@@ -7,7 +7,7 @@
 
 ## 1. Intentos (FR/T)
 
-- **FR-071-1 (T001):** painel de recursos inferior-esquerdo em widgets (fundo/borda): barras gráficas de Vida e Fôlego com número junto, linhas Materiais/Suprimentos (quadrado de cor + rótulo + valor), atualizadas do espelho a cada frame.
+- **FR-071-1 (T001):** painel de recursos inferior-direito em widgets (livre do painel de texto à esquerda) (fundo/borda): barras gráficas de Vida e Fôlego com número junto, linhas Materiais/Suprimentos (quadrado de cor + rótulo + valor), atualizadas do espelho a cada frame.
 - **FR-071-2 (T002):** medidor central de sincronia: visível durante a janela, com pips por sinalizador (0–3), barra decrescente do tempo restante, contador numérico; verde ao completar, vermelho na entrada escalonada/falha.
 - **FR-071-3 (T003):** barra de canalização sobre o avatar (fundo + preenchimento proporcionais a construção/coleta/ponto/propaganda_no), vermelha por ~0,8 s ao interromper; some ao terminar.
 - **FR-071-4 (T004):** mapa de rotas com `M` (sem pausar): painel com as 4 ilhas em layout schematic e arestas das rotas; ilha controlada preenchida, não capturada tracejada (borda), Central com borda dupla; presença do jogador via contador na ilha corrente no painel de recursos.
