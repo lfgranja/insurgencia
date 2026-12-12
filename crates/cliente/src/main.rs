@@ -1075,8 +1075,7 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
                             font_size: FontSize::Px(18.0),
                             ..default()
                         },
-                        TextColor(Color::srgb(0.92, 0.94, 1.0)),
-                        BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.72)),
+                        TextColor(Color::srgb(0.10, 0.10, 0.12)),
                     ));
                     let id_ilha = u64::try_from(indice).unwrap_or(0) + 1;
                     for (left, top, width, height) in [
@@ -1225,11 +1224,15 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
         .spawn((
             Node {
                 position_type: PositionType::Absolute,
-                left: px(14.0),
-                bottom: px(214.0),
-                width: px(264.0),
-                max_width: Val::Percent(42.0),
+                left: Val::Percent(50.0),
+                bottom: px(100.0),
+                width: px(420.0),
+                max_width: Val::Percent(60.0),
                 padding: UiRect::all(px(8.0)),
+                ..default()
+            },
+            UiTransform {
+                translation: Val2::new(Val::Percent(-50.0), Val::Px(0.0)),
                 ..default()
             },
             BackgroundColor(Color::srgba(0.05, 0.06, 0.08, 0.82)),
@@ -1337,7 +1340,7 @@ fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>) {
             Node {
                 position_type: PositionType::Absolute,
                 right: px(14.0),
-                top: Val::Percent(34.0),
+                top: px(14.0),
                 width: px(238.0),
                 max_width: Val::Percent(42.0),
                 flex_direction: FlexDirection::Column,
@@ -3047,7 +3050,7 @@ fn sincronizar_mapa(
             .ilhas
             .get(&no.0)
             .is_some_and(|ilha| ilha.controlada);
-        let fator = if controlada { 1.0 } else { 0.35 };
+        let fator = if controlada { 1.0 } else { 0.62 };
         fundo.0 = Color::srgb(base.red * fator, base.green * fator, base.blue * fator);
         *borda = if controlada {
             BorderColor::all(if no.0 == 4 {
@@ -3367,19 +3370,11 @@ fn contar_pnjs_analisados(simulacao: &Simulacao) -> usize {
 
 /// Valores exibidos no painel, coletados do espelho autoritativo e do jogador.
 struct DadosHud {
-    x: f32,
-    y: f32,
     ilha: &'static str,
     funcao: &'static str,
     nivel: u8,
-    escudo_pv: i64,
-    escudo_ticks: i64,
-    silenciado_ticks: i64,
-    vandalismo_recarga_ticks: i64,
     coleta_eficiente_ticks: i64,
     coleta_eficiente_recarga_ticks: i64,
-    gas_lacrimogeneo_ticks: i64,
-    vida_alvo: i64,
     pnjs: usize,
     analise: usize,
     autogestao: i64,
@@ -3430,23 +3425,11 @@ fn coletar_dados_hud(
     );
     let (construindo, coletando) = texto_progresso(simulacao);
     DadosHud {
-        x,
-        y,
         ilha: ilha_em((x, y)).map_or("nenhuma", |atual| atual.nome),
         funcao: remoto.map_or("Artesão", |j| j.funcao.nome()),
         nivel: remoto.map_or(1, |j| j.nivel),
-        escudo_pv: remoto.map_or(0, |j| j.escudo_pv),
-        escudo_ticks: remoto.map_or(0, |j| j.escudo_ticks),
-        silenciado_ticks: remoto.map_or(0, |j| j.silenciado_ticks),
-        vandalismo_recarga_ticks: remoto.map_or(0, |j| j.vandalismo_recarga_ticks),
         coleta_eficiente_ticks: remoto.map_or(0, |j| j.coleta_eficiente_ticks),
         coleta_eficiente_recarga_ticks: remoto.map_or(0, |j| j.coleta_eficiente_recarga_ticks),
-        gas_lacrimogeneo_ticks: remoto.map_or(0, |j| j.gas_lacrimogeneo_ticks),
-        vida_alvo: simulacao
-            .0
-            .jogadores
-            .get(&PEER_ALVO_TREINO)
-            .map_or(0, |alvo| alvo.vida),
         pnjs: simulacao.0.pnjs.values().filter(|pnj| pnj.ativo).count(),
         analise: contar_pnjs_analisados(simulacao),
         autogestao: remoto.map_or(0, |j| j.pontos_autogestao),
@@ -3642,14 +3625,9 @@ fn texto_hud(
     let dados = coletar_dados_hud(jogador, simulacao, apresentacao);
     let estado = format!(
         concat!(
-            "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\nIlhas: {ilhas}/4 · Nós: {nos}/3 · Alavancas: {alavancas}\n",
-            "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
-            "Escudo: {escudo_pv} ({escudo_ticks})\n",
-            "Vandalismo: recarga {recarga} · silêncio {silencio}\n",
-            "Gás lacrimogêneo: {gas} ticks\nAlvo: {vida_alvo}\n",
+            "Ilha: {ilha} · {funcao} nv{nivel}/{NIVEL_MAXIMO}\nIlhas: {ilhas}/4 · Nós: {nos}/3 · Alavancas: {alavancas}\n",
+            "{objetivo}\nInteração: {prompt}\n",
         ),
-        x = dados.x,
-        y = dados.y,
         ilha = dados.ilha,
         ilhas = dados.ilhas_controladas,
         nos = dados.nos_convertidos,
@@ -3659,12 +3637,6 @@ fn texto_hud(
         NIVEL_MAXIMO = NIVEL_MAXIMO,
         objetivo = dados.objetivo,
         prompt = dados.prompt,
-        escudo_pv = dados.escudo_pv,
-        escudo_ticks = dados.escudo_ticks,
-        recarga = dados.vandalismo_recarga_ticks,
-        silencio = dados.silenciado_ticks,
-        gas = dados.gas_lacrimogeneo_ticks,
-        vida_alvo = dados.vida_alvo,
     );
     let rotulo = " · INTERROMPIDA";
     let (rotulo_construindo, rotulo_coleta, rotulo_ponto, rotulo_resultado) =

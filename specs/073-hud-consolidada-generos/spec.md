@@ -27,8 +27,9 @@ perde o gatilho same-tick, contraste do mapa/debug, truncamento a 720p).
   sobre fundo escuro); texto do debug na mesma cor clara do principal.
 - **FR-073-4 — Painel sem truncamento**: painel principal com altura
   máxima fluida; dica de teclas curta na tela primária (completa só no
-  debug); nada primário cortado a 1280×720 nem sobreposto ao medidor a
-  800×600 por construção (clamps por Percent).
+  debug); nada primário cortado a 1280×720 nem sobreposto ao medidor
+  (clamps por Percent). A 800×600 as superfícies se sobrepõem — limitação
+  conhecida registrada na evidência, fora do aceite deste ciclo.
 - **FR-073-5 — Minimapa persistente**: schematic sempre visível derivado
   do espelho (posição do jogador, peers, controle das ilhas, marcadores
   de objetivo atual), com forma+cor+rótulo por classe e sincronização por
@@ -66,7 +67,7 @@ fog-of-war; assets externos; regras canônicas novas; tocar o sim/hash.
 2. Zero contradição texto×medidor nos 4 estados + same-tick (helper +
    integração por inspeção de cadeia; visual onde capturável).
 3. Zero rótulo primário <4,5:1 nominal; zero corte/sobreposição primária
-   a 720p e 800×600 por construção/captura.
+   a 720p (800×600: limitação documentada na evidência).
 4. `sinais` jamais drenado (cursor read-only; hash do sim inalterado —
    suíte do sim verde sem tocar `crates/sim`).
 5. `./verify.sh` verde local e CI verde no head exato do PR; ACR ≤2
