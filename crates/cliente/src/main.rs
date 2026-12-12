@@ -3741,10 +3741,7 @@ fn responsivo_escala(
     mut medidor: Query<&mut UiTransform, With<MedidorSincroniaRaiz>>,
     mut mapa: Query<&mut UiTransform, With<PainelMapaRaiz>>,
 ) {
-    let largura = janelas
-        .iter()
-        .next()
-        .map_or(1280.0, |janela| janela.width());
+    let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let fator = fator_escala_responsiva(largura);
     if (escala.0 - fator).abs() > f32::EPSILON {
         escala.0 = fator;
