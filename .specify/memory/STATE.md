@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 078 — Medidor em janelas estreitas (2026-12-12) — sessão `insurgencia - ciclo 078`
+
+- **Sessão**: `20261212T155207Z-ciclo-078`. Branch `feature/078-medidor-estreito`, base `origin/dev = 0e100d1`. Abertura `[EV]` (2026-12-12T15:52Z): PR #113 (`dev→main`, carrega 076+077) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: correção <786px nº1 (576) à frente de patrulha de bots (432, invisível hoje sem marcadores novos), molduras de líderes (288) e pausa (144, instrumento); canal 3D inelegível como ciclo (zero incremento). Anti-loop: 076 foi docs, 077 implementação — este ciclo entrega incremento em `dev/`. R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — helper puro `geometria_medidor_sincronia` (folga 6px, piso 180px layout; ≥900px e 800px idênticos ao 075) + aplicação contínua por largura no `responsivo_escala` + trilho da barra em 100%. Aceite formal ≥640px; abaixo disso limitação documentada. Sim intocado.
+- **Prova ([EV])**: testes de geometria verdes (800 exato, vão 640–899, piso a 600); capturas headless sem janela antes/depois a 720×540 e 640×480 com sincronia aberta (depois sem interseção medidor×painel/molduras); regressões 800×600 e 1280×720 (720p byte-idêntico ao 075); 5/5 gates Python PASS. Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE (PR #113 aberto acompanha a `dev`).
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 077 — Bots locais determinísticos (2026-12-12) — sessão `insurgencia - diagnostico 077`
 
 - **Sessão**: `20261212T130449Z-ciclo-077-diagnostico`. Branch `feature/077-bots-locais`, base `origin/dev = 4c22a02`. Abertura `[EV]` (2026-12-12T13:04Z): PR #113 (`dev→main`) OPEN/CLEAN na fila do SWE (drenado, sem merge por agente); nenhum PR para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
