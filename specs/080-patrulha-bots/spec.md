@@ -8,20 +8,22 @@
 ## Requisitos
 
 - **FR-080-1 — Patrulha stateless na policy**: em `comandos_bots`, peers
-  `>= 7` (somente) emitem no máximo um `mover` por chamada: o próximo
-  waypoint do perímetro de 8 pontos em torno do seu idle
-  (`POSICOES_BOTS_IDLE[peer−7]`, offsets `(±1,±1),(0,±1),(±1,0)`), derivado
-  da posição atual exata; passo de exatamente 1,0m. Guardas: peer presente
+  `>= 7` (somente) emitem no máximo um `mover` por chamada: passo clampado
+  de 0,9m rumo ao canto corrente de `(±120,±90)m` (ciclo por
+  `(tick/300 + peer) mod 4` — longe o bastante para aparecer deslocado no
+  minimapa), derivado da posição atual e do tick do `Mundo`.
+  Guardas: peer presente
   com idle definido, `imobilizado_ticks == 0`, nenhum `mover` do peer já
-  enfileirado, destino ≠ posição e fóra do ciclo ⇒ não emite. Cada comando
+  enfileirado e destino ≠ posição (já sobre o canto corrente) ⇒ não emite. Cada comando
   é pré-validado (`seq`/`request_id` do `Jogador` + 1) antes de retornar.
 - **FR-080-2 — Marcadores 7–10 no minimapa**: o spawn do minimapa ganha
   `PontoMinimap(7..=10)` (cores próprias, mesmo tamanho dos peers 1/2) e a
   sincronização resolve `7..=10 → jogadores.get(peer)`; peer ausente ⇒
   marcador oculto (sem `--bots`, os quatro somem sozinhos).
 - **FR-080-3 — Harness íntegro**: com os 10 peers semeados como na flag, a
-  patrulha mantém cada bot 7–10 dentro do seu quadrado (idle ±1m) ao longo
-  de 20 ticks com posição mudando, e a partida completa do 077 continua
+  patrulha mantém cada bot 7–10 dentro dos limites dos cantos
+  (`|x|≤120, |y|≤90`) ao longo de 20 ticks com posição mudando, e a partida
+  completa do 077 continua
   vencendo com hash reproduzível entre duas execuções (o hash muda —
   são comandos novos — mas segue determinístico).
 - **FR-080-4 — Zero toque no núcleo**: nenhuma mudança em `crates/sim`,
@@ -31,12 +33,12 @@
 ## Fora de escopo
 
 Patrulha de líderes 4–6; avatares 3D para bots; molduras 4–10; waypoints
-além do perímetro do idle; velocidade/distância parametrizáveis; rede.
+além dos cantos de patrulha; velocidade/distância parametrizáveis; rede.
 
 ## Aceite
 
 1. Testes da policy verdes: passo ≤1,0m válido a partir de cada idle,
-   guardas (imobilizado/enfileirado/fóra do ciclo) silenciosas, lote
+   guardas (imobilizado/enfileirado) silenciosas, lote
    misto sem `mover` de líder nem `propaganda_no` de patrulha, harness
    de vitória do 077 intacto.
 2. Captura headless sem janela com `--bots` (1280×720, frame avançado):

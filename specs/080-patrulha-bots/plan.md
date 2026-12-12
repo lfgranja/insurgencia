@@ -4,11 +4,13 @@ Assess enxuto com `go` em `.specify/assessments/patrulha-bots/decision.md`;
 desenho reverificado contra o código no ciclo 080.
 
 1. **Lib**: ramo `peer_id >= 7` no início do laço de `comandos_bots` (após o
-   lookup, antes dos gates de líder): idle =
-   `POSICOES_BOTS_IDLE[peer−7]` (índice inválido ⇒ pula); helper puro
-   `destino_patrulha(posicao, idle) -> Option<(f64,f64)>` sobre o ciclo de
-   8 offsets — posição atual fora do ciclo ⇒ `None`. Guardas de
-   imobilizado/enfileirado e pré-validação de `mover` como nos líderes.
+   lookup, antes dos gates de líder): só os 4 slots de idle têm patrulha
+   (índice inválido ⇒ pula); helper puro
+   `destino_patrulha(posicao, tick, peer) -> (f64,f64)` — passo clampado de
+   0,9m rumo ao canto corrente de `(±120,±90)m` (ciclo
+   `(tick/300 + peer) mod 4`; o perímetro de ±1m da 1ª versão colidia no
+   centro do minimapa, indistinguível). Guardas de imobilizado/enfileirado
+   e pré-validação de `mover` como nos líderes.
 2. **Minimapa (main.rs)**: ids 7–10 no spawn de marcadores (cores próprias)
    + braço `7..=10` na sincronização via `pos_jogadores(ponto.0)`; ausente
    ⇒ `Visibility::Hidden` pelo caminho existente. Nenhum `ModoBots` novo.
