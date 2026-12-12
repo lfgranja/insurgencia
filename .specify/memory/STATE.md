@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 075 — Escala responsiva 800px (2026-12-12) — sessão `insurgencia - escala 800`
+
+- **Sessão**: `20261212T111210Z-ciclo-075-escala-800`. Branch `feature/075-escala-800`, base `origin/dev = c603a3b`. Abertura: 0 PRs abertos (#109 mergeado pelo SWE em `main` às 11:06Z, verificado ao vivo); paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão 80/20 (diagnóstico)**: candidato “escala 800” com consumidor nomeado (testador em janela pequena/minimizada), placar 324 contra customização persistente e pausa/velocidade (sem infraestrutura/consumidor imediato); escopo = limitação conhecida do 074. R6 não executável (BF-007).
+- **Implementação ([EV])**: só cliente — `fator_escala_responsiva` puro (<900px → 0,78) + sistema `responsivo_escala` (`UiScale` + translações Px do medidor/mapa; modo compacto oculta o feed, eleva os slots e limita o painel a 58%). Sim intocado.
+- **Visual ([EV]/[NV])**: capturas **headless sem janela** (render target + `Screenshot::image`) — 800×600 sem interseção entre caixas primárias no modo compacto; 1280×720 inalterado. Texto efetivo ~14px a <900px (trade-off proporcional documentado). Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 074 — Mapa M legível + escala 800px (2026-12-12) — sessão `insurgencia - mapa e escala`
 
 - **Sessão**: `20261212T053346Z-ciclo-074-mapa-escala`. Branch `feature/074-mapa-escala`, base `origin/dev = aa4f929`. Abertura: 0 PRs abertos (#103 mergeado pelo SWE em `main` às 05:32Z, verificado ao vivo); paths desconhecidos do checkout compartilhado preservados intocados.
