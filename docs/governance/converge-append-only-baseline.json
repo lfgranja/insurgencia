@@ -224,6 +224,10 @@
     "specs/079-vertical-baixa/converge.md": {
       "bytes": 2766,
       "sha256": "5855bc221656a9e7f81010e186d55891ffd597fe623da90ef7353349bfe95c75"
+    },
+    "specs/080-patrulha-bots/converge.md": {
+      "bytes": 1591,
+      "sha256": "60d19b32ae5a743a4a0da26dcae9a4c02dd6d107ae51046ad2616a0f6a6b45c5"
     }
   },
   "schema_version": "087.1.0"
