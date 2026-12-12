@@ -537,14 +537,20 @@ pub fn fator_escala_responsiva(largura_janela: f32) -> f32 {
 /// Decisão pura dos bots locais: um `propaganda_no` por bot-líder, uma única vez.
 ///
 /// Determinística e sem estado paralelo: só emite para peer presente em
-/// `bots`, posicionado exatamente num Nó de Controle, com nível ≥ 3 e ainda
-/// sem alvo (`no_alvo` é o registro de "já agiu" — o `sim` o fixa ao aplicar
-/// a Propaganda). Cada comando é pré-validado com `seq`/`request_id` =
-/// monotônicos do próprio `Jogador` + 1; o chamador só agenda o retorno.
+/// `bots` (iterados em ordem ascendente, sem duplicatas, qualquer que seja
+/// a ordem do chamador), posicionado exatamente num Nó de Controle, com
+/// nível ≥ 3 e ainda sem alvo (`no_alvo` é o registro de "já agiu" — o `sim`
+/// o fixa ao aplicar a Propaganda). Um disparo já enfileirado e ainda não
+/// aplicado também cancela a reemissão (GUI pode decidir em frames sem
+/// tick). Cada comando é pré-validado com `seq`/`request_id` = monotônicos
+/// do próprio `Jogador` + 1; o chamador só agenda o retorno.
 #[must_use]
 pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
+    let mut ordenados: Vec<u64> = bots.to_vec();
+    ordenados.sort_unstable();
+    ordenados.dedup();
     let mut comandos = Vec::new();
-    for &peer_id in bots {
+    for &peer_id in &ordenados {
         let Some(jogador) = mundo.jogadores.get(&peer_id) else {
             continue;
         };
@@ -557,6 +563,14 @@ pub fn comandos_bots(mundo: &Mundo, bots: &[u64]) -> Vec<Comando> {
         else {
             continue;
         };
+        let ja_enfileirado = mundo.comandos_pendentes.iter().any(|comando| {
+            comando.peer_id == peer_id
+                && comando.acao == "propaganda_no"
+                && comando.destino == Some(posicao)
+        });
+        if ja_enfileirado {
+            continue;
+        }
         let seq = jogador.seq.saturating_add(1);
         let request_id = jogador.request_id.saturating_add(1);
         if ValidacaoComandos::validar(
@@ -978,6 +992,20 @@ mod testes {
             lider.no_alvo = Some(1);
         }
         assert!(comandos_bots(&ja_ageu, &[4]).is_empty());
+
+        // Ordem/duplicata do chamador não mudam a decisão.
+        assert_eq!(comandos_bots(&mundo, &[4, 4]).len(), 1);
+
+        // Disparo já enfileirado (frame de GUI sem tick): não reemite.
+        let mut enfileirado = mundo_com_lider(3);
+        enfileirado.agendar_comando(insurgencia_sim::Comando {
+            peer_id: 4,
+            acao: "propaganda_no".to_owned(),
+            seq: 1,
+            request_id: 1,
+            destino: Some(insurgencia_sim::POSICOES_NOS_LOCAIS[0].1),
+        });
+        assert!(comandos_bots(&enfileirado, &[4]).is_empty());
     }
 
     /// Roda a partida de bots tick-a-tick (1 decisão/tick) até o desfecho.
@@ -990,6 +1018,13 @@ mod testes {
         for (indice, &(_, posicao)) in insurgencia_sim::POSICOES_NOS_LOCAIS.iter().enumerate() {
             let lider = u64::try_from(indice + 4).unwrap_or(4);
             if let Some(jogador) = mundo.jogadores.get_mut(&lider) {
+                jogador.posicao = posicao;
+            }
+        }
+        // Idles na mesma grade fixa da GUI (`POSICOES_BOTS_IDLE`).
+        let grade_idle: [(f64, f64); 4] = [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)];
+        for (peer_id, posicao) in (7..=10).zip(grade_idle) {
+            if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
                 jogador.posicao = posicao;
             }
         }
