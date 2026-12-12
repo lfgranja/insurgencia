@@ -276,9 +276,9 @@ fn main() {
                     sincronizar_barras_hud,
                     sincronizar_rotulos_hud,
                     sincronizar_medidor_sincronia,
+                    alternar_paineis,
                     sincronizar_mapa,
                     sincronizar_canalizacao,
-                    alternar_paineis,
                     atualizar_texto,
                 )
                     .chain(),
@@ -2527,7 +2527,7 @@ fn sincronizar_rotulos_hud(
 #[derive(Default)]
 struct EstadoSincronia {
     iniciadas_prev: u64,
-    latch: u32,
+    latch_expira_tick: i64,
 }
 
 /// Sincroniza o medidor central de sincronia (visível só com janela/falha/conclusão recente).
@@ -2548,12 +2548,15 @@ fn sincronizar_medidor_sincronia(
 ) {
     let iniciadas = simulacao.0.sincronias_iniciadas;
     if iniciadas > estado.iniciadas_prev {
-        estado.latch = 45;
+        estado.latch_expira_tick = simulacao.0.tick + 45;
     }
     estado.iniciadas_prev = iniciadas;
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
-    let concluida = estado.latch > 0 && !aberta && !escalonada;
+    if aberta || escalonada {
+        estado.latch_expira_tick = 0;
+    }
+    let concluida = !aberta && !escalonada && simulacao.0.tick < estado.latch_expira_tick;
     let visivel = aberta || escalonada || concluida;
     for (_, mut visibilidade) in &mut raiz {
         let alvo = if visivel {
@@ -2610,9 +2613,6 @@ fn sincronizar_medidor_sincronia(
         if **texto != rotulo {
             (**texto).clone_from(&rotulo);
         }
-    }
-    if concluida {
-        estado.latch = estado.latch.saturating_sub(1);
     }
 }
 
@@ -2706,7 +2706,7 @@ fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
     }
     if let Some(alvo_id) = jogador.propaganda_alvo {
         if let Some(sudito) = simulacao.0.suditos.get(&alvo_id) {
-            if sudito.propaganda_ticks > 0 {
+            if !sudito.convertido && sudito.propaganda_ticks > 0 {
                 return Some((5, sudito.propaganda_ticks, TICKS_PROPAGANDA));
             }
         }
@@ -2750,6 +2750,7 @@ fn sincronizar_canalizacao(
     estado.tick_prev = simulacao.0.tick;
     if atual.is_none() {
         if let Some((_, atual_ticks, total)) = estado.anterior {
+            // Borda aceita: interromper no último tick lê como conclusão (delta cobre o resto).
             let completou = atual_ticks + delta >= total;
             if !completou {
                 estado.flash = 24;

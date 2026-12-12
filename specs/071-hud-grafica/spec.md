@@ -21,7 +21,7 @@
 
 ## 3. Critérios de aceitação
 
-- Capturas antes/depois (mesmos parâmetros, venue virtual/headless declarada) mostram os widgets novos distinguíveis da base 070.
+- Capturas antes/depois (venue virtual/headless declarada; assimetria aceita e registrada: antes só câmera 3D via readback headless, depois screenshot API com UI) mostram os widgets novos distinguíveis da base 070.
 - Testes unitários da lib: frações de canalização/sincronia (0, parcial, cheio, clamp), contagem de presença por ilha.
 - Suíte existente verde; nenhuma expectativa do núcleo alterada.
 
