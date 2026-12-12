@@ -277,6 +277,24 @@ pub const RECARGA_ANALISE_MATERIALISTA_TICKS: i64 = 450;
 /// Bônus percentual de dano à marca (`[HIPÓTESE]`/GDD §10.2:554-559, protótipo).
 pub const BONUS_DANO_ANALISE_PERCENT: i64 = 25;
 
+/// Custo de Fôlego de `espalhar_rumores` (`[HIPÓTESE]`/GDD §10.4, protótipo).
+pub const CUSTO_RUMORES: i64 = 30;
+
+/// Alcance de `espalhar_rumores` até o ponto destino, em metros (`[HIPÓTESE]`/protótipo).
+pub const ALCANCE_RUMORES_M: f64 = 10.0;
+
+/// Raio da área confundida ao redor do destino, em metros (`[HIPÓTESE]`/protótipo).
+pub const RAIO_RUMORES_M: f64 = 5.0;
+
+/// Duração da confusão comum em ticks (4 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const TICKS_RUMORES: i64 = 120;
+
+/// Duração da confusão em defensor de elite em ticks (2 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const TICKS_RUMORES_ELITE: i64 = 60;
+
+/// Recarga de `espalhar_rumores` em ticks (16 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const RECARGA_RUMORES_TICKS: i64 = 480;
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -357,6 +375,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "vandalismo",
     "intentar_critico_ilha_meio",
     "fuga_pelas_sombras",
+    "espalhar_rumores",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -378,7 +397,11 @@ fn dentro_do_alcance(origem: (f64, f64), alvo: (f64, f64), alcance: f64) -> bool
 fn nivel_minimo_para_acao(acao: &str) -> u8 {
     match acao {
         "construir_barreira" | "construir_ponte" | "escudo" | "fuga_pelas_sombras" => 2,
-        "propaganda" | "propaganda_no" | "analise_materialista" | "armadilha" => 3,
+        "propaganda"
+        | "propaganda_no"
+        | "analise_materialista"
+        | "armadilha"
+        | "espalhar_rumores" => 3,
         "atacar_no" => 6,
         _ => 1,
     }
@@ -508,6 +531,8 @@ pub struct Jogador {
     pub combate_ticks: i64,
     /// Ticks restantes de recarga de `analise_materialista` (`[HIPÓTESE]`/protótipo).
     pub analise_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `espalhar_rumores` (`[HIPÓTESE]`/protótipo).
+    pub rumores_recarga_ticks: i64,
     /// Absorção de dano restante do escudo ativo; zero quando não há escudo.
     pub escudo_pv: i64,
     /// Ticks restantes do escudo ativo; zero quando não há escudo.
@@ -723,6 +748,10 @@ pub struct Pnj {
     pub ataque_ticks: i64,
     /// Ticks restantes da marca de `analise_materialista`; zero significa sem marca.
     pub marca_ticks: i64,
+    /// Ticks restantes de confusão de `espalhar_rumores`; zero significa lúcido.
+    pub confuso_ticks: i64,
+    /// Defensor de elite: confusão dura metade (GDD §10.4); seeds atuais são comuns.
+    pub elite: bool,
 }
 
 /// Desfecho observável da partida (`[HIPÓTESE]`/protótipo, não cânone).
@@ -911,6 +940,7 @@ impl Mundo {
                 folego_ticks: 0,
                 combate_ticks: 0,
                 analise_recarga_ticks: 0,
+                rumores_recarga_ticks: 0,
                 escudo_pv: 0,
                 escudo_ticks: 0,
                 escudo_recarga_ticks: 0,
@@ -983,6 +1013,8 @@ impl Mundo {
                 ativo: true,
                 ataque_ticks: 0,
                 marca_ticks: 0,
+                confuso_ticks: 0,
+                elite: false,
             },
         );
     }
@@ -1439,6 +1471,7 @@ impl Mundo {
         let comandos = std::mem::take(&mut self.comandos_do_tick);
         let mut ataques_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut analises_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut rumores_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1516,6 +1549,9 @@ impl Mundo {
             } else if comando.acao == "analise_materialista" {
                 atualizar_monotonicos =
                     self.aplicar_analise_materialista(comando, &mut analises_realizadas);
+            } else if comando.acao == "espalhar_rumores" {
+                atualizar_monotonicos =
+                    self.aplicar_espalhar_rumores(comando, &mut rumores_realizados);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -1544,6 +1580,7 @@ impl Mundo {
                         comando.acao.as_str(),
                         "atacar_pnj"
                             | "analise_materialista"
+                            | "espalhar_rumores"
                             | "escudo"
                             | "armadilha"
                             | "vandalismo"
@@ -1665,6 +1702,8 @@ impl Mundo {
                 ativo: true,
                 ataque_ticks: 0,
                 marca_ticks: 0,
+                confuso_ticks: 0,
+                elite: false,
             });
             if let Some(pnj) = self.pnjs.get_mut(&id) {
                 // Seed pré-existente morto (pv=0) renasce cheio na ativação;
@@ -1926,6 +1965,59 @@ impl Mundo {
         true
     }
 
+    /// Aplica `espalhar_rumores` aos PNJs ativos de uma área, uma vez por conjurador por tick.
+    ///
+    /// Exige `destino` a até 10 m, Fôlego suficiente, recarga zerada e ao
+    /// menos um PNJ ativo a até 5 m do destino. A confusão é atribuída
+    /// (120 ticks; 60 em elite), nunca acumulada. Retorna `true` somente
+    /// quando aplicada, para avançar os monotônicos apenas em comando aceito.
+    fn aplicar_espalhar_rumores(&mut self, comando: &Comando, rumores: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        let distancia = (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1);
+        if distancia > ALCANCE_RUMORES_M
+            || jogador.folego < CUSTO_RUMORES
+            || jogador.rumores_recarga_ticks > 0
+        {
+            return false;
+        }
+        let afetados: Vec<u64> = self
+            .pnjs
+            .values()
+            .filter(|pnj| {
+                pnj.ativo
+                    && (pnj.posicao.0 - destino.0).hypot(pnj.posicao.1 - destino.1)
+                        <= RAIO_RUMORES_M
+            })
+            .map(|pnj| pnj.id)
+            .collect();
+        if afetados.is_empty() {
+            return false;
+        }
+        // A cota só é consumida depois de todas as guardas, como na análise.
+        if !rumores.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(conjurador) = self.jogadores.get_mut(&comando.peer_id) {
+            conjurador.folego -= CUSTO_RUMORES;
+            conjurador.rumores_recarga_ticks = RECARGA_RUMORES_TICKS;
+        }
+        for id in afetados {
+            if let Some(pnj) = self.pnjs.get_mut(&id) {
+                pnj.confuso_ticks = if pnj.elite {
+                    TICKS_RUMORES_ELITE
+                } else {
+                    TICKS_RUMORES
+                };
+            }
+        }
+        true
+    }
+
     /// Aplica `escudo` a si mesmo ou a um aliado, no máximo uma vez por tick.
     ///
     /// Exige `destino` na posição de um jogador a até `ALCANCE_ESCUDO_M` (3 m),
@@ -2040,10 +2132,13 @@ impl Mundo {
     fn avancar_analises_materialistas(&mut self) {
         for pnj in self.pnjs.values_mut() {
             pnj.marca_ticks = pnj.marca_ticks.saturating_sub(1).max(0);
+            pnj.confuso_ticks = pnj.confuso_ticks.saturating_sub(1).max(0);
         }
         for jogador in self.jogadores.values_mut() {
             let recarga = jogador.analise_recarga_ticks.saturating_sub(1).max(0);
             jogador.analise_recarga_ticks = recarga;
+            let recarga_rumores = jogador.rumores_recarga_ticks.saturating_sub(1).max(0);
+            jogador.rumores_recarga_ticks = recarga_rumores;
         }
     }
 
@@ -2173,7 +2268,10 @@ impl Mundo {
     ///
     /// Ao atingir `TICKS_ATAQUE_PNJ`, o PNJ atinge o primeiro jogador em ordem de
     /// `peer_id` dentro de `ALCANCE_ATAQUE_PNJ_M` (2 m) e zera o contador. Sem
-    /// alvo em alcance, o contador também zera, sem dano.
+    /// alvo em alcance, o contador também zera, sem dano. PNJ confuso por
+    /// `espalhar_rumores` nunca ataca jogador: atinge o outro PNJ ativo mais
+    /// próximo em alcance (desempate por distância e depois `id`); sem alvo
+    /// assim, não causa dano.
     fn fase_ataque_pnjs(&mut self) {
         let ids: Vec<u64> = self
             .pnjs
@@ -2194,6 +2292,35 @@ impl Mundo {
             }
             pnj.ataque_ticks = 0;
             let origem = pnj.posicao;
+            if pnj.confuso_ticks > 0 {
+                let mut melhor: Option<(f64, u64)> = None;
+                for outro in self.pnjs.values() {
+                    if !outro.ativo || outro.id == id {
+                        continue;
+                    }
+                    let distancia = (outro.posicao.0 - origem.0).hypot(outro.posicao.1 - origem.1);
+                    if distancia > ALCANCE_ATAQUE_PNJ_M {
+                        continue;
+                    }
+                    let candidata = (distancia, outro.id);
+                    let substituir = match melhor {
+                        None => true,
+                        Some((melhor_distancia, melhor_id)) => {
+                            candidata.0.total_cmp(&melhor_distancia) == std::cmp::Ordering::Less
+                                || (candidata.0.total_cmp(&melhor_distancia)
+                                    == std::cmp::Ordering::Equal
+                                    && candidata.1 < melhor_id)
+                        }
+                    };
+                    if substituir {
+                        melhor = Some(candidata);
+                    }
+                }
+                if let Some((_, alvo_pnj)) = melhor {
+                    let _ = self.aplicar_dano_a_pnj(alvo_pnj, DANO_ATAQUE_PNJ);
+                }
+                continue;
+            }
             let alvo = self
                 .jogadores
                 .iter()
@@ -3095,7 +3222,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3139,6 +3266,7 @@ impl Mundo {
                     invisivel_ticks = jogador.invisivel_ticks,
                     fuga_recarga_ticks = jogador.fuga_recarga_ticks,
                     resiliencia_ticks = jogador.resiliencia_ticks,
+                    rumores_recarga_ticks = jogador.rumores_recarga_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -3230,7 +3358,9 @@ impl Mundo {
                 let ativo = pnj.ativo;
                 let ticks = pnj.ataque_ticks;
                 let marca = pnj.marca_ticks;
-                format!("{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}")
+                let confuso = pnj.confuso_ticks;
+                let elite = pnj.elite;
+                format!("{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}:{confuso}:{elite}")
             })
             .collect::<Vec<_>>()
             .join(";")
@@ -3456,6 +3586,9 @@ pub enum CodigoRecusa {
     /// `analise_materialista` durante a recarga de 450 ticks.
     #[error("analise materialista em recarga")]
     AnaliseEmRecarga,
+    /// `espalhar_rumores` durante a recarga de 480 ticks (`[HIPÓTESE]`/protótipo).
+    #[error("espalhar rumores em recarga")]
+    RumoresEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -3569,6 +3702,29 @@ fn validar_analise_materialista(
     }
     if jogador.analise_recarga_ticks > 0 {
         return Err(CodigoRecusa::AnaliseEmRecarga);
+    }
+    Ok(())
+}
+
+/// Valida `espalhar_rumores` na ordem destino (alcance e área), Fôlego e recarga.
+fn validar_espalhar_rumores(
+    mundo: &Mundo,
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    let area_com_pnj = mundo.pnjs.values().any(|pnj| {
+        pnj.ativo && (pnj.posicao.0 - ponto.0).hypot(pnj.posicao.1 - ponto.1) <= RAIO_RUMORES_M
+    });
+    if distancia > ALCANCE_RUMORES_M || !area_com_pnj {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_RUMORES {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.rumores_recarga_ticks > 0 {
+        return Err(CodigoRecusa::RumoresEmRecarga);
     }
     Ok(())
 }
@@ -3861,6 +4017,10 @@ impl ValidacaoComandos {
 
         if acao == "analise_materialista" {
             validar_analise_materialista(mundo, jogador, destino)?;
+        }
+
+        if acao == "espalhar_rumores" {
+            validar_espalhar_rumores(mundo, jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {

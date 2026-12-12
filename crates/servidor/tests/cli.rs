@@ -200,6 +200,7 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::AlvoInvalido,
         CodigoRecusa::FolegoInsuficiente,
         CodigoRecusa::AnaliseEmRecarga,
+        CodigoRecusa::RumoresEmRecarga,
         CodigoRecusa::EscudoEmRecarga,
         CodigoRecusa::DestinoInvalido,
         CodigoRecusa::VandalismoEmRecarga,
@@ -209,7 +210,7 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::AlavancaForaDeAlcance,
     ];
 
-    assert_eq!(ACOES_PERMITIDAS.len(), 19);
+    assert_eq!(ACOES_PERMITIDAS.len(), 20);
     for acao in ACOES_PERMITIDAS {
         let linha = if acao_exige_destino(acao) {
             format!("7 {acao} 1 1 0.0 0.0\n")
@@ -235,12 +236,12 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
 
 #[test]
 fn acoes_com_destino_exigem_coordenadas_finitas_e_rejeitam_coordenadas_extras() {
-    assert_eq!(ACOES_PERMITIDAS.len(), 19);
+    assert_eq!(ACOES_PERMITIDAS.len(), 20);
     let com_destino = ACOES_PERMITIDAS
         .iter()
         .filter(|acao| acao_exige_destino(acao))
         .count();
-    assert_eq!(com_destino, 15);
+    assert_eq!(com_destino, 16);
     assert!(!acao_exige_destino("sinalizar_sincronia"));
     assert!(!acao_exige_destino("sinalizar_alavanca"));
     assert!(

@@ -6,26 +6,27 @@ use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, ALCANCE_RECURSO_NATURAL_M,
-    BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA,
-    CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO,
-    CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO,
-    CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_PONTE_MATERIAIS, CUSTO_VANDALISMO_FOLEGO,
-    DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, FOLEGO_MAXIMO,
-    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
-    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
-    RAIO_ARMADILHA_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
-    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS,
-    RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
-    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
-    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
-    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
-    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
-    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
-    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA,
-    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
-    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
-    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
-    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVERSAO_SUDITO,
+    ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO,
+    CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
+    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO,
+    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_PONTE_MATERIAIS,
+    CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS,
+    DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
+    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
+    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
+    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
+    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
+    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
+    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
+    TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
+    TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA,
+    TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
+    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
+    TICKS_RESILIENCIA_BASE, TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE,
     TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 
@@ -201,6 +202,42 @@ fn agendar_analise(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, p
     )
     .is_ok());
     mundo.agendar_comando(comando_analise(peer_id, seq, request_id, ponto));
+}
+
+/// Monta um mundo com jogador de nível 3 e um PNJ ativo na origem.
+#[must_use]
+fn mundo_para_rumores() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 3);
+    mundo.adicionar_pnj(1, (0.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `espalhar_rumores` com os monotônicos preenchidos.
+#[must_use]
+fn comando_rumores(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "espalhar_rumores".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda rumor somente após validá-lo contra o estado corrente.
+fn agendar_rumores(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "espalhar_rumores",
+        seq,
+        request_id,
+        Some(ponto),
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_rumores(peer_id, seq, request_id, ponto));
 }
 
 /// Monta um comando `escudo` com os monotônicos preenchidos.
@@ -3717,6 +3754,191 @@ fn hash_estado_cobre_analise_materialista() {
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
 }
 
+/// A área confunde comuns por 120 ticks e elite por 60; fora do raio, nada.
+#[test]
+fn espalhar_rumores_confunde_area_e_elite_metade() {
+    let mut mundo = mundo_para_rumores();
+    mundo.adicionar_pnj(2, (3.0, 0.0));
+    mundo.adicionar_pnj(3, (6.0, 0.0));
+    mundo.adicionar_pnj(4, (RAIO_RUMORES_M, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&2) {
+        pnj.elite = true;
+    }
+    agendar_rumores(&mut mundo, 1, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES);
+    assert_eq!(mundo.pnjs[&2].confuso_ticks, TICKS_RUMORES_ELITE);
+    assert_eq!(mundo.pnjs[&3].confuso_ticks, 0);
+    assert_eq!(mundo.pnjs[&4].confuso_ticks, TICKS_RUMORES);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO - CUSTO_RUMORES);
+    assert_eq!(
+        mundo.jogadores[&1].rumores_recarga_ticks,
+        RECARGA_RUMORES_TICKS
+    );
+    assert_eq!(mundo.jogadores[&1].seq, 1);
+}
+
+/// Reaplicação atribui a duração cheia, nunca soma à confusão restante.
+#[test]
+fn espalhar_rumores_atribui_sem_acumular() {
+    let mut mundo = mundo_para_rumores();
+    mundo.adicionar_jogador(2);
+    garantir_nivel(&mut mundo, 2, 3);
+    agendar_rumores(&mut mundo, 1, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    for _ in 0..30 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES - 30);
+    agendar_rumores(&mut mundo, 2, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES);
+}
+
+/// A recarga de 480 ticks bloqueia novo rumor sem debitar Fôlego.
+#[test]
+fn espalhar_rumores_recarga_480_ticks() {
+    let mut mundo = mundo_para_rumores();
+    agendar_rumores(&mut mundo, 1, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    let em_recarga =
+        ValidacaoComandos::validar(&mundo, 1, "espalhar_rumores", 2, 2, Some((0.0, 0.0)));
+    assert_eq!(em_recarga, Err(CodigoRecusa::RumoresEmRecarga));
+    mundo.agendar_comando(comando_rumores(1, 2, 2, (0.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO - CUSTO_RUMORES);
+    assert_eq!(mundo.jogadores[&1].seq, 1);
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES - 1);
+}
+
+/// Alcance de 10 m inclusive; destino sem PNJ na área, Fôlego e nível recusam.
+#[test]
+fn espalhar_rumores_guards_destino_folego_nivel() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 3);
+    mundo.adicionar_pnj(1, (ALCANCE_RUMORES_M, 0.0));
+    agendar_rumores(&mut mundo, 1, 1, 1, (ALCANCE_RUMORES_M, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES);
+
+    // Destino a 10,5 m: recusado sem efeito nem débito.
+    let mut fora_mundo = Mundo::new();
+    fora_mundo.adicionar_jogador(1);
+    garantir_nivel(&mut fora_mundo, 1, 3);
+    let fora = (ALCANCE_RUMORES_M + 0.5, 0.0);
+    fora_mundo.adicionar_pnj(1, fora);
+    assert_eq!(
+        ValidacaoComandos::validar(&fora_mundo, 1, "espalhar_rumores", 1, 1, Some(fora)),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+
+    // PNJ em alcance do conjurador, mas fora da área do destino.
+    let mut sem_area = Mundo::new();
+    sem_area.adicionar_jogador(1);
+    garantir_nivel(&mut sem_area, 1, 3);
+    sem_area.adicionar_pnj(1, (8.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&sem_area, 1, "espalhar_rumores", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+
+    // Fôlego insuficiente com área válida.
+    let mut sem_folego = mundo_para_rumores();
+    if let Some(jogador) = sem_folego.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_RUMORES - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&sem_folego, 1, "espalhar_rumores", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+
+    // Nível abaixo de 3: recusa genérica de nível.
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    nivel_baixo.adicionar_pnj(1, (0.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "espalhar_rumores", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+}
+
+/// PNJ confuso ataca o vizinho PNJ e nunca o jogador em alcance.
+#[test]
+fn espalhar_rumores_confuso_ataca_pnj_nao_jogador() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_pnj(1, (1.0, 0.0));
+    mundo.adicionar_pnj(2, (2.0, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.confuso_ticks = 10;
+        pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].vida, 100);
+    assert_eq!(mundo.pnjs[&2].pv, PV_PNJ - DANO_ATAQUE_PNJ);
+    assert_eq!(mundo.pnjs[&1].pv, PV_PNJ);
+}
+
+/// Empate de distância entre vizinhos: vence o menor `id` de PNJ.
+#[test]
+fn espalhar_rumores_confuso_desempata_por_id() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    posicionar(&mut mundo, (10.0, 10.0));
+    mundo.adicionar_pnj(5, (0.0, 0.0));
+    mundo.adicionar_pnj(2, (1.0, 0.0));
+    mundo.adicionar_pnj(3, (-1.0, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&5) {
+        pnj.confuso_ticks = 10;
+        pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&2].pv, PV_PNJ - DANO_ATAQUE_PNJ);
+    assert_eq!(mundo.pnjs[&3].pv, PV_PNJ);
+}
+
+/// Expirada a confusão, o PNJ volta a atacar o jogador em alcance.
+#[test]
+fn espalhar_rumores_expirado_volta_a_atacar_jogador() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_pnj(1, (1.0, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.confuso_ticks = 1;
+        pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].vida, 100 - DANO_ATAQUE_PNJ);
+}
+
+/// Confusão, recarga e elite entram no hash canônico.
+#[test]
+fn hash_estado_cobre_espalhar_rumores() {
+    let mut primeiro = mundo_para_rumores();
+    let mut segundo = mundo_para_rumores();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_rumores(&mut primeiro, 1, 1, 1, (0.0, 0.0));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_rumores(&mut segundo, 1, 1, 1, (0.0, 0.0));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(pnj) = primeiro.pnjs.get_mut(&1) {
+        pnj.confuso_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.rumores_recarga_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(pnj) = segundo.pnjs.get_mut(&1) {
+        pnj.elite = true;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
 /// O escudo absorve dano direto e de `PvP` até esgotar os 250 pontos.
 #[test]
 fn escudo_absorve_ate_250_dano() {
@@ -5073,8 +5295,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 19 tokens desde `fuga_pelas_sombras` (Fuga pelas Sombras, ciclo 068).
-    assert_eq!(ACOES_PERMITIDAS.len(), 19);
+    // 20 tokens desde `espalhar_rumores` (Espalhar Rumores, ciclo 084).
+    assert_eq!(ACOES_PERMITIDAS.len(), 20);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5082,7 +5304,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        15,
+        16,
     );
 }
 
