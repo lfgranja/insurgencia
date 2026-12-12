@@ -1216,14 +1216,19 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
                     ));
                 });
             }
-            // Marcadores: 0=self, 1/2=peers do espelho, 3=objetivo próximo, 4=ponto, 100+id=nós.
-            for id in [0_u64, 1, 2, 3, 4, 101, 102, 103] {
+            // Marcadores: 0=self, 1/2=peers do espelho, 3=objetivo próximo, 4=ponto,
+            // 7..=10=bots locais em patrulha (ocultos sem --bots), 100+id=nós.
+            for id in [0_u64, 1, 2, 3, 4, 7, 8, 9, 10, 101, 102, 103] {
                 let (tamanho, cor, borda) = match id {
                     0 => (14.0, Color::srgb(0.95, 0.95, 0.95), 3.0),
                     1 => (10.0, Color::srgb(0.35, 0.85, 0.95), 1.0),
                     2 => (10.0, Color::srgb(0.95, 0.35, 0.75), 1.0),
                     3 => (16.0, Color::srgb(0.95, 0.75, 0.20), 2.0),
                     4 => (12.0, Color::srgba(0.0, 0.0, 0.0, 0.0), 3.0),
+                    7 => (10.0, Color::srgb(0.95, 0.85, 0.35), 1.0),
+                    8 => (10.0, Color::srgb(0.35, 0.95, 0.85), 1.0),
+                    9 => (10.0, Color::srgb(0.95, 0.55, 0.35), 1.0),
+                    10 => (10.0, Color::srgb(0.65, 0.95, 0.35), 1.0),
                     _ => (10.0, Color::srgb(0.55, 0.35, 0.85), 1.0),
                 };
                 mini.spawn((
@@ -1238,6 +1243,9 @@ fn criar_minimapa(comandos: &mut Commands, fonte: &Handle<Font>) {
                     },
                     BackgroundColor(cor),
                     BorderColor::all(Color::srgb(0.10, 0.10, 0.12)),
+                    // Nascem ocultos: a sincronização decide a visibilidade
+                    // antes do primeiro render (sem --bots, 7–10 somem).
+                    Visibility::Hidden,
                     UiTransform {
                         translation: Val2::new(Val::Px(-tamanho / 2.0), Val::Px(-tamanho / 2.0)),
                         rotation: if id == 3 {
@@ -3957,6 +3965,7 @@ fn sincronizar_minimapa(
                     })
                     .then_some(POSICAO_PONTO_COLETA);
             }
+            7..=10 => alvo_pos = pos_jogadores(ponto.0),
             id if id >= 100 => {
                 if let Some(no) = simulacao.0.nos.get(&(id - 100)) {
                     alvo_pos = Some(no.posicao);
