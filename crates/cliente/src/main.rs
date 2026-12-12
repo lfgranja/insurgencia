@@ -3035,7 +3035,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
     let dados = coletar_dados_hud(jogador, simulacao);
     let estado = format!(
         concat!(
-            "INSURGÊNCIA — low-poly\nPosicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
+            "Posicao: ({x:.0}, {y:.0})\nIlha: {ilha}\n",
             "Função: {funcao}\nNível: {nivel}/{NIVEL_MAXIMO}\n{objetivo}\nInteração: {prompt}\n",
             "Vida: {vida_barra} {vida}/{VIDA_MAXIMA}\n",
             "Fôlego: {folego_barra} {folego}/{FOLEGO_MAXIMO}\nSuprimentos: {suprimentos}\nMateriais: {materiais}\n",
@@ -3109,7 +3109,7 @@ fn texto_hud(jogador: &JogadorLocal, simulacao: &Simulacao) -> String {
         invisivel = dados.invisivel_ticks,
     );
     format!(
-        "{}\n{dica}",
+        "INSURGÊNCIA — low-poly\n{}\n{dica}",
         montar_blocos_hud(&estado, &progresso, &debug),
         dica = DICA_TECLAS
     )
