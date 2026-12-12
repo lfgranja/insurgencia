@@ -1,5 +1,16 @@
 # STATE.md — Insurgência
 
+## Ciclo 072 — HUD base sem depender de debug (2026-12-12) — sessão `insurgencia - hud base sem debug`
+
+- **Sessão**: `20261212T021841Z-ciclo-072-hud-base`. Branch `feature/072-hud-base-sem-debug`, base `origin/dev = 1bb578f`. Abertura: PR #103 (promoção) GREEN na fila do SWE, recheck ao vivo sem ação; paths desconhecidos do checkout compartilhado preservados intocados.
+- **Decisão**: assess completo `hud-base-sem-debug` (intake→research 5 eixos→define→shape→decide, `Verdict: go`, Opção A appetite medium). R6 não executável (BF-007) — registrado, sem simulação.
+- **Implementação ([EV])**: só cliente — debug nasce recolhido e sincronizado; painel principal delimitado (fundo/largura percentual) sem duplicar recursos; sincronia com fonte única (`linha_sincronia_hud` pura + recurso com latch de falha armado pela soma do gás de todos os peers); convertido com forma além da cor; interrupção de canal com rótulo roteado por tipo; piso de fontes ≥18px; hash só com debug aberto. `./verify.sh` verde local (234 testes) e CI remoto verde no head exato do PR #105.
+- **Visual ([EV]/[NV])**: antes/depois + sincronia aberta + escalonada + mapa versionados em `docs/evidencias/ciclo-072-hud/` (Screenshot API, display virtual). Falha aplicada, canalização ativa/interrompida e viewport 800×600 **[NV]** visuais (bug de present-mode sob Xvfb/X11 + ordem do operador de não abrir janelas; cobertura por testes puros). Nenhuma captura nova após a ordem expressa do operador neste ciclo.
+- **ACR**: 2 rodadas independentes — rodada 1 achou blocker crítico (latch só armava com gás local; corrigido com helper puro + teste da sequência de rotação), rodada 2 sem blockers (advisories de roteamento corrigidas).
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (PATCH local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR #105 mergeado em `dev` (`d19dc58`) com tríade completa (CI verde no head `fdd3231` + roteiro evidenciado + ACR). Promoção `dev→main`/deploy exclusivos do SWE — PR #103 reescalonado com pacote Anexo D.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 071 — HUD gráfica, widgets GDD §12 (2026-12-12) — sessão `insurgencia - hud grafica`
 
 - **Sessão**: `20261212T002150Z-ciclo-071-hud`. Branch `feature/071-hud-grafica`, base `origin/dev = 29b5b6b`. Abertura: 0 PRs abertos (#99 mergeado e revertido pelo SWE via #100); paths desconhecidos do checkout compartilhado preservados intocados.
