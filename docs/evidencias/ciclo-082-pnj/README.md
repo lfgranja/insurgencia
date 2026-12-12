@@ -5,8 +5,10 @@ janela** — cópia descartável com Winit desabilitado, `ScheduleRunnerPlugin`
 e a câmera 3D **composta no mesmo render target** da UI (`Screenshot::image`);
 `DISPLAY`/`WAYLAND_DISPLAY` removidos. Nenhuma janela aberta no display do
 operador. “Antes” = binário do ciclo 081 (extras só no `sim`), “depois” =
-binário deste ciclo; cenário de captura idêntico (`--bots`, debug aberto,
-penalidade ativa, frame 120). Os recortes são ampliações da região das
+binário deste ciclo; mesmo cenário de captura (`--bots`, debug aberto,
+penalidade ativa, frame 120) — runs headless independentes podem divergir
+em ticks de sim (delta de tempo real), como mostram os hashes do debug;
+o delta provado é a presença dos cones extras (ambos com `PNJs: 8`). Os recortes são ampliações da região das
 alavancas/centro derivadas dos frames integrais versionados.
 
 | Arquivo | O que mostra | sha256 |

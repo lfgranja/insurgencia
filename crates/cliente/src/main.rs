@@ -2861,6 +2861,8 @@ fn sincronizar_marcadores_dinamicos(
     // PNJs dinâmicos (fora do conjunto de boot): malha presente ⟺ ativo no
     // espelho. O posicionamento/visibilidade por frame é do sync estático
     // (`MarcadorPnj`); aqui só se decide existência, pela decisão pura da lib.
+    // Invariante: `PNJS_INICIAIS` espelha a seed de boot do `sim` — se um id
+    // entrar para a seed, sai do filtro dinâmico (senão duplicaria a malha).
     let presentes: BTreeSet<u64> = dinamicos.pnjs.keys().copied().collect();
     let ativos_dinamicos: BTreeSet<u64> = simulacao
         .0
