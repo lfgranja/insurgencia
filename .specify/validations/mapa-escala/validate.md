@@ -16,9 +16,12 @@ ressalvas estão documentadas, não escondidas.
   limitação conhecida registrada, fora do aceite `[EV]` captura.
 - FR-074-3 (canalização provada ou causa demonstrada): três tentativas
   legítimas registradas — recusa por nível (`AcaoBloqueada`, log do
-  cenário) e, com nível liberado, destino fora de tile válido não inicia
-  construção (sem recusa, `construcao_ponto=None`). Barra sobre o avatar
-  segue `[NV]` visual com causa demonstrada.
+  cenário); destino≠posição sem efeito (guarda do sim); com destino =
+  posição + nível 5 + materiais, a canalização **engaja** (log
+  `construcao=Some` + texto `Construindo: ---------- 2/45` na captura)
+  mas cancela antes de concluir sem recusa (provável validação de
+  tile/ilhas posterior). Barra 3D sobre o avatar segue `[NV]` visual
+  (alvo headless só tem UI) com engajamento demonstrado.
 - FR-074-4 (evidência reproduzível): capturas headless sem janela
   (render target + `Screenshot::image`), método descrito no README de
   evidências; frames inválidos descartados e declarados `[EV]`.

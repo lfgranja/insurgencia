@@ -10,9 +10,9 @@ no render target (só a UI) — capturas de UI, declaradamente.
 | Arquivo | O que mostra | sha256 |
 |---|---|---|
 | `antes.png` | HUD do 073 em `aa4f929` (frame inicial, foreground do ciclo anterior): mapa `M` fechado; o defeito do mapa aberto está documentado na evidência do 073 (`depois-mapa.png` daquele ciclo: nós vazios) | `0a5cea529b7dfbb37fe6f19a7abbf127c05e9f9b22c9d53077088371de6f772f` |
-| `depois-mapa.png` | Mapa `M` corrigido: nós com fill por controle + rótulos legíveis (Topo/Meio/Central/Inferior), arestas e anel dourado da Central | `ef1bb4ead1f5e1c4405c93342e4980dde3c652fa662f2af1bde850e17578560b` |
+| `depois-mapa.png` | Mapa `M` corrigido (nós de 88px): fill por controle + rótulos legíveis (Topo/Meio/Central/Inferior), arestas e anel dourado da Central | `3becf0dc2b44cdf360652a24bd18aecb94fe71587467822565a60d9789727db5` |
 | `depois-inicial-800.png` | Viewport 800×600: sobreposições residuais entre painel principal/minimapa/feed/slots — limitação conhecida (clamps mitigam, não eliminam) | `b649f69501f3a1f3e0b4176995a03e0cb57431cb174f35e6ff63ab64eca812c8` |
-| `depois-canal.png` | Cenário de canalização: comando legítimo com materiais+nível liberados, mas `Construindo: nao` — a barra não engajou (ver limitações) | `56f34e220293cf27527f2b701b5808777bdd42da8dcd36402e9b0e26d8ae275c` |
+| `depois-canal.png` | Canalização engajada por comando legítimo (destino = posição, nível 5, materiais 50): texto `Construindo: ---------- 2/45` (ver limitações) | `2513dab242f12e546b7c400c2e2be8d305ee524f1b4aff9e976691ab31a91a6f` |
 
 ## Causa-raiz do defeito do mapa `M` (diagnóstico)
 
@@ -30,13 +30,16 @@ para o estado fechado — verificado em captura).
 
 ## Limitações honestas (`[NV]`)
 
-- **Canalização ativa/interrompida**: três tentativas legítimas —
-  (1) destino no tile do jogador: recusado; (2) +3m: fora da ilha;
-  (3) +1m com nível liberado: comando aceito (sem recusa) mas
-  `construcao_ponto` segue `None` e `Construindo: nao` (log do cenário:
-  `mat=Some(50) construcao=None recusa=None` após o destravamento de
-  nível que removeu o `AcaoBloqueada` inicial). A barra sobre o avatar
-  segue `[NV]` visual; o rótulo de interrupção segue coberto por teste puro.
+- **Canalização sustentada/barra 3D**: a canalização **engaja** com
+  comando legítimo (destino = posição do jogador, nível ≥2, materiais
+  ≥20 — guardas do sim em `sim:373,3706-3713`): log do cenário
+  `construcao=Some((0.0,-2.36))` nos marcos 15/30 e texto
+  `Construindo: ---------- 2/45` na captura. Mas cancela antes de
+  concluir mesmo realimentando a cada 5 frames (provável validação de
+  tile/ilhas posterior — o jogador nasce fora de ilha: `Ilha: nenhuma`),
+  sem recusa registrada. A barra mesh sobre o avatar segue `[NV]`
+  visual (o alvo headless aqui é só a UI); o rótulo de interrupção
+  roteado por tipo está coberto por teste puro.
 - **800×600**: sobreposições visíveis na captura — limitação conhecida,
   fora do aceite (viewport default 1280×720 sem colisões, ver `antes.png`
   do 073 e o estado inicial do 074 no PR).
