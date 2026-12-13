@@ -34,12 +34,12 @@ use insurgencia_cliente::{
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ESCUDO_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
-    RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_FUGA_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    ALCANCE_ESCUDO_M, ALCANCE_RUMORES_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS,
+    NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
+    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
+    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -361,6 +361,7 @@ fn main() {
                     solicitar_armadilha,
                     solicitar_sinalizar_alavanca,
                     solicitar_analise_materialista,
+                    solicitar_espalhar_rumores,
                     solicitar_escudo,
                     solicitar_sincronia,
                     solicitar_critico,
@@ -1298,13 +1299,14 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 6] = [
+const SLOTS_ACAO: [(&str, &str); 7] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
     ("E", "Armad."),
     ("K", "Col. ef."),
     ("I", "Fuga"),
+    ("Z", "Rumores"),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2297,14 +2299,18 @@ fn posicao_pnj_mais_proximo(mundo: &Mundo, jogador: (f64, f64)) -> Option<(f64, 
         .map(|pnj| pnj.posicao)
 }
 
-/// Devolve a posição do PNJ ativo mais próximo dentro do alcance da Análise.
+/// Devolve a posição do PNJ ativo mais próximo dentro do alcance dado.
 ///
 /// A distância ao quadrado preserva a ordem sem raiz e `total_cmp` mantém o
 /// desempate determinístico pelo menor `id`.
 #[must_use]
-fn posicao_analise_materialista(mundo: &Mundo, jogador: (f64, f64)) -> Option<(f64, f64)> {
+fn posicao_pnj_proximo_ate(
+    mundo: &Mundo,
+    jogador: (f64, f64),
+    alcance_m: f64,
+) -> Option<(f64, f64)> {
     let (x, y) = jogador;
-    let alcance2 = ALCANCE_ANALISE_MATERIALISTA_M.powi(2);
+    let alcance2 = alcance_m.powi(2);
     mundo
         .pnjs
         .values()
@@ -2319,6 +2325,18 @@ fn posicao_analise_materialista(mundo: &Mundo, jogador: (f64, f64)) -> Option<(f
             da.total_cmp(&db).then_with(|| a.id.cmp(&b.id))
         })
         .map(|pnj| pnj.posicao)
+}
+
+/// PNJ ativo mais próximo dentro do alcance da Análise Materialista.
+#[must_use]
+fn posicao_analise_materialista(mundo: &Mundo, jogador: (f64, f64)) -> Option<(f64, f64)> {
+    posicao_pnj_proximo_ate(mundo, jogador, ALCANCE_ANALISE_MATERIALISTA_M)
+}
+
+/// PNJ ativo mais próximo dentro do alcance de Espalhar Rumores (10 m).
+#[must_use]
+fn posicao_espalhar_rumores(mundo: &Mundo, jogador: (f64, f64)) -> Option<(f64, f64)> {
+    posicao_pnj_proximo_ate(mundo, jogador, ALCANCE_RUMORES_M)
 }
 
 /// Agenda `atacar_pnj` no guarda ativo mais próximo ao pressionar `T`.
@@ -2447,6 +2465,39 @@ fn solicitar_analise_materialista(
     simulacao.0.agendar_comando(Comando {
         peer_id: PEER_ID,
         acao: "analise_materialista".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Agenda `espalhar_rumores` no PNJ ativo mais próximo ao pressionar `Z`.
+///
+/// O núcleo valida alcance, Fôlego, nível e recarga; sem PNJ em 10 m, nada
+/// é agendado. A tecla `E` permanece ocupada (armadilha/análise contextual).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_espalhar_rumores(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyZ) {
+        return;
+    }
+    let Some(destino) =
+        posicao_espalhar_rumores(&simulacao.0, pixels_para_metros(jogador.0.posicao))
+    else {
+        return;
+    };
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "espalhar_rumores".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
         destino: Some(destino),
@@ -4090,7 +4141,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 6] = [
+    let dados: [(i64, i64); 7] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4103,10 +4154,11 @@ fn sincronizar_slots_acao(
             RECARGA_COLETA_EFICIENTE_TICKS,
         ),
         (jogador.fuga_recarga_ticks, RECARGA_FUGA_TICKS),
+        (jogador.rumores_recarga_ticks, RECARGA_RUMORES_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(5)];
+        let (restantes, total) = dados[usize::from(slot.0).min(6)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4117,7 +4169,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(5);
+        let indice = usize::from(slot.0).min(6);
         let (restantes, _) = dados[indice];
         let (tecla, nome) = SLOTS_ACAO[indice];
         let rotulo = if morto {
