@@ -1454,7 +1454,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "19 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "20 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -2317,6 +2317,8 @@ impl Mundo {
                     }
                 }
                 if let Some((_, alvo_pnj)) = melhor {
+                    // Via `aplicar_dano_a_pnj`: vítima marcada pela Análise
+                    // sofre o bônus de 25% como em qualquer dano ([HIPÓTESE]).
                     let _ = self.aplicar_dano_a_pnj(alvo_pnj, DANO_ATAQUE_PNJ);
                 }
                 continue;
@@ -3580,7 +3582,7 @@ pub enum CodigoRecusa {
     #[error("alvo invalido")]
     AlvoInvalido,
     /// Fôlego abaixo do custo de `atacar_forte`, `coleta_eficiente`, `vandalismo`,
-    /// `analise_materialista`, `escudo` ou `armadilha`.
+    /// `analise_materialista`, `espalhar_rumores`, `escudo` ou `armadilha`.
     #[error("folego insuficiente")]
     FolegoInsuficiente,
     /// `analise_materialista` durante a recarga de 450 ticks.
@@ -3872,6 +3874,8 @@ impl ValidacaoComandos {
     /// Súdito no ponto do jogador, e `atacar_pnj` exige PNJ ativo em `destino`
     /// com o jogador a até 2 m desse ponto; `analise_materialista` exige PNJ ativo
     /// em `destino`, até 12 m de distância, Fôlego e recarga zerada.
+    /// `espalhar_rumores` exige destino a até 10 m com PNJ ativo a até 5 m
+    /// dele, Fôlego e recarga zerada.
     /// `propaganda_no`/`atacar_no` exigem Nó no ponto do jogador e não exigem
     /// saldo ou Fôlego. `escudo` exige um jogador no destino a até 3 m, Fôlego
     /// suficiente e recarga zerada. `armadilha` exige destino a até 3 m, Fôlego,
@@ -3883,7 +3887,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 19 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 20 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,

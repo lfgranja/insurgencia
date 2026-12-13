@@ -3898,6 +3898,22 @@ fn espalhar_rumores_confuso_desempata_por_id() {
     assert_eq!(mundo.pnjs[&3].pv, PV_PNJ);
 }
 
+/// Confuso sem outro PNJ em alcance não causa dano a ninguém (jogador intacto).
+#[test]
+fn espalhar_rumores_confuso_sozinho_nao_causa_dano() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_pnj(1, (1.0, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.confuso_ticks = 10;
+        pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].vida, 100);
+    assert_eq!(mundo.pnjs[&1].pv, PV_PNJ);
+    assert_eq!(mundo.pnjs[&1].ataque_ticks, 0);
+}
+
 /// Expirada a confusão, o PNJ volta a atacar o jogador em alcance.
 #[test]
 fn espalhar_rumores_expirado_volta_a_atacar_jogador() {
@@ -3911,6 +3927,21 @@ fn espalhar_rumores_expirado_volta_a_atacar_jogador() {
     mundo.avancar_tick();
     assert_eq!(mundo.pnjs[&1].confuso_ticks, 0);
     assert_eq!(mundo.jogadores[&1].vida, 100 - DANO_ATAQUE_PNJ);
+}
+
+/// Comando forjado além do alcance (sem passar pela validação) não aplica.
+#[test]
+fn espalhar_rumores_forjado_fora_de_alcance_nao_aplica() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 3);
+    let fora = (ALCANCE_RUMORES_M + 0.5, 0.0);
+    mundo.adicionar_pnj(1, fora);
+    mundo.agendar_comando(comando_rumores(1, 1, 1, fora));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].confuso_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO);
+    assert_eq!(mundo.jogadores[&1].seq, 0);
 }
 
 /// Confusão, recarga e elite entram no hash canônico.

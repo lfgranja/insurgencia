@@ -13,6 +13,8 @@
   nível mínimo 3, 1 aplicação por conjurador por tick. Recusas tipadas:
   destino ausente/longe/sem PNJ ativo na área (`DestinoInvalido`),
   Fôlego insuficiente e recarga (`RumoresEmRecarga` novo).
+  **Adaptação declarada**: a execução de 0,5s do GDD é omitida (molde
+  instantâneo da Análise, como as demais instantâneas do protótipo).
 - **FR-084-2 — Confusão em área**: PNJs **ativos** a ≤5m do destino
   recebem `confuso_ticks` atribuído (não somado): 120 comum, 60 elite
   (campo novo `elite: bool` em `Pnj`, default `false` nos seeds atuais).
@@ -21,7 +23,9 @@
   `fase_ataque_pnjs`, PNJ com `confuso_ticks > 0` ataca o outro PNJ ativo
   mais próximo a ≤2m (desempate por distância, depois menor `id`) com
   `DANO_ATAQUE_PNJ`; sem PNJ em alcance, não causa dano e **nunca**
-  alterna para um jogador. Expirada a confusão, volta ao alvo-jogador.
+  alterna para um jogador. Via `aplicar_dano_a_pnj`, vítima marcada pela
+  Análise sofre o bônus de 25% ([HIPÓTESE] herdada, declarada).
+  Expirada a confusão, volta ao alvo-jogador.
 - **FR-084-4 — Serialização**: `rumores_recarga_ticks` (Jogador) e
   `confuso_ticks`+`elite` (Pnj) entram no hash canônico ao fim de cada
   registro; mundos sem PNJs/jogadores afetados mantêm comportamento.
