@@ -513,8 +513,17 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
         "alavanca_reiniciada" => "Alavanca reiniciada".to_owned(),
         "ponto_esgotado" => "Ponto de coleta esgotado".to_owned(),
         "penalidade_topo" => "Penalidade da Ilha do Topo: guardas dobrados".to_owned(),
+        "greve_geral" => "Greve Geral: defesas inoperantes".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
+}
+
+/// Remoto visível no minimapa: invisível some, salvo revelado pela Greve Geral.
+///
+/// O jogador local é sempre visível e não usa esta regra.
+#[must_use]
+pub fn jogador_visivel_no_minimapa(invisivel_ticks: i64, revelado_ticks: i64) -> bool {
+    revelado_ticks > 0 || invisivel_ticks <= 0
 }
 
 /// Fração de prontidão de uma recarga: 1.0 = pronta, 0.0 = recém-disparada.
@@ -608,8 +617,8 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (7 slots + respiro).
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 596.0;
+/// Largura ocupada da fileira de slots em px de layout (8 slots + respiro).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 680.0;
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -629,7 +638,7 @@ pub struct GeometriaVerticalJanela {
 ///
 /// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
 /// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
-/// reduzida em janelas baixas); slots centrados com 596px de layout (7 slots).
+/// reduzida em janelas baixas); slots centrados com 680px de layout (8 slots).
 /// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
 /// slots elevados só no compacto quando cruzam o minimapa, tetos de
 /// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
@@ -1165,7 +1174,19 @@ mod testes {
             rotulo_evento_sinal("penalidade_topo:1"),
             "Penalidade da Ilha do Topo: guardas dobrados"
         );
+        assert_eq!(
+            rotulo_evento_sinal("greve_geral:3"),
+            "Greve Geral: defesas inoperantes"
+        );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
+    }
+
+    #[test]
+    fn minimapa_esconde_invisivel_mas_revelado_aparece() {
+        assert!(super::jogador_visivel_no_minimapa(0, 0));
+        assert!(!super::jogador_visivel_no_minimapa(90, 0));
+        assert!(super::jogador_visivel_no_minimapa(90, 240));
+        assert!(super::jogador_visivel_no_minimapa(0, 240));
     }
 
     #[test]
@@ -1327,7 +1348,7 @@ mod testes {
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
         // Âncora independente da largura da fileira (7 slots × 76px + 6 gaps + padding).
-        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 596.0);
+        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 680.0);
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);
