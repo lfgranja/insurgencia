@@ -1,6 +1,45 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-12T22:36Z) — vigente.** Ciclos 076–082, sessões
+> **Nota datada (2026-12-13T01:00Z) — vigente.** Ciclos 083–084, sessões
+> `insurgencia - ciclo 083` (docs) e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
+> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
+> `origin/main=21ee033` (contém até o 084 via merges do SWE dos PRs #126/#128);
+> **1 PR aberto antes desta nota** (este PR de docs); runs `deterministic-gates` recentes `success` nos heads mergeados;
+> 81 specs / 109 assessments / 80 validations / 80 releases / 14 arquivos em docs/research/ (incl. índice) versionados
+> (`git ls-tree` na árvore de `origin/dev`). As notas de 2026-12-12T22:36Z e 2026-11-24T12:15Z e as seções
+> seguintes são **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** com equivalentes presentes na stack Rust vigente
+>   (ADR-004): contratos versionados, `sim` determinístico, servidor headless CLI,
+>   manifesto+gate de compatibilidade e evidência auditável (PRs + CI verdes contínuos);
+>   as provas originais CE-2/CE-5 (UDP/`make check`) eram da era Godot e não foram
+>   reexecutadas nesta stack.
+> - **Camada 2 (MVP GDD §16.4):** as mecânicas do MVP estão implementadas e testadas
+>   no `sim` solo — Ilha Meio (sincronia+gás), Ilha Topo (3 alavancas), Ilha Inferior
+>   (coleta), Artesão/Guerreiro (barricada/ataque/escudo) e vitória por Autogestão
+>   (3 Nós + pulso) — mais HUD completa, bots locais determinísticos com patrulha
+>   (077/080), penalidade de grupo ×2 (081), guardas extras renderizados (082) e
+>   **Espalhar Rumores do Agitador (084)**: PNJs confusos atacam entre si, nunca jogadores.
+>   **Não está fechado** no sentido do GDD: faltam os critérios de rede aceitos em
+>   duas partidas consecutivas (uma com cliente modificado) — na stack Rust não há
+>   rede alguma (Lightyear só na ADR-004); os critérios 1514/1515 foram provados na
+>   stack Godot aposentada (ciclo 017) e **não** reexecutados na stack Rust.
+> - **Camada 3 (pós-MVP/Fase 5):** começada pela penalidade de grupo (081) e pelo
+>   Agitador E (084). Restam as habilidades restantes do elenco (Intelectual Q/R,
+>   Artesão R/W, Agitador R, Guerreiro E/R, Camponês W/R, Aliança Mercantil inteira),
+>   defensores de elite semeados (hoje só o campo `elite` do 084), o editor de conteúdo
+>   (capacidade/UI nova) e a governança de comunidade.
+>
+> **Falta para a implementação completa:** (a) rede autoritativa real (assess 076 = `needs-clarification`:
+> NC-3 autorização do SWE + spike A1×B1 pendentes; Lightyear ausente do Cargo);
+> (b) habilidades restantes da Fase 5 acima; (c) editor; (d) deploy/publicação
+> (exclusivos do SWE; nenhum job de deploy no workflow) e federação forte **[NV]**;
+> (e) R6/`taskstoissues` não executável (BF-007). **[NV]** restantes: resize em GUI
+> real, HiDPI `target_scaling≠1`, custo de frame sem profiling, barra 3D de
+> canalização (só texto/log provados em 074) e cena 3D composta nas capturas do 084.
+
+> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T01:00Z). Ciclos 076–082, sessões
 > `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
 > `origin/main=d88c654` (contém 076–082 via merges do SWE #116/#118/#120/#122/#124);
