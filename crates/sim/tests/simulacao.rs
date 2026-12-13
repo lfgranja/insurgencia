@@ -5,29 +5,30 @@ use insurgencia_sim::POSICAO_EXPULSAO_SINCRONIA;
 use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, ALCANCE_RECURSO_NATURAL_M,
-    ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO,
-    CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
+    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M,
+    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO,
+    CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
     CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO,
-    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_PONTE_MATERIAIS,
-    CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS,
-    DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
-    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
+    CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
+    DANO_MAXIMO_NOS, DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO,
+    MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO,
+    PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
     RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
-    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
-    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
-    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
-    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
-    TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
-    TICKS_INATIVIDADE_NO, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA,
-    TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
-    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
-    TICKS_RESILIENCIA_BASE, TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE,
-    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
+    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
+    RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
+    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
+    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
+    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
+    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA,
+    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
+    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
+    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
+    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
+    TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
+    TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -238,6 +239,42 @@ fn agendar_rumores(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, p
     )
     .is_ok());
     mundo.agendar_comando(comando_rumores(peer_id, seq, request_id, ponto));
+}
+
+/// Monta um mundo com jogador de nível 6 e um PNJ ativo a 1 m.
+#[must_use]
+fn mundo_para_greve() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 6);
+    mundo.adicionar_pnj(1, (1.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `greve_geral` com os monotônicos preenchidos.
+#[must_use]
+fn comando_greve(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "greve_geral".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda greve somente após validá-la contra o estado corrente.
+fn agendar_greve(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "greve_geral",
+        seq,
+        request_id,
+        Some(ponto),
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_greve(peer_id, seq, request_id, ponto));
 }
 
 /// Monta um comando `escudo` com os monotônicos preenchidos.
@@ -3970,6 +4007,225 @@ fn hash_estado_cobre_espalhar_rumores() {
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
 
+/// O cast atribui inoperância às defesas, revelado ao conjurador e sinal ao feed.
+#[test]
+fn greve_geral_inoperante_e_revelado() {
+    let mut mundo = mundo_para_greve();
+    agendar_greve(&mut mundo, 1, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].inoperante_ticks, TICKS_INOPERANTE);
+    assert_eq!(mundo.jogadores[&1].greve_recarga_ticks, RECARGA_GREVE_TICKS);
+    assert_eq!(mundo.jogadores[&1].revelado_ticks, TICKS_REVELADO);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO - CUSTO_GREVE);
+    assert_eq!(mundo.jogadores[&1].seq, 1);
+    assert!(mundo.sinais.iter().any(|sinal| sinal == "greve_geral:1"));
+}
+
+/// Guardas: alcance de 25 m inclusive; Fôlego/recarga/nível/silêncio recusam.
+#[test]
+fn greve_geral_guards_e_recarga() {
+    let mut no_limite = Mundo::new();
+    no_limite.adicionar_jogador(1);
+    garantir_nivel(&mut no_limite, 1, 6);
+    no_limite.adicionar_pnj(1, (ALCANCE_GREVE_M, 0.0));
+    agendar_greve(&mut no_limite, 1, 1, 1, (ALCANCE_GREVE_M, 0.0));
+    no_limite.avancar_tick();
+    assert_eq!(no_limite.pnjs[&1].inoperante_ticks, TICKS_INOPERANTE);
+
+    let mut fora = Mundo::new();
+    fora.adicionar_jogador(1);
+    garantir_nivel(&mut fora, 1, 6);
+    fora.adicionar_pnj(1, (ALCANCE_GREVE_M + 0.5, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &fora,
+            1,
+            "greve_geral",
+            1,
+            1,
+            Some((ALCANCE_GREVE_M + 0.5, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+
+    let mut sem_folego = mundo_para_greve();
+    if let Some(jogador) = sem_folego.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_GREVE - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&sem_folego, 1, "greve_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    nivel_baixo.adicionar_pnj(1, (1.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "greve_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    let mut silenciado = mundo_para_greve();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = TICKS_SILENCIO_VANDALISMO;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&silenciado, 1, "greve_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut em_recarga = mundo_para_greve();
+    agendar_greve(&mut em_recarga, 1, 1, 1, (0.0, 0.0));
+    em_recarga.avancar_tick();
+    assert_eq!(
+        ValidacaoComandos::validar(&em_recarga, 1, "greve_geral", 2, 2, Some((0.0, 0.0))),
+        Err(CodigoRecusa::GreveEmRecarga)
+    );
+    em_recarga.agendar_comando(comando_greve(1, 2, 2, (0.0, 0.0)));
+    em_recarga.avancar_tick();
+    assert_eq!(em_recarga.jogadores[&1].seq, 1);
+    assert_eq!(em_recarga.jogadores[&1].folego, FOLEGO_MAXIMO - CUSTO_GREVE);
+    assert_eq!(em_recarga.pnjs[&1].inoperante_ticks, TICKS_INOPERANTE - 1);
+}
+
+/// PNJ inoperante congela a cadência parcial; ao expirar, volta a atacar.
+#[test]
+fn greve_geral_congela_cadencia_pnj_e_retoma() {
+    let mut mundo = mundo_para_greve();
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+    }
+    agendar_greve(&mut mundo, 1, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].ataque_ticks, TICKS_ATAQUE_PNJ - 1);
+    assert_eq!(mundo.jogadores[&1].vida, 100);
+    for _ in 0..10 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.pnjs[&1].inoperante_ticks, TICKS_INOPERANTE - 10);
+    assert_eq!(mundo.pnjs[&1].ataque_ticks, TICKS_ATAQUE_PNJ - 1);
+    assert_eq!(mundo.jogadores[&1].vida, 100);
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.inoperante_ticks = 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].inoperante_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].vida, 100 - DANO_ATAQUE_PNJ);
+    assert_eq!(mundo.pnjs[&1].ataque_ticks, 0);
+}
+
+/// Armadilha inoperante congela arme/duração/gatilho; ao expirar, dispara.
+#[test]
+fn greve_geral_congela_armadilha_e_retoma() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    mundo.adicionar_jogador(3);
+    garantir_nivel(&mut mundo, 1, 3);
+    garantir_nivel(&mut mundo, 3, 6);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.equipe = 1;
+        jogador.materiais = 10;
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.equipe = 2;
+        jogador.posicao = (2.0, 0.0);
+    }
+    agendar_armadilha(&mut mundo, 1, 1, 1, (2.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.armadilhas.len(), 1);
+    agendar_greve(&mut mundo, 3, 1, 1, (0.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.armadilhas[&1].inoperante_ticks, TICKS_INOPERANTE);
+    let (armar, restantes) = (
+        mundo.armadilhas[&1].ticks_armar,
+        mundo.armadilhas[&1].ticks_restantes,
+    );
+    for _ in 0..10 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.armadilhas[&1].ticks_armar, armar);
+    assert_eq!(mundo.armadilhas[&1].ticks_restantes, restantes);
+    assert_eq!(mundo.jogadores[&2].imobilizado_ticks, 0);
+    if let Some(armadilha) = mundo.armadilhas.get_mut(&1) {
+        armadilha.inoperante_ticks = 1;
+    }
+    for _ in 0..40 {
+        if mundo.armadilhas.is_empty() {
+            break;
+        }
+        mundo.avancar_tick();
+    }
+    assert!(mundo.armadilhas.is_empty());
+    assert!(mundo.jogadores[&2].imobilizado_ticks > 0);
+}
+
+/// Comando forjado sem passar pela validação não aplica a greve.
+#[test]
+fn greve_geral_forjado_sem_validacao_nao_aplica() {
+    let mut mundo = mundo_para_greve();
+    mundo.agendar_comando(comando_greve(1, 1, 1, (ALCANCE_GREVE_M + 0.5, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].inoperante_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO);
+    assert_eq!(mundo.jogadores[&1].seq, 0);
+    assert!(mundo.sinais.is_empty());
+}
+
+/// Inoperância, recarga e revelado entram no hash canônico.
+#[test]
+fn hash_estado_cobre_greve_geral() {
+    let mut primeiro = mundo_para_greve();
+    let mut segundo = mundo_para_greve();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_greve(&mut primeiro, 1, 1, 1, (0.0, 0.0));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_greve(&mut segundo, 1, 1, 1, (0.0, 0.0));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    // Cada campo isolado por restauração (molde do hash da Análise).
+    if let Some(pnj) = primeiro.pnjs.get_mut(&1) {
+        pnj.inoperante_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(pnj) = primeiro.pnjs.get_mut(&1) {
+        pnj.inoperante_ticks = TICKS_INOPERANTE;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.greve_recarga_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.greve_recarga_ticks = RECARGA_GREVE_TICKS;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = primeiro.jogadores.get_mut(&1) {
+        jogador.revelado_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = primeiro.jogadores.get_mut(&1) {
+        jogador.revelado_ticks = TICKS_REVELADO;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+
+    // A inoperância da armadilha também entra no hash.
+    for mundo in [&mut primeiro, &mut segundo] {
+        mundo.adicionar_jogador(2);
+        garantir_nivel(mundo, 2, 3);
+        if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+            jogador.materiais = 10;
+        }
+        agendar_armadilha(mundo, 2, 1, 1, (0.0, 0.0));
+        mundo.avancar_tick();
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(armadilha) = primeiro.armadilhas.get_mut(&1) {
+        armadilha.inoperante_ticks = 7;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
 /// O escudo absorve dano direto e de `PvP` até esgotar os 250 pontos.
 #[test]
 fn escudo_absorve_ate_250_dano() {
@@ -5326,8 +5582,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 20 tokens desde `espalhar_rumores` (Espalhar Rumores, ciclo 084).
-    assert_eq!(ACOES_PERMITIDAS.len(), 20);
+    // 21 tokens desde `greve_geral` (Greve Geral, ciclo 086).
+    assert_eq!(ACOES_PERMITIDAS.len(), 21);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5335,7 +5591,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        16,
+        17,
     );
 }
 

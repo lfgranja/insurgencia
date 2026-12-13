@@ -26,20 +26,21 @@ use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, deve_armar_latch_falha,
     direcao_caridal, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
     fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
-    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
-    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
-    POSICOES_BOTS_IDLE, VELOCIDADE,
+    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
+    metros_para_pixels, montar_blocos_hud, objetivo_mais_proximo, pixels_para_metros,
+    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+    rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ESCUDO_M, ALCANCE_RUMORES_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO, MAX_RECONQUISTAS,
-    NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
+    ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RUMORES_M, CICLOS_ESTOQUE_PONTO, FOLEGO_MAXIMO,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
     RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
-    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
-    TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
+    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -392,6 +393,10 @@ fn main() {
             )
                 .chain(),
         )
+        // A tupla encadeada acima atingiu a aridade máxima do Bevy (20);
+        // a greve roda como sistema separado, sem ordem encadeada vs. as
+        // demais solicitações (o executor resolve os conflitos).
+        .add_systems(Update, solicitar_greve_geral)
         .run();
 }
 
@@ -1299,7 +1304,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 7] = [
+const SLOTS_ACAO: [(&str, &str); 8] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1307,6 +1312,7 @@ const SLOTS_ACAO: [(&str, &str); 7] = [
     ("K", "Col. ef."),
     ("I", "Fuga"),
     ("Z", "Rumores"),
+    ("U", "Greve"),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2498,6 +2504,38 @@ fn solicitar_espalhar_rumores(
     simulacao.0.agendar_comando(Comando {
         peer_id: PEER_ID,
         acao: "espalhar_rumores".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Agenda `greve_geral` no PNJ ativo mais próximo ao pressionar `U`.
+///
+/// O núcleo valida alcance, Fôlego, nível, silêncio e recarga; sem PNJ a
+/// até 25 m, nada é agendado. A tecla `R` permanece ocupada (propaganda).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_greve_geral(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyU) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some(destino) = posicao_pnj_proximo_ate(&simulacao.0, origem, ALCANCE_GREVE_M) else {
+        return;
+    };
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "greve_geral".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
         destino: Some(destino),
@@ -4033,6 +4071,12 @@ fn sincronizar_minimapa(
         }
     }
     let pos_jogadores = |peer: u64| simulacao.0.jogadores.get(&peer).map(|j| j.posicao);
+    let pos_remoto_visivel = |peer: u64| {
+        simulacao.0.jogadores.get(&peer).and_then(|jogador| {
+            jogador_visivel_no_minimapa(jogador.invisivel_ticks, jogador.revelado_ticks)
+                .then_some(jogador.posicao)
+        })
+    };
     let objetivo_pos = pos_jogadores(PEER_ID).and_then(|origem| {
         let candidatos = candidatos_objetivo(&simulacao);
         let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
@@ -4042,8 +4086,8 @@ fn sincronizar_minimapa(
         let mut alvo_pos: Option<(f64, f64)> = None;
         match ponto.0 {
             0 => alvo_pos = pos_jogadores(PEER_ID),
-            1 => alvo_pos = pos_jogadores(PEER_ALVO_TREINO),
-            2 => alvo_pos = pos_jogadores(PEER_SINAL_3),
+            1 => alvo_pos = pos_remoto_visivel(PEER_ALVO_TREINO),
+            2 => alvo_pos = pos_remoto_visivel(PEER_SINAL_3),
             3 => alvo_pos = objetivo_pos,
             4 => {
                 alvo_pos = simulacao
@@ -4057,7 +4101,7 @@ fn sincronizar_minimapa(
                     })
                     .then_some(POSICAO_PONTO_COLETA);
             }
-            7..=10 => alvo_pos = pos_jogadores(ponto.0),
+            7..=10 => alvo_pos = pos_remoto_visivel(ponto.0),
             id if id >= 100 => {
                 if let Some(no) = simulacao.0.nos.get(&(id - 100)) {
                     alvo_pos = Some(no.posicao);
@@ -4141,7 +4185,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 7] = [
+    let dados: [(i64, i64); 8] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4155,10 +4199,11 @@ fn sincronizar_slots_acao(
         ),
         (jogador.fuga_recarga_ticks, RECARGA_FUGA_TICKS),
         (jogador.rumores_recarga_ticks, RECARGA_RUMORES_TICKS),
+        (jogador.greve_recarga_ticks, RECARGA_GREVE_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(6)];
+        let (restantes, total) = dados[usize::from(slot.0).min(7)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4169,7 +4214,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(6);
+        let indice = usize::from(slot.0).min(7);
         let (restantes, _) = dados[indice];
         let (tecla, nome) = SLOTS_ACAO[indice];
         let rotulo = if morto {
