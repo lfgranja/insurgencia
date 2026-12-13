@@ -21,7 +21,7 @@ atribuído a PNJs ativos e armadilhas (efeito global declarado — sem
 PNJ e arme/duração/gatilho de armadilha congelam; `revelado_ticks=240`
 no conjurador + sinal `greve_geral:<peer>` no feed; minimapa esconde
 remoto invisível não revelado (helper puro). Cliente: tecla `U` (PNJ
-mais próximo ≤25m) + 8º slot (fileira 680px). Servidor: diff zero.
+mais próximo ≤25m) + 8º slot (fileira 680px). Servidor: diff zero em produção (testes de contagem 21/17).
 Fora: torres (inexistentes), marcador 3D do revelado, mapa de rotas.
 
 **Sucesso**: testes no `sim` (guardas/congelamento dos dois subsistemas/

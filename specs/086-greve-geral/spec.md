@@ -20,11 +20,20 @@
   armadilha inoperante decrementa só o próprio timer — arme, duração e
   gatilho congelam. Decay de 1/tick nas fases pré-`fase_skills`
   existentes. Torres não existem no protótipo: defesas = PNJs + armadilhas.
+  O congelamento é um instantâneo do cast: armadilhas criadas depois
+  operam normalmente; no tick do cast, PNJs já nascem congelados
+  (`fase_ataque_pnjs` roda após `fase_skills`), mas uma armadilha ainda
+  pode armar/disparar nesse tick (`avancar_armadilhas` roda antes) —
+  assimetria de ordem de fases declarada.
 - **FR-086-3 — Sem ilha no protótipo (adaptação)**: PNJs/armadilhas não
   têm `ilha_id`; o efeito é **global** sobre as defesas do mundo, não
-  "ilha alvo". A restrição do GDD (nunca a Ilha Central) vale por
-  construção: a ação não toca nós, desafios de ilha, sincronia nem
-  alavancas — só cadências de defesa. Sem exigência de defesa em alcance.
+  "ilha alvo". Sobre a restrição do GDD (nunca a Ilha Central): nós,
+  desafios de ilha, sincronia e alavancas nunca são tocados, mas um PNJ
+  ou armadilha posicionado nas coordenadas da Central **é** congelado
+  pelo efeito global, e conjurar "na Central" não é recusado (não há
+  geografia de ilha) — conformidade parcial declarada; o núcleo do
+  objetivo final (captura dos Nós) permanece fora do alcance da ação.
+  Sem exigência de defesa em alcance.
 - **FR-086-4 — Revelado por 8s**: conjurador recebe
   `revelado_ticks=240` (atribuído) e o mundo emite o sinal
   `greve_geral:<peer_id>` ao feed; no cliente, o rótulo do sinal é

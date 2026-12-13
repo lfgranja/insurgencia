@@ -1347,7 +1347,7 @@ mod testes {
         // Com a altura real dos slots (96px), o teto cai abaixo de 58%
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
-        // Âncora independente da largura da fileira (7 slots × 76px + 6 gaps + padding).
+        // Âncora independente da largura da fileira (8 slots × 76px + 7 gaps + padding).
         assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 680.0);
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);

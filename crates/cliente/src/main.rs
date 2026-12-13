@@ -394,7 +394,8 @@ fn main() {
                 .chain(),
         )
         // A tupla encadeada acima atingiu a aridade máxima do Bevy (20);
-        // a greve roda como sistema separado, após as demais solicitações.
+        // a greve roda como sistema separado, sem ordem encadeada vs. as
+        // demais solicitações (o executor resolve os conflitos).
         .add_systems(Update, solicitar_greve_geral)
         .run();
 }

@@ -4183,16 +4183,45 @@ fn hash_estado_cobre_greve_geral() {
     agendar_greve(&mut segundo, 1, 1, 1, (0.0, 0.0));
     segundo.avancar_tick();
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    // Cada campo isolado por restauração (molde do hash da Análise).
     if let Some(pnj) = primeiro.pnjs.get_mut(&1) {
         pnj.inoperante_ticks = 0;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(pnj) = primeiro.pnjs.get_mut(&1) {
+        pnj.inoperante_ticks = TICKS_INOPERANTE;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(jogador) = segundo.jogadores.get_mut(&1) {
         jogador.greve_recarga_ticks = 0;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.greve_recarga_ticks = RECARGA_GREVE_TICKS;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(jogador) = primeiro.jogadores.get_mut(&1) {
         jogador.revelado_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = primeiro.jogadores.get_mut(&1) {
+        jogador.revelado_ticks = TICKS_REVELADO;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+
+    // A inoperância da armadilha também entra no hash.
+    for mundo in [&mut primeiro, &mut segundo] {
+        mundo.adicionar_jogador(2);
+        garantir_nivel(mundo, 2, 3);
+        if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+            jogador.materiais = 10;
+        }
+        agendar_armadilha(mundo, 2, 1, 1, (0.0, 0.0));
+        mundo.avancar_tick();
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(armadilha) = primeiro.armadilhas.get_mut(&1) {
+        armadilha.inoperante_ticks = 7;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }

@@ -2075,7 +2075,12 @@ impl Mundo {
             return false;
         };
         let distancia = (destino.0 - origem.0).hypot(destino.1 - origem.1);
-        if distancia > ALCANCE_GREVE_M || folego < CUSTO_GREVE || recarga > 0 || silenciado > 0 {
+        // `total_cmp`: destino NaN (só alcançável fora do servidor) recusa.
+        if distancia.total_cmp(&ALCANCE_GREVE_M) == std::cmp::Ordering::Greater
+            || folego < CUSTO_GREVE
+            || recarga > 0
+            || silenciado > 0
+        {
             return false;
         }
         if !greves.insert(comando.peer_id) {
@@ -3834,7 +3839,7 @@ fn validar_espalhar_rumores(
 fn validar_greve_geral(jogador: &Jogador, destino: Option<(f64, f64)>) -> Result<(), CodigoRecusa> {
     let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
     let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
-    if distancia > ALCANCE_GREVE_M {
+    if distancia.total_cmp(&ALCANCE_GREVE_M) == std::cmp::Ordering::Greater {
         return Err(CodigoRecusa::DestinoInvalido);
     }
     if jogador.folego < CUSTO_GREVE {
