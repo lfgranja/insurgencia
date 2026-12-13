@@ -240,6 +240,10 @@
     "specs/084-espalhar-rumores/converge.md": {
       "bytes": 1531,
       "sha256": "ed78f99b373c89189baad38d7111db676702eb6a4729ed2d5fd0ec90bbaa0454"
+    },
+    "specs/086-greve-geral/converge.md": {
+      "bytes": 1720,
+      "sha256": "33924d840159eea5e534b5c41e349b604c5ce1bce3cb3c393d06a7dbc9c95ce2"
     }
   },
   "schema_version": "087.1.0"

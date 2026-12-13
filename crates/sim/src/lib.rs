@@ -295,6 +295,21 @@ pub const TICKS_RUMORES_ELITE: i64 = 60;
 /// Recarga de `espalhar_rumores` em ticks (16 s × 30 Hz; `[HIPÓTESE]`/protótipo).
 pub const RECARGA_RUMORES_TICKS: i64 = 480;
 
+/// Custo de Fôlego de `greve_geral` (`[HIPÓTESE]`/GDD §10.4, protótipo).
+pub const CUSTO_GREVE: i64 = 45;
+
+/// Alcance de `greve_geral` até o ponto destino, em metros (`[HIPÓTESE]`/protótipo).
+pub const ALCANCE_GREVE_M: f64 = 25.0;
+
+/// Recarga de `greve_geral` em ticks (120 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const RECARGA_GREVE_TICKS: i64 = 3600;
+
+/// Duração da inoperância das defesas em ticks (6 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const TICKS_INOPERANTE: i64 = 180;
+
+/// Duração do revelado do conjurador no mapa em ticks (8 s × 30 Hz; `[HIPÓTESE]`/protótipo).
+pub const TICKS_REVELADO: i64 = 240;
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -376,6 +391,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "intentar_critico_ilha_meio",
     "fuga_pelas_sombras",
     "espalhar_rumores",
+    "greve_geral",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -402,7 +418,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "analise_materialista"
         | "armadilha"
         | "espalhar_rumores" => 3,
-        "atacar_no" => 6,
+        "atacar_no" | "greve_geral" => 6,
         _ => 1,
     }
 }
@@ -433,6 +449,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "vandalismo"
             | "intentar_critico_ilha_meio"
             | "fuga_pelas_sombras"
+            | "greve_geral"
     )
 }
 
@@ -571,6 +588,10 @@ pub struct Jogador {
     pub invisivel_ticks: i64,
     /// Ticks restantes de recarga da Fuga pelas Sombras; zero quando disponível.
     pub fuga_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `greve_geral` (`[HIPÓTESE]`/protótipo).
+    pub greve_recarga_ticks: i64,
+    /// Ticks restantes do revelado da Greve Geral no mapa; zero quando não revelado.
+    pub revelado_ticks: i64,
     /// Ticks acumulados de resiliência para a próxima recuperação de vida;
     /// zerado em vida cheia (`[HIPÓTESE]`/GDD §10.5, ciclo 069, BF-002).
     pub resiliencia_ticks: i64,
@@ -621,6 +642,8 @@ pub struct Armadilha {
     pub ticks_armar: i64,
     /// Ticks restantes de duração; zero expira a armadilha.
     pub ticks_restantes: i64,
+    /// Ticks restantes de inoperância da Greve Geral; congela arme/duração/gatilho.
+    pub inoperante_ticks: i64,
 }
 
 /// Súdito inimigo cuja conversão é exercitada pela Propaganda.
@@ -752,6 +775,8 @@ pub struct Pnj {
     pub confuso_ticks: i64,
     /// Defensor de elite: confusão dura metade (GDD §10.4); seeds atuais são comuns.
     pub elite: bool,
+    /// Ticks restantes de inoperância da Greve Geral; congela a cadência de ataque.
+    pub inoperante_ticks: i64,
 }
 
 /// Desfecho observável da partida (`[HIPÓTESE]`/protótipo, não cânone).
@@ -957,6 +982,8 @@ impl Mundo {
                 critico_ilha_meio: None,
                 invisivel_ticks: 0,
                 fuga_recarga_ticks: 0,
+                greve_recarga_ticks: 0,
+                revelado_ticks: 0,
                 resiliencia_ticks: 0,
                 seq: 0,
                 request_id: 0,
@@ -1015,6 +1042,7 @@ impl Mundo {
                 marca_ticks: 0,
                 confuso_ticks: 0,
                 elite: false,
+                inoperante_ticks: 0,
             },
         );
     }
@@ -1454,7 +1482,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "20 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "21 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1472,6 +1500,7 @@ impl Mundo {
         let mut ataques_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut analises_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut rumores_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut greves_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1552,6 +1581,8 @@ impl Mundo {
             } else if comando.acao == "espalhar_rumores" {
                 atualizar_monotonicos =
                     self.aplicar_espalhar_rumores(comando, &mut rumores_realizados);
+            } else if comando.acao == "greve_geral" {
+                atualizar_monotonicos = self.aplicar_greve_geral(comando, &mut greves_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -1581,6 +1612,7 @@ impl Mundo {
                         "atacar_pnj"
                             | "analise_materialista"
                             | "espalhar_rumores"
+                            | "greve_geral"
                             | "escudo"
                             | "armadilha"
                             | "vandalismo"
@@ -1704,6 +1736,7 @@ impl Mundo {
                 marca_ticks: 0,
                 confuso_ticks: 0,
                 elite: false,
+                inoperante_ticks: 0,
             });
             if let Some(pnj) = self.pnjs.get_mut(&id) {
                 // Seed pré-existente morto (pv=0) renasce cheio na ativação;
@@ -2018,6 +2051,59 @@ impl Mundo {
         true
     }
 
+    /// Aplica `greve_geral`: defesas inoperantes por 6 s e conjurador revelado por 8 s.
+    ///
+    /// Exige `destino` a até 25 m, Fôlego suficiente, recarga zerada e não
+    /// silenciado. Sem `ilha_id` no protótipo, o efeito é global sobre
+    /// PNJs ativos e armadilhas (adaptação declarada na spec 086); nós e
+    /// desafios nunca são tocados, logo a Ilha Central está fora por
+    /// construção. Retorna `true` somente quando aplicada.
+    fn aplicar_greve_geral(&mut self, comando: &Comando, greves: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((origem, folego, recarga, silenciado)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.greve_recarga_ticks,
+                    jogador.silenciado_ticks,
+                )
+            })
+        else {
+            return false;
+        };
+        let distancia = (destino.0 - origem.0).hypot(destino.1 - origem.1);
+        // `total_cmp`: destino NaN (só alcançável fora do servidor) recusa.
+        if distancia.total_cmp(&ALCANCE_GREVE_M) == std::cmp::Ordering::Greater
+            || folego < CUSTO_GREVE
+            || recarga > 0
+            || silenciado > 0
+        {
+            return false;
+        }
+        if !greves.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(conjurador) = self.jogadores.get_mut(&comando.peer_id) {
+            conjurador.folego -= CUSTO_GREVE;
+            conjurador.greve_recarga_ticks = RECARGA_GREVE_TICKS;
+            conjurador.revelado_ticks = TICKS_REVELADO;
+        }
+        for pnj in self.pnjs.values_mut() {
+            if pnj.ativo {
+                pnj.inoperante_ticks = TICKS_INOPERANTE;
+            }
+        }
+        for armadilha in self.armadilhas.values_mut() {
+            armadilha.inoperante_ticks = TICKS_INOPERANTE;
+        }
+        self.sinais
+            .push_back(format!("greve_geral:{}", comando.peer_id));
+        true
+    }
+
     /// Aplica `escudo` a si mesmo ou a um aliado, no máximo uma vez por tick.
     ///
     /// Exige `destino` na posição de um jogador a até `ALCANCE_ESCUDO_M` (3 m),
@@ -2115,6 +2201,7 @@ impl Mundo {
                 posicao: destino,
                 ticks_armar: TICKS_ARMAR_ARMADILHA,
                 ticks_restantes: TICKS_DURACAO_ARMADILHA,
+                inoperante_ticks: 0,
             },
         );
         if let Some(conjurador) = self.jogadores.get_mut(&comando.peer_id) {
@@ -2133,6 +2220,7 @@ impl Mundo {
         for pnj in self.pnjs.values_mut() {
             pnj.marca_ticks = pnj.marca_ticks.saturating_sub(1).max(0);
             pnj.confuso_ticks = pnj.confuso_ticks.saturating_sub(1).max(0);
+            pnj.inoperante_ticks = pnj.inoperante_ticks.saturating_sub(1).max(0);
         }
         for jogador in self.jogadores.values_mut() {
             let recarga = jogador.analise_recarga_ticks.saturating_sub(1).max(0);
@@ -2171,6 +2259,8 @@ impl Mundo {
         for jogador in self.jogadores.values_mut() {
             jogador.invisivel_ticks = jogador.invisivel_ticks.saturating_sub(1).max(0);
             jogador.fuga_recarga_ticks = jogador.fuga_recarga_ticks.saturating_sub(1).max(0);
+            jogador.greve_recarga_ticks = jogador.greve_recarga_ticks.saturating_sub(1).max(0);
+            jogador.revelado_ticks = jogador.revelado_ticks.saturating_sub(1).max(0);
         }
     }
 
@@ -2192,6 +2282,10 @@ impl Mundo {
             let Some(armadilha) = self.armadilhas.get_mut(&id) else {
                 continue;
             };
+            if armadilha.inoperante_ticks > 0 {
+                armadilha.inoperante_ticks = armadilha.inoperante_ticks.saturating_sub(1).max(0);
+                continue;
+            }
             if armadilha.ticks_restantes > 0 {
                 armadilha.ticks_restantes -= 1;
             }
@@ -2284,6 +2378,9 @@ impl Mundo {
                 continue;
             };
             if !pnj.ativo {
+                continue;
+            }
+            if pnj.inoperante_ticks > 0 {
                 continue;
             }
             pnj.ataque_ticks += 1;
@@ -3224,7 +3321,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3269,6 +3366,8 @@ impl Mundo {
                     fuga_recarga_ticks = jogador.fuga_recarga_ticks,
                     resiliencia_ticks = jogador.resiliencia_ticks,
                     rumores_recarga_ticks = jogador.rumores_recarga_ticks,
+                    greve_recarga_ticks = jogador.greve_recarga_ticks,
+                    revelado_ticks = jogador.revelado_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -3321,7 +3420,8 @@ impl Mundo {
                 let dono = armadilha.dono;
                 let arme = armadilha.ticks_armar;
                 let ticks = armadilha.ticks_restantes;
-                format!("{id}:{dono}:{x}:{y}:{arme}:{ticks}")
+                let inoperante = armadilha.inoperante_ticks;
+                format!("{id}:{dono}:{x}:{y}:{arme}:{ticks}:{inoperante}")
             })
             .collect::<Vec<_>>()
             .join(";")
@@ -3362,7 +3462,8 @@ impl Mundo {
                 let marca = pnj.marca_ticks;
                 let confuso = pnj.confuso_ticks;
                 let elite = pnj.elite;
-                format!("{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}:{confuso}:{elite}")
+                let inoperante = pnj.inoperante_ticks;
+                format!("{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}:{confuso}:{elite}:{inoperante}")
             })
             .collect::<Vec<_>>()
             .join(";")
@@ -3582,7 +3683,7 @@ pub enum CodigoRecusa {
     #[error("alvo invalido")]
     AlvoInvalido,
     /// Fôlego abaixo do custo de `atacar_forte`, `coleta_eficiente`, `vandalismo`,
-    /// `analise_materialista`, `espalhar_rumores`, `escudo` ou `armadilha`.
+    /// `analise_materialista`, `espalhar_rumores`, `greve_geral`, `escudo` ou `armadilha`.
     #[error("folego insuficiente")]
     FolegoInsuficiente,
     /// `analise_materialista` durante a recarga de 450 ticks.
@@ -3591,6 +3692,9 @@ pub enum CodigoRecusa {
     /// `espalhar_rumores` durante a recarga de 480 ticks (`[HIPÓTESE]`/protótipo).
     #[error("espalhar rumores em recarga")]
     RumoresEmRecarga,
+    /// `greve_geral` durante a recarga de 3600 ticks (`[HIPÓTESE]`/protótipo).
+    #[error("greve geral em recarga")]
+    GreveEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -3727,6 +3831,22 @@ fn validar_espalhar_rumores(
     }
     if jogador.rumores_recarga_ticks > 0 {
         return Err(CodigoRecusa::RumoresEmRecarga);
+    }
+    Ok(())
+}
+
+/// Valida `greve_geral` na ordem destino, Fôlego e recarga.
+fn validar_greve_geral(jogador: &Jogador, destino: Option<(f64, f64)>) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    if distancia.total_cmp(&ALCANCE_GREVE_M) == std::cmp::Ordering::Greater {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_GREVE {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.greve_recarga_ticks > 0 {
+        return Err(CodigoRecusa::GreveEmRecarga);
     }
     Ok(())
 }
@@ -3875,7 +3995,8 @@ impl ValidacaoComandos {
     /// com o jogador a até 2 m desse ponto; `analise_materialista` exige PNJ ativo
     /// em `destino`, até 12 m de distância, Fôlego e recarga zerada.
     /// `espalhar_rumores` exige destino a até 10 m com PNJ ativo a até 5 m
-    /// dele, Fôlego e recarga zerada.
+    /// dele, Fôlego e recarga zerada. `greve_geral` exige destino a até
+    /// 25 m, Fôlego e recarga zerada (bloqueada por silêncio).
     /// `propaganda_no`/`atacar_no` exigem Nó no ponto do jogador e não exigem
     /// saldo ou Fôlego. `escudo` exige um jogador no destino a até 3 m, Fôlego
     /// suficiente e recarga zerada. `armadilha` exige destino a até 3 m, Fôlego,
@@ -3887,7 +4008,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 20 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 21 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4025,6 +4146,10 @@ impl ValidacaoComandos {
 
         if acao == "espalhar_rumores" {
             validar_espalhar_rumores(mundo, jogador, destino)?;
+        }
+
+        if acao == "greve_geral" {
+            validar_greve_geral(jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {
