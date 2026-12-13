@@ -236,6 +236,10 @@
     "specs/082-pnj-dinamicos/converge.md": {
       "bytes": 1299,
       "sha256": "8bcd562680600f12859d9117f7188bb5f69b4423f8fadce7b1ff5c7d715d34eb"
+    },
+    "specs/084-espalhar-rumores/converge.md": {
+      "bytes": 1531,
+      "sha256": "ed78f99b373c89189baad38d7111db676702eb6a4729ed2d5fd0ec90bbaa0454"
     }
   },
   "schema_version": "087.1.0"
