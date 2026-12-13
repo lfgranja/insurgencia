@@ -1,10 +1,10 @@
 # OBJETIVO.md — Insurgência
 
-> **Nota datada (2026-12-13T00:54Z) — vigente.** Estado pós-ciclos 083–084, sessões
+> **Nota datada (2026-12-13T01:00Z) — vigente.** Estado pós-ciclos 083–084, sessões
 > `insurgencia - ciclo 083` e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T00:54Z): ALVO `origin/dev=f70fc34`,
-> `origin/main=f7a1e7d` (contém até o 083; 084 só em `dev`); **1 PR aberto antes desta nota**
-> (#128 `dev→main` do 084, CLEAN/verde); CI `deterministic-gates`
+> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
+> `origin/main=21ee033` (contém até o 084); **1 PR aberto antes desta nota**
+> (este PR de docs); CI `deterministic-gates`
 > verde nos heads mergeados; 81 specs / 109 assessments / 80 validations / 80 releases
 > versionados (14 arquivos em docs/research/, incl. índice). As notas de 2026-12-12T22:36Z e 2026-11-24T12:15Z e as seções seguintes são **histórico**.
 >
@@ -30,7 +30,7 @@
 > crítico, lobby/matchmaking centralizado como porta de entrada, magia/campeão
 > solitário como regra de vitória.
 
-> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T00:54Z). Estado pós-ciclos 076–082, sessões
+> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T01:00Z). Estado pós-ciclos 076–082, sessões
 > `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
 > `origin/main=d88c654` (contém 076–082); **0 PRs abertos antes desta nota**; CI `deterministic-gates`

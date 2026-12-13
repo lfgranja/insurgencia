@@ -1,11 +1,10 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-13T00:54Z) — vigente.** Ciclos 083–084, sessões
+> **Nota datada (2026-12-13T01:00Z) — vigente.** Ciclos 083–084, sessões
 > `insurgencia - ciclo 083` (docs) e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T00:54Z): ALVO `origin/dev=f70fc34`,
-> `origin/main=f7a1e7d` (contém até o 083 via merge do SWE do PR #126 em
-> 2026-12-12T23:20Z); **1 PR aberto antes desta nota** (#128 `dev→main` do 084,
-> CLEAN com CI verde); runs `deterministic-gates` recentes `success` nos heads mergeados;
+> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
+> `origin/main=21ee033` (contém até o 084 via merges do SWE dos PRs #126/#128);
+> **1 PR aberto antes desta nota** (este PR de docs); runs `deterministic-gates` recentes `success` nos heads mergeados;
 > 81 specs / 109 assessments / 80 validations / 80 releases / 14 arquivos em docs/research/ (incl. índice) versionados
 > (`git ls-tree` na árvore de `origin/dev`). As notas de 2026-12-12T22:36Z e 2026-11-24T12:15Z e as seções
 > seguintes são **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
@@ -25,7 +24,7 @@
 >   **Não está fechado** no sentido do GDD: faltam os critérios de rede aceitos em
 >   duas partidas consecutivas (uma com cliente modificado) — na stack Rust não há
 >   rede alguma (Lightyear só na ADR-004); os critérios 1514/1515 foram provados na
->   stack Godot aposentada (ciclo 017) e **não** reprovados em Rust.
+>   stack Godot aposentada (ciclo 017) e **não** reexecutados na stack Rust.
 > - **Camada 3 (pós-MVP/Fase 5):** começada pela penalidade de grupo (081) e pelo
 >   Agitador E (084). Restam as habilidades restantes do elenco (Intelectual Q/R,
 >   Artesão R/W, Agitador R, Guerreiro E/R, Camponês W/R, Aliança Mercantil inteira),
@@ -40,7 +39,7 @@
 > real, HiDPI `target_scaling≠1`, custo de frame sem profiling, barra 3D de
 > canalização (só texto/log provados em 074) e cena 3D composta nas capturas do 084.
 
-> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T00:54Z). Ciclos 076–082, sessões
+> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T01:00Z). Ciclos 076–082, sessões
 > `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
 > `origin/main=d88c654` (contém 076–082 via merges do SWE #116/#118/#120/#122/#124);
