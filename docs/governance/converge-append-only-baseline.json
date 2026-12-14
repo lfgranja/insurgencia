@@ -244,6 +244,10 @@
     "specs/086-greve-geral/converge.md": {
       "bytes": 1720,
       "sha256": "33924d840159eea5e534b5c41e349b604c5ce1bce3cb3c393d06a7dbc9c95ce2"
+    },
+    "specs/087-carga-piquete/converge.md": {
+      "bytes": 1910,
+      "sha256": "8e7286b808692da5bcb4f7f4a9d3ab2431959077cf108ecb2d794a330f198c71"
     }
   },
   "schema_version": "087.1.0"

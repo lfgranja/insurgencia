@@ -323,6 +323,22 @@ pub fn direcao_caridal(dx: f64, dy: f64) -> &'static str {
     }
 }
 
+/// Destino da Carga de Piquete: origem + direção normalizada × alcance.
+///
+/// Direção zero ou não finita devolve a origem (sem deslocamento), para
+/// o chamador decidir não agendar o comando.
+#[must_use]
+pub fn destino_carga_piquete(origem: (f64, f64), direcao: (f64, f64), alcance: f64) -> (f64, f64) {
+    let comprimento = direcao.0.hypot(direcao.1);
+    if !comprimento.is_finite() || comprimento == 0.0 {
+        return origem;
+    }
+    (
+        origem.0 + direcao.0 / comprimento * alcance,
+        origem.1 + direcao.1 / comprimento * alcance,
+    )
+}
+
 /// Texto do prompt contextual dada a distância (m) ao interagível de cada tipo.
 ///
 /// Prioridade: alavanca, depois ponto de coleta, depois nó. `None` fora de alcance.
@@ -514,6 +530,7 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
         "ponto_esgotado" => "Ponto de coleta esgotado".to_owned(),
         "penalidade_topo" => "Penalidade da Ilha do Topo: guardas dobrados".to_owned(),
         "greve_geral" => "Greve Geral: defesas inoperantes".to_owned(),
+        "carga_piquete" => "Carga de Piquete: empurrão em linha".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
 }
@@ -617,8 +634,8 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (8 slots + respiro).
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 680.0;
+/// Largura ocupada da fileira de slots em px de layout (9 slots + respiro).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 764.0;
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -638,7 +655,7 @@ pub struct GeometriaVerticalJanela {
 ///
 /// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
 /// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
-/// reduzida em janelas baixas); slots centrados com 680px de layout (8 slots).
+/// reduzida em janelas baixas); slots centrados com 764px de layout (9 slots).
 /// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
 /// slots elevados só no compacto quando cruzam o minimapa, tetos de
 /// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
@@ -1144,6 +1161,26 @@ mod testes {
     }
 
     #[test]
+    fn destino_carga_normaliza_e_respeita_origem() {
+        assert_eq!(
+            super::destino_carga_piquete((0.0, 0.0), (1.0, 0.0), 6.0),
+            (6.0, 0.0)
+        );
+        assert_eq!(
+            super::destino_carga_piquete((1.0, 2.0), (0.0, -2.0), 6.0),
+            (1.0, -4.0)
+        );
+        assert_eq!(
+            super::destino_carga_piquete((1.0, 2.0), (0.0, 0.0), 6.0),
+            (1.0, 2.0)
+        );
+        assert_eq!(
+            super::destino_carga_piquete((1.0, 2.0), (f64::NAN, 0.0), 6.0),
+            (1.0, 2.0)
+        );
+    }
+
+    #[test]
     fn rotulo_evento_sinal_cobre_os_tipos_do_sim_e_desconhecidos() {
         assert_eq!(
             rotulo_evento_sinal("gas_lacrimogeneo:123"),
@@ -1177,6 +1214,10 @@ mod testes {
         assert_eq!(
             rotulo_evento_sinal("greve_geral:3"),
             "Greve Geral: defesas inoperantes"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("carga_piquete:1"),
+            "Carga de Piquete: empurrão em linha"
         );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
     }
@@ -1342,13 +1383,15 @@ mod testes {
         assert_eq!(baixa720.altura_minimapa_px, 132.0);
         assert_eq!(baixa720.teto_altura_painel_percent, 58.0);
         let larga540 = geometria_vertical_janela(1280.0, 540.0);
-        assert_eq!(larga540.bottom_slots_px, 14.0);
-        assert!((larga540.teto_altura_painel_percent - 68.9).abs() < 0.6);
+        // 9 slots (ciclo 087): fileira de 764px cruza o minimapa em 1280px
+        // (esquerda 258 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
+        assert_eq!(larga540.bottom_slots_px, 154.0);
+        assert!((larga540.teto_altura_painel_percent - 49.6).abs() < 0.6);
         // Com a altura real dos slots (96px), o teto cai abaixo de 58%
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
-        // Âncora independente da largura da fileira (8 slots × 76px + 7 gaps + padding).
-        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 680.0);
+        // Âncora independente da largura da fileira (9 slots × 76px + 8 gaps + padding).
+        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 764.0);
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);

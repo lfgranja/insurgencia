@@ -310,6 +310,27 @@ pub const TICKS_INOPERANTE: i64 = 180;
 /// Duração do revelado do conjurador no mapa em ticks (8 s × 30 Hz; `[HIPÓTESE]`/protótipo).
 pub const TICKS_REVELADO: i64 = 240;
 
+/// Custo em Fôlego de `carga_piquete` (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const CUSTO_CARGA: i64 = 25;
+
+/// Alcance de `carga_piquete` até o destino, em metros (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const ALCANCE_CARGA_M: f64 = 6.0;
+
+/// Recarga de `carga_piquete` em ticks (12 s × 30 Hz; `[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const RECARGA_CARGA_TICKS: i64 = 360;
+
+/// Duração da lentidão da Carga de Piquete em ticks (2 s × 30 Hz; `[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const TICKS_LENTIDAO: i64 = 60;
+
+/// Empurrão da Carga de Piquete, em metros (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const EMPURRAO_CARGA_M: f64 = 2.0;
+
+/// Largura do corredor da Carga de Piquete, em metros (`[HIPÓTESE]`/protótipo, ciclo 087).
+pub const LARGURA_CORREDOR_CARGA_M: f64 = 1.5;
+
+/// Fator do limite de `mover` sob lentidão (−15%; `[HIPÓTESE]`/GDD §10.6, ciclo 087).
+pub const FATOR_LENTIDAO_MOVIMENTO: f64 = 0.85;
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -392,6 +413,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "fuga_pelas_sombras",
     "espalhar_rumores",
     "greve_geral",
+    "carga_piquete",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -407,6 +429,19 @@ fn dentro_do_alcance(origem: (f64, f64), alvo: (f64, f64), alcance: f64) -> bool
     (origem.0 - alvo.0).hypot(origem.1 - alvo.1) <= alcance
 }
 
+/// Distância de um ponto ao segmento origem→destino, com projeção limitada a [0, 1].
+fn distancia_ponto_segmento(ponto: (f64, f64), origem: (f64, f64), destino: (f64, f64)) -> f64 {
+    let vetor = (destino.0 - origem.0, destino.1 - origem.1);
+    let comprimento2 = vetor.0 * vetor.0 + vetor.1 * vetor.1;
+    if comprimento2 == 0.0 {
+        return (ponto.0 - origem.0).hypot(ponto.1 - origem.1);
+    }
+    let projecao = (((ponto.0 - origem.0) * vetor.0 + (ponto.1 - origem.1) * vetor.1)
+        / comprimento2)
+        .clamp(0.0, 1.0);
+    (ponto.0 - (origem.0 + projecao * vetor.0)).hypot(ponto.1 - (origem.1 + projecao * vetor.1))
+}
+
 /// Nível mínimo exigido por cada ação (`[HIPÓTESE]`/protótipo, não cânone).
 ///
 /// Mapa Q1/W2/E3/R6: ações sem slot permanecem livres (nível 1).
@@ -417,7 +452,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "propaganda_no"
         | "analise_materialista"
         | "armadilha"
-        | "espalhar_rumores" => 3,
+        | "espalhar_rumores"
+        | "carga_piquete" => 3,
         "atacar_no" | "greve_geral" => 6,
         _ => 1,
     }
@@ -427,7 +463,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 ///
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio` e `fuga_pelas_sombras` dispensam destino; as
-/// outras 15 ações do contrato exigem coordenadas.
+/// outras 18 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -450,6 +486,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "intentar_critico_ilha_meio"
             | "fuga_pelas_sombras"
             | "greve_geral"
+            | "carga_piquete"
     )
 }
 
@@ -592,6 +629,10 @@ pub struct Jogador {
     pub greve_recarga_ticks: i64,
     /// Ticks restantes do revelado da Greve Geral no mapa; zero quando não revelado.
     pub revelado_ticks: i64,
+    /// Ticks restantes de recarga de `carga_piquete` (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
+    pub carga_recarga_ticks: i64,
+    /// Ticks restantes de lentidão da Carga de Piquete; zero quando sem lentidão.
+    pub lentidao_ticks: i64,
     /// Ticks acumulados de resiliência para a próxima recuperação de vida;
     /// zerado em vida cheia (`[HIPÓTESE]`/GDD §10.5, ciclo 069, BF-002).
     pub resiliencia_ticks: i64,
@@ -984,6 +1025,8 @@ impl Mundo {
                 fuga_recarga_ticks: 0,
                 greve_recarga_ticks: 0,
                 revelado_ticks: 0,
+                carga_recarga_ticks: 0,
+                lentidao_ticks: 0,
                 resiliencia_ticks: 0,
                 seq: 0,
                 request_id: 0,
@@ -1460,6 +1503,7 @@ impl Mundo {
         self.avancar_escudos();
         self.avancar_armadilhas();
         self.avancar_fuga_sombras();
+        self.avancar_carga_piquete();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1482,7 +1526,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "21 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "22 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1501,6 +1545,7 @@ impl Mundo {
         let mut analises_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut rumores_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut greves_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut cargas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1583,6 +1628,8 @@ impl Mundo {
                     self.aplicar_espalhar_rumores(comando, &mut rumores_realizados);
             } else if comando.acao == "greve_geral" {
                 atualizar_monotonicos = self.aplicar_greve_geral(comando, &mut greves_realizadas);
+            } else if comando.acao == "carga_piquete" {
+                atualizar_monotonicos = self.aplicar_carga_piquete(comando, &mut cargas_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2104,6 +2151,73 @@ impl Mundo {
         true
     }
 
+    /// Aplica `carga_piquete`: desloca o conjurador ao destino e empurra
+    /// jogadores no corredor com lentidão (molde Greve: cota 1/tick).
+    ///
+    /// Exige destino válido a até `ALCANCE_CARGA_M` (6 m) e distinto da
+    /// origem, Fôlego suficiente, recarga zerada e conjurador não
+    /// silenciado. O empurrão é de 2 m na direção do vetor e não dá dano.
+    fn aplicar_carga_piquete(&mut self, comando: &Comando, cargas: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((origem, folego, recarga, silenciado)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.carga_recarga_ticks,
+                    jogador.silenciado_ticks,
+                )
+            })
+        else {
+            return false;
+        };
+        let vetor = (destino.0 - origem.0, destino.1 - origem.1);
+        let distancia = vetor.0.hypot(vetor.1);
+        // `total_cmp` + finito: destino NaN/infinito (só fora do servidor) recusa.
+        if !distancia.is_finite()
+            || distancia.total_cmp(&ALCANCE_CARGA_M) == std::cmp::Ordering::Greater
+            || ponto_igual(destino, origem)
+            || folego < CUSTO_CARGA
+            || recarga > 0
+            || silenciado > 0
+        {
+            return false;
+        }
+        if !cargas.insert(comando.peer_id) {
+            return false;
+        }
+        let direcao = (vetor.0 / distancia, vetor.1 / distancia);
+        let vitimas: Vec<u64> = self
+            .jogadores
+            .iter()
+            .filter(|(&id, jogador)| {
+                id != comando.peer_id
+                    && distancia_ponto_segmento(jogador.posicao, origem, destino)
+                        <= LARGURA_CORREDOR_CARGA_M
+            })
+            .map(|(&id, _)| id)
+            .collect();
+        if let Some(conjurador) = self.jogadores.get_mut(&comando.peer_id) {
+            conjurador.folego -= CUSTO_CARGA;
+            conjurador.carga_recarga_ticks = RECARGA_CARGA_TICKS;
+            conjurador.posicao = destino;
+        }
+        for id in vitimas {
+            if let Some(vitima) = self.jogadores.get_mut(&id) {
+                vitima.posicao = (
+                    vitima.posicao.0 + direcao.0 * EMPURRAO_CARGA_M,
+                    vitima.posicao.1 + direcao.1 * EMPURRAO_CARGA_M,
+                );
+                vitima.lentidao_ticks = TICKS_LENTIDAO;
+            }
+        }
+        self.sinais
+            .push_back(format!("carga_piquete:{}", comando.peer_id));
+        true
+    }
+
     /// Aplica `escudo` a si mesmo ou a um aliado, no máximo uma vez por tick.
     ///
     /// Exige `destino` na posição de um jogador a até `ALCANCE_ESCUDO_M` (3 m),
@@ -2251,6 +2365,14 @@ impl Mundo {
             if recarga_anterior > 0 && jogador.escudo_recarga_ticks == 0 {
                 jogador.escudo_alvo = None;
             }
+        }
+    }
+
+    /// Decrementa a lentidão e a recarga da Carga de Piquete em um tick.
+    fn avancar_carga_piquete(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.lentidao_ticks = jogador.lentidao_ticks.saturating_sub(1).max(0);
+            jogador.carga_recarga_ticks = jogador.carga_recarga_ticks.saturating_sub(1).max(0);
         }
     }
 
@@ -3321,7 +3443,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3368,6 +3490,8 @@ impl Mundo {
                     rumores_recarga_ticks = jogador.rumores_recarga_ticks,
                     greve_recarga_ticks = jogador.greve_recarga_ticks,
                     revelado_ticks = jogador.revelado_ticks,
+                    carga_recarga_ticks = jogador.carga_recarga_ticks,
+                    lentidao_ticks = jogador.lentidao_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -3695,6 +3819,9 @@ pub enum CodigoRecusa {
     /// `greve_geral` durante a recarga de 3600 ticks (`[HIPÓTESE]`/protótipo).
     #[error("greve geral em recarga")]
     GreveEmRecarga,
+    /// `carga_piquete` durante a recarga de 360 ticks (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
+    #[error("carga de piquete em recarga")]
+    CargaEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -3865,6 +3992,28 @@ fn validar_ataque_pnj(
     Ok(())
 }
 
+/// Valida `carga_piquete` quanto ao destino (≤6 m e ≠origem), Fôlego e recarga.
+fn validar_carga_piquete(
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    if !distancia.is_finite()
+        || distancia.total_cmp(&ALCANCE_CARGA_M) == std::cmp::Ordering::Greater
+        || ponto_igual(ponto, jogador.posicao)
+    {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_CARGA {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.carga_recarga_ticks > 0 {
+        return Err(CodigoRecusa::CargaEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `escudo` quanto ao alvo, alcance de 3 m, Fôlego e recarga.
 fn validar_escudo(
     mundo: &Mundo,
@@ -4008,7 +4157,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 21 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 22 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4046,7 +4195,12 @@ impl ValidacaoComandos {
         if acao == "mover" {
             let (x, y) = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
             let (origem_x, origem_y) = jogador.posicao;
-            if (x - origem_x).hypot(y - origem_y) > LIMITE_MOVIMENTO_M {
+            let limite = if jogador.lentidao_ticks > 0 {
+                LIMITE_MOVIMENTO_M * FATOR_LENTIDAO_MOVIMENTO
+            } else {
+                LIMITE_MOVIMENTO_M
+            };
+            if (x - origem_x).hypot(y - origem_y) > limite {
                 return Err(CodigoRecusa::MovimentoForaDoLimite);
             }
         }
@@ -4150,6 +4304,10 @@ impl ValidacaoComandos {
 
         if acao == "greve_geral" {
             validar_greve_geral(jogador, destino)?;
+        }
+
+        if acao == "carga_piquete" {
+            validar_carga_piquete(jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {
