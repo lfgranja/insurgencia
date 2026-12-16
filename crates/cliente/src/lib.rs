@@ -667,10 +667,6 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (12 slots + respiro):
-/// 12×76 + 11×8 (gaps) + 16 (padding) — modo normal.
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 1016.0;
-
 /// Largura de um slot de ação em px de layout (modo normal).
 pub const LARGURA_SLOT_PX: f32 = 76.0;
 
@@ -705,7 +701,7 @@ pub fn dimensoes_fileira_slots(largura_janela: f32, total_slots: usize) -> (f32,
         clippy::cast_precision_loss,
         reason = "Contagem de slots cabe em f32 sem perda relevante"
     )]
-    let n = total_slots as f32;
+    let n = total_slots.max(1) as f32;
     (
         slot,
         gap,
@@ -731,7 +727,7 @@ pub struct GeometriaVerticalJanela {
 ///
 /// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
 /// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
-/// reduzida em janelas baixas); slots centrados com 848px de layout (10 slots).
+/// reduzida em janelas baixas); slots centrados com a largura de `dimensoes_fileira_slots` (12 slots).
 /// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
 /// slots elevados só no compacto quando cruzam o minimapa, tetos de
 /// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
@@ -1330,14 +1326,20 @@ mod testes {
     #[test]
     fn fileira_de_slots_cabe_na_janela_minima() {
         // 640px é o piso de aceite: a fileira compacta precisa caber.
+        // Âncora exata do modo compacto (ACR 091: o teste não pode só
+        // replicar a fórmula do helper).
         let (slot_compacto, gap_compacto, total_compacto) =
             super::dimensoes_fileira_slots(640.0, 12);
-        assert_eq!(slot_compacto, super::LARGURA_SLOT_COMPACTO_PX);
-        assert_eq!(gap_compacto, super::GAP_SLOTS_COMPACTO_PX);
+        assert_eq!(
+            (slot_compacto, gap_compacto, total_compacto),
+            (60.0, 4.0, 780.0)
+        );
         assert!(
             total_compacto * 0.78 <= 640.0,
             "fileira compacta {total_compacto} não cabe em 640px"
         );
+        // n = 0 não gera gap negativo.
+        assert_eq!(super::dimensoes_fileira_slots(640.0, 0).2, 76.0);
         // Sem regressão a 1280px: âncora do modo normal.
         let (slot, gap, total) = super::dimensoes_fileira_slots(1280.0, 12);
         assert_eq!((slot, gap, total), (76.0, 8.0, 1016.0));
@@ -1527,7 +1529,7 @@ mod testes {
         // a fileira (medido nas capturas da rodada 1 da ACR).
         // Âncora independente da largura da fileira (12 slots × 76px + 11 gaps + padding).
         assert_eq!(
-            super::LARGURA_SLOTS_LAYOUT_PX,
+            super::dimensoes_fileira_slots(1280.0, 12).2,
             12.0 * 76.0 + 11.0 * 8.0 + 16.0
         );
         let baixa640 = geometria_vertical_janela(640.0, 480.0);

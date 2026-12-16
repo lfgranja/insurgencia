@@ -413,6 +413,7 @@ fn main() {
         .add_systems(Update, solicitar_ferramentas_agricolas)
         .add_systems(Update, solicitar_sabotagem_estrutural)
         .add_systems(Update, solicitar_linha_defesa)
+        .add_systems(Update, fonte_slots_responsiva)
         .run();
 }
 
@@ -1343,7 +1344,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 position_type: PositionType::Absolute,
                 left: Val::Percent(50.0),
                 bottom: px(14.0),
-                max_width: Val::Percent(90.0),
+                max_width: Val::Percent(96.0),
                 flex_direction: FlexDirection::Row,
                 column_gap: px(dimensoes_fileira_slots(1280.0, 12).1),
                 padding: UiRect::all(px(8.0)),
@@ -4314,6 +4315,7 @@ fn responsivo_escala(
         for mut node in &mut transacoes.p7() {
             node.width = px(slot_px);
         }
+
         for mut node in &mut transacoes.p4() {
             node.max_height = Val::Percent(vertical.teto_altura_painel_percent);
         }
@@ -4341,6 +4343,25 @@ fn responsivo_escala(
             } else {
                 55.0
             });
+        }
+    }
+}
+
+/// Ajusta a fonte dos rótulos dos slots ao modo: 14px no compacto
+/// ("Rumores" mede ~59px em 60px de slot; a 18px vazaria), 18px no normal.
+fn fonte_slots_responsiva(
+    janelas: Query<&Window, With<PrimaryWindow>>,
+    mut rotulos: Query<&mut TextFont, With<RotuloSlot>>,
+) {
+    let largura = janelas.iter().next().map_or(1280.0, Window::width);
+    let tamanho = if fator_escala_responsiva(largura) < 1.0 {
+        14.0
+    } else {
+        18.0
+    };
+    for mut fonte_slot in &mut rotulos {
+        if fonte_slot.font_size != FontSize::Px(tamanho) {
+            fonte_slot.font_size = FontSize::Px(tamanho);
         }
     }
 }
