@@ -1,22 +1,24 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::pedantic)]
 
-use insurgencia_sim::POSICAO_EXPULSAO_SINCRONIA;
 use insurgencia_sim::{
-    acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
-    ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M,
-    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO,
-    CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
+    acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, PosturaAgricola,
+    ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
+    ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
+    ALCANCE_DELTA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RECURSO_NATURAL_M,
+    ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO,
+    CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
     CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO,
-    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
-    CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
-    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
-    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
-    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
-    RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
-    RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS,
-    RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
+    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO,
+    CUSTO_GREVE, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
+    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
+    FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
+    LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
+    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS,
+    RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
     RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
     TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
     TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
@@ -24,13 +26,14 @@ use insurgencia_sim::{
     TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
     TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
     TICKS_INATIVIDADE_NO, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
-    TICKS_LENTIDAO, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
-    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
-    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
-    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
-    TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
-    TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
+    TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
+    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE,
+    TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO,
+    TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SILENCIO_VANDALISMO,
+    TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
+use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
 ///
@@ -5583,8 +5586,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 22 tokens desde `carga_piquete` (Carga de Piquete, ciclo 087).
-    assert_eq!(ACOES_PERMITIDAS.len(), 22);
+    // 23 tokens desde `ferramentas_agricolas` (Ferramentas Agrícolas, ciclo 088).
+    assert_eq!(ACOES_PERMITIDAS.len(), 23);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -7242,6 +7245,336 @@ fn hash_estado_cobre_carga_piquete() {
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(jogador) = primeiro.jogadores.get_mut(&2) {
         jogador.lentidao_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com o peer 1 em nível 2 (slot W desbloqueado).
+fn mundo_para_ferramentas() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 2);
+    mundo
+}
+
+/// Monta um comando `ferramentas_agricolas` (sem destino) com os monotônicos.
+#[must_use]
+fn comando_ferramentas(peer_id: u64, seq: i64, request_id: i64) -> Comando {
+    Comando {
+        peer_id,
+        acao: "ferramentas_agricolas".to_string(),
+        seq,
+        request_id,
+        destino: None,
+    }
+}
+
+/// Agenda a troca somente após validá-la contra o estado corrente.
+fn agendar_ferramentas(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "ferramentas_agricolas",
+        seq,
+        request_id,
+        None
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_ferramentas(peer_id, seq, request_id));
+}
+
+#[test]
+fn ferramentas_alterna_posturas_com_custo_recarga_e_sinal() {
+    let mut mundo = mundo_para_ferramentas();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    assert_eq!(mundo.jogadores[&1].postura, None);
+    agendar_ferramentas(&mut mundo, 1, 1, 1);
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].postura, Some(PosturaAgricola::Enxada));
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_FERRAMENTAS_FOLEGO
+    );
+    assert_eq!(
+        mundo.jogadores[&1].ferramentas_recarga_ticks,
+        RECARGA_FERRAMENTAS_TICKS
+    );
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal == "ferramentas_agricolas:1:enxada"));
+    // Decay exato de 1/tick (um decréscimo duplo falharia aqui).
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].ferramentas_recarga_ticks,
+        RECARGA_FERRAMENTAS_TICKS - 1
+    );
+    for _ in 0..RECARGA_FERRAMENTAS_TICKS - 1 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&1].ferramentas_recarga_ticks, 0);
+    agendar_ferramentas(&mut mundo, 1, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].postura,
+        Some(PosturaAgricola::Familiaridade)
+    );
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal == "ferramentas_agricolas:1:familiaridade"));
+}
+
+/// Guardas: nível 2, Fôlego, recarga; sem destino; silêncio não bloqueia.
+#[test]
+fn ferramentas_guards_e_recusa() {
+    assert!(!acao_exige_destino("ferramentas_agricolas"));
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "ferramentas_agricolas", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut sem_folego = mundo_para_ferramentas();
+    if let Some(jogador) = sem_folego.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_FERRAMENTAS_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&sem_folego, 1, "ferramentas_agricolas", 1, 1, None),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+
+    let mut em_recarga = mundo_para_ferramentas();
+    agendar_ferramentas(&mut em_recarga, 1, 1, 1);
+    em_recarga.avancar_tick();
+    assert_eq!(
+        ValidacaoComandos::validar(&em_recarga, 1, "ferramentas_agricolas", 2, 2, None),
+        Err(CodigoRecusa::FerramentasEmRecarga)
+    );
+    // Comando recusado pela recarga não alterna a postura no núcleo.
+    em_recarga.agendar_comando(comando_ferramentas(1, 2, 2));
+    em_recarga.avancar_tick();
+    assert_eq!(
+        em_recarga.jogadores[&1].postura,
+        Some(PosturaAgricola::Enxada)
+    );
+
+    // Silenciado ainda troca (adaptação declarada: troca física).
+    let mut silenciado = mundo_para_ferramentas();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    silenciado.agendar_comando(comando_ferramentas(1, 1, 1));
+    silenciado.avancar_tick();
+    assert_eq!(
+        silenciado.jogadores[&1].postura,
+        Some(PosturaAgricola::Enxada)
+    );
+}
+
+#[test]
+fn enxada_lentidao_em_jogador_via_atacar_forte() {
+    let mut mundo = mundo_para_ferramentas();
+    mundo.adicionar_jogador(2);
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    reposicionar_jogador_carga(&mut mundo, 2, (1.0, 0.0));
+    agendar_ferramentas(&mut mundo, 1, 1, 1);
+    mundo.avancar_tick();
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_forte".to_string(),
+        seq: 2,
+        request_id: 2,
+        destino: Some((1.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&2].vida < VIDA_MAXIMA);
+    assert_eq!(mundo.jogadores[&2].lentidao_ticks, TICKS_LENTIDAO_ENXADA);
+    // Vítima lenta: 0,9 m recusado (>1,0×0,85), como na lentidão da Carga.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 9, 9, Some((1.9, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+
+    // Controle: sem a postura Enxada, o mesmo ataque não inflige lentidão.
+    let mut controle = mundo_para_ferramentas();
+    controle.adicionar_jogador(2);
+    reposicionar_jogador_carga(&mut controle, 1, (0.0, 0.0));
+    reposicionar_jogador_carga(&mut controle, 2, (1.0, 0.0));
+    controle.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_forte".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((1.0, 0.0)),
+    });
+    controle.avancar_tick();
+    assert!(controle.jogadores[&2].vida < VIDA_MAXIMA);
+    assert_eq!(controle.jogadores[&2].lentidao_ticks, 0);
+}
+
+#[test]
+fn enxada_lentidao_em_pnj_e_cadencia() {
+    let ponto_pnj = (1.5, 0.0);
+
+    let mut mundo = mundo_para_ferramentas();
+    mundo.adicionar_pnj(1, ponto_pnj);
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_ferramentas(&mut mundo, 1, 1, 1);
+    mundo.avancar_tick();
+    mundo.agendar_comando(comando_ataque_pnj(1, 2, 2, ponto_pnj));
+    mundo.avancar_tick();
+    assert_eq!(mundo.pnjs[&1].pv, PV_PNJ - DANO_ATAQUE);
+    assert!(mundo.pnjs[&1].lentidao_ticks > 0);
+    let antes = mundo.pnjs[&1].ataque_ticks;
+    for _ in 0..10 {
+        mundo.avancar_tick();
+    }
+    // Lento: cadência avança 4 em cada 5 ticks (8 em 10).
+    assert_eq!(mundo.pnjs[&1].ataque_ticks - antes, 8);
+    // Decay de 1/tick: após a lentidão expirar (60 ticks), a cadência volta a
+    // avançar todo tick.
+    for _ in 0..TICKS_LENTIDAO_ENXADA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.pnjs[&1].lentidao_ticks, 0);
+    let antes_cheio = mundo.pnjs[&1].ataque_ticks;
+    for _ in 0..10 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.pnjs[&1].ataque_ticks - antes_cheio, 10);
+
+    // Controle: sem Enxada, a cadência avança todo tick (10 em 10).
+    let mut controle = mundo_para_ferramentas();
+    controle.adicionar_pnj(1, ponto_pnj);
+    reposicionar_jogador_carga(&mut controle, 1, (0.0, 0.0));
+    controle.agendar_comando(comando_ataque_pnj(1, 1, 1, ponto_pnj));
+    controle.avancar_tick();
+    let antes_controle = controle.pnjs[&1].ataque_ticks;
+    for _ in 0..10 {
+        controle.avancar_tick();
+    }
+    assert_eq!(controle.pnjs[&1].ataque_ticks - antes_controle, 10);
+}
+
+#[test]
+fn familiaridade_movimento_no_delta_e_resistencia() {
+    let (px, py) = POSICAO_PONTO_COLETA;
+    let mut mundo = mundo_para_ferramentas();
+    mundo.adicionar_ponto_coleta(1, POSICAO_PONTO_COLETA);
+    reposicionar_jogador_carga(&mut mundo, 1, POSICAO_PONTO_COLETA);
+    agendar_ferramentas(&mut mundo, 1, 1, 1);
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.ferramentas_recarga_ticks = 0;
+    }
+    agendar_ferramentas(&mut mundo, 1, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].postura,
+        Some(PosturaAgricola::Familiaridade)
+    );
+
+    // Âncoras independentes dos valores sob teste (o destino usa as próprias
+    // constantes abaixo, então elas precisam de prova separada).
+    assert!((FATOR_MOVIMENTO_FAMILIARIDADE - 1.25).abs() < f64::EPSILON);
+    assert!((FATOR_LENTIDAO_FAMILIARIDADE - 0.865).abs() < 1e-12);
+    assert!((ALCANCE_DELTA_M - 15.0).abs() < f64::EPSILON);
+
+    // No Delta: limite ×1,25 sem lentidão.
+    let destino_rapido = (px + FATOR_MOVIMENTO_FAMILIARIDADE, py);
+    assert!(ValidacaoComandos::validar(&mundo, 1, "mover", 9, 9, Some(destino_rapido)).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "mover",
+            9,
+            9,
+            Some((destino_rapido.0 + 0.01, py))
+        ),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    // Sob lentidão no Delta: fator 0,865 (o limite cheio passa; 0,90 m recusa).
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.lentidao_ticks = TICKS_LENTIDAO_ENXADA;
+    }
+    // Margem de 0,005 abaixo do fator: 0,865 não é exato em binário e a
+    // soma com `px` flutua um ULP acima do limite; 0,860 ainda prova >0,85.
+    let destino_resistido = (px + FATOR_LENTIDAO_FAMILIARIDADE - 0.005, py);
+    assert!(ValidacaoComandos::validar(&mundo, 1, "mover", 9, 9, Some(destino_resistido)).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "mover", 9, 9, Some((px + 0.90, py))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+
+    // Fronteira do Delta: a exatamente ALCANCE_DELTA_M do ponto ainda é Delta;
+    // um passo além, o bônus some mesmo com a postura ativa.
+    reposicionar_jogador_carga(&mut mundo, 1, (px + ALCANCE_DELTA_M, py));
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.lentidao_ticks = 0;
+    }
+    assert!(ValidacaoComandos::validar(
+        &mundo,
+        1,
+        "mover",
+        9,
+        9,
+        Some((px + ALCANCE_DELTA_M + FATOR_MOVIMENTO_FAMILIARIDADE, py))
+    )
+    .is_ok());
+    reposicionar_jogador_carga(&mut mundo, 1, (px + ALCANCE_DELTA_M + 0.1, py));
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "mover",
+            9,
+            9,
+            Some((
+                px + ALCANCE_DELTA_M + 0.1 + FATOR_MOVIMENTO_FAMILIARIDADE,
+                py
+            ))
+        ),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+}
+
+#[test]
+fn hash_estado_cobre_ferramentas_e_lentidao_pnj() {
+    let mut primeiro = mundo_para_ferramentas();
+    let mut segundo = mundo_para_ferramentas();
+    for mundo in [&mut primeiro, &mut segundo] {
+        mundo.adicionar_pnj(1, (1.5, 0.0));
+        reposicionar_jogador_carga(mundo, 1, (0.0, 0.0));
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_ferramentas(&mut primeiro, 1, 1, 1);
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_ferramentas(&mut segundo, 1, 1, 1);
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.postura = None;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.postura = Some(PosturaAgricola::Enxada);
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.ferramentas_recarga_ticks = 77;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.ferramentas_recarga_ticks = RECARGA_FERRAMENTAS_TICKS;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(pnj) = segundo.pnjs.get_mut(&1) {
+        pnj.lentidao_ticks = 30;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }

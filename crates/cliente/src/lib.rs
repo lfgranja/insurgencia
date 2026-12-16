@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
-use insurgencia_sim::{Comando, Mundo, ValidacaoComandos, POSICOES_NOS_LOCAIS};
+use insurgencia_sim::{Comando, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS};
 
 /// Meia-largura da área jogável, em unidades de tela.
 pub const LIMITE_X: f32 = 580.0;
@@ -531,7 +531,27 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
         "penalidade_topo" => "Penalidade da Ilha do Topo: guardas dobrados".to_owned(),
         "greve_geral" => "Greve Geral: defesas inoperantes".to_owned(),
         "carga_piquete" => "Carga de Piquete: empurrão em linha".to_owned(),
+        "ferramentas_agricolas" => {
+            if sinal.ends_with(":familiaridade") {
+                "Ferramentas Agrícolas: Familiaridade com o Terreno".to_owned()
+            } else if sinal.ends_with(":enxada") {
+                "Ferramentas Agrícolas: Enxada".to_owned()
+            } else {
+                "Ferramentas Agrícolas: postura trocada".to_owned()
+            }
+        }
         _ => format!("Evento: {sinal}"),
+    }
+}
+
+/// Nome curto da postura agrícola para o slot de ações; sem postura, o rótulo
+/// genérico da ferramenta (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
+#[must_use]
+pub fn nome_postura_agricola(postura: Option<PosturaAgricola>) -> &'static str {
+    match postura {
+        Some(PosturaAgricola::Enxada) => "Enxada",
+        Some(PosturaAgricola::Familiaridade) => "Familiar.",
+        None => "Ferram.",
     }
 }
 
@@ -634,8 +654,8 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (9 slots + respiro).
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 764.0;
+/// Largura ocupada da fileira de slots em px de layout (10 slots + respiro).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 848.0;
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -655,7 +675,7 @@ pub struct GeometriaVerticalJanela {
 ///
 /// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
 /// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
-/// reduzida em janelas baixas); slots centrados com 764px de layout (9 slots).
+/// reduzida em janelas baixas); slots centrados com 848px de layout (10 slots).
 /// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
 /// slots elevados só no compacto quando cruzam o minimapa, tetos de
 /// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
@@ -1219,7 +1239,28 @@ mod testes {
             rotulo_evento_sinal("carga_piquete:1"),
             "Carga de Piquete: empurrão em linha"
         );
+        assert_eq!(
+            rotulo_evento_sinal("ferramentas_agricolas:1:enxada"),
+            "Ferramentas Agrícolas: Enxada"
+        );
+        assert_eq!(
+            rotulo_evento_sinal("ferramentas_agricolas:1:familiaridade"),
+            "Ferramentas Agrícolas: Familiaridade com o Terreno"
+        );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
+    }
+
+    #[test]
+    fn nome_postura_agricola_nomeia_as_tres_condicoes() {
+        assert_eq!(super::nome_postura_agricola(None), "Ferram.");
+        assert_eq!(
+            super::nome_postura_agricola(Some(insurgencia_sim::PosturaAgricola::Enxada)),
+            "Enxada"
+        );
+        assert_eq!(
+            super::nome_postura_agricola(Some(insurgencia_sim::PosturaAgricola::Familiaridade)),
+            "Familiar."
+        );
     }
 
     #[test]
@@ -1383,15 +1424,15 @@ mod testes {
         assert_eq!(baixa720.altura_minimapa_px, 132.0);
         assert_eq!(baixa720.teto_altura_painel_percent, 58.0);
         let larga540 = geometria_vertical_janela(1280.0, 540.0);
-        // 9 slots (ciclo 087): fileira de 764px cruza o minimapa em 1280px
-        // (esquerda 258 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
+        // 10 slots (ciclo 088): fileira de 848px cruza o minimapa em 1280px
+        // (esquerda 216 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
         assert_eq!(larga540.bottom_slots_px, 154.0);
         assert!((larga540.teto_altura_painel_percent - 49.6).abs() < 0.6);
         // Com a altura real dos slots (96px), o teto cai abaixo de 58%
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
-        // Âncora independente da largura da fileira (9 slots × 76px + 8 gaps + padding).
-        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 764.0);
+        // Âncora independente da largura da fileira (10 slots × 76px + 9 gaps + padding).
+        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 848.0);
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);

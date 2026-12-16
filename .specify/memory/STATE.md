@@ -1,5 +1,16 @@
 # STATE.md — Insurgência
 
+## Ciclo 088 — Camponês W: Ferramentas Agrícolas (2026-12-16) — sessão `insurgencia - ciclo 088 ferramentas`
+
+- **Sessão**: `20261216T104622Z-ciclo-088-ferramentas`. Branch `feature/088-ferramentas-agricolas`, base `origin/dev = 198ee8d` (087 + consolidação; promoção #135 mergeada pelo SWE às 10:48Z). Abertura `[EV]`: 0 PRs para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: Camponês W do GDD §10.5 (324 no placar: lentidão do 087 + cadência de PNJ + proximidade a ponto de coleta do 069 já existentes). Anti-loop: ciclo anterior foi GOVERNANÇA/docs → este é IMPLEMENTAÇÃO. Filtrados por sistema inexistente: Oficina de Campo e Aliança Mercantil (sem Ouro), Propaganda do Intelectual (sem visão), elites de fábrica (GDD sem semântica de semeadura). R6 não executável (BF-007). Rede real segue bloqueada (assess `rede-real` `needs-clarification`).
+- **Implementação ([EV])**: `sim` — token `ferramentas_agricolas` (23), custo 10/nível 2/recarga 90t/sem destino (5ª exceção)/não bloqueada por silêncio; `PosturaAgricola` alternando, sinal sufixado; Enxada = lentidão 60t em jogador (`atacar_forte`) e PNJ (`atacar_pnj`), cadência de PNJ lenta em 4/5 ticks por salto `(tick+id)%5`; Familiaridade no Delta (≤15 m de Ponto de Coleta): `mover` ×1,25 e fator 0,865 sob lentidão; hash cobre postura/recarga/lentidão de PNJ. Cliente — tecla `O` (única letra livre), 10º slot com postura dinâmica (`nome_postura_agricola` na lib), fileira 848px, rótulo do feed. Servidor diff zero (contagens 23/18).
+- **Prova ([EV])**: 6 testes novos no `sim` + suíte 196; lib 37; servidor 20; `./verify.sh` ALL STAGES OK (281 testes); 5/5 gates Python PASS (baseline de converge +1); capturas headless sem janela antes/depois (9→10 grupos verdes medidos por pixel) e 640×480 documentando corte da fileira (limitação medida). Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 2 entradas + baseline +1.
+- **ACR**: 1 blocker de governança (baseline) + 2 médios + lows; baseline atualizado, captura produzida, overflow a 640px documentado, lows corrigidos.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR); após o merge, atualização do PR `dev→main` e escalonamento ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Estado pós-087 — consolidação documental (2026-12-16) — sessão `insurgencia - estado pós-087`
 
 - **Sessão**: `20261216T042407Z-estado-pos-087`. Branch `docs/estado-pos-087`, base `origin/dev = a108c44` (merge #133 do ciclo 087). Abertura `[EV]` (2026-12-16T04:24Z): 0 PRs abertos; proteção de `dev` = `[gates, rust]` strict; stash vazio; ledger sem heartbeat <60 min (ciclo-087 revalidado mergeado); checkout compartilhado sujo de terceiros preservado intocado.
