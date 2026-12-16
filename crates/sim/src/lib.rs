@@ -331,6 +331,29 @@ pub const LARGURA_CORREDOR_CARGA_M: f64 = 1.5;
 /// Fator do limite de `mover` sob lentidão (−15%; `[HIPÓTESE]`/GDD §10.6, ciclo 087).
 pub const FATOR_LENTIDAO_MOVIMENTO: f64 = 0.85;
 
+/// Custo de Fôlego de `ferramentas_agricolas` (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
+pub const CUSTO_FERRAMENTAS_FOLEGO: i64 = 10;
+
+/// Recarga de `ferramentas_agricolas` em ticks (3 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 088).
+pub const RECARGA_FERRAMENTAS_TICKS: i64 = 90;
+
+/// Duração da lentidão da Enxada em ticks (2 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 088).
+pub const TICKS_LENTIDAO_ENXADA: i64 = 60;
+
+/// Alcance do Delta (Ilha Inferior) ao redor de um Ponto de Coleta, em metros
+/// (`[HIPÓTESE]`/protótipo, ciclo 088; adaptação declarada — pontos de coleta
+/// só existem na Ilha Inferior).
+pub const ALCANCE_DELTA_M: f64 = 15.0;
+
+/// Fator do limite de `mover` com Familiaridade no Delta (+25%; `[HIPÓTESE]`/GDD §10.5, ciclo 088).
+pub const FATOR_MOVIMENTO_FAMILIARIDADE: f64 = 1.25;
+
+/// Fator de `mover` sob lentidão com Familiaridade no Delta: o fator base mais
+/// 10% da penalidade restante (+10% de resistência; `[HIPÓTESE]`/GDD §10.5,
+/// ciclo 088). Derivado do fator base para não duplicar o literal.
+pub const FATOR_LENTIDAO_FAMILIARIDADE: f64 =
+    FATOR_LENTIDAO_MOVIMENTO + 0.10 * (1.0 - FATOR_LENTIDAO_MOVIMENTO);
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -414,6 +437,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "espalhar_rumores",
     "greve_geral",
     "carga_piquete",
+    "ferramentas_agricolas",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -447,7 +471,11 @@ fn distancia_ponto_segmento(ponto: (f64, f64), origem: (f64, f64), destino: (f64
 /// Mapa Q1/W2/E3/R6: ações sem slot permanecem livres (nível 1).
 fn nivel_minimo_para_acao(acao: &str) -> u8 {
     match acao {
-        "construir_barreira" | "construir_ponte" | "escudo" | "fuga_pelas_sombras" => 2,
+        "construir_barreira"
+        | "construir_ponte"
+        | "escudo"
+        | "fuga_pelas_sombras"
+        | "ferramentas_agricolas" => 2,
         "propaganda"
         | "propaganda_no"
         | "analise_materialista"
@@ -462,8 +490,9 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Indica se a ação exige coordenadas de destino no comando.
 ///
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
-/// `intentar_critico_ilha_meio` e `fuga_pelas_sombras` dispensam destino; as
-/// outras 18 ações do contrato exigem coordenadas.
+/// `intentar_critico_ilha_meio`, `fuga_pelas_sombras` e
+/// `ferramentas_agricolas` dispensam destino; as outras 18 ações do
+/// contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -472,6 +501,7 @@ pub fn acao_exige_destino(acao: &str) -> bool {
             | "sinalizar_alavanca"
             | "intentar_critico_ilha_meio"
             | "fuga_pelas_sombras"
+            | "ferramentas_agricolas"
     )
 }
 
@@ -497,6 +527,17 @@ enum AcaoNo {
     Propaganda,
     /// Dano aplicado; sozinho, não inicia Propaganda em um Nó intacto.
     Ataque,
+}
+
+/// Postura das Ferramentas Agrícolas (`ferramentas_agricolas`; `[HIPÓTESE]`/GDD
+/// §10.5, ciclo 088). As duas posturas são mutuamente exclusivas: trocar
+/// substitui a anterior de imediato.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PosturaAgricola {
+    /// Enxada: ataques básicos aplicados infligem lentidão ao alvo.
+    Enxada,
+    /// Familiaridade com o Terreno: bônus de movimento no Delta.
+    Familiaridade,
 }
 
 /// Papel material do jogador (`[HIPÓTESE]`/GDD §10.1 e §10.8:744-759, protótipo).
@@ -636,6 +677,11 @@ pub struct Jogador {
     /// Ticks acumulados de resiliência para a próxima recuperação de vida;
     /// zerado em vida cheia (`[HIPÓTESE]`/GDD §10.5, ciclo 069, BF-002).
     pub resiliencia_ticks: i64,
+    /// Postura agrícola corrente; `None` até a primeira troca válida
+    /// (`ferramentas_agricolas`; `[HIPÓTESE]`/GDD §10.5, ciclo 088).
+    pub postura: Option<PosturaAgricola>,
+    /// Ticks restantes de recarga de `ferramentas_agricolas`; zero quando disponível.
+    pub ferramentas_recarga_ticks: i64,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -818,6 +864,9 @@ pub struct Pnj {
     pub elite: bool,
     /// Ticks restantes de inoperância da Greve Geral; congela a cadência de ataque.
     pub inoperante_ticks: i64,
+    /// Ticks restantes de lentidão da Enxada; enquanto positivo, a cadência
+    /// avança em 4 de cada 5 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
+    pub lentidao_ticks: i64,
 }
 
 /// Desfecho observável da partida (`[HIPÓTESE]`/protótipo, não cânone).
@@ -1028,6 +1077,8 @@ impl Mundo {
                 carga_recarga_ticks: 0,
                 lentidao_ticks: 0,
                 resiliencia_ticks: 0,
+                postura: None,
+                ferramentas_recarga_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1086,6 +1137,7 @@ impl Mundo {
                 confuso_ticks: 0,
                 elite: false,
                 inoperante_ticks: 0,
+                lentidao_ticks: 0,
             },
         );
     }
@@ -1504,6 +1556,7 @@ impl Mundo {
         self.avancar_armadilhas();
         self.avancar_fuga_sombras();
         self.avancar_carga_piquete();
+        self.avancar_ferramentas_agricolas();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1526,7 +1579,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "22 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "23 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1546,6 +1599,7 @@ impl Mundo {
         let mut rumores_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut greves_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut cargas_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut ferramentas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1630,6 +1684,9 @@ impl Mundo {
                 atualizar_monotonicos = self.aplicar_greve_geral(comando, &mut greves_realizadas);
             } else if comando.acao == "carga_piquete" {
                 atualizar_monotonicos = self.aplicar_carga_piquete(comando, &mut cargas_realizadas);
+            } else if comando.acao == "ferramentas_agricolas" {
+                atualizar_monotonicos =
+                    self.aplicar_ferramentas_agricolas(comando, &mut ferramentas_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -1784,6 +1841,7 @@ impl Mundo {
                 confuso_ticks: 0,
                 elite: false,
                 inoperante_ticks: 0,
+                lentidao_ticks: 0,
             });
             if let Some(pnj) = self.pnjs.get_mut(&id) {
                 // Seed pré-existente morto (pv=0) renasce cheio na ativação;
@@ -1862,11 +1920,13 @@ impl Mundo {
         let Some(destino) = comando.destino else {
             return;
         };
-        let Some((origem, folego)) = self
-            .jogadores
-            .get(&comando.peer_id)
-            .map(|jogador| (jogador.posicao, jogador.folego))
-        else {
+        let Some((origem, folego, enxada)) = self.jogadores.get(&comando.peer_id).map(|jogador| {
+            (
+                jogador.posicao,
+                jogador.folego,
+                jogador.postura == Some(PosturaAgricola::Enxada),
+            )
+        }) else {
             return;
         };
         let alvo = self
@@ -1903,6 +1963,10 @@ impl Mundo {
         let _ = self.aplicar_dano_a_jogador(alvo, DANO_ATAQUE);
         if let Some(vitima) = self.jogadores.get_mut(&alvo) {
             vitima.combate_ticks = TICKS_COMBATE + 1;
+            // Enxada (GDD §10.5): o ataque básico aplicado inflige lentidão.
+            if enxada {
+                vitima.lentidao_ticks = TICKS_LENTIDAO_ENXADA;
+            }
         }
     }
 
@@ -1990,6 +2054,7 @@ impl Mundo {
         let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
             return false;
         };
+        let enxada = jogador.postura == Some(PosturaAgricola::Enxada);
         if (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1) > ALCANCE_CONTATO_M
         {
             return false;
@@ -2001,6 +2066,12 @@ impl Mundo {
             return false;
         }
         self.aplicar_dano_a_pnj(id, DANO_ATAQUE);
+        // Enxada (GDD §10.5): o ataque básico aplicado inflige lentidão ao PNJ.
+        if enxada {
+            if let Some(pnj) = self.pnjs.get_mut(&id) {
+                pnj.lentidao_ticks = TICKS_LENTIDAO_ENXADA;
+            }
+        }
         true
     }
 
@@ -2218,6 +2289,53 @@ impl Mundo {
         true
     }
 
+    /// Aplica `ferramentas_agricolas`: alterna a postura agrícola do
+    /// conjurador, no máximo uma vez por tick (`[HIPÓTESE]`/GDD §10.5,
+    /// ciclo 088).
+    ///
+    /// Ação pessoal sem destino: exige Fôlego suficiente e recarga zerada.
+    /// A troca **não** é bloqueada por silêncio (adaptação declarada: troca
+    /// física de ferramenta). A primeira ativação entra em `Enxada`; as
+    /// seguintes alternam. Retorna `true` somente quando a postura
+    /// trocou, para que os monotônicos avancem apenas em comando aceito.
+    fn aplicar_ferramentas_agricolas(
+        &mut self,
+        comando: &Comando,
+        ferramentas: &mut BTreeSet<u64>,
+    ) -> bool {
+        let Some((folego, recarga)) = self
+            .jogadores
+            .get(&comando.peer_id)
+            .map(|jogador| (jogador.folego, jogador.ferramentas_recarga_ticks))
+        else {
+            return false;
+        };
+        if folego < CUSTO_FERRAMENTAS_FOLEGO || recarga > 0 {
+            return false;
+        }
+        if !ferramentas.insert(comando.peer_id) {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
+            return false;
+        };
+        jogador.folego -= CUSTO_FERRAMENTAS_FOLEGO;
+        jogador.ferramentas_recarga_ticks = RECARGA_FERRAMENTAS_TICKS;
+        jogador.postura = Some(match jogador.postura {
+            None | Some(PosturaAgricola::Familiaridade) => PosturaAgricola::Enxada,
+            Some(PosturaAgricola::Enxada) => PosturaAgricola::Familiaridade,
+        });
+        let rotulo = match jogador.postura {
+            Some(PosturaAgricola::Enxada) => "enxada",
+            _ => "familiaridade",
+        };
+        self.sinais.push_back(format!(
+            "ferramentas_agricolas:{}:{rotulo}",
+            comando.peer_id
+        ));
+        true
+    }
+
     /// Aplica `escudo` a si mesmo ou a um aliado, no máximo uma vez por tick.
     ///
     /// Exige `destino` na posição de um jogador a até `ALCANCE_ESCUDO_M` (3 m),
@@ -2334,6 +2452,7 @@ impl Mundo {
         for pnj in self.pnjs.values_mut() {
             pnj.marca_ticks = pnj.marca_ticks.saturating_sub(1).max(0);
             pnj.confuso_ticks = pnj.confuso_ticks.saturating_sub(1).max(0);
+            pnj.lentidao_ticks = pnj.lentidao_ticks.saturating_sub(1).max(0);
             pnj.inoperante_ticks = pnj.inoperante_ticks.saturating_sub(1).max(0);
         }
         for jogador in self.jogadores.values_mut() {
@@ -2373,6 +2492,14 @@ impl Mundo {
         for jogador in self.jogadores.values_mut() {
             jogador.lentidao_ticks = jogador.lentidao_ticks.saturating_sub(1).max(0);
             jogador.carga_recarga_ticks = jogador.carga_recarga_ticks.saturating_sub(1).max(0);
+        }
+    }
+
+    /// Decrementa a recarga das Ferramentas Agrícolas em um tick.
+    fn avancar_ferramentas_agricolas(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.ferramentas_recarga_ticks =
+                jogador.ferramentas_recarga_ticks.saturating_sub(1).max(0);
         }
     }
 
@@ -2489,6 +2616,7 @@ impl Mundo {
     /// próximo em alcance (desempate por distância e depois `id`); sem alvo
     /// assim, não causa dano.
     fn fase_ataque_pnjs(&mut self) {
+        let tick_corrente = u64::try_from(self.tick).unwrap_or(0);
         let ids: Vec<u64> = self
             .pnjs
             .values()
@@ -2505,7 +2633,11 @@ impl Mundo {
             if pnj.inoperante_ticks > 0 {
                 continue;
             }
-            pnj.ataque_ticks += 1;
+            // Enxada (GDD §10.5): PNJ lento avança a cadência em 4 de cada
+            // 5 ticks — salto determinístico por tick+id, sem estado novo.
+            if pnj.lentidao_ticks == 0 || (tick_corrente + id) % 5 != 4 {
+                pnj.ataque_ticks += 1;
+            }
             if pnj.ataque_ticks < TICKS_ATAQUE_PNJ {
                 continue;
             }
@@ -3131,6 +3263,15 @@ impl Mundo {
             .map(|(&id, _)| id)
     }
 
+    /// Indica se `posicao` está no Delta (Ilha Inferior) para a Familiaridade:
+    /// a até [`ALCANCE_DELTA_M`] de um Ponto de Coleta — pontos só existem na
+    /// Ilha Inferior (adaptação declarada, molde Resiliência/069; ciclo 088).
+    fn dentro_do_delta(&self, posicao: (f64, f64)) -> bool {
+        self.pontos_coleta
+            .values()
+            .any(|ponto| dentro_do_alcance(posicao, ponto.posicao, ALCANCE_DELTA_M))
+    }
+
     fn no_id_em_ponto(&self, ponto: (f64, f64)) -> Option<u64> {
         self.nos
             .iter()
@@ -3443,7 +3584,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3492,6 +3633,8 @@ impl Mundo {
                     revelado_ticks = jogador.revelado_ticks,
                     carga_recarga_ticks = jogador.carga_recarga_ticks,
                     lentidao_ticks = jogador.lentidao_ticks,
+                    ferramentas_recarga_ticks = jogador.ferramentas_recarga_ticks,
+                    postura = jogador.postura,
                 )
             })
             .collect::<Vec<_>>()
@@ -3587,7 +3730,10 @@ impl Mundo {
                 let confuso = pnj.confuso_ticks;
                 let elite = pnj.elite;
                 let inoperante = pnj.inoperante_ticks;
-                format!("{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}:{confuso}:{elite}:{inoperante}")
+                let lentidao_pnj = pnj.lentidao_ticks;
+                format!(
+                    "{id}:{x}:{y}:{pv}:{ativo}:{ticks}:{marca}:{confuso}:{elite}:{inoperante}:{lentidao_pnj}"
+                )
             })
             .collect::<Vec<_>>()
             .join(";")
@@ -3822,6 +3968,9 @@ pub enum CodigoRecusa {
     /// `carga_piquete` durante a recarga de 360 ticks (`[HIPÓTESE]`/GDD §10.6, ciclo 087).
     #[error("carga de piquete em recarga")]
     CargaEmRecarga,
+    /// `ferramentas_agricolas` durante a recarga de 90 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
+    #[error("ferramentas agrícolas em recarga")]
+    FerramentasEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4014,6 +4163,18 @@ fn validar_carga_piquete(
     Ok(())
 }
 
+/// Valida `ferramentas_agricolas` quanto ao Fôlego e à recarga (ação pessoal,
+/// sem destino; `[HIPÓTESE]`/GDD §10.5, ciclo 088).
+fn validar_ferramentas_agricolas(jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if jogador.folego < CUSTO_FERRAMENTAS_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.ferramentas_recarga_ticks > 0 {
+        return Err(CodigoRecusa::FerramentasEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `escudo` quanto ao alvo, alcance de 3 m, Fôlego e recarga.
 fn validar_escudo(
     mundo: &Mundo,
@@ -4157,7 +4318,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 22 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 23 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4195,8 +4356,18 @@ impl ValidacaoComandos {
         if acao == "mover" {
             let (x, y) = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
             let (origem_x, origem_y) = jogador.posicao;
+            // Familiaridade no Delta (GDD §10.5): +25% de limite e menor
+            // penalidade de lentidão apenas junto a Ponto de Coleta.
+            let no_delta = jogador.postura == Some(PosturaAgricola::Familiaridade)
+                && mundo.dentro_do_delta(jogador.posicao);
             let limite = if jogador.lentidao_ticks > 0 {
-                LIMITE_MOVIMENTO_M * FATOR_LENTIDAO_MOVIMENTO
+                if no_delta {
+                    LIMITE_MOVIMENTO_M * FATOR_LENTIDAO_FAMILIARIDADE
+                } else {
+                    LIMITE_MOVIMENTO_M * FATOR_LENTIDAO_MOVIMENTO
+                }
+            } else if no_delta {
+                LIMITE_MOVIMENTO_M * FATOR_MOVIMENTO_FAMILIARIDADE
             } else {
                 LIMITE_MOVIMENTO_M
             };
@@ -4308,6 +4479,10 @@ impl ValidacaoComandos {
 
         if acao == "carga_piquete" {
             validar_carga_piquete(jogador, destino)?;
+        }
+
+        if acao == "ferramentas_agricolas" {
+            validar_ferramentas_agricolas(jogador)?;
         }
 
         if acao == "atacar_pnj" {

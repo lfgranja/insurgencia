@@ -248,6 +248,10 @@
     "specs/087-carga-piquete/converge.md": {
       "bytes": 1910,
       "sha256": "8e7286b808692da5bcb4f7f4a9d3ab2431959077cf108ecb2d794a330f198c71"
+    },
+    "specs/088-ferramentas-agricolas/converge.md": {
+      "bytes": 3781,
+      "sha256": "0341f2995fdae7d2fffdae837807c349b1f64e6e0771c205096d1314737e2f46"
     }
   },
   "schema_version": "087.1.0"
