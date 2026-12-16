@@ -1,6 +1,85 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-13T01:00Z) — vigente.** Ciclos 083–084, sessões
+> **Nota datada (2026-12-16T04:19Z) — vigente.** Pós-ciclo 087 (Carga de Piquete).
+> Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-16):
+> `origin/dev=a108c44` (merge #133 do ciclo 087), `origin/main=af18128` (merge #132
+> `dev→main` pelo SWE, contém até o 086); `dev` 4 à frente / `main` 13 à frente de
+> `dev` — `main` **não é ancestral** de `dev`; **0 PRs abertos**; runs
+> `deterministic-gates` **success** nos heads exatos `a108c44` (2026-12-14) e
+> `af18128` (2026-12-13); 83 specs versionadas; **0 tags/releases**; workflow sem
+> job de deploy. As notas de 2026-12-14 e anteriores são **histórico**. "80/20"
+> ordena a fila, nunca percentual de conclusão.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** equivalentes Rust presentes e verdes em
+>   CI contínuo (contratos v1, `sim` determinístico, servidor CLI headless,
+>   manifesto+5 gates Python, evidência por PR). As provas originais da era Godot
+>   (UDP/`make check`) foram aposentadas com a stack, não reexecutadas.
+> - **Camada 2 (MVP GDD §16.4):** mecânicas locais implementadas e testadas no
+>   `sim` solo (Ilha Meio sincronia+gás, Ilha Topo 3 alavancas, Ilha Inferior
+>   coleta, barricada/ataque/escudo, vitória por Autogestão 3 Nós+pulo) mais
+>   cliente solo jogável (HUD/minimapa/bots determinísticos, geometria responsiva).
+>   **Não fechado:** os critérios de rede exigem duas partidas consecutivas (uma
+>   com cliente modificado) sobre rede real — inexistente na stack Rust (Lightyear
+>   só na ADR-004; assess 076 `needs-clarification`, NC-3/spike pendentes do SWE).
+> - **Camada 3 (pós-MVP/Fase 5):** começada — penalidade de grupo ×2 (081),
+>   guardas/PNJs dinâmicos (082), `espalhar_rumores` Agitador E (084),
+>   `greve_geral` Agitador R (086) e `carga_piquete` Guerreiro E (087, 22ª ação).
+>   Restam: Intelectual Q/R, Artesão R/W, Guerreiro R, Camponês W/R, Aliança
+>   Mercantil inteira, elites semeadas de fábrica, editor de conteúdo e
+>   governança de comunidade.
+>
+> **Falta para estar completa e definitivamente implementada:** (a) rede
+> autoritativa multi-cliente + aceite §16.4 em duas partidas; (b) habilidades/
+> elites/editor restantes da Fase 5; (c) Módulos externos carregáveis em runtime
+> e federação forte **[NV]**; (d) reconciliação `main→dev` dos 13 commits de
+> promoção em `main` antes da próxima promoção (hoje `main` não é ancestral de
+> `dev`); (e) deploy/publicação e primeira release SemVer (exclusivos do SWE;
+> sem job de deploy; hoje 0 tags); (f) R6 executável (hoje BF-007: não simular
+> issue, escalar ao SWE). **[NV]**: reexecução local de gates nesta nota
+> documental (evidência vigente = CI verde no head exato + execução registrada
+> em 2026-12-14 nos 5 crates sem Bevy, rc=0), resize/HiDPI em GUI real, custo
+> de frame sem profiling, barra 3D de canalização.
+>
+> **Nota datada (2026-12-14) — histórica** (superada pela nota de 2026-12-16). Pós-ciclo 086 + promoção #132. Fatos **[EV]**
+> verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-14T03:08Z):
+> `origin/dev=d96d17d` (merge #131), `origin/main=af18128` (merge #132 `dev→main`
+> pelo SWE; `main` 13 à frente / 0 atrás de `dev`); **0 PRs abertos**; runs
+> `deterministic-gates` **success** em `d96d17d` e em `af18128`; 82 specs
+> versionadas; **0 tags/releases**. Execução local em worktree descartável de
+> `origin/dev`: `cargo test --locked --all-targets` (5 crates sem Bevy) rc=0;
+> 5/5 gates Python PASS. As notas anteriores são **histórico**. "80/20" ordena a
+> fila, nunca percentual de conclusão.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** equivalentes Rust presentes e verdes em
+>   CI contínuo (contratos v1, `sim` determinístico, servidor CLI headless,
+>   manifesto+5 gates Python, evidência por PR). As provas originais da era Godot
+>   (UDP/`make check`) foram aposentadas com a stack, não reexecutadas.
+> - **Camada 2 (MVP GDD §16.4, 18 critérios):** mecânicas locais implementadas e
+>   testadas no `sim` solo (Ilha Meio sincronia+gás, Ilha Topo 3 alavancas, Ilha
+>   Inferior coleta, barricada/ataque/escudo, vitória por Autogestão 3 Nós+pulo)
+>   mais cliente solo completo (HUD/minimapa/bots, 075–082). **Não fechado:** os
+>   3 critérios de rede exigem duas partidas consecutivas (uma com cliente
+>   modificado) sobre rede real — inexistente na stack Rust (Lightyear só na
+>   ADR-004; assess 076 `needs-clarification`, NC-3/spike pendentes do SWE).
+> - **Camada 3 (pós-MVP/Fase 5):** começada — penalidade de grupo ×2 (081),
+>   guardas/PNJs dinâmicos (082), `espalhar_rumores` (084) e `greve_geral` (086,
+>   merge #131 em `dev`, #132 em `main`). Restam as demais habilidades do elenco
+>   (Intelectual Q/R, Artesão R/W, Guerreiro E/R, Camponês W/R, Aliança Mercantil
+>   inteira), elites semeadas de fábrica e editor de conteúdo.
+>
+> **Falta para estar completa e definitivamente implementado:** (a) rede
+> autoritativa multi-cliente + aceite §16.4 em duas partidas; (b) habilidades/
+> elites/editor restantes da Fase 5; (c) Módulos externos carregáveis em runtime
+> e federação forte **[NV]**; (d) deploy/publicação e primeira release SemVer
+> (exclusivos do SWE; sem job de deploy; hoje 0 tags); (e) reconciliação
+> `main→dev` dos 13 commits de promoção em `main` antes da próxima promoção
+> (verificar ancestralidade; hoje `main` não é ancestral de `dev`); (f) R6
+> executável (hoje BF-007: não simular issue, escalar ao SWE). **[NV]** restantes:
+> resize/HiDPI em GUI real, custo de frame sem profiling, barra 3D de canalização.
+
+> **Nota datada (2026-12-13T01:00Z) — histórica** (superada pelas notas de 2026-12-14/16). Ciclos 083–084, sessões
 > `insurgencia - ciclo 083` (docs) e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
 > `origin/main=21ee033` (contém até o 084 via merges do SWE dos PRs #126/#128);

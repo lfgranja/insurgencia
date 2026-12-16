@@ -5,25 +5,26 @@ use insurgencia_sim::POSICAO_EXPULSAO_SINCRONIA;
 use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M,
+    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M,
     ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO,
     CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
-    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_COLETA_EFICIENTE_FOLEGO,
+    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO,
     CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
     CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
-    DANO_MAXIMO_NOS, DANO_VANDALISMO, FOLEGO_MAXIMO, MATERIAIS_POR_CICLO_PONTO,
-    MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
-    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
-    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
-    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
-    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
-    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
-    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
-    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA,
-    TICKS_JANELA_SINCRONIA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
+    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
+    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
+    RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
+    RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS,
+    RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
+    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
+    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
+    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
+    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
+    TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
+    TICKS_INATIVIDADE_NO, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
+    TICKS_LENTIDAO, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
     TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
     TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
     TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
@@ -5582,8 +5583,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 21 tokens desde `greve_geral` (Greve Geral, ciclo 086).
-    assert_eq!(ACOES_PERMITIDAS.len(), 21);
+    // 22 tokens desde `carga_piquete` (Carga de Piquete, ciclo 087).
+    assert_eq!(ACOES_PERMITIDAS.len(), 22);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5591,7 +5592,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        17,
+        18,
     );
 }
 
@@ -7048,4 +7049,199 @@ fn penalidade_eh_por_ilha_e_revive_semente_morta() {
     assert!(!mundo.desafios_alavanca[&1].penalidade_ativa);
     assert!(mundo.desafios_alavanca[&2].penalidade_ativa);
     assert_eq!(guardas_extras_ativos(&mundo), 4);
+}
+
+/// Monta um `Mundo` solo para a Carga de Piquete, com o Guerreiro no nível 3.
+fn mundo_para_carga() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 3);
+    mundo
+}
+
+/// Monta um comando `carga_piquete` com os monotônicos preenchidos.
+#[must_use]
+fn comando_carga(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "carga_piquete".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda carga somente após validá-la contra o estado corrente.
+fn agendar_carga(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "carga_piquete",
+        seq,
+        request_id,
+        Some(ponto),
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_carga(peer_id, seq, request_id, ponto));
+}
+
+/// Reposiciona um jogador já inserido no mundo.
+fn reposicionar_jogador_carga(mundo: &mut Mundo, peer_id: u64, ponto: (f64, f64)) {
+    if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
+        jogador.posicao = ponto;
+    }
+}
+
+#[test]
+fn carga_desloca_conjurador_e_empurra_no_corredor() {
+    let mut mundo = mundo_para_carga();
+    mundo.adicionar_jogador(2);
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    reposicionar_jogador_carga(&mut mundo, 2, (3.0, 0.0));
+    agendar_carga(&mut mundo, 1, 1, 1, (6.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].posicao, (6.0, 0.0));
+    assert_eq!(mundo.jogadores[&2].posicao, (3.0 + EMPURRAO_CARGA_M, 0.0));
+    assert_eq!(mundo.jogadores[&2].lentidao_ticks, TICKS_LENTIDAO);
+    assert_eq!(mundo.jogadores[&1].carga_recarga_ticks, RECARGA_CARGA_TICKS);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO - CUSTO_CARGA);
+    assert_eq!(mundo.jogadores[&1].seq, 1);
+    assert!(mundo.sinais.iter().any(|sinal| sinal == "carga_piquete:1"));
+}
+
+#[test]
+fn carga_respeita_largura_do_corredor() {
+    let mut mundo = mundo_para_carga();
+    mundo.adicionar_jogador(2);
+    mundo.adicionar_jogador(3);
+    mundo.adicionar_jogador(4);
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    reposicionar_jogador_carga(&mut mundo, 2, (3.0, 2.0));
+    reposicionar_jogador_carga(&mut mundo, 3, (-2.0, 0.0));
+    reposicionar_jogador_carga(&mut mundo, 4, (3.0, LARGURA_CORREDOR_CARGA_M));
+    agendar_carga(&mut mundo, 1, 1, 1, (ALCANCE_CARGA_M, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&2].posicao, (3.0, 2.0));
+    assert_eq!(mundo.jogadores[&2].lentidao_ticks, 0);
+    assert_eq!(mundo.jogadores[&3].posicao, (-2.0, 0.0));
+    assert_eq!(mundo.jogadores[&3].lentidao_ticks, 0);
+    assert_eq!(
+        mundo.jogadores[&4].posicao,
+        (3.0 + EMPURRAO_CARGA_M, LARGURA_CORREDOR_CARGA_M)
+    );
+    assert_eq!(mundo.jogadores[&4].lentidao_ticks, TICKS_LENTIDAO);
+}
+
+/// Guardas: alcance/origem/destino, Fôlego, recarga, nível, silêncio e NaN.
+#[test]
+fn carga_guards_e_recarga() {
+    let mut mundo = mundo_para_carga();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "carga_piquete",
+            1,
+            1,
+            Some((ALCANCE_CARGA_M + 0.5, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "carga_piquete", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "carga_piquete", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "carga_piquete", 1, 1, Some((f64::NAN, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_CARGA - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "carga_piquete", 1, 1, Some((6.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "carga_piquete", 1, 1, Some((6.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut em_recarga = mundo_para_carga();
+    reposicionar_jogador_carga(&mut em_recarga, 1, (0.0, 0.0));
+    agendar_carga(&mut em_recarga, 1, 1, 1, (6.0, 0.0));
+    em_recarga.avancar_tick();
+    assert_eq!(
+        ValidacaoComandos::validar(&em_recarga, 1, "carga_piquete", 2, 2, Some((0.0, 0.0))),
+        Err(CodigoRecusa::CargaEmRecarga)
+    );
+
+    let mut silenciado = mundo_para_carga();
+    reposicionar_jogador_carga(&mut silenciado, 1, (0.0, 0.0));
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    silenciado.agendar_comando(comando_carga(1, 1, 1, (6.0, 0.0)));
+    silenciado.avancar_tick();
+    assert_eq!(silenciado.jogadores[&1].posicao, (0.0, 0.0));
+    assert_eq!(silenciado.jogadores[&1].carga_recarga_ticks, 0);
+}
+
+#[test]
+fn lentidao_limita_mover_e_expira() {
+    let mut mundo = mundo_para_carga();
+    mundo.adicionar_jogador(2);
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    reposicionar_jogador_carga(&mut mundo, 2, (3.0, 0.0));
+    agendar_carga(&mut mundo, 1, 1, 1, (6.0, 0.0));
+    mundo.avancar_tick();
+    // Vítima em (5, 0) lenta: 0,9 m recusado (>1,0×0,85), 0,8 m aceito.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((5.9, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((5.8, 0.0))).is_ok());
+    for _ in 0..TICKS_LENTIDAO {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&2].lentidao_ticks, 0);
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((5.9, 0.0))).is_ok());
+}
+
+#[test]
+fn hash_estado_cobre_carga_piquete() {
+    let mut primeiro = mundo_para_carga();
+    let mut segundo = mundo_para_carga();
+    for mundo in [&mut primeiro, &mut segundo] {
+        mundo.adicionar_jogador(2);
+        reposicionar_jogador_carga(mundo, 1, (0.0, 0.0));
+        reposicionar_jogador_carga(mundo, 2, (3.0, 0.0));
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_carga(&mut primeiro, 1, 1, 1, (6.0, 0.0));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_carga(&mut segundo, 1, 1, 1, (6.0, 0.0));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.carga_recarga_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.carga_recarga_ticks = RECARGA_CARGA_TICKS;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = primeiro.jogadores.get_mut(&2) {
+        jogador.lentidao_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }

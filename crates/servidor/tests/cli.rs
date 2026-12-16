@@ -211,7 +211,7 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
         CodigoRecusa::AlavancaForaDeAlcance,
     ];
 
-    assert_eq!(ACOES_PERMITIDAS.len(), 21);
+    assert_eq!(ACOES_PERMITIDAS.len(), 22);
     for acao in ACOES_PERMITIDAS {
         let linha = if acao_exige_destino(acao) {
             format!("7 {acao} 1 1 0.0 0.0\n")
@@ -237,12 +237,12 @@ fn todas_as_acoes_do_sim_sao_aceitas_pela_whitelist_do_cli() {
 
 #[test]
 fn acoes_com_destino_exigem_coordenadas_finitas_e_rejeitam_coordenadas_extras() {
-    assert_eq!(ACOES_PERMITIDAS.len(), 21);
+    assert_eq!(ACOES_PERMITIDAS.len(), 22);
     let com_destino = ACOES_PERMITIDAS
         .iter()
         .filter(|acao| acao_exige_destino(acao))
         .count();
-    assert_eq!(com_destino, 17);
+    assert_eq!(com_destino, 18);
     assert!(!acao_exige_destino("sinalizar_sincronia"));
     assert!(!acao_exige_destino("sinalizar_alavanca"));
     assert!(

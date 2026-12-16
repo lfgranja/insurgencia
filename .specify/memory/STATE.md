@@ -1,5 +1,22 @@
 # STATE.md — Insurgência
 
+## Estado pós-087 — consolidação documental (2026-12-16) — sessão `insurgencia - estado pós-087`
+
+- **Sessão**: `20261216T042407Z-estado-pos-087`. Branch `docs/estado-pos-087`, base `origin/dev = a108c44` (merge #133 do ciclo 087). Abertura `[EV]` (2026-12-16T04:24Z): 0 PRs abertos; proteção de `dev` = `[gates, rust]` strict; stash vazio; ledger sem heartbeat <60 min (ciclo-087 revalidado mergeado); checkout compartilhado sujo de terceiros preservado intocado.
+- **Delta**: `AGENTS.md`/`ROADMAP.md`/`OBJETIVO.md` atualizados ao estado pós-087 diretamente na árvore (22 ações, CI verde nos heads `a108c44`/`af18128`, `main` não ancestral de `dev`, 0 tags/releases) + roteiro/evidência em `.specify/validations/estado-pos-087/`. Nenhuma regra nova de produto — só estado verificado.
+- **Prova ([EV])**: 5/5 gates Python PASS; `./verify.sh` → `ALL STAGES OK` (274 testes). ACR independente e CI do PR: **[NV]** até observação ao vivo.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Ciclo 087 — Guerreiro E: Carga de Piquete (2026-12-14) — sessão `insurgencia - ciclo 087 carga-piquete`
+
+- **Sessão**: `20261214T032651Z-ciclo-087-carga-piquete`. Branch `feature/087-carga-piquete`, base `origin/dev = d96d17d`. Abertura `[EV]` (2026-12-14T03:26Z): 0 PRs abertos (promoção #132 já mergeada pelo SWE; `main=af18128` contém o 086); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável (branch `feature/067` `f3f8e5e` segue `preserved-unmerged`, superada pelo 067 mergeado).
+- **Diagnóstico 80/20**: Guerreiro E do GDD §10.6 (432 no placar declarado do assess; Sabotagem 216, Linha de Defesa 162, Revolta/Discurso 144, Escambo 48). Anti-loop do Anexo F: ciclo anterior (086) foi IMPLEMENTAÇÃO mergeada em `dev` (#131) e promovida (#132); este é IMPLEMENTAÇÃO. Demais fatias exigem Ouro/itens, visão, posturas ou ciclo de vida de PNJs. R6 não executável (BF-007). Rede real segue bloqueada em assess (`rede-real` `needs-clarification`, NC-3 do SWE).
+- **Implementação ([EV])**: `sim` — token `carga_piquete` (22), custo 25/alcance 6m/recarga 360t/nível 3/silêncio bloqueia; deslocamento ao destino, empurrão de 2 m a jogadores ≤1,5 m do segmento, `lentidao_ticks=60` com `mover` ×0,85, sinal no feed; hash cobre recarga/lentidão. Cliente — tecla `X` (direção pressionada normalizada via helper puro), 9º slot (fileira 764px; âncoras de geometria recalculadas em 1280×540), sistema fora da tupla `chain()`. Servidor diff zero (contagens 22/18).
+- **Prova ([EV])**: 5 testes novos no `sim` + suíte 190; lib 36; servidor 20; `./verify.sh` ALL STAGES OK (274 testes); 5/5 gates Python PASS; capturas headless sem janela antes/depois (`X Carga 160t` + evento no feed no depois; cena 3D não composta). Nenhuma janela aberta no display do operador neste ciclo.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1ª entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa (CI verde no head exato + roteiro evidenciado + ACR); nova promoção `dev→main` aberta pós-merge e escalada ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 086 — Agitador R: Greve Geral (2026-12-13) — sessão `insurgencia - ciclo 086`
 
 - **Sessão**: `20261213T011543Z-ciclo-086`. Branch `feature/086-greve-geral`, base `origin/dev = 4478bf7`. Abertura `[EV]` (2026-12-13T01:15Z): PR #130 (`dev→main`, ciclo 085 docs) OPEN/CLEAN na fila do SWE, drenado sem merge por agente; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
