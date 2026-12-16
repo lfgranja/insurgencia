@@ -550,3 +550,12 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Verificação local ([EV])**: sim **200 testes**, lib do cliente **38**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **286 testes**; 5/5 gates Python PASS; capturas headless 10→11 slots medidas por pixel.
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e atualização da promoção ao SWE.
+
+## 2026-12-16 — Correção 091: fileira de slots em janelas estreitas
+
+- **Sessão**: `insurgencia - fileira estreita` (`20261216T172000Z-ciclo-091-fileira`), worktree `.specify/queue/worktrees/ciclo-091`, branch `fix/091-fileira-estreita`, base `origin/dev = 5a07a9a`.
+- **Tipo**: CORREÇÃO (fix direto, §4) do corte horizontal da fileira de 12 slots a 640px, limitação medida nas evidências 088–090.
+- **Escopo**: no modo compacto (<900px) o slot encolhe para 60px e o gap para 4px (780px de layout ≈ 608px físicos, cabe em 640); `responsivo_escala` aplica continuamente. Sem mudança a 1280px (76/8/1016).
+- **Verificação local ([EV])**: lib **39 testes** (âncora do compacto + regressão do normal); `./verify.sh` → `ALL STAGES OK` (291 testes); captura headless 640×480: trilhos 29–638 (antes, cortado) → 29–605 (depois, cabe).
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR.

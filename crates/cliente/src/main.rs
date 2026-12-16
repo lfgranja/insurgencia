@@ -25,8 +25,8 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
-    deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,
-    fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
+    deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, escala_sudito_convertido,
+    estado_inicial, fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
     geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
     linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
     nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
@@ -296,6 +296,11 @@ struct RaizFeed;
 /// Raiz da fileira de slots de ação (reposicionável no modo compacto).
 #[derive(Component)]
 struct RaizSlots;
+
+/// Contêiner de um slot de ação; a largura encolhe no modo compacto
+/// para a fileira caber na janela mínima (ciclo 091).
+#[derive(Component)]
+struct SlotLargura;
 
 /// Raiz do painel do minimapa (altura ajustável em janelas baixas).
 #[derive(Component)]
@@ -1340,7 +1345,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 bottom: px(14.0),
                 max_width: Val::Percent(90.0),
                 flex_direction: FlexDirection::Row,
-                column_gap: px(8.0),
+                column_gap: px(dimensoes_fileira_slots(1280.0, 12).1),
                 padding: UiRect::all(px(8.0)),
                 ..default()
             },
@@ -1355,12 +1360,15 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
             for (indice, (tecla, nome)) in SLOTS_ACAO.iter().enumerate() {
                 let idx = u8::try_from(indice).unwrap_or(0);
                 fileira
-                    .spawn((Node {
-                        flex_direction: FlexDirection::Column,
-                        width: px(76.0),
-                        row_gap: px(4.0),
-                        ..default()
-                    },))
+                    .spawn((
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            width: px(dimensoes_fileira_slots(1280.0, 12).0),
+                            row_gap: px(4.0),
+                            ..default()
+                        },
+                        SlotLargura,
+                    ))
                     .with_children(|slot| {
                         slot.spawn((
                             Text::new(format!("{tecla} {nome}")),
@@ -4265,6 +4273,7 @@ fn responsivo_escala(
         Query<&mut Node, With<RaizPainelEstado>>,
         Query<&mut Node, With<MedidorSincroniaRaiz>>,
         Query<&mut Node, With<RaizMinimapa>>,
+        Query<&mut Node, With<SlotLargura>>,
     )>,
     mut ultima_dimensao: Local<(f32, f32)>,
 ) {
@@ -4295,8 +4304,15 @@ fn responsivo_escala(
         for mut node in &mut transacoes.p6() {
             node.height = px(vertical.altura_minimapa_px);
         }
+        // Fileira de slots: encolhe slot e gap em janelas estreitas para
+        // caber na janela mínima de aceite de 640px (ciclo 091).
+        let (slot_px, gap_px, _) = dimensoes_fileira_slots(largura, 12);
         for mut node in &mut transacoes.p3() {
             node.bottom = px(vertical.bottom_slots_px);
+            node.column_gap = px(gap_px);
+        }
+        for mut node in &mut transacoes.p7() {
+            node.width = px(slot_px);
         }
         for mut node in &mut transacoes.p4() {
             node.max_height = Val::Percent(vertical.teto_altura_painel_percent);

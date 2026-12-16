@@ -668,8 +668,50 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
 /// Largura ocupada da fileira de slots em px de layout (12 slots + respiro):
-/// 12×76 + 11×8 (gaps) + 16 (padding).
+/// 12×76 + 11×8 (gaps) + 16 (padding) — modo normal.
 pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 1016.0;
+
+/// Largura de um slot de ação em px de layout (modo normal).
+pub const LARGURA_SLOT_PX: f32 = 76.0;
+
+/// Espaço entre slots em px de layout (modo normal).
+pub const GAP_SLOTS_PX: f32 = 8.0;
+
+/// Largura de um slot em janelas estreitas (<900px), onde a fileira de 12
+/// slots a 76px não cabe nos 640px do piso de aceite (ciclo 091).
+pub const LARGURA_SLOT_COMPACTO_PX: f32 = 60.0;
+
+/// Espaço entre slots em janelas estreitas.
+pub const GAP_SLOTS_COMPACTO_PX: f32 = 4.0;
+
+/// Padding lateral da fileira de slots em px de layout.
+pub const PADDING_SLOTS_PX: f32 = 8.0;
+
+/// Dimensões da fileira de slots para uma janela: (largura do slot, gap,
+/// largura total em px de layout).
+///
+/// Em janelas estreitas (<900px, fator 0,78) encolhe slot e gap para a
+/// fileira caber na janela mínima de 640px: 12×60 + 11×4 + 16 = 780 px de
+/// layout → 608 px físicos. Sem mudança acima de 900px (1016 px).
+#[must_use]
+pub fn dimensoes_fileira_slots(largura_janela: f32, total_slots: usize) -> (f32, f32, f32) {
+    let compacto = fator_escala_responsiva(largura_janela) < 1.0;
+    let (slot, gap) = if compacto {
+        (LARGURA_SLOT_COMPACTO_PX, GAP_SLOTS_COMPACTO_PX)
+    } else {
+        (LARGURA_SLOT_PX, GAP_SLOTS_PX)
+    };
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "Contagem de slots cabe em f32 sem perda relevante"
+    )]
+    let n = total_slots as f32;
+    (
+        slot,
+        gap,
+        n.mul_add(slot, (n - 1.0) * gap) + 2.0 * PADDING_SLOTS_PX,
+    )
+}
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -707,7 +749,8 @@ pub fn geometria_vertical_janela(
     } else {
         ALTURA_MINIMAPA_LAYOUT_PX
     };
-    let slots_esquerda = (largura_janela - LARGURA_SLOTS_LAYOUT_PX * fator) / 2.0;
+    let slots_esquerda =
+        (largura_janela - dimensoes_fileira_slots(largura_janela, 12).2 * fator) / 2.0;
     let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura_janela);
     // Elevar os slots fora do compacto só em janela baixa: a H≥600 e
     // W≥900 o teto cheio do painel cruzaria a fileira elevada.
@@ -1285,6 +1328,22 @@ mod testes {
     }
 
     #[test]
+    fn fileira_de_slots_cabe_na_janela_minima() {
+        // 640px é o piso de aceite: a fileira compacta precisa caber.
+        let (slot_compacto, gap_compacto, total_compacto) =
+            super::dimensoes_fileira_slots(640.0, 12);
+        assert_eq!(slot_compacto, super::LARGURA_SLOT_COMPACTO_PX);
+        assert_eq!(gap_compacto, super::GAP_SLOTS_COMPACTO_PX);
+        assert!(
+            total_compacto * 0.78 <= 640.0,
+            "fileira compacta {total_compacto} não cabe em 640px"
+        );
+        // Sem regressão a 1280px: âncora do modo normal.
+        let (slot, gap, total) = super::dimensoes_fileira_slots(1280.0, 12);
+        assert_eq!((slot, gap, total), (76.0, 8.0, 1016.0));
+    }
+
+    #[test]
     fn nome_postura_agricola_nomeia_as_tres_condicoes() {
         assert_eq!(super::nome_postura_agricola(None), "Ferram.");
         assert_eq!(
@@ -1422,7 +1481,8 @@ mod testes {
             let minimapa_topo = (14.0 + geometria.altura_minimapa_px) * fator;
             let slots_topo = (geometria.bottom_slots_px + super::ALTURA_SLOTS_LAYOUT_PX) * fator;
             let painel_base = 14.0 * fator + geometria.teto_altura_painel_percent / 100.0 * altura;
-            let slots_esquerda = (largura - super::LARGURA_SLOTS_LAYOUT_PX * fator) / 2.0;
+            let slots_esquerda =
+                (largura - super::dimensoes_fileira_slots(largura, 12).2 * fator) / 2.0;
             let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura);
             let painel_percentual = if fator < 1.0 {
                 super::LARGURA_MAX_PAINEL_COMPACTO_PERCENT
