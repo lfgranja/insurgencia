@@ -540,8 +540,20 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
                 "Ferramentas Agrícolas: postura trocada".to_owned()
             }
         }
+        "sabotagem_estrutural" => "Sabotagem Estrutural: canalizando".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
+}
+
+/// Rótulo do slot da Sabotagem durante a canalização (`[HIPÓTESE]`/GDD §10.3,
+/// ciclo 089): progresso em ticks sobre o total do `sim`.
+#[must_use]
+pub fn rotulo_canalizacao_sabotagem(ticks: i64) -> String {
+    format!(
+        "Sabotando: {}/{}",
+        ticks.max(0),
+        insurgencia_sim::TICKS_SABOTAGEM
+    )
 }
 
 /// Nome curto da postura agrícola para o slot de ações; sem postura, o rótulo
@@ -654,8 +666,9 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (10 slots + respiro).
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 848.0;
+/// Largura ocupada da fileira de slots em px de layout (11 slots + respiro):
+/// 11×76 + 10×8 (gaps) + 16 (padding).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 932.0;
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -1247,7 +1260,23 @@ mod testes {
             rotulo_evento_sinal("ferramentas_agricolas:1:familiaridade"),
             "Ferramentas Agrícolas: Familiaridade com o Terreno"
         );
+        assert_eq!(
+            rotulo_evento_sinal("sabotagem_estrutural:1:1"),
+            "Sabotagem Estrutural: canalizando"
+        );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
+    }
+
+    #[test]
+    fn rotulo_canalizacao_sabotagem_mostra_progresso_e_clampa() {
+        assert_eq!(
+            super::rotulo_canalizacao_sabotagem(0),
+            format!("Sabotando: 0/{}", insurgencia_sim::TICKS_SABOTAGEM)
+        );
+        assert_eq!(
+            super::rotulo_canalizacao_sabotagem(-5),
+            format!("Sabotando: 0/{}", insurgencia_sim::TICKS_SABOTAGEM)
+        );
     }
 
     #[test]
@@ -1424,15 +1453,18 @@ mod testes {
         assert_eq!(baixa720.altura_minimapa_px, 132.0);
         assert_eq!(baixa720.teto_altura_painel_percent, 58.0);
         let larga540 = geometria_vertical_janela(1280.0, 540.0);
-        // 10 slots (ciclo 088): fileira de 848px cruza o minimapa em 1280px
-        // (esquerda 216 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
+        // 11 slots (ciclo 089): fileira de 932px cruza o minimapa em 1280px
+        // (esquerda 174 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
         assert_eq!(larga540.bottom_slots_px, 154.0);
         assert!((larga540.teto_altura_painel_percent - 49.6).abs() < 0.6);
         // Com a altura real dos slots (96px), o teto cai abaixo de 58%
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
-        // Âncora independente da largura da fileira (10 slots × 76px + 9 gaps + padding).
-        assert_eq!(super::LARGURA_SLOTS_LAYOUT_PX, 848.0);
+        // Âncora independente da largura da fileira (11 slots × 76px + 10 gaps + padding).
+        assert_eq!(
+            super::LARGURA_SLOTS_LAYOUT_PX,
+            11.0 * 76.0 + 10.0 * 8.0 + 16.0
+        );
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
         let novecentos480 = geometria_vertical_janela(900.0, 480.0);

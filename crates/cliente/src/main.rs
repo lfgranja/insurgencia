@@ -29,20 +29,21 @@ use insurgencia_cliente::{
     geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
     linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
     nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X,
-    LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
+    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RUMORES_M, CICLOS_ESTOQUE_PONTO,
-    CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M,
+    CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_SABOTAGEM_FOLEGO,
+    CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
+    POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
     RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS,
-    RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -401,6 +402,7 @@ fn main() {
         .add_systems(Update, solicitar_greve_geral)
         .add_systems(Update, solicitar_carga_piquete)
         .add_systems(Update, solicitar_ferramentas_agricolas)
+        .add_systems(Update, solicitar_sabotagem_estrutural)
         .run();
 }
 
@@ -1308,7 +1310,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 10] = [
+const SLOTS_ACAO: [(&str, &str); 11] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1319,6 +1321,7 @@ const SLOTS_ACAO: [(&str, &str); 10] = [
     ("U", "Greve"),
     ("X", "Carga"),
     ("O", "Ferram."),
+    ("1", "Sabot."),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2648,6 +2651,66 @@ fn atualizado_invalido_ferramentas(jogador: &insurgencia_sim::Jogador) -> bool {
     jogador.nivel < 2
         || jogador.folego < CUSTO_FERRAMENTAS_FOLEGO
         || jogador.ferramentas_recarga_ticks > 0
+        || jogador.vida <= 0
+}
+
+/// Solicita a Sabotagem Estrutural (tecla `1`) no Nó mais próximo em alcance.
+///
+/// `Digit1` é a tecla livre disponível (todas as letras têm sistema; `R` já é
+/// Propaganda no Nó). Sem Nó a ≤5 m, o comando não é agendado
+/// (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_sabotagem_estrutural(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit1) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    if atualizado_invalido_sabotagem(atual) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some(destino) = posicao_no_mais_proximo(&simulacao.0, origem) else {
+        return;
+    };
+    if (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_SABOTAGEM_M {
+        return;
+    }
+    // Nó convertido ou inoperante não é alvo válido (o sim também o recusa).
+    let alvo_valido = simulacao
+        .0
+        .nos
+        .values()
+        .any(|no| no.posicao == destino && !no.convertido && no.inativo_ticks == 0);
+    if !alvo_valido {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "sabotagem_estrutural".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Indica se o espelho local impede agendar a Sabotagem (nível/Fôlego/Materiais/recarga/vida).
+fn atualizado_invalido_sabotagem(jogador: &insurgencia_sim::Jogador) -> bool {
+    jogador.nivel < 6
+        || jogador.folego < CUSTO_SABOTAGEM_FOLEGO
+        || jogador.materiais < CUSTO_SABOTAGEM_MATERIAIS
+        || jogador.sabotagem_recarga_ticks > 0
         || jogador.vida <= 0
 }
 
@@ -4294,7 +4357,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 10] = [
+    let dados: [(i64, i64); 11] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4311,10 +4374,11 @@ fn sincronizar_slots_acao(
         (jogador.greve_recarga_ticks, RECARGA_GREVE_TICKS),
         (jogador.carga_recarga_ticks, RECARGA_CARGA_TICKS),
         (jogador.ferramentas_recarga_ticks, RECARGA_FERRAMENTAS_TICKS),
+        (jogador.sabotagem_recarga_ticks, RECARGA_SABOTAGEM_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(9)];
+        let (restantes, total) = dados[usize::from(slot.0).min(10)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4325,7 +4389,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(9);
+        let indice = usize::from(slot.0).min(10);
         let (restantes, _) = dados[indice];
         let (tecla, nome_base) = SLOTS_ACAO[indice];
         // O slot das Ferramentas exibe a postura corrente no lugar do nome fixo.
@@ -4336,6 +4400,8 @@ fn sincronizar_slots_acao(
         };
         let rotulo = if morto {
             format!("{tecla} {nome} —")
+        } else if indice == 10 && jogador.sabotagem_no_alvo.is_some() {
+            rotulo_canalizacao_sabotagem(jogador.sabotagem_ticks)
         } else if restantes <= 0 {
             format!("{tecla} {nome} pronta")
         } else {

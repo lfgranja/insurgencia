@@ -6,31 +6,32 @@ use insurgencia_sim::{
     ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
     ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
     ALCANCE_DELTA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RECURSO_NATURAL_M,
-    ALCANCE_RUMORES_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO,
-    CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
+    ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO,
+    CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
     CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO,
     CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO,
-    CUSTO_GREVE, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
-    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
-    FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
-    LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
-    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
-    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
-    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS,
-    RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS,
-    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
-    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
-    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
-    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO, TICKS_DURACAO_PONTE,
-    TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
-    TICKS_INATIVIDADE_NO, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
-    TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE,
-    TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO,
-    TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SILENCIO_VANDALISMO,
+    CUSTO_GREVE, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
+    CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
+    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
+    FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
+    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
+    RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
+    RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
+    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
+    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
+    RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
+    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
+    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
+    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_INOPERANCIA_SABOTAGEM,
+    TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LENTIDAO,
+    TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
+    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
+    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
+    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
+    TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO,
     TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
@@ -5586,8 +5587,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 23 tokens desde `ferramentas_agricolas` (Ferramentas Agrícolas, ciclo 088).
-    assert_eq!(ACOES_PERMITIDAS.len(), 23);
+    // 24 tokens desde `sabotagem_estrutural` (Sabotagem Estrutural, ciclo 089).
+    assert_eq!(ACOES_PERMITIDAS.len(), 24);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5595,7 +5596,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        18,
+        19,
     );
 }
 
@@ -7575,6 +7576,285 @@ fn hash_estado_cobre_ferramentas_e_lentidao_pnj() {
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(pnj) = segundo.pnjs.get_mut(&1) {
         pnj.lentidao_ticks = 30;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com o peer 1 em nível 6 e um Nó em (3, 0).
+fn mundo_para_sabotagem() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 6);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+    }
+    mundo.adicionar_no(1, (3.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `sabotagem_estrutural` com os monotônicos preenchidos.
+#[must_use]
+fn comando_sabotagem(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "sabotagem_estrutural".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda a sabotagem somente após validá-la contra o estado corrente.
+fn agendar_sabotagem(
+    mundo: &mut Mundo,
+    peer_id: u64,
+    seq: i64,
+    request_id: i64,
+    ponto: (f64, f64),
+) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "sabotagem_estrutural",
+        seq,
+        request_id,
+        Some(ponto)
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_sabotagem(peer_id, seq, request_id, ponto));
+}
+
+#[test]
+fn sabotagem_canaliza_e_aplica_dano_inoperancia_e_sinal() {
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+    }
+    let resistencia_antes = mundo.resistencia_ideologica;
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_SABOTAGEM_FOLEGO
+    );
+    assert_eq!(
+        mundo.jogadores[&1].sabotagem_recarga_ticks,
+        RECARGA_SABOTAGEM_TICKS
+    );
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, Some(1));
+    assert_eq!(mundo.jogadores[&1].materiais, CUSTO_SABOTAGEM_MATERIAIS);
+    // 119 ticks: canalização incompleta, nada aplicado.
+    for _ in 0..TICKS_SABOTAGEM - 1 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&1].sabotagem_ticks, TICKS_SABOTAGEM - 1);
+    assert_eq!(mundo.nos[&1].inativo_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].materiais, CUSTO_SABOTAGEM_MATERIAIS);
+    // 120º tick: completion.
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+    assert_eq!(mundo.jogadores[&1].sabotagem_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+    assert_eq!(mundo.nos[&1].inativo_ticks, TICKS_INOPERANCIA_SABOTAGEM);
+    assert_eq!(
+        mundo.resistencia_ideologica,
+        resistencia_antes - DANO_MAXIMO_NOS
+    );
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal == "sabotagem_estrutural:1:1"));
+}
+
+#[test]
+fn sabotagem_cancela_por_mover_dano_silencio_e_alvo_convertido() {
+    // mover (Materiais intactos no cancelamento)
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    mundo.agendar_comando(comando_mover(1, 2, 2, (1.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+    assert_eq!(mundo.jogadores[&1].sabotagem_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].materiais, CUSTO_SABOTAGEM_MATERIAIS);
+
+    // dano
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    let _ = mundo.aplicar_dano_a_jogador(1, 5);
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+
+    // silêncio
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 5;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+
+    // alvo convertido
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(no) = mundo.nos.get_mut(&1) {
+        no.convertido = true;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+
+    // morte
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+    assert_eq!(mundo.jogadores[&1].materiais, CUSTO_SABOTAGEM_MATERIAIS);
+
+    // saída de alcance
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    reposicionar_jogador_carga(&mut mundo, 1, (3.0 + ALCANCE_SABOTAGEM_M + 1.0, 0.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+
+    // Materiais gastos durante a canalização: cancela no completion, sem efeito
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = 0;
+    }
+    let resistencia_antes = mundo.resistencia_ideologica;
+    for _ in 0..TICKS_SABOTAGEM {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&1].sabotagem_no_alvo, None);
+    assert_eq!(mundo.nos[&1].inativo_ticks, 0);
+    assert_eq!(mundo.resistencia_ideologica, resistencia_antes);
+    assert!(!mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal == "sabotagem_estrutural:1:1"));
+}
+
+/// Guardas: alvo/alcance, Fôlego, Materiais, recarga, nível e silêncio.
+#[test]
+fn sabotagem_guards_e_recarga() {
+    let mut mundo = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 1, 1, Some((9.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    // Nó a 6 m: fora do alcance de 5 m.
+    mundo.adicionar_no(2, (6.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 1, 1, Some((6.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+        jogador.folego = CUSTO_SABOTAGEM_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 1, 1, Some((3.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_SABOTAGEM_FOLEGO;
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 1, 1, Some((3.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+    }
+    agendar_sabotagem(&mut mundo, 1, 1, 1, (3.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "sabotagem_estrutural", 2, 2, Some((3.0, 0.0))),
+        Err(CodigoRecusa::SabotagemEmRecarga)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    nivel_baixo.adicionar_no(1, (3.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &nivel_baixo,
+            1,
+            "sabotagem_estrutural",
+            1,
+            1,
+            Some((3.0, 0.0))
+        ),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    // Silenciado: o núcleo não inicia (bloqueada por silêncio).
+    let mut silenciado = mundo_para_sabotagem();
+    reposicionar_jogador_carga(&mut silenciado, 1, (0.0, 0.0));
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+        jogador.materiais = CUSTO_SABOTAGEM_MATERIAIS;
+    }
+    silenciado.agendar_comando(comando_sabotagem(1, 1, 1, (3.0, 0.0)));
+    silenciado.avancar_tick();
+    assert_eq!(silenciado.jogadores[&1].sabotagem_no_alvo, None);
+    assert_eq!(silenciado.jogadores[&1].sabotagem_recarga_ticks, 0);
+}
+
+#[test]
+fn hash_estado_cobre_sabotagem() {
+    let mut primeiro = mundo_para_sabotagem();
+    let mut segundo = mundo_para_sabotagem();
+    for mundo in [&mut primeiro, &mut segundo] {
+        reposicionar_jogador_carga(mundo, 1, (0.0, 0.0));
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_sabotagem(&mut primeiro, 1, 1, 1, (3.0, 0.0));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_sabotagem(&mut segundo, 1, 1, 1, (3.0, 0.0));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.sabotagem_ticks = 7;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.sabotagem_ticks = 0;
+        jogador.sabotagem_no_alvo = None;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.sabotagem_no_alvo = Some(1);
+        jogador.sabotagem_recarga_ticks = 0;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
