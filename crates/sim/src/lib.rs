@@ -354,6 +354,29 @@ pub const FATOR_MOVIMENTO_FAMILIARIDADE: f64 = 1.25;
 pub const FATOR_LENTIDAO_FAMILIARIDADE: f64 =
     FATOR_LENTIDAO_MOVIMENTO + 0.10 * (1.0 - FATOR_LENTIDAO_MOVIMENTO);
 
+/// Custo de Fôlego de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const CUSTO_SABOTAGEM_FOLEGO: i64 = 45;
+
+/// Custo de Materiais de `sabotagem_estrutural`, debitado só no completion
+/// (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const CUSTO_SABOTAGEM_MATERIAIS: i64 = 30;
+
+/// Alcance da `sabotagem_estrutural` até o Nó, em metros
+/// (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const ALCANCE_SABOTAGEM_M: f64 = 5.0;
+
+/// Ticks de canalização da `sabotagem_estrutural` (4 s × 30 Hz;
+/// `[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const TICKS_SABOTAGEM: i64 = 120;
+
+/// Recarga de `sabotagem_estrutural` em ticks (100 s × 30 Hz;
+/// `[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const RECARGA_SABOTAGEM_TICKS: i64 = 3000;
+
+/// Inoperância aplicada ao Nó pela `sabotagem_estrutural` (8 s × 30 Hz;
+/// `[HIPÓTESE]`/GDD §10.3, ciclo 089).
+pub const TICKS_INOPERANCIA_SABOTAGEM: i64 = 240;
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -438,6 +461,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "greve_geral",
     "carga_piquete",
     "ferramentas_agricolas",
+    "sabotagem_estrutural",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -482,7 +506,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "armadilha"
         | "espalhar_rumores"
         | "carga_piquete" => 3,
-        "atacar_no" | "greve_geral" => 6,
+        "atacar_no" | "greve_geral" | "sabotagem_estrutural" => 6,
         _ => 1,
     }
 }
@@ -517,6 +541,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "fuga_pelas_sombras"
             | "greve_geral"
             | "carga_piquete"
+            | "sabotagem_estrutural"
     )
 }
 
@@ -682,6 +707,12 @@ pub struct Jogador {
     pub postura: Option<PosturaAgricola>,
     /// Ticks restantes de recarga de `ferramentas_agricolas`; zero quando disponível.
     pub ferramentas_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+    pub sabotagem_recarga_ticks: i64,
+    /// Ticks de canalização acumulados da `sabotagem_estrutural` em curso.
+    pub sabotagem_ticks: i64,
+    /// Nó alvo da canalização de `sabotagem_estrutural`; `None` quando inativa.
+    pub sabotagem_no_alvo: Option<u64>,
 }
 
 /// Barricada ativa no mundo, identificada por `id`.
@@ -1079,6 +1110,9 @@ impl Mundo {
                 resiliencia_ticks: 0,
                 postura: None,
                 ferramentas_recarga_ticks: 0,
+                sabotagem_recarga_ticks: 0,
+                sabotagem_ticks: 0,
+                sabotagem_no_alvo: None,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1165,6 +1199,9 @@ impl Mundo {
         };
         jogador.escudo_pv = jogador.escudo_pv.saturating_sub(absorvido).max(0);
         jogador.vida = jogador.vida.saturating_sub(dano - absorvido).max(0);
+        // Dano cancela a canalização da Sabotagem sem consumir Materiais (GDD §10.3).
+        jogador.sabotagem_ticks = 0;
+        jogador.sabotagem_no_alvo = None;
         absorvido
     }
 
@@ -1557,6 +1594,7 @@ impl Mundo {
         self.avancar_fuga_sombras();
         self.avancar_carga_piquete();
         self.avancar_ferramentas_agricolas();
+        self.avancar_sabotagens();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1579,7 +1617,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "23 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "24 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1600,6 +1638,7 @@ impl Mundo {
         let mut greves_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut cargas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut ferramentas_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut sabotagens_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1648,6 +1687,9 @@ impl Mundo {
                                 }
                             }
                             jogador.no_alvo = None;
+                            // Mover cancela a canalização da Sabotagem (GDD §10.3).
+                            jogador.sabotagem_ticks = 0;
+                            jogador.sabotagem_no_alvo = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -1687,6 +1729,8 @@ impl Mundo {
             } else if comando.acao == "ferramentas_agricolas" {
                 atualizar_monotonicos =
                     self.aplicar_ferramentas_agricolas(comando, &mut ferramentas_realizadas);
+            } else if comando.acao == "sabotagem_estrutural" {
+                atualizar_monotonicos = self.iniciar_sabotagem(comando, &mut sabotagens_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -3392,15 +3436,7 @@ impl Mundo {
         if no.convertido || no.inativo_ticks > 0 {
             return;
         }
-        let mut piso = RESISTENCIA_INICIAL - DANO_MAXIMO_NOS;
-        for _ in self.nos.values().filter(|no| no.convertido) {
-            piso -= CONTRIBUICAO_NO;
-        }
-        let piso = piso.max(PISO_DANO_COM_NOS);
-        let dano = self
-            .resistencia_ideologica
-            .saturating_sub(piso)
-            .min(DANO_MAXIMO_NOS);
+        let dano = self.dano_direto_ao_no();
         if dano == 0 {
             return;
         }
@@ -3412,6 +3448,153 @@ impl Mundo {
         if let Some(no) = self.nos.get_mut(&id) {
             // A unidade extra é consumida por `fase_vitoria` no próprio tick do dano.
             no.inativo_ticks = TICKS_INATIVIDADE_NO + 1;
+        }
+    }
+
+    /// Dano direto a um Nó respeitando o piso e o teto do GDD §6.2.
+    ///
+    /// Compartilhado por `atacar_no` e pelo completion da
+    /// `sabotagem_estrutural` (ciclo 089), para não duplicar a fórmula.
+    fn dano_direto_ao_no(&self) -> i64 {
+        let mut piso = RESISTENCIA_INICIAL - DANO_MAXIMO_NOS;
+        for _ in self.nos.values().filter(|no| no.convertido) {
+            piso -= CONTRIBUICAO_NO;
+        }
+        let piso = piso.max(PISO_DANO_COM_NOS);
+        self.resistencia_ideologica
+            .saturating_sub(piso)
+            .min(DANO_MAXIMO_NOS)
+    }
+
+    /// Inicia a canalização de `sabotagem_estrutural` no Nó do destino.
+    ///
+    /// Exige destino no ponto de um Nó a ≤5 m, Fôlego e Materiais
+    /// suficientes, recarga zerada, não silenciado e Nó não convertido.
+    /// Debita o Fôlego e fixa a recarga; os Materiais só saem no
+    /// completion (`avancar_sabotagens`). Retorna `true` só quando a
+    /// canalização começou.
+    fn iniciar_sabotagem(&mut self, comando: &Comando, sabotagens: &mut BTreeSet<u64>) -> bool {
+        let Some(ponto) = comando.destino else {
+            return false;
+        };
+        let Some(id) = self.no_id_em_ponto(ponto) else {
+            return false;
+        };
+        let Some((origem, folego, materiais, recarga, silenciado)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.materiais,
+                    jogador.sabotagem_recarga_ticks,
+                    jogador.silenciado_ticks,
+                )
+            })
+        else {
+            return false;
+        };
+        let alvo_indisponivel = self
+            .nos
+            .get(&id)
+            .is_none_or(|no| no.convertido || no.inativo_ticks > 0);
+        if self.resultado.is_some()
+            || alvo_indisponivel
+            || (ponto.0 - origem.0).hypot(ponto.1 - origem.1) > ALCANCE_SABOTAGEM_M
+            || folego < CUSTO_SABOTAGEM_FOLEGO
+            || materiais < CUSTO_SABOTAGEM_MATERIAIS
+            || recarga > 0
+            || silenciado > 0
+        {
+            return false;
+        }
+        if !sabotagens.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_SABOTAGEM_FOLEGO;
+            jogador.sabotagem_recarga_ticks = RECARGA_SABOTAGEM_TICKS;
+            jogador.sabotagem_no_alvo = Some(id);
+            jogador.sabotagem_ticks = 0;
+        }
+        true
+    }
+
+    /// Avança a recarga e as canalizações de `sabotagem_estrutural`.
+    ///
+    /// Cancela (zera alvo/ticks, sem consumir Materiais) quando o alvo
+    /// some, é convertido ou fica inativo, ou o jogador morre, é
+    /// silenciado ou sai do alcance. No completion (4 s) debita 30
+    /// Materiais, aplica o dano do §6.2, a inoperância de 8 s no Nó e o
+    /// sinal.
+    fn avancar_sabotagens(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.sabotagem_recarga_ticks =
+                jogador.sabotagem_recarga_ticks.saturating_sub(1).max(0);
+        }
+        if self.resultado.is_some() {
+            for jogador in self.jogadores.values_mut() {
+                jogador.sabotagem_no_alvo = None;
+                jogador.sabotagem_ticks = 0;
+            }
+            return;
+        }
+        let alvos: Vec<(u64, u64)> = self
+            .jogadores
+            .iter()
+            .filter_map(|(&peer_id, jogador)| jogador.sabotagem_no_alvo.map(|id| (peer_id, id)))
+            .collect();
+        for (peer_id, id) in alvos {
+            let Some((vida, silenciado, posicao)) = self
+                .jogadores
+                .get(&peer_id)
+                .map(|jogador| (jogador.vida, jogador.silenciado_ticks, jogador.posicao))
+            else {
+                continue;
+            };
+            let alvo_invalido = self.nos.get(&id).is_none_or(|no| {
+                no.convertido
+                    || no.inativo_ticks > 0
+                    || (no.posicao.0 - posicao.0).hypot(no.posicao.1 - posicao.1)
+                        > ALCANCE_SABOTAGEM_M
+            });
+            if vida <= 0 || silenciado > 0 || alvo_invalido {
+                if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                    jogador.sabotagem_no_alvo = None;
+                    jogador.sabotagem_ticks = 0;
+                }
+                continue;
+            }
+            // Materiais podem ter sido gastos durante a canalização por outra
+            // ação: sem o saldo no completion, a canalização é cancelada sem
+            // efeito (nunca completa com débito parcial).
+            let saldo_suficiente = self
+                .jogadores
+                .get(&peer_id)
+                .is_some_and(|jogador| jogador.materiais >= CUSTO_SABOTAGEM_MATERIAIS);
+            let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
+                continue;
+            };
+            if !saldo_suficiente {
+                jogador.sabotagem_no_alvo = None;
+                jogador.sabotagem_ticks = 0;
+                continue;
+            }
+            jogador.sabotagem_ticks += 1;
+            if jogador.sabotagem_ticks < TICKS_SABOTAGEM {
+                continue;
+            }
+            jogador.sabotagem_ticks = 0;
+            jogador.sabotagem_no_alvo = None;
+            jogador.materiais = jogador.materiais.saturating_sub(CUSTO_SABOTAGEM_MATERIAIS);
+            let dano = self.dano_direto_ao_no();
+            if dano > 0 {
+                self.resistencia_ideologica = self.resistencia_ideologica.saturating_sub(dano);
+            }
+            if let Some(no) = self.nos.get_mut(&id) {
+                no.inativo_ticks = TICKS_INOPERANCIA_SABOTAGEM + 1;
+            }
+            self.sinais
+                .push_back(format!("sabotagem_estrutural:{peer_id}:{id}"));
         }
     }
 
@@ -3584,7 +3767,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3635,6 +3818,9 @@ impl Mundo {
                     lentidao_ticks = jogador.lentidao_ticks,
                     ferramentas_recarga_ticks = jogador.ferramentas_recarga_ticks,
                     postura = jogador.postura,
+                    sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
+                    sabotagem_ticks = jogador.sabotagem_ticks,
+                    sabotagem_no_alvo = jogador.sabotagem_no_alvo,
                 )
             })
             .collect::<Vec<_>>()
@@ -3971,6 +4157,9 @@ pub enum CodigoRecusa {
     /// `ferramentas_agricolas` durante a recarga de 90 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
     #[error("ferramentas agrícolas em recarga")]
     FerramentasEmRecarga,
+    /// `sabotagem_estrutural` durante a recarga de 3000 ticks (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+    #[error("sabotagem estrutural em recarga")]
+    SabotagemEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4175,6 +4364,40 @@ fn validar_ferramentas_agricolas(jogador: &Jogador) -> Result<(), CodigoRecusa> 
     Ok(())
 }
 
+/// Valida `sabotagem_estrutural` quanto ao alvo (Nó a ≤5 m), Fôlego,
+/// Materiais, recarga e Nó não convertido (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
+fn validar_sabotagem_estrutural(
+    mundo: &Mundo,
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let Some(id) = mundo.no_id_em_ponto(ponto) else {
+        return Err(CodigoRecusa::DestinoInvalido);
+    };
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    if !distancia.is_finite() || distancia > ALCANCE_SABOTAGEM_M {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if mundo
+        .nos
+        .get(&id)
+        .is_none_or(|no| no.convertido || no.inativo_ticks > 0)
+    {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_SABOTAGEM_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.materiais < CUSTO_SABOTAGEM_MATERIAIS {
+        return Err(CodigoRecusa::SaldoInsuficiente);
+    }
+    if jogador.sabotagem_recarga_ticks > 0 {
+        return Err(CodigoRecusa::SabotagemEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `escudo` quanto ao alvo, alcance de 3 m, Fôlego e recarga.
 fn validar_escudo(
     mundo: &Mundo,
@@ -4318,7 +4541,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 23 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 24 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4483,6 +4706,10 @@ impl ValidacaoComandos {
 
         if acao == "ferramentas_agricolas" {
             validar_ferramentas_agricolas(jogador)?;
+        }
+
+        if acao == "sabotagem_estrutural" {
+            validar_sabotagem_estrutural(mundo, jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {

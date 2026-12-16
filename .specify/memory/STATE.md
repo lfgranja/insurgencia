@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 089 — Artesão R: Sabotagem Estrutural (2026-12-16) — sessão `insurgencia - ciclo 089 sabotagem`
+
+- **Sessão**: `20261216T132109Z-ciclo-089-sabotagem`. Branch `feature/089-sabotagem-estrutural`, base `origin/dev = f62a854` (088 mergeado; promoção #137 aberta, verde, escalada ao SWE). Abertura `[EV]`: 0 PRs para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: Sabotagem Estrutural do GDD §10.3 (432 no placar: molde de canalização + `NoControle.inativo_ticks` já existentes). Anti-loop: ciclo anterior foi IMPLEMENTAÇÃO (088); este também. Filtrados: Plano Mestre (revelar sem névoa; debuff por ilha sem associação PNJ↔ilha), Linha de Defesa (geometria+aura a inventar), A Revolta (ciclo de vida de seguidores), Discurso (sem velocidade de ataque). R6 não executável (BF-007). Rede real segue bloqueada (assess `rede-real` `needs-clarification`).
+- **Implementação ([EV])**: `sim` — token `sabotagem_estrutural` (24), destino no Nó a ≤5 m, 45 Fôlego + 30 Materiais (só no completion), recarga 3000t, nível 6, silêncio bloqueia; canalização de 120 ticks com cancelamento por mover/dano/silêncio/alvo convertido/morte/alcance; completion aplica dano §6.2 (helper `dano_direto_ao_no` compartilhado com `atacar_no`), inoperância de 8 s e sinal. Cliente — tecla `Digit1`, 11º slot `1 Sabot.` com canalização no rótulo (`rotulo_canalizacao_sabotagem` na lib), fileira 924px, rótulo do feed. Servidor diff zero (24 ações / 19 com destino).
+- **Prova ([EV])**: 4 testes novos no `sim` + suíte 200; lib 38; servidor 20; `./verify.sh` ALL STAGES OK (286 testes); 5/5 gates Python PASS (baseline de converge +1); capturas headless sem janela antes/depois (10→11 grupos verdes medidos por pixel). Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1 entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa; após o merge, comentário de atualização no PR `dev→main` #137 e escalonamento ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 088 — Camponês W: Ferramentas Agrícolas (2026-12-16) — sessão `insurgencia - ciclo 088 ferramentas`
 
 - **Sessão**: `20261216T104622Z-ciclo-088-ferramentas`. Branch `feature/088-ferramentas-agricolas`, base `origin/dev = 198ee8d` (087 + consolidação; promoção #135 mergeada pelo SWE às 10:48Z). Abertura `[EV]`: 0 PRs para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
