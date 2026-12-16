@@ -1344,7 +1344,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 position_type: PositionType::Absolute,
                 left: Val::Percent(50.0),
                 bottom: px(14.0),
-                max_width: Val::Percent(96.0),
+                max_width: Val::Percent(90.0),
                 flex_direction: FlexDirection::Row,
                 column_gap: px(dimensoes_fileira_slots(1280.0, 12).1),
                 padding: UiRect::all(px(8.0)),
@@ -4311,6 +4311,9 @@ fn responsivo_escala(
         for mut node in &mut transacoes.p3() {
             node.bottom = px(vertical.bottom_slots_px);
             node.column_gap = px(gap_px);
+            // 96% só no compacto: acima do piso de aceite a geometria é
+            // idêntica à anterior (90%). A 640px, 96% evita o aperto em 576px.
+            node.max_width = Val::Percent(if fator < 1.0 { 96.0 } else { 90.0 });
         }
         for mut node in &mut transacoes.p7() {
             node.width = px(slot_px);

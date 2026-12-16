@@ -5,7 +5,7 @@
 - **Sessão**: `20261216T172000Z-ciclo-091-fileira`. Branch `fix/091-fileira-estreita`, base `origin/dev = 5a07a9a` (090 + mídia). Rota §4: fix direto (sem assess/spec nova; classe CORREÇÃO) de um defeito medido nas evidências 088–090.
 - **Diagnóstico 80/20**: as habilidades restantes do GDD só mapeiam com adaptações fortes (Ouro, visão, velocidade de ataque, seguidores com equipe inexistentes); o melhor 80/20 elegível é o corte horizontal da fileira, um defeito medido repetido nas capturas.
 - **Implementação ([EV])**: `dimensoes_fileira_slots` na lib (compacto: slot 60/gap 4 → 780px de layout ≈ 608px físicos; normal inalterado 76/8/1016); `geometria_vertical_janela` passa a usá-la; `responsivo_escala` aplica largura dos slots (`SlotLargura`) e gap da fileira continuamente.
-- **Prova ([EV])**: lib 39 testes (novo `fileira_de_slots_cabe_na_janela_minima`); `./verify.sh` ALL STAGES OK (291 testes); captura headless 640×480 medida por pixel: trilhos 29–638 (corta) → 29–605 (cabe). Nenhuma janela aberta no display do operador.
+- **Prova ([EV])**: lib 39 testes (novo `fileira_de_slots_cabe_na_janela_minima`); `./verify.sh` ALL STAGES OK (291 testes); captura headless 640×480 medida por pixel: rótulos 39–639 (corta) → 23–613 (cabe; par comparável com tick fixo). Nenhuma janela aberta no display do operador.
 - **Governança**: R6 não executável (BF-007); promoção `dev → main` e deploy exclusivos do SWE.
 - **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
 

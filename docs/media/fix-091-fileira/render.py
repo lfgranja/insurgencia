@@ -53,8 +53,8 @@ def main() -> None:
     antes = Image.open(EVIDENCIA / "antes-640.png").convert("RGB")
     depois = Image.open(EVIDENCIA / "depois-640.png").convert("RGB")
     for imagem, x, rotulo, cor, medida in [
-        (antes, 56, "ANTES (dev 5a07a9a): trilhos 29-638 → corta", LARANJA, "792px físicos > 640"),
-        (depois, 728, "DEPOIS: trilhos 29-605 → cabe", VERDE, "608px físicos ≤ 640"),
+        (antes, 56, "ANTES (dev 5a07a9a): rótulos 39-639 → corta", LARANJA, "792px físicos > 640"),
+        (depois, 728, "DEPOIS: rótulos 23-613 → cabe", VERDE, "608px físicos ≤ 640"),
     ]:
         img.paste(imagem, (x, 280))
         d.rectangle([x - 2, 278, x + 640 + 2, 280 + 480 + 2], outline=cor, width=3)
@@ -62,7 +62,7 @@ def main() -> None:
         d.text((x, 790 - 30), medida, font=fonte(20), fill=SUAVE)
     d.text(
         (56, ALTURA - 42),
-        "Insurgência · captura headless 640×480 (sem janela) · medição por pixel dos trilhos dos slots · [EV] 2026-12-16",
+        "Insurgência · captura headless 640×480 (sem janela, tick fixo) · medição por pixel dos rótulos · [EV] 2026-12-16",
         font=fonte(18),
         fill=SUAVE,
     )
