@@ -1,5 +1,12 @@
 # STATE.md — Insurgência
 
+## Estado pós-087 — consolidação documental (2026-12-16) — sessão `insurgencia - estado pós-087`
+
+- **Sessão**: `20261216T042407Z-estado-pos-087`. Branch `docs/estado-pos-087`, base `origin/dev = a108c44` (merge #133 do ciclo 087). Abertura `[EV]` (2026-12-16T04:24Z): 0 PRs abertos; proteção de `dev` = `[gates, rust]` strict; stash vazio; ledger sem heartbeat <60 min (ciclo-087 revalidado mergeado); checkout compartilhado sujo de terceiros preservado intocado.
+- **Delta**: `AGENTS.md`/`ROADMAP.md`/`OBJETIVO.md` atualizados ao estado pós-087 diretamente na árvore (22 ações, CI verde nos heads `a108c44`/`af18128`, `main` não ancestral de `dev`, 0 tags/releases) + roteiro/evidência em `.specify/validations/estado-pos-087/`. Nenhuma regra nova de produto — só estado verificado.
+- **Prova ([EV])**: 5/5 gates Python PASS; `./verify.sh` → `ALL STAGES OK` (274 testes). ACR independente e CI do PR: **[NV]** até observação ao vivo.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 087 — Guerreiro E: Carga de Piquete (2026-12-14) — sessão `insurgencia - ciclo 087 carga-piquete`
 
 - **Sessão**: `20261214T032651Z-ciclo-087-carga-piquete`. Branch `feature/087-carga-piquete`, base `origin/dev = d96d17d`. Abertura `[EV]` (2026-12-14T03:26Z): 0 PRs abertos (promoção #132 já mergeada pelo SWE; `main=af18128` contém o 086); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável (branch `feature/067` `f3f8e5e` segue `preserved-unmerged`, superada pelo 067 mergeado).

@@ -1,6 +1,83 @@
 # OBJETIVO.md — Insurgência
 
-> **Nota datada (2026-12-13T01:00Z) — vigente.** Estado pós-ciclos 083–084, sessões
+> **Nota datada (2026-12-16T04:19Z) — vigente.** Estado pós-ciclo 087, verificado
+> ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-16; gates **não** reexecutados
+> localmente nesta nota documental — **[NV]**):
+> - **Âncoras [EV]**: `origin/dev=a108c44` (merge #133, ciclo 087 Carga de Piquete),
+>   `origin/main=af18128` (merge #132 `dev→main` pelo SWE, contém até o 086);
+>   `dev` 4 à frente / `main` 13 à frente de `dev` (`main` **não é ancestral** de
+>   `dev`); **0 PRs abertos**; CI `deterministic-gates` **success** nos heads exatos
+>   `a108c44` (2026-12-14) e `af18128` (2026-12-13); **0 tags/releases**; workflow
+>   sem job de deploy; 83 specs versionadas na árvore de `origin/dev`.
+> - **Já funciona (verificado por CI verde no head exato + inspeção de código e
+>   evidências versionadas; execução local registrada em 2026-12-14 nos 5 crates
+>   sem Bevy, rc=0)**: núcleo `sim` determinístico com **22 ações** (incl.
+>   `espalhar_rumores` 084, `greve_geral` 086 e `carga_piquete` 087), hash SHA-256
+>   canônico, servidor CLI headless com validação anti-replay; cliente Bevy jogável
+>   solo (HUD, minimapa, bots locais 4–10 com patrulha, geometria responsiva,
+>   captura headless antes/depois do 087 em `docs/evidencias/ciclo-087-carga/`);
+>   contratos v1 com normalização anti-forja; exportação JSON ordenada; telemetria
+>   sintética determinística (**não** é medição de rede).
+> - **Deveria, mas não funciona / ainda não implementado**: rede multi-cliente real
+>   (zero sockets; Lightyear só na ADR-004 — assess 076 `needs-clarification`,
+>   autorização NC-3/spike pendentes do SWE) e, por consequência, os critérios de
+>   rede do MVP (GDD §16.4) em duas partidas, uma com cliente modificado;
+>   habilidades restantes da Fase 5 (Intelectual Q/R, Artesão R/W, Guerreiro R,
+>   Camponês W/R, Aliança Mercantil inteira), elites semeadas de fábrica e editor
+>   de conteúdo; carregamento de Módulos externos em runtime e federação forte
+>   **[NV]**; deploy/publicação e primeira release SemVer (exclusivos do SWE; sem
+>   job de deploy; hoje 0 tags); reconciliação `main→dev` antes da próxima
+>   promoção `dev→main`; adaptador R6 (`taskstoissues`) não executável (BF-007).
+> - **Nunca fará (GDD)**: anti-cheat de kernel proprietário, dependência ou serviço
+>   central obrigatório no caminho crítico, lobby/matchmaking centralizado como
+>   porta de entrada, magia ou campeão solitário como regra de vitória, e vitória
+>   por destruição da base (a vitória é conversão — Autogestão na Ilha Central).
+> - **Checkout compartilhado**: segue em `feature/067-critico-ilha-meio` `f3f8e5e`
+>   (upstream `gone`, placeholder de `sim` com 5 linhas, 4 conflitos `AA` em
+>   `specs/067-*`, 32 entradas sujas incl. untracked de terceiros em
+>   `assets/`/`tools/`; `feature.json` local → `specs/066-hud-hash`, enquanto
+>   `origin/dev` → `specs/087-carga-piquete`) — preservado intocado; worktree
+>   `.specify/queue/worktrees/ciclo-087` limpa em `fca3b87` (já mergeado); trabalho
+>   novo só em worktree de `origin/dev`.
+>
+> **Nota datada (2026-12-14) — histórica** (superada pela nota de 2026-12-16). Estado pós-ciclo 086 e promoção a `main`,
+> verificado ao vivo nesta sessão (`git fetch` + `gh`; testes executados em worktree
+> descartável de `origin/dev` — o checkout compartilhado não foi compilado):
+> - **Âncoras [EV]**: `origin/dev=d96d17d` (merge #131, ciclo 086 Greve Geral),
+>   `origin/main=af18128` (merge #132 `dev→main` pelo SWE; `main` 13 commits à frente
+>   e 0 atrás de `dev`); **0 PRs abertos**; CI `deterministic-gates` **success** nos
+>   heads exatos `d96d17d` (dev) e `af18128` (main); **nenhuma release/tag**
+>   (`gh release list` vazio); 82 specs versionadas.
+> - **Execução local [EV]**: `cargo test --locked --all-targets` nos 5 crates sem Bevy
+>   (`sim`, `servidor`, `contratos`, `exportacao`, `metricas`) rc=0, 0 falhas (inclui
+>   os exemplos compilando — o `E0432` de 2026-12-12 era só do HEAD quebrado
+>   `feature/067`); 5/5 gates Python PASS (82 specs/0 gaps; DAG 803 tarefas/0 ciclos;
+>   IDs únicos; converge append-only; hub-docs 0 erros/0 avisos). O cliente
+>   (`--lib`, jogo) não foi recompilado aqui: evidência é o CI verde no head exato,
+>   mais inspeção de código.
+> - **Já funciona (verificado)**: núcleo `sim` determinístico com **21 ações** (incl.
+>   `espalhar_rumores` 084 e `greve_geral` 086), hash SHA-256 canônico, servidor CLI
+>   headless com validação anti-replay; cliente Bevy jogável solo (HUD, minimapa, bots
+>   locais 4–10 com patrulha, geometria responsiva); contratos v1 com normalização
+>   anti-forja; exportação JSON ordenada; telemetria sintética determinística.
+> - **Deveria, mas não funciona / ainda não implementado**: rede multi-cliente real
+>   (zero sockets; Lightyear só na ADR-004 — assess 076 `needs-clarification`,
+>   autorização NC-3/spike pendentes do SWE); os critérios de rede do MVP (GDD §16.4)
+>   em duas partidas, uma com cliente modificado; habilidades restantes da Fase 5
+>   (Intelectual Q/R, Artesão R/W, Guerreiro E/R, Camponês W/R, Aliança Mercantil
+>   inteira), elites semeadas de fábrica e editor de conteúdo; carregamento dinâmico
+>   de Módulos externos em runtime; deploy/publicação e primeira release SemVer
+>   (exclusivos do SWE; sem job de deploy no workflow; hoje 0 tags); adaptador R6
+>   (`taskstoissues`) não executável (BF-007).
+> - **Nunca fará (GDD)**: anti-cheat de kernel proprietário, dependência ou serviço
+>   central obrigatório no caminho crítico, lobby/matchmaking centralizado como porta
+>   de entrada, magia ou campeão solitário como regra de vitória.
+> - **Checkout compartilhado**: segue em `feature/067-critico-ilha-meio` `f3f8e5e`
+>   (placeholder de `sim`, 4 conflitos `AA` em `specs/067-*`, untracked de terceiros
+>   em `assets/`/`tools/`) — preservado intocado; trabalho novo só em worktree
+>   de `origin/dev`.
+
+> **Nota datada (2026-12-13T01:00Z) — histórica** (superada pelas notas de 2026-12-14/16). Estado pós-ciclos 083–084, sessões
 > `insurgencia - ciclo 083` e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
 > ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
 > `origin/main=21ee033` (contém até o 084); **1 PR aberto antes desta nota**
