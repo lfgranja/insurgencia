@@ -377,6 +377,50 @@ pub const RECARGA_SABOTAGEM_TICKS: i64 = 3000;
 /// `[HIPÓTESE]`/GDD §10.3, ciclo 089).
 pub const TICKS_INOPERANCIA_SABOTAGEM: i64 = 240;
 
+/// Custo de Fôlego da `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const CUSTO_LINHA_DEFESA_FOLEGO: i64 = 45;
+
+/// Custo de Materiais da `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const CUSTO_LINHA_DEFESA_MATERIAIS: i64 = 15;
+
+/// Alcance da `linha_defesa` (comprimento máximo da linha), em metros
+/// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const ALCANCE_LINHA_DEFESA_M: f64 = 8.0;
+
+/// Duração da `linha_defesa` em ticks (8 s × 30 Hz; `[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const TICKS_DURACAO_LINHA_DEFESA: i64 = 240;
+
+/// Recarga de `linha_defesa` em ticks (105 s × 30 Hz; `[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const RECARGA_LINHA_DEFESA_TICKS: i64 = 3150;
+
+/// Raio da resistência concedida pela `linha_defesa`, em metros
+/// (`[HIPÓTESE]`/protótipo, ciclo 090: o GDD não fixa distância).
+pub const RAIO_RESISTENCIA_LINHA_M: f64 = 8.0;
+
+/// Redução percentual de dano a aliados atrás da `linha_defesa`
+/// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+pub const REDUCAO_LINHA_DEFESA_PERCENT: i64 = 20;
+
+/// Indica se os segmentos `a1→a2` e `b1→b2` se cruzam com interseção
+/// **própria** (um ponto de cada lado do outro segmento), por orientação com
+/// produto vetorial. Tocar extremos, terminar sobre o outro ou partir dele
+/// não conta: o conjurador da `linha_defesa` parte exatamente sobre ela.
+///
+/// Helper puro da validação de `mover` contra `linha_defesa` (ciclo 090):
+/// sem epsilon variável, apenas comparações exatas de sinais.
+#[must_use]
+pub fn segmentos_se_cruzam(a1: (f64, f64), a2: (f64, f64), b1: (f64, f64), b2: (f64, f64)) -> bool {
+    let orientacao = |p: (f64, f64), q: (f64, f64), r: (f64, f64)| {
+        (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0)
+    };
+    let d1 = orientacao(b1, b2, a1);
+    let d2 = orientacao(b1, b2, a2);
+    let d3 = orientacao(a1, a2, b1);
+    let d4 = orientacao(a1, a2, b2);
+    ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0))
+        && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
+}
+
 /// Nome alternativo da regeneração fora de combate na spec 047 (`[HIPÓTESE]`, não cânone).
 pub const FOLEGO_REGENERACAO_FORA: i64 = 10;
 
@@ -462,6 +506,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "carga_piquete",
     "ferramentas_agricolas",
     "sabotagem_estrutural",
+    "linha_defesa",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -506,7 +551,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "armadilha"
         | "espalhar_rumores"
         | "carga_piquete" => 3,
-        "atacar_no" | "greve_geral" | "sabotagem_estrutural" => 6,
+        "atacar_no" | "greve_geral" | "sabotagem_estrutural" | "linha_defesa" => 6,
         _ => 1,
     }
 }
@@ -515,7 +560,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 ///
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio`, `fuga_pelas_sombras` e
-/// `ferramentas_agricolas` dispensam destino; as outras 18 ações do
+/// `ferramentas_agricolas` dispensam destino; as outras 20 ações do
 /// contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
@@ -542,6 +587,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "greve_geral"
             | "carga_piquete"
             | "sabotagem_estrutural"
+            | "linha_defesa"
     )
 }
 
@@ -709,6 +755,8 @@ pub struct Jogador {
     pub ferramentas_recarga_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+    pub linha_defesa_recarga_ticks: i64,
     /// Ticks de canalização acumulados da `sabotagem_estrutural` em curso.
     pub sabotagem_ticks: i64,
     /// Nó alvo da canalização de `sabotagem_estrutural`; `None` quando inativa.
@@ -745,6 +793,35 @@ pub struct Ponte {
     pub pv: i64,
     /// Ticks restantes de duração; zero expira a ponte.
     pub ticks_restantes: i64,
+}
+
+/// Linha de Defesa ativa do Guerreiro, identificada por `id`
+/// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+#[derive(Clone, Debug)]
+pub struct LinhaDefesa {
+    /// Identificador monotônico da linha.
+    pub id: u64,
+    /// `peer_id` do jogador que ergueu a linha.
+    pub dono: u64,
+    /// Equipe do dono; só aliados dela ganham resistência.
+    pub equipe: u8,
+    /// Extremo inicial (posição do conjurador na criação).
+    pub inicio: (f64, f64),
+    /// Extremo final (destino do comando).
+    pub fim: (f64, f64),
+    /// Sinal do semiplano protegido (produto vetorial, ver `lado_do_segmento`):
+    /// −1 = direita do vetor origem→destino (`[HIPÓTESE]`, convenção do protótipo).
+    pub lado_protegido: f64,
+    /// Ticks restantes de duração; zero remove a linha.
+    pub ticks_restantes: i64,
+}
+
+/// Sinal do semiplano de `ponto` em relação a `inicio→fim` (produto vetorial).
+///
+/// Positivo à esquerda do vetor, negativo à direita; zero sobre a linha.
+#[must_use]
+pub fn lado_do_segmento(inicio: (f64, f64), fim: (f64, f64), ponto: (f64, f64)) -> f64 {
+    (fim.0 - inicio.0) * (ponto.1 - inicio.1) - (fim.1 - inicio.1) * (ponto.0 - inicio.0)
 }
 
 /// Armadilha improvisada ativa no mundo, identificada por `id`.
@@ -954,6 +1031,10 @@ pub struct Mundo {
     pub armadilhas: BTreeMap<u64, Armadilha>,
     /// Próximo identificador de armadilha, começando em um.
     pub proxima_armadilha_id: u64,
+    /// Linhas de Defesa ativas indexadas por `id`, em ordem determinística.
+    pub linhas_defesa: BTreeMap<u64, LinhaDefesa>,
+    /// Próximo identificador de linha de defesa, começando em um.
+    pub proxima_linha_defesa_id: u64,
     /// Pontos de coleta da Ilha Inferior indexados por `id`, em ordem determinística.
     pub pontos_coleta: BTreeMap<u64, PontoDeColeta>,
     /// Próximo identificador de ponto de coleta, começando em um.
@@ -1054,6 +1135,8 @@ impl Mundo {
             proxima_ponte_id: 1,
             armadilhas: BTreeMap::new(),
             proxima_armadilha_id: 1,
+            linhas_defesa: BTreeMap::new(),
+            proxima_linha_defesa_id: 1,
             pontos_coleta: BTreeMap::new(),
             proximo_ponto_coleta_id: 1,
             suditos: BTreeMap::new(),
@@ -1113,6 +1196,7 @@ impl Mundo {
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
+                linha_defesa_recarga_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1189,8 +1273,16 @@ impl Mundo {
         if dano <= 0 {
             return 0;
         }
+        // Linha de Defesa aliada: 20% de resistência antes da absorção do escudo
+        // (calculada antes do empréstimo mutável do jogador).
+        let reducao = self.reducao_linha_defesa(peer_id);
         let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
             return 0;
+        };
+        let dano = if reducao > 0 {
+            dano - dano.saturating_mul(reducao) / 100
+        } else {
+            dano
         };
         let absorvido = if jogador.escudo_ticks > 0 {
             jogador.escudo_pv.min(dano).max(0)
@@ -1595,6 +1687,7 @@ impl Mundo {
         self.avancar_carga_piquete();
         self.avancar_ferramentas_agricolas();
         self.avancar_sabotagens();
+        self.avancar_linhas_defesa();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1617,7 +1710,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "24 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "25 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1639,6 +1732,7 @@ impl Mundo {
         let mut cargas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut ferramentas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut sabotagens_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut linhas_defesa_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1731,6 +1825,9 @@ impl Mundo {
                     self.aplicar_ferramentas_agricolas(comando, &mut ferramentas_realizadas);
             } else if comando.acao == "sabotagem_estrutural" {
                 atualizar_monotonicos = self.iniciar_sabotagem(comando, &mut sabotagens_realizadas);
+            } else if comando.acao == "linha_defesa" {
+                atualizar_monotonicos =
+                    self.aplicar_linha_defesa(comando, &mut linhas_defesa_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2555,6 +2652,22 @@ impl Mundo {
             jogador.greve_recarga_ticks = jogador.greve_recarga_ticks.saturating_sub(1).max(0);
             jogador.revelado_ticks = jogador.revelado_ticks.saturating_sub(1).max(0);
         }
+    }
+
+    /// Decrementa a recarga e a duração das Linhas de Defesa em um tick.
+    ///
+    /// A linha expira quando `ticks_restantes` chega a zero
+    /// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+    fn avancar_linhas_defesa(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.linha_defesa_recarga_ticks =
+                jogador.linha_defesa_recarga_ticks.saturating_sub(1).max(0);
+        }
+        for linha in self.linhas_defesa.values_mut() {
+            linha.ticks_restantes = linha.ticks_restantes.saturating_sub(1).max(0);
+        }
+        self.linhas_defesa
+            .retain(|_, linha| linha.ticks_restantes > 0);
     }
 
     /// Decrementa arme, duração, recarga e imobilização em um tick e dispara
@@ -3451,6 +3564,95 @@ impl Mundo {
         }
     }
 
+    /// Aplica `linha_defesa`: ergue a linha de 8 s do Guerreiro no destino,
+    /// no máximo uma vez por tick (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+    ///
+    /// Exige destino a ≤8 m e distinto da origem, Fôlego, Materiais e recarga.
+    /// O lado protegido é a direita do vetor de erguimento (convenção do
+    /// protótipo). Retorna `true` somente quando a linha foi criada.
+    fn aplicar_linha_defesa(&mut self, comando: &Comando, linhas: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((origem, folego, materiais, recarga, equipe)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.materiais,
+                    jogador.linha_defesa_recarga_ticks,
+                    jogador.equipe,
+                )
+            })
+        else {
+            return false;
+        };
+        let distancia = (destino.0 - origem.0).hypot(destino.1 - origem.1);
+        if !distancia.is_finite()
+            || distancia > ALCANCE_LINHA_DEFESA_M
+            || ponto_igual(destino, origem)
+            || folego < CUSTO_LINHA_DEFESA_FOLEGO
+            || materiais < CUSTO_LINHA_DEFESA_MATERIAIS
+            || recarga > 0
+        {
+            return false;
+        }
+        if !linhas.insert(comando.peer_id) {
+            return false;
+        }
+        // Convenção do protótipo ([HIPÓTESE]): o lado protegido é a direita do
+        // vetor origem→destino (produto vetorial negativo) — o conjurador está
+        // sobre a linha, então não há lado "dele" a derivar da posição.
+        let lado_protegido = -1.0;
+        let id = self.proxima_linha_defesa_id;
+        self.proxima_linha_defesa_id += 1;
+        self.linhas_defesa.insert(
+            id,
+            LinhaDefesa {
+                id,
+                dono: comando.peer_id,
+                equipe,
+                inicio: origem,
+                fim: destino,
+                lado_protegido,
+                ticks_restantes: TICKS_DURACAO_LINHA_DEFESA,
+            },
+        );
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_LINHA_DEFESA_FOLEGO;
+            jogador.materiais = jogador
+                .materiais
+                .saturating_sub(CUSTO_LINHA_DEFESA_MATERIAIS);
+            jogador.linha_defesa_recarga_ticks = RECARGA_LINHA_DEFESA_TICKS;
+        }
+        self.sinais
+            .push_back(format!("linha_defesa:{}:{id}", comando.peer_id));
+        true
+    }
+
+    /// Fator de resistência (em percentual de dano recebido preservado) para um
+    /// jogador protegido por alguma Linha de Defesa aliada.
+    ///
+    /// Retorna a maior proteção aplicável (`REDUCAO_LINHA_DEFESA_PERCENT`, não
+    /// acumula entre linhas) ou zero.
+    fn reducao_linha_defesa(&self, peer_id: u64) -> i64 {
+        let Some(jogador) = self.jogadores.get(&peer_id) else {
+            return 0;
+        };
+        let protegido = self.linhas_defesa.values().any(|linha| {
+            let lado = lado_do_segmento(linha.inicio, linha.fim, jogador.posicao).signum();
+            linha.equipe == jogador.equipe
+                && lado.total_cmp(&linha.lado_protegido) == std::cmp::Ordering::Equal
+                && distancia_ponto_segmento(jogador.posicao, linha.inicio, linha.fim)
+                    <= RAIO_RESISTENCIA_LINHA_M
+        });
+        if protegido {
+            REDUCAO_LINHA_DEFESA_PERCENT
+        } else {
+            0
+        }
+    }
+
     /// Dano direto a um Nó respeitando o piso e o teto do GDD §6.2.
     ///
     /// Compartilhado por `atacar_no` e pelo completion da
@@ -3767,7 +3969,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -3821,6 +4023,7 @@ impl Mundo {
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
                     sabotagem_no_alvo = jogador.sabotagem_no_alvo,
+                    linha_defesa_recarga_ticks = jogador.linha_defesa_recarga_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -4092,12 +4295,29 @@ impl Mundo {
             .map(std::string::ToString::to_string)
             .collect::<Vec<_>>()
             .join(";");
+        let linhas_defesa: String = self
+            .linhas_defesa
+            .values()
+            .map(|linha| {
+                format!(
+                    "{}:{}:{}:{:?}:{:?}:{}:{}",
+                    linha.id,
+                    linha.dono,
+                    linha.equipe,
+                    linha.inicio,
+                    linha.fim,
+                    linha.lado_protegido,
+                    linha.ticks_restantes
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(";");
         let entrada = format!(
             concat!(
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
                 "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
-                "{escalonada_ticks}|{escalonados}",
+                "{escalonada_ticks}|{escalonados}|{linhas_defesa}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -4113,6 +4333,7 @@ impl Mundo {
             sinalizadores = sinalizadores,
             escalonada_ticks = self.escalonada_ticks_restantes,
             escalonados = escalonados,
+            linhas_defesa = linhas_defesa,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")
@@ -4160,6 +4381,12 @@ pub enum CodigoRecusa {
     /// `sabotagem_estrutural` durante a recarga de 3000 ticks (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     #[error("sabotagem estrutural em recarga")]
     SabotagemEmRecarga,
+    /// `linha_defesa` durante a recarga de 3150 ticks (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+    #[error("linha de defesa em recarga")]
+    LinhaDefesaEmRecarga,
+    /// Deslocamento de `mover` que cruzaria uma `linha_defesa` ativa (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+    #[error("caminho bloqueado por linha de defesa")]
+    CaminhoBloqueado,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4364,6 +4591,32 @@ fn validar_ferramentas_agricolas(jogador: &Jogador) -> Result<(), CodigoRecusa> 
     Ok(())
 }
 
+/// Valida `linha_defesa` quanto ao destino (≤8 m, ≠origem), Fôlego,
+/// Materiais e recarga (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+fn validar_linha_defesa(
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    if !distancia.is_finite()
+        || distancia > ALCANCE_LINHA_DEFESA_M
+        || ponto_igual(ponto, jogador.posicao)
+    {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_LINHA_DEFESA_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.materiais < CUSTO_LINHA_DEFESA_MATERIAIS {
+        return Err(CodigoRecusa::SaldoInsuficiente);
+    }
+    if jogador.linha_defesa_recarga_ticks > 0 {
+        return Err(CodigoRecusa::LinhaDefesaEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `sabotagem_estrutural` quanto ao alvo (Nó a ≤5 m), Fôlego,
 /// Materiais, recarga e Nó não convertido (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
 fn validar_sabotagem_estrutural(
@@ -4541,7 +4794,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 24 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 25 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4596,6 +4849,14 @@ impl ValidacaoComandos {
             };
             if (x - origem_x).hypot(y - origem_y) > limite {
                 return Err(CodigoRecusa::MovimentoForaDoLimite);
+            }
+            // Linha de Defesa interdita a passagem (GDD §10.6): cruzar recusa.
+            if mundo
+                .linhas_defesa
+                .values()
+                .any(|linha| segmentos_se_cruzam(jogador.posicao, (x, y), linha.inicio, linha.fim))
+            {
+                return Err(CodigoRecusa::CaminhoBloqueado);
             }
         }
 
@@ -4710,6 +4971,10 @@ impl ValidacaoComandos {
 
         if acao == "sabotagem_estrutural" {
             validar_sabotagem_estrutural(mundo, jogador, destino)?;
+        }
+
+        if acao == "linha_defesa" {
+            validar_linha_defesa(jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {

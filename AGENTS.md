@@ -68,6 +68,7 @@ bash scripts/dco-check.sh   # Signed-off-by: in latest commit only; not in verif
 - Work only in a fresh worktree from `origin/dev` under `.specify/queue/worktrees/<slug>/` (gitignored) and claim paths in `.specify/queue/concurrency.jsonl`. The shared checkout may sit on a broken/old branch with third-party dirt — never build, stage, or commit from it; preserve its paths untouched.
 - Cold first build in a new worktree takes ~7–20 min; subsequent builds are incremental. Concurrent cargo from other sessions can flake lint stages — rerun serialized before calling it a defect.
 - An open `dev → main` promotion PR tracks the `dev` head automatically: when `dev` advances, watch CI on the new head and post an updated escalation comment instead of opening a duplicate promotion PR.
+- **Every PR into `dev` opens with a visual reading section** (pattern started by flora PR #979): MDMV identity media (colored logo) with didactic explanations of the architecture, flows and diagrams the PR touches, versioned under `docs/media/<slug>/` together with the deterministic render script. UI/UX captures remain in `docs/evidencias/<cycle>/` (rule above) and are referenced from the visual section; non-visual changes carry a one-line mandatory statement that there is no visible behaviour change. Sources live in the repo, renders are headless and reproducible.
 
 ## Governance (local rules win)
 

@@ -541,6 +541,7 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
             }
         }
         "sabotagem_estrutural" => "Sabotagem Estrutural: canalizando".to_owned(),
+        "linha_defesa" => "Linha de Defesa erguida".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
 }
@@ -666,9 +667,9 @@ pub const ALTURA_MINIMAPA_BAIXA_LAYOUT_PX: f32 = 132.0;
 /// (≈96px de layout), com rótulos de duas linhas — não 56px (ACR 079).
 pub const ALTURA_SLOTS_LAYOUT_PX: f32 = 96.0;
 
-/// Largura ocupada da fileira de slots em px de layout (11 slots + respiro):
-/// 11×76 + 10×8 (gaps) + 16 (padding).
-pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 932.0;
+/// Largura ocupada da fileira de slots em px de layout (12 slots + respiro):
+/// 12×76 + 11×8 (gaps) + 16 (padding).
+pub const LARGURA_SLOTS_LAYOUT_PX: f32 = 1016.0;
 
 /// Fronteira de altura (px físicos) entre janela baixa e alta.
 pub const ALTURA_CORTE_BAIXA_PX: f32 = 600.0;
@@ -1264,6 +1265,10 @@ mod testes {
             rotulo_evento_sinal("sabotagem_estrutural:1:1"),
             "Sabotagem Estrutural: canalizando"
         );
+        assert_eq!(
+            rotulo_evento_sinal("linha_defesa:1:3"),
+            "Linha de Defesa erguida"
+        );
         assert_eq!(rotulo_evento_sinal("outro:1"), "Evento: outro:1");
     }
 
@@ -1453,17 +1458,17 @@ mod testes {
         assert_eq!(baixa720.altura_minimapa_px, 132.0);
         assert_eq!(baixa720.teto_altura_painel_percent, 58.0);
         let larga540 = geometria_vertical_janela(1280.0, 540.0);
-        // 11 slots (ciclo 089): fileira de 932px cruza o minimapa em 1280px
-        // (esquerda 174 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
+        // 12 slots (ciclo 090): fileira de 1016px cruza o minimapa em 1280px
+        // (esquerda 132 < 278) e eleva; teto = (540−22−250)/540 ≈ 49,6%.
         assert_eq!(larga540.bottom_slots_px, 154.0);
         assert!((larga540.teto_altura_painel_percent - 49.6).abs() < 0.6);
         // Com a altura real dos slots (96px), o teto cai abaixo de 58%
         // no piso do aceite e em 900px baixos — sem isso o painel cruza
         // a fileira (medido nas capturas da rodada 1 da ACR).
-        // Âncora independente da largura da fileira (11 slots × 76px + 10 gaps + padding).
+        // Âncora independente da largura da fileira (12 slots × 76px + 11 gaps + padding).
         assert_eq!(
             super::LARGURA_SLOTS_LAYOUT_PX,
-            11.0 * 76.0 + 10.0 * 8.0 + 16.0
+            12.0 * 76.0 + 11.0 * 8.0 + 16.0
         );
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);
