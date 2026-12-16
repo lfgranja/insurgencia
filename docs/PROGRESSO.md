@@ -531,6 +531,16 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev` e atualização da promoção ao SWE.
 
+## 2026-12-16 — Ciclo 090: Linha de Defesa do Guerreiro (R)
+
+- **Sessão**: `insurgencia - ciclo 090 linha de defesa` (`20261216T150931Z-ciclo-090-linha-defesa`), worktree `.specify/queue/worktrees/ciclo-090`, branch `feature/090-linha-defesa`, base `origin/dev = 19fe212`.
+- **Abertura ([EV])**: 0 PRs abertos; promoção #139 mergeada pelo SWE (`main=8bc460b` contém `dev`); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
+- **Decisão 80/20**: **324** (`3×4×3×3×3`) para Linha de Defesa (GDD §10.6): molde de estrutura temporária, rota única de dano e geometria de segmento já existentes. Filtrados: Plano Mestre, A Revolta, Discurso.
+- **Escopo**: token `linha_defesa` (25ª ação, destino ≤8 m, 45 Fôlego + 15 Materiais, recarga 105 s, nível 6), linha de 8 s que interdita travessia (`CaminhoBloqueado`) e dá 20% de resistência a aliados atrás dela (lado convencionado, raio 8 m `[HIPÓTESE]`), hash, HUD com 12º slot e marcador da linha.
+- **Verificação local ([EV])**: sim **204 testes**, lib do cliente **38**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **290 testes**; 5/5 gates Python PASS; capturas headless 11→12 slots medidas por pixel.
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e atualização da promoção ao SWE.
+
 ## 2026-12-16 — Ciclo 089: Sabotagem Estrutural do Artesão (R)
 
 - **Sessão**: `insurgencia - ciclo 089 sabotagem` (`20261216T132109Z-ciclo-089-sabotagem`), worktree `.specify/queue/worktrees/ciclo-089`, branch `feature/089-sabotagem-estrutural`, base `origin/dev = f62a854`.

@@ -16,7 +16,8 @@ use std::path::Path;
 use bevy::asset::{AssetPlugin, RenderAssetUsages};
 use bevy::math::Rot2;
 use bevy::mesh::{
-    ConeMeshBuilder, CylinderMeshBuilder, Mesh, PrimitiveTopology, SphereKind, SphereMeshBuilder,
+    ConeMeshBuilder, CuboidMeshBuilder, CylinderMeshBuilder, Mesh, PrimitiveTopology, SphereKind,
+    SphereMeshBuilder,
 };
 use bevy::prelude::*;
 use bevy::text::FontSize;
@@ -35,15 +36,17 @@ use insurgencia_cliente::{
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M,
-    CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_SABOTAGEM_FOLEGO,
+    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_RUMORES_M,
+    ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO,
+    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_SABOTAGEM_FOLEGO,
     CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
     POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
     RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS,
-    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
-    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
-    TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    RECARGA_LINHA_DEFESA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
+    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -333,6 +336,7 @@ struct MarcadoresDinamicos {
     pontes: BTreeMap<u64, Entity>,
     armadilhas: BTreeMap<u64, Entity>,
     pnjs: BTreeMap<u64, Entity>,
+    linhas_defesa: BTreeMap<u64, Entity>,
 }
 
 fn main() {
@@ -403,6 +407,7 @@ fn main() {
         .add_systems(Update, solicitar_carga_piquete)
         .add_systems(Update, solicitar_ferramentas_agricolas)
         .add_systems(Update, solicitar_sabotagem_estrutural)
+        .add_systems(Update, solicitar_linha_defesa)
         .run();
 }
 
@@ -1310,7 +1315,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 11] = [
+const SLOTS_ACAO: [(&str, &str); 12] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1322,6 +1327,7 @@ const SLOTS_ACAO: [(&str, &str); 11] = [
     ("X", "Carga"),
     ("O", "Ferram."),
     ("1", "Sabot."),
+    ("2", "Linha"),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2714,6 +2720,71 @@ fn atualizado_invalido_sabotagem(jogador: &insurgencia_sim::Jogador) -> bool {
         || jogador.vida <= 0
 }
 
+/// Solicita a Linha de Defesa (tecla `2`) na direção pressionada.
+///
+/// Sem destino fixo: o extremo é posição + direção de movimento ×8 m
+/// (reusa `destino_carga_piquete`, genérico no alcance). O espelho confere
+/// nível ≥6, Fôlego ≥45, Materiais ≥15 e recarga antes de agendar
+/// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_linha_defesa(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit2) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    if atualizado_invalido_linha(atual) {
+        return;
+    }
+    let mut horizontal = 0.0_f64;
+    let mut vertical = 0.0_f64;
+    if teclado.pressed(KeyCode::KeyW) || teclado.pressed(KeyCode::ArrowUp) {
+        vertical += 1.0;
+    }
+    if teclado.pressed(KeyCode::KeyS) || teclado.pressed(KeyCode::ArrowDown) {
+        vertical -= 1.0;
+    }
+    if teclado.pressed(KeyCode::KeyA) || teclado.pressed(KeyCode::ArrowLeft) {
+        horizontal -= 1.0;
+    }
+    if teclado.pressed(KeyCode::KeyD) || teclado.pressed(KeyCode::ArrowRight) {
+        horizontal += 1.0;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let destino = destino_carga_piquete(origem, (horizontal, vertical), ALCANCE_LINHA_DEFESA_M);
+    if destino == origem {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "linha_defesa".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Indica se o espelho local impede agendar a Linha de Defesa
+/// (nível/Fôlego/Materiais/recarga/vida).
+fn atualizado_invalido_linha(jogador: &insurgencia_sim::Jogador) -> bool {
+    jogador.nivel < 6
+        || jogador.folego < CUSTO_LINHA_DEFESA_FOLEGO
+        || jogador.materiais < CUSTO_LINHA_DEFESA_MATERIAIS
+        || jogador.linha_defesa_recarga_ticks > 0
+        || jogador.vida <= 0
+}
+
 /// Escolhe o alvo do Escudo de Milícia no espelho autoritativo.
 ///
 /// Prefere o aliado ativo (`vida > 0`) mais próximo a `ALCANCE_ESCUDO_M`, com
@@ -3082,6 +3153,55 @@ fn sincronizar_marcadores_dinamicos(
         .collect();
     for id in removidas {
         if let Some(entidade) = dinamicos.pontes.remove(&id) {
+            comandos.entity(entidade).despawn();
+        }
+    }
+    for (&id, linha) in &simulacao.0.linhas_defesa {
+        let meio = (
+            f64::midpoint(linha.inicio.0, linha.fim.0),
+            f64::midpoint(linha.inicio.1, linha.fim.1),
+        );
+        let comprimento = (linha.fim.0 - linha.inicio.0).hypot(linha.fim.1 - linha.inicio.1);
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "Comprimento e angulo viram f32 de transformacao; precisao de tela basta"
+        )]
+        let (comprimento_f32, angulo) = (
+            comprimento as f32 * 100.0,
+            (linha.fim.1 - linha.inicio.1).atan2(linha.fim.0 - linha.inicio.0) as f32,
+        );
+        let mut transform = posicao_marcador(meio, 9.0);
+        transform.rotation = Quat::from_rotation_y(angulo);
+        transform.scale = Vec3::new(comprimento_f32.max(1.0), 1.0, 1.0);
+        if let Some(&entidade) = dinamicos.linhas_defesa.get(&id) {
+            comandos.entity(entidade).insert(transform);
+        }
+        if let Entry::Vacant(vaga) = dinamicos.linhas_defesa.entry(id) {
+            let material = materiais.add(StandardMaterial {
+                base_color: Color::srgb(0.85, 0.75, 0.30),
+                perceptual_roughness: 0.8,
+                ..default()
+            });
+            let entidade = comandos
+                .spawn((
+                    transform,
+                    // Cubo unitário; comprimento/espessura vêm do Transform (scale).
+                    Mesh3d(malhas.add(achatar(CuboidMeshBuilder::default()))),
+                    MeshMaterial3d(material),
+                    Visibility::default(),
+                ))
+                .id();
+            vaga.insert(entidade);
+        }
+    }
+    let removidas: Vec<u64> = dinamicos
+        .linhas_defesa
+        .keys()
+        .filter(|id| !simulacao.0.linhas_defesa.contains_key(*id))
+        .copied()
+        .collect();
+    for id in removidas {
+        if let Some(entidade) = dinamicos.linhas_defesa.remove(&id) {
             comandos.entity(entidade).despawn();
         }
     }
@@ -4357,7 +4477,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 11] = [
+    let dados: [(i64, i64); 12] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4375,10 +4495,14 @@ fn sincronizar_slots_acao(
         (jogador.carga_recarga_ticks, RECARGA_CARGA_TICKS),
         (jogador.ferramentas_recarga_ticks, RECARGA_FERRAMENTAS_TICKS),
         (jogador.sabotagem_recarga_ticks, RECARGA_SABOTAGEM_TICKS),
+        (
+            jogador.linha_defesa_recarga_ticks,
+            RECARGA_LINHA_DEFESA_TICKS,
+        ),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(10)];
+        let (restantes, total) = dados[usize::from(slot.0).min(11)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4389,7 +4513,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(10);
+        let indice = usize::from(slot.0).min(11);
         let (restantes, _) = dados[indice];
         let (tecla, nome_base) = SLOTS_ACAO[indice];
         // O slot das Ferramentas exibe a postura corrente no lugar do nome fixo.
