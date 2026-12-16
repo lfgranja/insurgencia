@@ -509,3 +509,12 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Governança**: R6 N/A (constituição v1.2.2); promoção e deploy exclusivos do SWE.
 - **Entrega ([EV])**: PR #84 com `gates`/`rust` `SUCCESS` no head `584ef40`, mesclado em `dev` (`806cab3`) em `2026-12-08T00:23:37Z`; worktree e branch (local e remota) removidas. PR #85 (`dev → main`) aberto e escalado ao SWE — único pendente deliberado do ciclo; nenhum merge em `main` ou deploy executado.
 - **Dívida ([EV])**: o repositório tem apenas `.github/workflows/ci-gates.yml`, sem job de deploy; não há alvo de hospedagem, então a promoção não publica nada. Configurar deploy é decisão do SWE.
+
+## 2026-12-16 — Consolidação documental pós-087 (AGENTS/ROADMAP/OBJETIVO)
+
+- **Sessão**: `insurgencia - estado pós-087` (`20261216T042407Z-estado-pos-087`), worktree `.specify/queue/worktrees/estado-pos-087`, branch `docs/estado-pos-087`, base `origin/dev = a108c44`.
+- **Abertura ([EV], 2026-12-16T04:24Z)**: 0 PRs abertos (`gh pr list`); proteção de `dev` com contexts `[gates, rust]` strict; stash vazio; ledger (89 linhas) sem heartbeat <60 min — última unidade ativa era o ciclo-087 (2026-12-14), revalidada como mergeada (`fca3b87` ancestral de `origin/dev`); checkout compartilhado sujo de terceiros preservado intocado (branch `feature/067` `gone`, conflitos `AA` em `specs/067-*`, untracked em `assets/`/`tools/`).
+- **Escopo (herança consolidada)**: pousar em branch própria as correções de estado escritas no checkout compartilhado — `AGENTS.md` (22 ações, ~4,3k linhas, venue de capturas até o 087), notas vigentes 2026-12-14 + 2026-12-16 em `ROADMAP.md`/`OBJETIVO.md` (a de 2026-12-13 vira histórica), sem apagar conteúdo de `origin/dev`.
+- **Verificação local ([EV])**: 5/5 gates Python PASS (`sdd-completeness: spec_dirs=83 gaps=0`); `./verify.sh` → `ALL STAGES OK` (274 testes, 0 skipped) com target aquecida do ciclo-087. Roteiro/evidência em `.specify/validations/estado-pos-087/`.
+- **Governança**: R6 não executável (BF-007, constituição v1.2.2) — nada simulado; promoção `dev → main` e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, ACR independente, merge em `dev` e escalonamento ao SWE (reconciliação `main→dev` + promoção). Nenhum merge em `main` ou deploy executado.
