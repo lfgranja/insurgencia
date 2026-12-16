@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 090 — Guerreiro R: Linha de Defesa (2026-12-16) — sessão `insurgencia - ciclo 090 linha de defesa`
+
+- **Sessão**: `20261216T150931Z-ciclo-090-linha-defesa`. Branch `feature/090-linha-defesa`, base `origin/dev = 19fe212` (089; promoção #139 mergeada pelo SWE, `main=8bc460b` contém `dev`). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: Linha de Defesa do GDD §10.6 (324 no placar: molde `Barreira`, rota única de dano e geometria de segmento do 087 já existentes). Anti-loop: ciclo anterior IMPLEMENTAÇÃO (089); este também. Filtrados: Plano Mestre (revelar sem névoa; debuff por ilha sem associação PNJ↔ilha), A Revolta (seguidores), Discurso (sem velocidade de ataque). R6 não executável (BF-007). Rede real segue bloqueada (`rede-real` `needs-clarification`).
+- **Implementação ([EV])**: `sim` — token `linha_defesa` (25), destino ≤8 m, 45 Fôlego + 15 Materiais, recarga 3150t, nível 6, silêncio bloqueia; `LinhaDefesa` com duração de 240 ticks, `mover` cruzando recusa `CaminhoBloqueado` (`segmentos_se_cruzam`), resistência de 20% na rota de dano (equipe + lado protegido −1 + raio 8 m), hash. Cliente — tecla `Digit2`, 12º slot `2 Linha`, fileira 1016px, marcador fino da linha no mundo (fora do alvo de UI), rótulo do feed. Servidor diff zero (25 ações / 20 com destino).
+- **Prova ([EV])**: 4 testes novos no `sim` + suíte 204; lib 38; servidor 20; `./verify.sh` ALL STAGES OK (290 testes); 5/5 gates Python PASS (baseline de converge +1); capturas headless sem janela antes/depois (11→12 grupos verdes medidos por pixel). Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1 entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa; após o merge, atualizar a promoção `dev → main` e escalonar. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 089 — Artesão R: Sabotagem Estrutural (2026-12-16) — sessão `insurgencia - ciclo 089 sabotagem`
 
 - **Sessão**: `20261216T132109Z-ciclo-089-sabotagem`. Branch `feature/089-sabotagem-estrutural`, base `origin/dev = f62a854` (088 mergeado; promoção #137 aberta, verde, escalada ao SWE). Abertura `[EV]`: 0 PRs para `dev`; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.

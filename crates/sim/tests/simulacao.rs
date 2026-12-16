@@ -5,12 +5,13 @@ use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, PosturaAgricola,
     ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
     ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
-    ALCANCE_DELTA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RECURSO_NATURAL_M,
-    ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO,
-    CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
-    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO,
-    CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO,
-    CUSTO_GREVE, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
+    ALCANCE_DELTA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
+    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT,
+    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
+    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO,
+    CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE, CUSTO_LINHA_DEFESA_FOLEGO,
+    CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
     CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
     DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
     FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
@@ -24,15 +25,15 @@ use insurgencia_sim::{
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
     TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
     TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
-    TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO,
-    TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO, TICKS_INOPERANCIA_SABOTAGEM,
-    TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA, TICKS_LENTIDAO,
-    TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA,
-    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
-    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
-    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
-    TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO,
-    TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
+    TICKS_DURACAO_LINHA_DEFESA, TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA,
+    TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
+    TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
+    TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
+    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE,
+    TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO,
+    TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM,
+    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
 
@@ -5587,8 +5588,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 24 tokens desde `sabotagem_estrutural` (Sabotagem Estrutural, ciclo 089).
-    assert_eq!(ACOES_PERMITIDAS.len(), 24);
+    // 25 tokens desde `linha_defesa` (Linha de Defesa, ciclo 090).
+    assert_eq!(ACOES_PERMITIDAS.len(), 25);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5596,7 +5597,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        19,
+        20,
     );
 }
 
@@ -7578,6 +7579,262 @@ fn hash_estado_cobre_ferramentas_e_lentidao_pnj() {
         pnj.lentidao_ticks = 30;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com os peers 1–3 em nível 6, 15 Materiais e um Nó em (5, 0).
+fn mundo_para_linha_defesa() -> Mundo {
+    let mut mundo = Mundo::new();
+    for peer in 1..=3 {
+        mundo.adicionar_jogador(peer);
+        garantir_nivel(&mut mundo, peer, 6);
+        if let Some(jogador) = mundo.jogadores.get_mut(&peer) {
+            jogador.materiais = CUSTO_LINHA_DEFESA_MATERIAIS;
+        }
+    }
+    mundo.adicionar_no(1, (5.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `linha_defesa` com os monotônicos preenchidos.
+#[must_use]
+fn comando_linha(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "linha_defesa".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda a linha somente após validá-la contra o estado corrente.
+fn agendar_linha(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "linha_defesa",
+        seq,
+        request_id,
+        Some(ponto)
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_linha(peer_id, seq, request_id, ponto));
+}
+
+#[test]
+fn linha_defesa_cria_interdita_expira_e_entra_no_hash() {
+    let mut mundo = mundo_para_linha_defesa();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    let hash_antes = mundo.hash_estado();
+    agendar_linha(&mut mundo, 1, 1, 1, (0.0, 8.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.linhas_defesa.len(), 1);
+    let Some(linha) = mundo.linhas_defesa.values().next() else {
+        panic!("linha criada")
+    };
+    assert_eq!(linha.inicio, (0.0, 0.0));
+    assert_eq!(linha.fim, (0.0, 8.0));
+    // A criação ocorre em `fase_skills`, depois do decay do tick: 240 cheios.
+    assert_eq!(linha.ticks_restantes, TICKS_DURACAO_LINHA_DEFESA);
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal.starts_with("linha_defesa:1:")));
+    assert_ne!(mundo.hash_estado(), hash_antes);
+    // Isola o hash das linhas ativas e da recarga (restauração exata):
+    let hash_linha = mundo.hash_estado();
+    if let Some(linha) = mundo.linhas_defesa.values_mut().next() {
+        linha.ticks_restantes -= 1;
+    }
+    assert_ne!(mundo.hash_estado(), hash_linha);
+    if let Some(linha) = mundo.linhas_defesa.values_mut().next() {
+        linha.ticks_restantes += 1;
+    }
+    assert_eq!(mundo.hash_estado(), hash_linha);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.linha_defesa_recarga_ticks -= 1;
+    }
+    assert_ne!(mundo.hash_estado(), hash_linha);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.linha_defesa_recarga_ticks += 1;
+    }
+    assert_eq!(mundo.hash_estado(), hash_linha);
+    // Interdita a travessia leste→oeste pela linha em x=0 (y entre 0 e 8):
+    // 1 m exato, dentro do limite, mas cruzando.
+    reposicionar_jogador_carga(&mut mundo, 2, (0.5, 4.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((-0.5, 4.0))),
+        Err(CodigoRecusa::CaminhoBloqueado)
+    );
+    // Sem cruzar a linha (mesmo lado), aceito como hoje.
+    reposicionar_jogador_carga(&mut mundo, 2, (1.0, 4.0));
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((2.0, 4.0))).is_ok());
+    // Expira após a duração e libera a passagem.
+    for _ in 0..TICKS_DURACAO_LINHA_DEFESA {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.linhas_defesa.is_empty());
+    reposicionar_jogador_carga(&mut mundo, 2, (1.0, 4.0));
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((0.5, 4.0))).is_ok());
+}
+
+#[test]
+fn linha_defesa_resistencia_so_do_lado_equipe_e_raio() {
+    let mut mundo = mundo_para_linha_defesa();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    // Equipes: peer 1 e 2 na equipe 0; peer 3 na equipe 1.
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.equipe = 1;
+    }
+    agendar_linha(&mut mundo, 1, 1, 1, (0.0, 8.0));
+    mundo.avancar_tick();
+    // Lado protegido = direita do vetor (0,0)→(0,8): x > 0 (produto vetorial negativo).
+    reposicionar_jogador_carga(&mut mundo, 2, (4.0, 4.0));
+    let _ = mundo.aplicar_dano_a_jogador(2, 100);
+    assert_eq!(mundo.jogadores[&2].vida, VIDA_MAXIMA - 80);
+    // Fora do lado protegido (x < 0): dano integral.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.vida = VIDA_MAXIMA;
+        jogador.posicao = (-4.0, 4.0);
+    }
+    let _ = mundo.aplicar_dano_a_jogador(2, 100);
+    assert_eq!(mundo.jogadores[&2].vida, VIDA_MAXIMA - 100);
+    // Outra equipe no lado protegido: dano integral.
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (4.0, 4.0);
+    }
+    let _ = mundo.aplicar_dano_a_jogador(3, 100);
+    assert_eq!(mundo.jogadores[&3].vida, VIDA_MAXIMA - 100);
+    // Aliado no lado protegido mas longe do segmento (>8 m): integral.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.vida = VIDA_MAXIMA;
+        jogador.posicao = (20.0, 4.0);
+    }
+    let _ = mundo.aplicar_dano_a_jogador(2, 100);
+    assert_eq!(mundo.jogadores[&2].vida, VIDA_MAXIMA - 100);
+}
+
+/// Guardas: destino/alcance/zero, Fôlego, Materiais, recarga e nível.
+#[test]
+fn linha_defesa_guards_e_recarga() {
+    let mut mundo = mundo_para_linha_defesa();
+    reposicionar_jogador_carga(&mut mundo, 1, (0.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "linha_defesa", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "linha_defesa", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "linha_defesa",
+            1,
+            1,
+            Some((ALCANCE_LINHA_DEFESA_M + 1.0, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_LINHA_DEFESA_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "linha_defesa", 1, 1, Some((0.0, 8.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.materiais = CUSTO_LINHA_DEFESA_MATERIAIS - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "linha_defesa", 1, 1, Some((0.0, 8.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = CUSTO_LINHA_DEFESA_MATERIAIS;
+    }
+    agendar_linha(&mut mundo, 1, 1, 1, (0.0, 8.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.materiais = CUSTO_LINHA_DEFESA_MATERIAIS;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "linha_defesa", 2, 2, Some((8.0, 0.0))),
+        Err(CodigoRecusa::LinhaDefesaEmRecarga)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "linha_defesa", 1, 1, Some((0.0, 2.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+}
+
+#[test]
+fn segmentos_se_cruzam_cobre_bordas() {
+    use insurgencia_sim::segmentos_se_cruzam;
+    // Cruzamento próprio.
+    assert!(segmentos_se_cruzam(
+        (0.0, 0.0),
+        (2.0, 2.0),
+        (0.0, 2.0),
+        (2.0, 0.0)
+    ));
+    // Cruzamento em X de duas diagonais.
+    assert!(segmentos_se_cruzam(
+        (0.0, 0.0),
+        (1.0, 1.0),
+        (1.0, 0.0),
+        (0.0, 1.0)
+    ));
+    // Paralelos sem cruzamento.
+    assert!(!segmentos_se_cruzam(
+        (0.0, 0.0),
+        (2.0, 0.0),
+        (0.0, 1.0),
+        (2.0, 1.0)
+    ));
+    // Colineares/seguidos sem cruzamento próprio.
+    assert!(!segmentos_se_cruzam(
+        (0.0, 0.0),
+        (1.0, 0.0),
+        (2.0, 0.0),
+        (3.0, 0.0)
+    ));
+    // Completamente afastados.
+    assert!(!segmentos_se_cruzam(
+        (0.0, 0.0),
+        (1.0, 0.0),
+        (5.0, 5.0),
+        (6.0, 6.0)
+    ));
+    // Atravessar de um lado ao outro cruza.
+    assert!(segmentos_se_cruzam(
+        (-1.0, 0.5),
+        (1.0, 0.5),
+        (0.0, 0.0),
+        (0.0, 1.0)
+    ));
+    // Terminar exatamente SOBRE a linha não conta como interseção própria
+    // (decisão: o conjurador parte sobre ela; senão congelaria no extremo).
+    assert!(!segmentos_se_cruzam(
+        (0.5, 0.5),
+        (0.0, 0.5),
+        (0.0, 0.0),
+        (0.0, 1.0)
+    ));
+    // Partir de cima da linha também não.
+    assert!(!segmentos_se_cruzam(
+        (0.0, 0.5),
+        (0.5, 0.5),
+        (0.0, 0.0),
+        (0.0, 1.0)
+    ));
 }
 
 /// Monta um `Mundo` com o peer 1 em nível 6 e um Nó em (3, 0).
