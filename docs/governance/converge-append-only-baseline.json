@@ -252,6 +252,10 @@
     "specs/088-ferramentas-agricolas/converge.md": {
       "bytes": 3781,
       "sha256": "0341f2995fdae7d2fffdae837807c349b1f64e6e0771c205096d1314737e2f46"
+    },
+    "specs/089-sabotagem-estrutural/converge.md": {
+      "bytes": 3381,
+      "sha256": "b4e2bb95d2fd62178804402a91bcb0b795fbd8b4a3a75410f00b069725e39070"
     }
   },
   "schema_version": "087.1.0"

@@ -530,3 +530,13 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Agentic Code Review (advisory, revisor: agente `general` em contexto limpo)**: blocker de governança (baseline de converge) corrigido; captura produzida; overflow a 640px medido e documentado como limitação (precedente 074); lows corrigidos (âncoras independentes, decay exato, hash da recarga, comentário, AGENTS, adaptação −15%).
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev` e atualização da promoção ao SWE.
+
+## 2026-12-16 — Ciclo 089: Sabotagem Estrutural do Artesão (R)
+
+- **Sessão**: `insurgencia - ciclo 089 sabotagem` (`20261216T132109Z-ciclo-089-sabotagem`), worktree `.specify/queue/worktrees/ciclo-089`, branch `feature/089-sabotagem-estrutural`, base `origin/dev = f62a854`.
+- **Abertura ([EV])**: 0 PRs para `dev`; promoção #137 (`dev → main`) aberta, verde e escalada ao SWE; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
+- **Decisão 80/20**: **432** (`4×3×3×4×3`) para Sabotagem Estrutural (GDD §10.3): canalização e `NoControle.inativo_ticks` já existiam. Filtrados por sistema inexistente/adaptação pesada: Plano Mestre, Linha de Defesa, A Revolta, Discurso Inspirador.
+- **Escopo**: token `sabotagem_estrutural` (24ª ação, destino no Nó a ≤5 m, 45 Fôlego + 30 Materiais no completion, recarga 100 s, nível 6), canalização de 4 s interrompível, dano §6.2 + inoperância de 8 s, hash, HUD com 11º slot e progresso da canalização.
+- **Verificação local ([EV])**: sim **200 testes**, lib do cliente **38**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **286 testes**; 5/5 gates Python PASS; capturas headless 10→11 slots medidas por pixel.
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e atualização da promoção ao SWE.
