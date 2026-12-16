@@ -23,9 +23,8 @@ AZUL = (0, 119, 182)
 LARANJA = (247, 127, 0)
 VERDE = (76, 175, 110)
 
-FONTE_DIR = pathlib.Path(
-    "/home/luis/development/MDMV/projetos/insurgencia/.specify/queue/worktrees/media-141/assets/fonts/NotoSans-Regular.ttf"
-)
+# Raiz do repo (docs/media/<slug>/render.py → 3 níveis acima); a fonte é versionada.
+FONTE_DIR = AQUI.parents[2] / "assets/fonts/NotoSans-Regular.ttf"
 
 
 def fonte(tamanho: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -78,7 +77,7 @@ def seta(d: ImageDraw.ImageDraw, inicio: tuple[int, int], fim: tuple[int, int]) 
 def rodape(d: ImageDraw.ImageDraw) -> None:
     d.text(
         (56, ALTURA - 46),
-        "Insurgência · origem/dev=687b3a9 · PR #141 (dev → main) · dados [EV] de 2026-12-16",
+        "Insurgência · origem/dev=5176dfb · PR #141 (dev → main) · dados [EV] de 2026-12-16",
         font=fonte(18),
         fill=SUAVE,
     )
@@ -87,7 +86,7 @@ def rodape(d: ImageDraw.ImageDraw) -> None:
 def visao_geral() -> None:
     img, d = nova_tela(
         "Promoção #141 — o que entrega",
-        "dev (687b3a9) → main: o ciclo 090, revisado e verde, aguardando o merge do SWE",
+        "dev (5176dfb) → main: o ciclo 090, revisado e verde, aguardando o merge do SWE",
     )
     caixa(
         d,
@@ -106,10 +105,10 @@ def visao_geral() -> None:
         (508, 300, 892, 520),
         "Prova antes do merge",
         [
-            "CI gates+rust no head exato",
-            "290 testes (verify.sh OK)",
-            "5/5 gates Python",
-            "ACR sem bloqueadores",
+            "CI verde no head exato (PR #140)",
+            "verify.sh ALL STAGES OK",
+            "5/5 gates Python (CI)",
+            "ACR no PR #140",
         ],
         VERDE,
     )
@@ -119,8 +118,8 @@ def visao_geral() -> None:
         "Decisão do SWE",
         [
             "merge dev → main",
-            "topologia: main não é",
-            "  ancestral de dev",
+            "main é ancestral de dev",
+            "  (reconciliado: #141)",
             "deploy é exclusivo do SWE",
         ],
         LARANJA,
@@ -151,7 +150,7 @@ def arquitetura() -> None:
     caixa(d, (56, 320, 360, 470), "contratos", ["protocolo v1", "normalizar_pacote"], AZUL)
     caixa(d, (430, 320, 734, 470), "sim", ["regras 30 Hz", "hash SHA-256", "25 ações"], AZUL)
     caixa(d, (804, 320, 1108, 470), "metricas", ["telemetria sintética"], AZUL)
-    caixa(d, (1178, 320, 1344, 470), "exportacao", ["JSON ordenado"], AZUL)
+    caixa(d, (1178, 320, 1344, 470), "export", ["JSON"], AZUL)
     seta(d, (360, 395), (430, 395))
     seta(d, (734, 395), (804, 395))
     caixa(
