@@ -28,21 +28,21 @@ use insurgencia_cliente::{
     fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
     geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
     linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    objetivo_mais_proximo, pixels_para_metros, posicao_minimapa, prompt_interacao,
-    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
-    POSICOES_BOTS_IDLE, VELOCIDADE,
+    nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
+    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido, rotulo_evento_sinal,
+    EstadoJogador, Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X,
+    LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_RUMORES_M, CICLOS_ESTOQUE_PONTO,
-    CUSTO_CARGA, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
-    POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
+    PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
     RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
-    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    VIDA_MAXIMA,
+    RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS,
+    RECARGA_RUMORES_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -396,10 +396,11 @@ fn main() {
                 .chain(),
         )
         // A tupla encadeada acima atingiu a aridade máxima do Bevy (20);
-        // a greve e a carga rodam como sistemas separados, sem ordem
-        // encadeada vs. as demais solicitações (o executor resolve).
+        // a greve, a carga e as ferramentas rodam como sistemas separados,
+        // sem ordem encadeada vs. as demais solicitações (o executor resolve).
         .add_systems(Update, solicitar_greve_geral)
         .add_systems(Update, solicitar_carga_piquete)
+        .add_systems(Update, solicitar_ferramentas_agricolas)
         .run();
 }
 
@@ -1307,7 +1308,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 9] = [
+const SLOTS_ACAO: [(&str, &str); 10] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1317,6 +1318,7 @@ const SLOTS_ACAO: [(&str, &str); 9] = [
     ("Z", "Rumores"),
     ("U", "Greve"),
     ("X", "Carga"),
+    ("O", "Ferram."),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2605,6 +2607,47 @@ fn atualizado_invalido_carga(jogador: &insurgencia_sim::Jogador) -> bool {
     jogador.nivel < 3
         || jogador.folego < CUSTO_CARGA
         || jogador.carga_recarga_ticks > 0
+        || jogador.vida <= 0
+}
+
+/// Solicita a troca de Ferramentas Agrícolas (tecla `O`) no espelho local.
+///
+/// Sem destino (ação pessoal): o espelho confere nível ≥2, Fôlego ≥10,
+/// recarga zerada e vida antes de agendar (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_ferramentas_agricolas(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::KeyO) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    if atualizado_invalido_ferramentas(atual) {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "ferramentas_agricolas".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: None,
+    });
+}
+
+/// Indica se o espelho local impede agendar a troca de ferramentas (nível/Fôlego/recarga/vida).
+fn atualizado_invalido_ferramentas(jogador: &insurgencia_sim::Jogador) -> bool {
+    jogador.nivel < 2
+        || jogador.folego < CUSTO_FERRAMENTAS_FOLEGO
+        || jogador.ferramentas_recarga_ticks > 0
         || jogador.vida <= 0
 }
 
@@ -4251,7 +4294,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 9] = [
+    let dados: [(i64, i64); 10] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4267,10 +4310,11 @@ fn sincronizar_slots_acao(
         (jogador.rumores_recarga_ticks, RECARGA_RUMORES_TICKS),
         (jogador.greve_recarga_ticks, RECARGA_GREVE_TICKS),
         (jogador.carga_recarga_ticks, RECARGA_CARGA_TICKS),
+        (jogador.ferramentas_recarga_ticks, RECARGA_FERRAMENTAS_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(8)];
+        let (restantes, total) = dados[usize::from(slot.0).min(9)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4281,9 +4325,15 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(8);
+        let indice = usize::from(slot.0).min(9);
         let (restantes, _) = dados[indice];
-        let (tecla, nome) = SLOTS_ACAO[indice];
+        let (tecla, nome_base) = SLOTS_ACAO[indice];
+        // O slot das Ferramentas exibe a postura corrente no lugar do nome fixo.
+        let nome = if indice == 9 {
+            nome_postura_agricola(jogador.postura)
+        } else {
+            nome_base
+        };
         let rotulo = if morto {
             format!("{tecla} {nome} —")
         } else if restantes <= 0 {

@@ -519,3 +519,14 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Governança**: R6 não executável (BF-007, constituição v1.2.2) — nada simulado; promoção `dev → main` e deploy exclusivos do SWE.
 - **Agentic Code Review (advisory, revisor: agente `general` em contexto limpo, sessão `ses_d82e74fe0ffexctpoIG6981GIx`)**: veredito **sem bloqueadores**; 1 achado `[low]` corrigido (PNJs `101+` → `101–104 hoje` em `AGENTS.md`) e 2 `[advisory]` registrados no PR (cadeia histórica de notas; execução local de 2026-12-14 verificável só intra-diff, já `[NV]`).
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev` e escalonamento ao SWE (reconciliação `main→dev` + promoção). Nenhum merge em `main` ou deploy executado.
+
+## 2026-12-16 — Ciclo 088: Ferramentas Agrícolas do Camponês (W)
+
+- **Sessão**: `insurgencia - ciclo 088 ferramentas` (`20261216T104622Z-ciclo-088-ferramentas`), worktree `.specify/queue/worktrees/ciclo-088`, branch `feature/088-ferramentas-agricolas`, base `origin/dev = 198ee8d`.
+- **Abertura ([EV])**: 0 PRs para `dev`; promoção #135 (`dev → main`) mergeada pelo SWE às 10:48Z; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
+- **Decisão 80/20**: **324** (`3×4×3×3×3`) para Ferramentas Agrícolas (GDD §10.5): pós-087 a postura virou campo pequeno sobre sistemas existentes (lentidão, cadência de PNJ, proximidade a coleta). Filtrados por sistema inexistente: Ouro (Oficina/Aliança), visão (Propaganda), semeadura de elites (GDD sem semântica).
+- **Escopo**: token `ferramentas_agricolas` (23ª ação, sem destino), postura alternante Enxada/Familiaridade, lentidão de Enxada em jogador e PNJ (cadência 4/5), Familiaridade no Delta (×1,25; 0,865 sob lentidão), hash, HUD com 10º slot e rótulo de postura.
+- **Verificação local ([EV])**: sim **196 testes** (190 + 6), lib do cliente **37**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **281 testes**; 5/5 gates Python PASS; capturas headless 9→10 slots medidas por pixel.
+- **Agentic Code Review (advisory, revisor: agente `general` em contexto limpo)**: blocker de governança (baseline de converge) corrigido; captura produzida; overflow a 640px medido e documentado como limitação (precedente 074); lows corrigidos (âncoras independentes, decay exato, hash da recarga, comentário, AGENTS, adaptação −15%).
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev` e atualização da promoção ao SWE.
