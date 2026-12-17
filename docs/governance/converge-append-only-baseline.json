@@ -262,8 +262,8 @@
       "sha256": "b434ec84701ecd084af9e15c6cc5c06a0d278e6371d123148f3fec37a0937e01"
     },
     "specs/092-discurso-inspirador/converge.md": {
-      "bytes": 1693,
-      "sha256": "d12b73ccafa2f64b2da918ba8d50ef347990c46e51e105eb50057d6f15b5c149"
+      "bytes": 2849,
+      "sha256": "427eaef9062345a46fb0e0566f9adcd62cd189ce2f60283c01c15e5da52d7161"
     }
   },
   "schema_version": "087.1.0"

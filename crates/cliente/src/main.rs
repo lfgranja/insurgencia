@@ -1348,7 +1348,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 bottom: px(14.0),
                 max_width: Val::Percent(90.0),
                 flex_direction: FlexDirection::Row,
-                column_gap: px(dimensoes_fileira_slots(1280.0, 12).1),
+                column_gap: px(dimensoes_fileira_slots(1280.0, 13).1),
                 padding: UiRect::all(px(8.0)),
                 ..default()
             },
@@ -1366,7 +1366,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                     .spawn((
                         Node {
                             flex_direction: FlexDirection::Column,
-                            width: px(dimensoes_fileira_slots(1280.0, 12).0),
+                            width: px(dimensoes_fileira_slots(1280.0, 13).0),
                             row_gap: px(4.0),
                             ..default()
                         },
@@ -4393,8 +4393,10 @@ fn responsivo_escala(
     }
 }
 
-/// Ajusta a fonte dos rótulos dos slots ao modo: 13px no compacto
-/// ("Rumores" mede ~55px em 56px de slot; a 18px vazaria), 18px no normal.
+/// Ajusta a fonte dos rótulos dos slots ao modo: 13px no compacto, 18px no
+/// normal. No compacto o slot físico é ~44px (56 × 0,78): rótulos compostos
+/// ("Z Rumores" ~55px a 13px) ainda excedem o slot e quebram em linhas —
+/// condição herdada do 091, não uma regressão deste ciclo.
 fn fonte_slots_responsiva(
     janelas: Query<&Window, With<PrimaryWindow>>,
     mut rotulos: Query<&mut TextFont, With<RotuloSlot>>,

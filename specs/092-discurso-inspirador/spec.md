@@ -20,7 +20,10 @@
   (nunca acumulado; reaplicação não soma) ao conjurador e a cada jogador
   da mesma `equipe` a ≤`ALCANCE_DISCURSO_M` (8 m), e `Sudito.moral_ticks
   = 120` a cada Súdito a ≤8 m. Decay de 1/tick em
-  `avancar_discurso` (fase pré-`fase_skills`). Sinal
+  `avancar_discurso` (fase pré-`fase_skills`): para jogadores a moral vale do
+  tick do cast até +119 (120 aplicações incluindo o cast); para Súditos os
+  +1 de propaganda ocorrem em até 120 ticks seguintes ao cast (assimetria de
+  convenção registrada pela ACR). Sinal
   `discurso_inspirador:<peer>`.
 - **FR-092-3 — Movimento**: jogador com `moral_ticks > 0` tem o limite
   por comando de `mover` multiplicado por `FATOR_MORAL_MOVIMENTO`
@@ -30,7 +33,7 @@
   jogador), então só o movimento é concedido.
 - **FR-092-4 — Súditos**: Súdito com `moral_ticks > 0` avança
   `propaganda_ticks` em +1 por tick além do avanço normal
-  (`avancar_moral_suditos`, no tick). **Adaptação declarada**: o GDD
+  (`avancar_discurso`, no tick). **Adaptação declarada**: o GDD
   faz Súditos largarem o ataque e panfletarem; no `sim` não há ataque
   de Súdito a estruturas, então panfletar = conversão acelerada.
 - **FR-092-5 — Cliente**: tecla `Digit3` agenda o token sem destino

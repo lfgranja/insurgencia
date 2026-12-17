@@ -23,7 +23,7 @@ Fileira 091, Propaganda de Nó, Greve 086).
 4. **Sim — movimento**: no ramo `mover` da validação, multiplicar o
    limite existente por `FATOR_MORAL_MOVIMENTO` quando `moral_ticks > 0`
    (após lentidão/Familiaridade).
-5. **Sim — Súditos**: `avancar_moral_suditos` no tick: para cada Súdito
+5. **Sim — Súditos**: `avancar_discurso` no tick: para cada Súdito
    com `moral_ticks > 0`, `propaganda_ticks += 1` (extra; não converte
    sozinho — a conversão continua pela regra existente de limiar).
 6. **Cliente**: tecla `Digit3`, sistema `solicitar_discurso_inspirador`

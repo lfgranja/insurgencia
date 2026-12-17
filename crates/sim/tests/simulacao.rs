@@ -8175,6 +8175,23 @@ fn discurso_concede_moral_a_aliados_em_alcance_e_a_suditos() {
         .sinais
         .iter()
         .any(|sinal| sinal == "discurso_inspirador:1"));
+    // Fronteira de 8 m é inclusiva.
+    let mut borda = mundo_para_discurso();
+    if let Some(jogador) = borda.jogadores.get_mut(&2) {
+        jogador.posicao = (ALCANCE_DISCURSO_M, 0.0);
+    }
+    borda.agendar_comando(comando_discurso(1, 1, 1));
+    borda.avancar_tick();
+    assert_eq!(borda.jogadores[&2].moral_ticks, TICKS_MORAL);
+    // Reaplicação atribui, não acumula.
+    if let Some(jogador) = borda.jogadores.get_mut(&1) {
+        jogador.discurso_recarga_ticks = 0;
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    borda.avancar_tick();
+    borda.agendar_comando(comando_discurso(1, 2, 2));
+    borda.avancar_tick();
+    assert_eq!(borda.jogadores[&2].moral_ticks, TICKS_MORAL);
     // Fora de alcance não recebe moral.
     let mut longe = mundo_para_discurso();
     if let Some(jogador) = longe.jogadores.get_mut(&2) {
@@ -8203,6 +8220,20 @@ fn discurso_moral_amplia_mover_e_expira() {
     assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.01, 0.0))).is_ok());
     assert_eq!(
         ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.03, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    // Familiaridade × moral compõem (1,25 × 1,2 = 1,5).
+    let mut delta = mundo_para_discurso();
+    delta.adicionar_ponto_coleta(1, (0.0, 0.0));
+    if let Some(jogador) = delta.jogadores.get_mut(&2) {
+        jogador.postura = Some(insurgencia_sim::PosturaAgricola::Familiaridade);
+        jogador.posicao = (0.0, 0.0);
+    }
+    delta.agendar_comando(comando_discurso(1, 1, 1));
+    delta.avancar_tick();
+    assert!(ValidacaoComandos::validar(&delta, 2, "mover", 1, 1, Some((1.49, 0.0))).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&delta, 2, "mover", 1, 1, Some((1.51, 0.0))),
         Err(CodigoRecusa::MovimentoForaDoLimite)
     );
     // Expira após TICKS_MORAL: volta ao limite cheio de 1 m.
