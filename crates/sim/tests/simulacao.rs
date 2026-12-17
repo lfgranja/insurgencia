@@ -11,30 +11,33 @@ use insurgencia_sim::{
     CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
     CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO,
     CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
-    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES,
-    CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
-    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
-    FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
-    LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
-    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS,
+    CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
+    CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
+    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
+    FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
+    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
     RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
     RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
-    RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
-    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
-    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
-    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
+    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_REVOLTA_TICKS,
+    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
+    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
+    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
+    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
     TICKS_DURACAO_LINHA_DEFESA, TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA,
     TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
     TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
     TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE,
-    TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO,
-    TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM,
-    TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
+    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
+    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
+    TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO, TICKS_RUMORES,
+    TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
+    TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
 
@@ -5589,8 +5592,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 26 tokens desde `discurso_inspirador` (Discurso Inspirador, ciclo 092).
-    assert_eq!(ACOES_PERMITIDAS.len(), 26);
+    // 27 tokens desde `a_revolta` (A Revolta, ciclo 093).
+    assert_eq!(ACOES_PERMITIDAS.len(), 27);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -8341,6 +8344,146 @@ fn hash_estado_cobre_discurso() {
     }
     if let Some(sudito) = segundo.suditos.get_mut(&1) {
         sudito.moral_ticks -= 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com o peer 1 em nível 6 e 20 Suprimentos.
+fn mundo_para_revolta() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    garantir_nivel(&mut mundo, 1, 6);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.suprimentos = CUSTO_REVOLTA_SUPRIMENTOS;
+    }
+    mundo
+}
+
+/// Monta um comando `a_revolta` (sem destino) com os monotônicos.
+#[must_use]
+fn comando_revolta(peer_id: u64, seq: i64, request_id: i64) -> Comando {
+    Comando {
+        peer_id,
+        acao: "a_revolta".to_string(),
+        seq,
+        request_id,
+        destino: None,
+    }
+}
+
+#[test]
+fn revolta_invoca_paramilitares_e_expira() {
+    let mut mundo = mundo_para_revolta();
+    assert!(!acao_exige_destino("a_revolta"));
+    assert!(ValidacaoComandos::validar(&mundo, 1, "a_revolta", 1, 1, None).is_ok());
+    mundo.agendar_comando(comando_revolta(1, 1, 1));
+    mundo.avancar_tick();
+    assert_eq!(mundo.paramilitares.len(), PARAMILITARES_POR_REVOLTA);
+    assert!(mundo.paramilitares.values().all(|m| m.pv == PV_PARAMILITAR));
+    assert_eq!(mundo.jogadores[&1].suprimentos, 0);
+    assert_eq!(
+        mundo.jogadores[&1].revolta_recarga_ticks,
+        RECARGA_REVOLTA_TICKS
+    );
+    assert!(mundo.sinais.iter().any(|sinal| sinal == "a_revolta:1:3"));
+    for _ in 0..TICKS_PARAMILITAR {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.paramilitares.is_empty());
+}
+
+#[test]
+fn paramilitar_ataca_inimigo_mais_proximo_sem_atingir_aliado() {
+    let mut mundo = mundo_para_revolta();
+    mundo.adicionar_jogador(2); // inimigo (equipe 1)
+    mundo.adicionar_jogador(3); // aliado (equipe 0)
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.equipe = 1;
+        jogador.posicao = (0.0, 3.0); // a 1 m do paramilitar (0,2)
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (2.0, -1.0); // a 1 m do paramilitar (2,-2)
+    }
+    mundo.agendar_comando(comando_revolta(1, 1, 1));
+    mundo.avancar_tick();
+    for _ in 0..TICKS_ATAQUE_PNJ {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.jogadores[&2].vida < VIDA_MAXIMA);
+    assert_eq!(mundo.jogadores[&3].vida, VIDA_MAXIMA);
+}
+
+/// Guardas: Fôlego, Suprimentos, recarga, nível e silêncio.
+#[test]
+fn revolta_guards_e_recarga() {
+    let mut mundo = mundo_para_revolta();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_REVOLTA_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "a_revolta", 1, 1, None),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.suprimentos = CUSTO_REVOLTA_SUPRIMENTOS - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "a_revolta", 1, 1, None),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.suprimentos = CUSTO_REVOLTA_SUPRIMENTOS;
+    }
+    mundo.agendar_comando(comando_revolta(1, 1, 1));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.suprimentos = CUSTO_REVOLTA_SUPRIMENTOS;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "a_revolta", 2, 2, None),
+        Err(CodigoRecusa::RevoltaEmRecarga)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "a_revolta", 1, 1, None),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut silenciado = mundo_para_revolta();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    silenciado.agendar_comando(comando_revolta(1, 1, 1));
+    silenciado.avancar_tick();
+    assert!(silenciado.paramilitares.is_empty());
+    assert_eq!(silenciado.jogadores[&1].revolta_recarga_ticks, 0);
+}
+
+#[test]
+fn hash_estado_cobre_revolta_e_paramilitares() {
+    let mut primeiro = mundo_para_revolta();
+    let mut segundo = mundo_para_revolta();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    primeiro.agendar_comando(comando_revolta(1, 1, 1));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    segundo.agendar_comando(comando_revolta(1, 1, 1));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(paramilitar) = segundo.paramilitares.values_mut().next() {
+        paramilitar.pv -= 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(paramilitar) = segundo.paramilitares.values_mut().next() {
+        paramilitar.pv += 1;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.revolta_recarga_ticks -= 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }

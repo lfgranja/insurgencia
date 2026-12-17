@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 093 — Camponês R: A Revolta (2026-12-17) — sessão `insurgencia - ciclo 093 a revolta`
+
+- **Sessão**: `20261217T220232Z-ciclo-093-revolta`. Branch `feature/093-a-revolta`, base `origin/dev = 76da230` (092; promoção #146 mergeada pelo SWE). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: A Revolta do GDD §10.5 (324 no placar: equipe, cadência de PNJ e rota única de dano existentes). Anti-loop: ciclo anterior IMPLEMENTAÇÃO (092); este também. Filtrados: Plano Mestre (revelar sem névoa; debuff por ilha sem associação), Intelectual W/Artesão W (visão/Ouro inexistentes). R6 não executável (BF-007). Rede real segue bloqueada (`rede-real` `needs-clarification`).
+- **Implementação ([EV])**: `sim` — token `a_revolta` (27), sem destino (7ª exceção), 45 Fôlego + 20 Suprimentos, recarga 3300t, nível 6, silêncio bloqueia; `Paramilitar` (3 por cast, 200 PV, equipe do dono, 12 s) que ataca o inimigo mais próximo a ≤2 m na cadência de PNJ; hash cobre recarga e paramilitares. Cliente — tecla `Digit4`, 14º slot `4 Revolta`, fileira recalibrada (compacto 52/4/796 → 620,9px ≤ 640; normal 1184), fonte compacta 12px, rótulo do feed. Servidor diff zero (27 ações / 20 com destino).
+- **Prova ([EV])**: 4 testes novos no `sim` + suíte 213; lib 39; servidor 20; `./verify.sh` ALL STAGES OK (**300 testes**); 5/5 gates Python PASS (baseline de converge +1); capturas headless sem janela 1280×720 (13→14 slots; `4 Revolta 3220t` e evento no feed). Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1 entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa; após o merge, promoção `dev → main` e escalonamento ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 092 — Intelectual Q: Discurso Inspirador (2026-12-17) — sessão `insurgencia - ciclo 092 discurso`
 
 - **Sessão**: `20261217T000000Z-ciclo-092-discurso`. Branch `feature/092-discurso-inspirador`, base `origin/dev = 3487783` (091; promoção #144 mergeada pelo SWE, `main=10c11d0`). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
