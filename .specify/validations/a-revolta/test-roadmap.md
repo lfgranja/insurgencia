@@ -15,5 +15,5 @@ Pré-condições: worktree própria em `origin/dev` (76da230); sem display (capt
 | 8 | CI remoto no head exato + recheck pré-merge | `gates` + `rust` success no head | sim |
 
 Rollback: pré-merge, abandonar a branch; pós-merge, `git revert` do merge em
-`dev` (token sai da whitelist, milicianos somem do hash, fileira volta a 13
+`dev` (token sai da whitelist, paramilitares somem do hash, fileira volta a 13
 slots; sem migração de dados).

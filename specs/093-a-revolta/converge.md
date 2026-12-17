@@ -6,15 +6,15 @@
   Fôlego + 20 Suprimentos (débito imediato), recarga 3300t (110 s),
   nível 6, bloqueada por silêncio, recusa `RevoltaEmRecarga` (nova);
   razões `#[expect]` atualizadas para 27 ações.
-- `Miliciano { id, dono, equipe, posicao, pv, ataque_ticks, ticks_restantes }`
-  em `milicianos`/`proximo_miliciano_id` no `Mundo`; 3 por cast em
+- `Paramilitar { id, dono, equipe, posicao, pv, ataque_ticks, ticks_restantes }`
+  em `paramilitares`/`proximo_paramilitar_id` no `Mundo`; 3 por cast em
   offsets fixos de 2 m, 200 PV, equipe do dono, 360 ticks (12 s);
-  `avancar_milicianos` decrementa recarga/duração, ataca o jogador de
+  `avancar_paramilitares` decrementa recarga/duração, ataca o jogador de
   equipe diferente mais próximo a ≤2 m com `DANO_ATAQUE_PNJ` na cadência
   `TICKS_ATAQUE_PNJ` e remove expirados. Hash cobre recarga e
-  milicianos.
+  paramilitares.
 - Adaptações declaradas: sem deslocamento/seguir (PNJ do protótipo não
-  se move); milicianos não são alvo de ataque neste ciclo; sem
+  se move); paramilitares não são alvo de ataque neste ciclo; sem
   velocidade de ataque; sem itens.
 - Cliente: `Digit4`, sistema separado `solicitar_a_revolta`, 14º slot
   `4 Revolta`, fileira recalibrada (compacto 52/4/796 → 620,9px físicos

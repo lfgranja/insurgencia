@@ -575,7 +575,7 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Sessão**: `insurgencia - ciclo 093 a revolta` (`20261217T220232Z-ciclo-093-revolta`), worktree `.specify/queue/worktrees/ciclo-093`, branch `feature/093-a-revolta`, base `origin/dev = 76da230`.
 - **Abertura ([EV])**: 0 PRs abertos; promoção #146 mergeada pelo SWE; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
 - **Decisão 80/20**: **324** (`4×3×3×3×3`) para A Revolta (GDD §10.5): equipe, cadência de PNJ e rota única de dano já existem. Filtrados: Plano Mestre, Intelectual W, Artesão W.
-- **Escopo**: token `a_revolta` (27ª ação, sem destino), 3 milicianos aliados de 200 PV por 12 s que atacam o inimigo mais próximo a ≤2 m na cadência de PNJ, hash, HUD com 14º slot e fileira recalibrada (52/4 no compacto).
+- **Escopo**: token `a_revolta` (27ª ação, sem destino), 3 paramilitares aliados de 200 PV por 12 s que atacam o inimigo mais próximo a ≤2 m na cadência de PNJ, hash, HUD com 14º slot e fileira recalibrada (52/4 no compacto).
 - **Verificação local ([EV])**: sim **213 testes**, lib do cliente **39**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **300 testes**; 5/5 gates Python PASS; capturas headless 13→14 slots com `4 Revolta 3220t` e evento no feed.
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e promoção ao SWE.

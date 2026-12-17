@@ -1,9 +1,9 @@
 # Validate (R4) — a-revolta
 
 **Estado: aprovado com ressalvas.** Aprovado para `release.md` e PR.
-Ressalvas: adaptações declaradas (milicianos estáticos sem "seguir",
+Ressalvas: adaptações declaradas (paramilitares estáticos sem "seguir",
 não alvo de ataque, sem velocidade de ataque), a cena 3D não composta nas
-capturas (sem marcador dos milicianos no alvo de UI) e a fileira de 14
+capturas (sem marcador dos paramilitares no alvo de UI) e a fileira de 14
 slots seguir cortada abaixo de 640px (limitação herdada).
 
 ## Conferência contra a spec (FR-093-1..6)
@@ -11,13 +11,13 @@ slots seguir cortada abaixo de 640px (limitação herdada).
 - FR-093-1: token `a_revolta` (26→27), sem destino (7ª exceção), 45
   Fôlego + 20 Suprimentos, recarga 3300t, nível 6, silêncio bloqueia,
   recusa `RevoltaEmRecarga` `[EV]`.
-- FR-093-2: 3 milicianos invocados com 200 PV, equipe do dono, 12 s de
+- FR-093-2: 3 paramilitares invocados com 200 PV, equipe do dono, 12 s de
   duração e remoção ao expirar `[EV]`.
-- FR-093-3: miliciano ataca o jogador inimigo mais próximo a ≤2 m na
+- FR-093-3: paramilitar ataca o jogador inimigo mais próximo a ≤2 m na
   cadência de PNJ, sem ferir aliados `[EV]`.
 - FR-093-4: `Digit4`, 14º slot, fileira 1184/796 recalibrada, fonte
   compacta 12px, rótulo do feed `[EV]` (lib).
-- FR-093-5: recarga e milicianos no hash, isolados por mutação `[EV]`;
+- FR-093-5: recarga e paramilitares no hash, isolados por mutação `[EV]`;
   servidor sem diff em produção, contagens 27/20 `[EV]`.
 
 ## Gates desta rodada

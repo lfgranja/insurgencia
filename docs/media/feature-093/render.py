@@ -43,7 +43,7 @@ def main() -> None:
     d.text((56, 140), "A Revolta (Camponês R) — ciclo 093", font=fonte(40), fill=TEXTO)
     d.text(
         (56, 196),
-        "invoca 3 milicianos aliados por 12 s que atacam o inimigo mais próximo na cadência de PNJ",
+        "invoca 3 paramilitares aliados por 12 s que atacam o inimigo mais próximo na cadência de PNJ",
         font=fonte(24),
         fill=SUAVE,
     )
@@ -51,7 +51,7 @@ def main() -> None:
 
     caixas = [
         ((56, 280, 330, 420), "1 · cast", ["tecla 4 (Digit4)", "45 Fôlego + 20 Supr.", "recarga 110 s · nível 6"], AZUL),
-        ((378, 280, 672, 420), "2 · milícia", ["3 milicianos", "200 PV · equipe do dono", "offsets fixos de 2 m"], AZUL),
+        ((378, 280, 672, 420), "2 · milícia", ["3 paramilitares", "200 PV · equipe do dono", "offsets fixos de 2 m"], AZUL),
         ((720, 280, 1010, 420), "3 · defesa", ["alvo = inimigo ≤2 m", "cadência de PNJ", "dano pela rota única"], VERDE),
         ((1058, 280, 1344, 420), "4 · fim", ["expira em 12 s", "sem seguir (protótipo)", "hash cobre os campos"], LARANJA),
     ]

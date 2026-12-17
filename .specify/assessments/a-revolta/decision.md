@@ -21,16 +21,16 @@ fábrica (GDD sem semeadura), rede real (`needs-clarification`).
 
 **Escopo**: token `a_revolta` (26→27), sem destino (7ª exceção), 45 de
 Fôlego + 20 Suprimentos, recarga 3300t (110 s), nível 6, silêncio
-bloqueia, 1/tick, recusa `RevoltaEmRecarga`. `Miliciano` em
-`mundo.milicianos` (id monotônico): 3 por cast em offsets fixos de 2 m,
-`pv=200`, equipe do dono, 360 ticks; `avancar_milicianos` ataca o
+bloqueia, 1/tick, recusa `RevoltaEmRecarga`. `Paramilitar` em
+`mundo.paramilitares` (id monotônico): 3 por cast em offsets fixos de 2 m,
+`pv=200`, equipe do dono, 360 ticks; `avancar_paramilitares` ataca o
 jogador de equipe diferente mais próximo a ≤2 m com `DANO_ATAQUE_PNJ`
 na cadência `TICKS_ATAQUE_PNJ` e remove expirados. Hash cobre recarga e
-milicianos. Cliente: `Digit4`, 14º slot, fileira recalibrada (compacto
+paramilitares. Cliente: `Digit4`, 14º slot, fileira recalibrada (compacto
 52/4/796 → 620,9px; normal 1184), fonte compacta 12px. Servidor diff
 zero (27 ações / 20 com destino).
 
-**Adaptações declaradas**: milicianos estáticos (sem seguir; PNJ do
+**Adaptações declaradas**: paramilitares estáticos (sem seguir; PNJ do
 protótipo não se move); não são alvo de ataque neste ciclo; sem
 velocidade de ataque; sem itens.
 

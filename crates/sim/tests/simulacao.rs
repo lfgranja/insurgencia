@@ -17,8 +17,8 @@ use insurgencia_sim::{
     DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
     FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
     MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
-    MAX_RECONQUISTAS, MILICIANOS_POR_REVOLTA, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_MILICIANO, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
     RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
     RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_REVOLTA_TICKS,
@@ -32,7 +32,7 @@ use insurgencia_sim::{
     TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
     TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
     TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_MILICIANO, TICKS_MORAL, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
+    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
     TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
     TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
     TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO, TICKS_RUMORES,
@@ -8372,37 +8372,37 @@ fn comando_revolta(peer_id: u64, seq: i64, request_id: i64) -> Comando {
 }
 
 #[test]
-fn revolta_invoca_milicianos_e_expira() {
+fn revolta_invoca_paramilitares_e_expira() {
     let mut mundo = mundo_para_revolta();
     assert!(!acao_exige_destino("a_revolta"));
     assert!(ValidacaoComandos::validar(&mundo, 1, "a_revolta", 1, 1, None).is_ok());
     mundo.agendar_comando(comando_revolta(1, 1, 1));
     mundo.avancar_tick();
-    assert_eq!(mundo.milicianos.len(), MILICIANOS_POR_REVOLTA);
-    assert!(mundo.milicianos.values().all(|m| m.pv == PV_MILICIANO));
+    assert_eq!(mundo.paramilitares.len(), PARAMILITARES_POR_REVOLTA);
+    assert!(mundo.paramilitares.values().all(|m| m.pv == PV_PARAMILITAR));
     assert_eq!(mundo.jogadores[&1].suprimentos, 0);
     assert_eq!(
         mundo.jogadores[&1].revolta_recarga_ticks,
         RECARGA_REVOLTA_TICKS
     );
     assert!(mundo.sinais.iter().any(|sinal| sinal == "a_revolta:1:3"));
-    for _ in 0..TICKS_MILICIANO {
+    for _ in 0..TICKS_PARAMILITAR {
         mundo.avancar_tick();
     }
-    assert!(mundo.milicianos.is_empty());
+    assert!(mundo.paramilitares.is_empty());
 }
 
 #[test]
-fn miliciano_ataca_inimigo_mais_proximo_sem_atingir_aliado() {
+fn paramilitar_ataca_inimigo_mais_proximo_sem_atingir_aliado() {
     let mut mundo = mundo_para_revolta();
     mundo.adicionar_jogador(2); // inimigo (equipe 1)
     mundo.adicionar_jogador(3); // aliado (equipe 0)
     if let Some(jogador) = mundo.jogadores.get_mut(&2) {
         jogador.equipe = 1;
-        jogador.posicao = (0.0, 3.0); // a 1 m do miliciano (0,2)
+        jogador.posicao = (0.0, 3.0); // a 1 m do paramilitar (0,2)
     }
     if let Some(jogador) = mundo.jogadores.get_mut(&3) {
-        jogador.posicao = (2.0, -1.0); // a 1 m do miliciano (2,-2)
+        jogador.posicao = (2.0, -1.0); // a 1 m do paramilitar (2,-2)
     }
     mundo.agendar_comando(comando_revolta(1, 1, 1));
     mundo.avancar_tick();
@@ -8459,12 +8459,12 @@ fn revolta_guards_e_recarga() {
     }
     silenciado.agendar_comando(comando_revolta(1, 1, 1));
     silenciado.avancar_tick();
-    assert!(silenciado.milicianos.is_empty());
+    assert!(silenciado.paramilitares.is_empty());
     assert_eq!(silenciado.jogadores[&1].revolta_recarga_ticks, 0);
 }
 
 #[test]
-fn hash_estado_cobre_revolta_e_milicianos() {
+fn hash_estado_cobre_revolta_e_paramilitares() {
     let mut primeiro = mundo_para_revolta();
     let mut segundo = mundo_para_revolta();
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
@@ -8474,12 +8474,12 @@ fn hash_estado_cobre_revolta_e_milicianos() {
     segundo.agendar_comando(comando_revolta(1, 1, 1));
     segundo.avancar_tick();
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
-    if let Some(miliciano) = segundo.milicianos.values_mut().next() {
-        miliciano.pv -= 1;
+    if let Some(paramilitar) = segundo.paramilitares.values_mut().next() {
+        paramilitar.pv -= 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
-    if let Some(miliciano) = segundo.milicianos.values_mut().next() {
-        miliciano.pv += 1;
+    if let Some(paramilitar) = segundo.paramilitares.values_mut().next() {
+        paramilitar.pv += 1;
     }
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(jogador) = segundo.jogadores.get_mut(&1) {

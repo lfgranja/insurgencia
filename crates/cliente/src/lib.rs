@@ -542,7 +542,7 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
         }
         "sabotagem_estrutural" => "Sabotagem Estrutural: canalizando".to_owned(),
         "discurso_inspirador" => "Discurso Inspirador: moral concedida".to_owned(),
-        "a_revolta" => "A Revolta: milicianos convocados".to_owned(),
+        "a_revolta" => "A Revolta: paramilitares convocados".to_owned(),
         "linha_defesa" => "Linha de Defesa erguida".to_owned(),
         _ => format!("Evento: {sinal}"),
     }

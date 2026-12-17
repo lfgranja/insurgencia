@@ -8,8 +8,8 @@
 
 - Camponês R (A Revolta, GDD §10.5) implementado: ação pessoal (custo 45
   de Fôlego + 20 Suprimentos, recarga 110 s, nível 6) que invoca três
-  milicianos aliados de 200 PV por 12 s, que atacam o jogador inimigo
-  mais próximo na cadência de PNJ. Adaptações declaradas: milicianos
+  paramilitares aliados de 200 PV por 12 s, que atacam o jogador inimigo
+  mais próximo na cadência de PNJ. Adaptações declaradas: paramilitares
   estáticos (o protótipo não move PNJs), não alvo de ataque e sem
   velocidade de ataque. Cliente: tecla `4` + 14º slot `4 Revolta`
   (fileira 1184px no normal; compacto recalibrado a 52/4) + rótulo no
@@ -23,7 +23,7 @@
 
 ## Rollback
 
-Reverter os commits do ciclo; o token sai da whitelist, `milicianos` e
+Reverter os commits do ciclo; o token sai da whitelist, `paramilitares` e
 `revolta_recarga_ticks` somem do hash (goldens voltam), o sistema de
-milicianos some e a fileira volta a 13 slots/1100px. Sem migração de
+paramilitares some e a fileira volta a 13 slots/1100px. Sem migração de
 dados.

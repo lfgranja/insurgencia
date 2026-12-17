@@ -426,18 +426,18 @@ pub const CUSTO_REVOLTA_SUPRIMENTOS: i64 = 20;
 /// Recarga de `a_revolta` em ticks (110 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
 pub const RECARGA_REVOLTA_TICKS: i64 = 3300;
 
-/// Duração dos milicianos invocados, em ticks (12 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
-pub const TICKS_MILICIANO: i64 = 360;
+/// Duração dos paramilitares invocados, em ticks (12 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const TICKS_PARAMILITAR: i64 = 360;
 
-/// Milicianos invocados por `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
-pub const MILICIANOS_POR_REVOLTA: usize = 3;
+/// Paramilitares invocados por `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const PARAMILITARES_POR_REVOLTA: usize = 3;
 
-/// Pontos de vida de cada miliciano (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
-pub const PV_MILICIANO: i64 = 200;
+/// Pontos de vida de cada paramilitar (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const PV_PARAMILITAR: i64 = 200;
 
-/// Deslocamento fixo dos milicianos ao redor do conjurador, em metros
+/// Deslocamento fixo dos paramilitares ao redor do conjurador, em metros
 /// (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
-pub const OFFSET_MILICIANO_M: f64 = 2.0;
+pub const OFFSET_PARAMILITAR_M: f64 = 2.0;
 
 /// Indica se os segmentos `a1→a2` e `b1→b2` se cruzam com interseção
 /// **própria** (um ponto de cada lado do outro segmento), por orientação com
@@ -866,11 +866,11 @@ pub struct LinhaDefesa {
     pub ticks_restantes: i64,
 }
 
-/// Miliciano invocado por `a_revolta`, identificado por `id`
+/// Paramilitar invocado por `a_revolta`, identificado por `id`
 /// (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
 #[derive(Clone, Debug)]
-pub struct Miliciano {
-    /// Identificador monotônico do miliciano.
+pub struct Paramilitar {
+    /// Identificador monotônico do paramilitar.
     pub id: u64,
     /// `peer_id` do Camponês que convocou a revolta.
     pub dono: u64,
@@ -882,7 +882,7 @@ pub struct Miliciano {
     pub pv: i64,
     /// Ticks acumulados até o próximo ataque.
     pub ataque_ticks: i64,
-    /// Ticks restantes de existência; zero remove o miliciano.
+    /// Ticks restantes de existência; zero remove o paramilitar.
     pub ticks_restantes: i64,
 }
 
@@ -1108,10 +1108,10 @@ pub struct Mundo {
     pub linhas_defesa: BTreeMap<u64, LinhaDefesa>,
     /// Próximo identificador de linha de defesa, começando em um.
     pub proxima_linha_defesa_id: u64,
-    /// Milicianos invocados por `a_revolta`, indexados por `id`.
-    pub milicianos: BTreeMap<u64, Miliciano>,
-    /// Próximo identificador de miliciano, começando em um.
-    pub proximo_miliciano_id: u64,
+    /// Paramilitares invocados por `a_revolta`, indexados por `id`.
+    pub paramilitares: BTreeMap<u64, Paramilitar>,
+    /// Próximo identificador de paramilitar, começando em um.
+    pub proximo_paramilitar_id: u64,
     /// Pontos de coleta da Ilha Inferior indexados por `id`, em ordem determinística.
     pub pontos_coleta: BTreeMap<u64, PontoDeColeta>,
     /// Próximo identificador de ponto de coleta, começando em um.
@@ -1214,8 +1214,8 @@ impl Mundo {
             proxima_armadilha_id: 1,
             linhas_defesa: BTreeMap::new(),
             proxima_linha_defesa_id: 1,
-            milicianos: BTreeMap::new(),
-            proximo_miliciano_id: 1,
+            paramilitares: BTreeMap::new(),
+            proximo_paramilitar_id: 1,
             pontos_coleta: BTreeMap::new(),
             proximo_ponto_coleta_id: 1,
             suditos: BTreeMap::new(),
@@ -1772,7 +1772,7 @@ impl Mundo {
         self.avancar_sabotagens();
         self.avancar_linhas_defesa();
         self.avancar_discurso();
-        self.avancar_milicianos();
+        self.avancar_paramilitares();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -3833,12 +3833,12 @@ impl Mundo {
         true
     }
 
-    /// Aplica `a_revolta`: invoca três milicianos aliados ao redor do
+    /// Aplica `a_revolta`: invoca três paramilitares aliados ao redor do
     /// conjurador por 12 s, no máximo uma vez por tick (`[HIPÓTESE]`/GDD §10.5,
     /// ciclo 093).
     ///
     /// Exige Fôlego e Suprimentos suficientes e recarga zerada (ação pessoal,
-    /// sem destino). Os milicianos nascem em offsets fixos e atacam jogadores
+    /// sem destino). Os paramilitares nascem em offsets fixos e atacam jogadores
     /// da equipe adversária. Retorna `true` quando a revolta ocorreu.
     fn aplicar_a_revolta(&mut self, comando: &Comando, revoltas: &mut BTreeSet<u64>) -> bool {
         let Some((origem, folego, suprimentos, recarga, equipe)) =
@@ -3860,25 +3860,31 @@ impl Mundo {
         if !revoltas.insert(comando.peer_id) {
             return false;
         }
-        for indice in 0..MILICIANOS_POR_REVOLTA {
-            let id = self.proximo_miliciano_id;
-            self.proximo_miliciano_id += 1;
+        for indice in 0..PARAMILITARES_POR_REVOLTA {
+            let id = self.proximo_paramilitar_id;
+            self.proximo_paramilitar_id += 1;
             // Três posições fixas a 2 m: frente, e duas atrás em diagonal.
             let posicao = match indice {
-                0 => (origem.0, origem.1 + OFFSET_MILICIANO_M),
-                1 => (origem.0 - OFFSET_MILICIANO_M, origem.1 - OFFSET_MILICIANO_M),
-                _ => (origem.0 + OFFSET_MILICIANO_M, origem.1 - OFFSET_MILICIANO_M),
+                0 => (origem.0, origem.1 + OFFSET_PARAMILITAR_M),
+                1 => (
+                    origem.0 - OFFSET_PARAMILITAR_M,
+                    origem.1 - OFFSET_PARAMILITAR_M,
+                ),
+                _ => (
+                    origem.0 + OFFSET_PARAMILITAR_M,
+                    origem.1 - OFFSET_PARAMILITAR_M,
+                ),
             };
-            self.milicianos.insert(
+            self.paramilitares.insert(
                 id,
-                Miliciano {
+                Paramilitar {
                     id,
                     dono: comando.peer_id,
                     equipe,
                     posicao,
-                    pv: PV_MILICIANO,
+                    pv: PV_PARAMILITAR,
                     ataque_ticks: 0,
-                    ticks_restantes: TICKS_MILICIANO,
+                    ticks_restantes: TICKS_PARAMILITAR,
                 },
             );
         }
@@ -3891,36 +3897,36 @@ impl Mundo {
         }
         self.sinais.push_back(format!(
             "a_revolta:{}:{}",
-            comando.peer_id, MILICIANOS_POR_REVOLTA
+            comando.peer_id, PARAMILITARES_POR_REVOLTA
         ));
         true
     }
 
-    /// Avança a recarga da revolta, a cadência e a vida dos milicianos.
+    /// Avança a recarga da revolta, a cadência e a vida dos paramilitares.
     ///
-    /// Cada miliciano ataca o jogador de equipe diferente mais próximo a até
+    /// Cada paramilitar ataca o jogador de equipe diferente mais próximo a até
     /// [`ALCANCE_ATAQUE_PNJ_M`], com `DANO_ATAQUE_PNJ`, e desaparece ao fim de
     /// seus 12 s (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
-    fn avancar_milicianos(&mut self) {
+    fn avancar_paramilitares(&mut self) {
         for jogador in self.jogadores.values_mut() {
             jogador.revolta_recarga_ticks = jogador.revolta_recarga_ticks.saturating_sub(1).max(0);
         }
-        let ids: Vec<u64> = self.milicianos.keys().copied().collect();
+        let ids: Vec<u64> = self.paramilitares.keys().copied().collect();
         for id in ids {
-            let Some(miliciano) = self.milicianos.get_mut(&id) else {
+            let Some(paramilitar) = self.paramilitares.get_mut(&id) else {
                 continue;
             };
-            miliciano.ticks_restantes -= 1;
-            if miliciano.ticks_restantes <= 0 {
-                self.milicianos.remove(&id);
+            paramilitar.ticks_restantes -= 1;
+            if paramilitar.ticks_restantes <= 0 {
+                self.paramilitares.remove(&id);
                 continue;
             }
-            miliciano.ataque_ticks += 1;
-            if miliciano.ataque_ticks < TICKS_ATAQUE_PNJ {
+            paramilitar.ataque_ticks += 1;
+            if paramilitar.ataque_ticks < TICKS_ATAQUE_PNJ {
                 continue;
             }
-            miliciano.ataque_ticks = 0;
-            let (origem, equipe) = (miliciano.posicao, miliciano.equipe);
+            paramilitar.ataque_ticks = 0;
+            let (origem, equipe) = (paramilitar.posicao, paramilitar.equipe);
             let alvo = self
                 .jogadores
                 .iter()
@@ -4602,8 +4608,8 @@ impl Mundo {
             })
             .collect::<Vec<_>>()
             .join(";");
-        let milicianos: String = self
-            .milicianos
+        let paramilitares: String = self
+            .paramilitares
             .values()
             .map(|m| {
                 format!(
@@ -4618,7 +4624,7 @@ impl Mundo {
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
                 "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
-                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{milicianos}",
+                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -4635,7 +4641,7 @@ impl Mundo {
             escalonada_ticks = self.escalonada_ticks_restantes,
             escalonados = escalonados,
             linhas_defesa = linhas_defesa,
-            milicianos = milicianos,
+            paramilitares = paramilitares,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")

@@ -266,8 +266,8 @@
       "sha256": "427eaef9062345a46fb0e0566f9adcd62cd189ce2f60283c01c15e5da52d7161"
     },
     "specs/093-a-revolta/converge.md": {
-      "bytes": 1658,
-      "sha256": "f98fde42c0cce347486b5a06f56e2accfdf5a2c77571c6925901cc4bc2e64309"
+      "bytes": 1674,
+      "sha256": "a6c4dd212b0c94d4bf0971ae50a0b1e47d00525990c18586ed5cdef57ac9fe4c"
     }
   },
   "schema_version": "087.1.0"
