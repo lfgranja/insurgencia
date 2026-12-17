@@ -5,20 +5,21 @@ use insurgencia_sim::{
     acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, PosturaAgricola,
     ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
     ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
-    ALCANCE_DELTA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
+    ALCANCE_DELTA_M, ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
     ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT,
     CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
     CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_ESCUDO_FOLEGO,
-    CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE, CUSTO_LINHA_DEFESA_FOLEGO,
-    CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
-    CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
-    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
-    FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
-    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
-    MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PNJ, PV_PONTE,
-    RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
-    RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_ESCUDO_TICKS,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO,
+    CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
+    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS, CUSTO_RUMORES,
+    CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
+    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
+    FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
+    LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
+    MAX_BARREIRAS_POR_JOGADOR, MAX_RECONQUISTAS, NIVEL_MAXIMO, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_RUMORES_TICKS,
     RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
     RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
@@ -29,7 +30,7 @@ use insurgencia_sim::{
     TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
     TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
     TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
     TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE,
     TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO,
     TICKS_REVERSAO_SUDITO, TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM,
@@ -5588,8 +5589,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 25 tokens desde `linha_defesa` (Linha de Defesa, ciclo 090).
-    assert_eq!(ACOES_PERMITIDAS.len(), 25);
+    // 26 tokens desde `discurso_inspirador` (Discurso Inspirador, ciclo 092).
+    assert_eq!(ACOES_PERMITIDAS.len(), 26);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -8112,6 +8113,234 @@ fn hash_estado_cobre_sabotagem() {
     if let Some(jogador) = segundo.jogadores.get_mut(&1) {
         jogador.sabotagem_no_alvo = Some(1);
         jogador.sabotagem_recarga_ticks = 0;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com os peers 1–3 (nível 1) e um Súdito em (3, 0).
+fn mundo_para_discurso() -> Mundo {
+    let mut mundo = Mundo::new();
+    for peer in 1..=3 {
+        mundo.adicionar_jogador(peer);
+        if let Some(jogador) = mundo.jogadores.get_mut(&peer) {
+            jogador.posicao = (0.0, 0.0);
+        }
+    }
+    // Peer 2 é aliado da equipe 0; peer 3 é da equipe 1.
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (5.0, 0.0);
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (5.0, 0.0);
+        jogador.equipe = 1;
+    }
+    mundo.adicionar_sudito(1, (3.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `discurso_inspirador` (sem destino) com os monotônicos.
+#[must_use]
+fn comando_discurso(peer_id: u64, seq: i64, request_id: i64) -> Comando {
+    Comando {
+        peer_id,
+        acao: "discurso_inspirador".to_string(),
+        seq,
+        request_id,
+        destino: None,
+    }
+}
+
+#[test]
+fn discurso_concede_moral_a_aliados_em_alcance_e_a_suditos() {
+    let mut mundo = mundo_para_discurso();
+    assert!(!acao_exige_destino("discurso_inspirador"));
+    assert!(ValidacaoComandos::validar(&mundo, 1, "discurso_inspirador", 1, 1, None).is_ok());
+    mundo.agendar_comando(comando_discurso(1, 1, 1));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].moral_ticks, TICKS_MORAL);
+    assert_eq!(mundo.jogadores[&2].moral_ticks, TICKS_MORAL);
+    // Outra equipe não recebe moral.
+    assert_eq!(mundo.jogadores[&3].moral_ticks, 0);
+    // Súdito em alcance recebe moral.
+    assert_eq!(mundo.suditos[&1].moral_ticks, TICKS_MORAL);
+    assert_eq!(
+        mundo.jogadores[&1].discurso_recarga_ticks,
+        RECARGA_DISCURSO_TICKS
+    );
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_DISCURSO_FOLEGO
+    );
+    assert!(mundo
+        .sinais
+        .iter()
+        .any(|sinal| sinal == "discurso_inspirador:1"));
+    // Fronteira de 8 m é inclusiva.
+    let mut borda = mundo_para_discurso();
+    if let Some(jogador) = borda.jogadores.get_mut(&2) {
+        jogador.posicao = (ALCANCE_DISCURSO_M, 0.0);
+    }
+    borda.agendar_comando(comando_discurso(1, 1, 1));
+    borda.avancar_tick();
+    assert_eq!(borda.jogadores[&2].moral_ticks, TICKS_MORAL);
+    // Reaplicação atribui, não acumula.
+    if let Some(jogador) = borda.jogadores.get_mut(&1) {
+        jogador.discurso_recarga_ticks = 0;
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    borda.avancar_tick();
+    borda.agendar_comando(comando_discurso(1, 2, 2));
+    borda.avancar_tick();
+    assert_eq!(borda.jogadores[&2].moral_ticks, TICKS_MORAL);
+    // Fora de alcance não recebe moral.
+    let mut longe = mundo_para_discurso();
+    if let Some(jogador) = longe.jogadores.get_mut(&2) {
+        jogador.posicao = (ALCANCE_DISCURSO_M + 1.0, 0.0);
+    }
+    longe.agendar_comando(comando_discurso(1, 1, 1));
+    longe.avancar_tick();
+    assert_eq!(longe.jogadores[&2].moral_ticks, 0);
+}
+
+#[test]
+fn discurso_moral_amplia_mover_e_expira() {
+    let mut mundo = mundo_para_discurso();
+    mundo.agendar_comando(comando_discurso(1, 1, 1));
+    mundo.avancar_tick();
+    // Aliado em (5,0) com moral: 1,2 m aceito, 1,21 recusado.
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.19, 0.0))).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.21, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    // Sob lentidão o moral compõe (0,85 × 1,2 = 1,02).
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.lentidao_ticks = TICKS_LENTIDAO;
+    }
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.01, 0.0))).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.03, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    // Familiaridade × moral compõem (1,25 × 1,2 = 1,5).
+    let mut delta = mundo_para_discurso();
+    delta.adicionar_ponto_coleta(1, (0.0, 0.0));
+    if let Some(jogador) = delta.jogadores.get_mut(&2) {
+        jogador.postura = Some(insurgencia_sim::PosturaAgricola::Familiaridade);
+        jogador.posicao = (0.0, 0.0);
+    }
+    delta.agendar_comando(comando_discurso(1, 1, 1));
+    delta.avancar_tick();
+    assert!(ValidacaoComandos::validar(&delta, 2, "mover", 1, 1, Some((1.49, 0.0))).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&delta, 2, "mover", 1, 1, Some((1.51, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+    // Expira após TICKS_MORAL: volta ao limite cheio de 1 m.
+    for _ in 0..TICKS_MORAL {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&2].moral_ticks, 0);
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.0, 0.0))).is_ok());
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((6.02, 0.0))),
+        Err(CodigoRecusa::MovimentoForaDoLimite)
+    );
+}
+
+#[test]
+fn discurso_sudito_sob_moral_panfleta_e_converte_no_limiar() {
+    let mut mundo = mundo_para_discurso();
+    mundo.agendar_comando(comando_discurso(1, 1, 1));
+    mundo.avancar_tick();
+    let moral = mundo.suditos[&1].moral_ticks;
+    assert!(moral > 0);
+    for _ in 0..10 {
+        mundo.avancar_tick();
+    }
+    // 10 ticks de moral acelerado (o cast foi no tick anterior).
+    assert!(mundo.suditos[&1].propaganda_ticks >= 10);
+    // Continua até o limiar existente de conversão.
+    for _ in 0..TICKS_MORAL {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.suditos[&1].convertido);
+    // Súdito fora do alcance não panfleta.
+    let mut longe = mundo_para_discurso();
+    if let Some(sudito) = longe.suditos.get_mut(&1) {
+        sudito.posicao = (ALCANCE_DISCURSO_M + 1.0, 0.0);
+    }
+    longe.agendar_comando(comando_discurso(1, 1, 1));
+    longe.avancar_tick();
+    for _ in 0..10 {
+        longe.avancar_tick();
+    }
+    assert_eq!(longe.suditos[&1].propaganda_ticks, 0);
+    assert_eq!(longe.suditos[&1].moral_ticks, 0);
+}
+
+/// Guardas: Fôlego, recarga, silêncio; sem destino.
+#[test]
+fn discurso_guards_e_recarga() {
+    let mut mundo = mundo_para_discurso();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_DISCURSO_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "discurso_inspirador", 1, 1, None),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    mundo.agendar_comando(comando_discurso(1, 1, 1));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "discurso_inspirador", 2, 2, None),
+        Err(CodigoRecusa::DiscursoEmRecarga)
+    );
+    // Silenciado: o núcleo não aplica.
+    let mut silenciado = mundo_para_discurso();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    silenciado.agendar_comando(comando_discurso(1, 1, 1));
+    silenciado.avancar_tick();
+    assert_eq!(silenciado.jogadores[&1].discurso_recarga_ticks, 0);
+    assert_eq!(silenciado.jogadores[&1].moral_ticks, 0);
+}
+
+#[test]
+fn hash_estado_cobre_discurso() {
+    let mut primeiro = mundo_para_discurso();
+    let mut segundo = mundo_para_discurso();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    primeiro.agendar_comando(comando_discurso(1, 1, 1));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    segundo.agendar_comando(comando_discurso(1, 1, 1));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.moral_ticks -= 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.moral_ticks += 1;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.discurso_recarga_ticks -= 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.discurso_recarga_ticks += 1;
+    }
+    if let Some(sudito) = segundo.suditos.get_mut(&1) {
+        sudito.moral_ticks -= 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
