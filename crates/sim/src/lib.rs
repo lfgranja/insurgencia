@@ -417,6 +417,28 @@ pub const RECARGA_DISCURSO_TICKS: i64 = 240;
 /// Fator do limite de `mover` sob moral (+20%; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
 pub const FATOR_MORAL_MOVIMENTO: f64 = 1.2;
 
+/// Custo de Fôlego de `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const CUSTO_REVOLTA_FOLEGO: i64 = 45;
+
+/// Custo de Suprimentos de `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const CUSTO_REVOLTA_SUPRIMENTOS: i64 = 20;
+
+/// Recarga de `a_revolta` em ticks (110 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const RECARGA_REVOLTA_TICKS: i64 = 3300;
+
+/// Duração dos paramilitares invocados, em ticks (12 s × 30 Hz; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const TICKS_PARAMILITAR: i64 = 360;
+
+/// Paramilitares invocados por `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const PARAMILITARES_POR_REVOLTA: usize = 3;
+
+/// Pontos de vida de cada paramilitar (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const PV_PARAMILITAR: i64 = 200;
+
+/// Deslocamento fixo dos paramilitares ao redor do conjurador, em metros
+/// (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+pub const OFFSET_PARAMILITAR_M: f64 = 2.0;
+
 /// Indica se os segmentos `a1→a2` e `b1→b2` se cruzam com interseção
 /// **própria** (um ponto de cada lado do outro segmento), por orientação com
 /// produto vetorial. Tocar extremos, terminar sobre o outro ou partir dele
@@ -524,6 +546,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "sabotagem_estrutural",
     "linha_defesa",
     "discurso_inspirador",
+    "a_revolta",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -568,7 +591,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "armadilha"
         | "espalhar_rumores"
         | "carga_piquete" => 3,
-        "atacar_no" | "greve_geral" | "sabotagem_estrutural" | "linha_defesa" => 6,
+        "atacar_no" | "greve_geral" | "sabotagem_estrutural" | "linha_defesa" | "a_revolta" => 6,
         _ => 1,
     }
 }
@@ -577,8 +600,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 ///
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio`, `fuga_pelas_sombras`,
-/// `ferramentas_agricolas` e `discurso_inspirador` dispensam destino; as
-/// outras 20 ações do contrato exigem coordenadas.
+/// `ferramentas_agricolas`, `discurso_inspirador` e `a_revolta` dispensam
+/// destino; as outras 20 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -589,6 +612,7 @@ pub fn acao_exige_destino(acao: &str) -> bool {
             | "fuga_pelas_sombras"
             | "ferramentas_agricolas"
             | "discurso_inspirador"
+            | "a_revolta"
     )
 }
 
@@ -607,6 +631,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "sabotagem_estrutural"
             | "linha_defesa"
             | "discurso_inspirador"
+            | "a_revolta"
     )
 }
 
@@ -780,6 +805,8 @@ pub struct Jogador {
     pub discurso_recarga_ticks: i64,
     /// Ticks restantes de moral do `discurso_inspirador`; zero quando inativa.
     pub moral_ticks: i64,
+    /// Ticks restantes de recarga de `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+    pub revolta_recarga_ticks: i64,
     /// Ticks de canalização acumulados da `sabotagem_estrutural` em curso.
     pub sabotagem_ticks: i64,
     /// Nó alvo da canalização de `sabotagem_estrutural`; `None` quando inativa.
@@ -836,6 +863,26 @@ pub struct LinhaDefesa {
     /// −1 = direita do vetor origem→destino (`[HIPÓTESE]`, convenção do protótipo).
     pub lado_protegido: f64,
     /// Ticks restantes de duração; zero remove a linha.
+    pub ticks_restantes: i64,
+}
+
+/// Paramilitar invocado por `a_revolta`, identificado por `id`
+/// (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+#[derive(Clone, Debug)]
+pub struct Paramilitar {
+    /// Identificador monotônico do paramilitar.
+    pub id: u64,
+    /// `peer_id` do Camponês que convocou a revolta.
+    pub dono: u64,
+    /// Equipe do dono; só ataca jogadores de equipe diferente.
+    pub equipe: u8,
+    /// Posição fixa no plano `(x, y)` (sem deslocamento no protótipo).
+    pub posicao: (f64, f64),
+    /// Pontos de vida restantes.
+    pub pv: i64,
+    /// Ticks acumulados até o próximo ataque.
+    pub ataque_ticks: i64,
+    /// Ticks restantes de existência; zero remove o paramilitar.
     pub ticks_restantes: i64,
 }
 
@@ -1061,6 +1108,10 @@ pub struct Mundo {
     pub linhas_defesa: BTreeMap<u64, LinhaDefesa>,
     /// Próximo identificador de linha de defesa, começando em um.
     pub proxima_linha_defesa_id: u64,
+    /// Paramilitares invocados por `a_revolta`, indexados por `id`.
+    pub paramilitares: BTreeMap<u64, Paramilitar>,
+    /// Próximo identificador de paramilitar, começando em um.
+    pub proximo_paramilitar_id: u64,
     /// Pontos de coleta da Ilha Inferior indexados por `id`, em ordem determinística.
     pub pontos_coleta: BTreeMap<u64, PontoDeColeta>,
     /// Próximo identificador de ponto de coleta, começando em um.
@@ -1163,6 +1214,8 @@ impl Mundo {
             proxima_armadilha_id: 1,
             linhas_defesa: BTreeMap::new(),
             proxima_linha_defesa_id: 1,
+            paramilitares: BTreeMap::new(),
+            proximo_paramilitar_id: 1,
             pontos_coleta: BTreeMap::new(),
             proximo_ponto_coleta_id: 1,
             suditos: BTreeMap::new(),
@@ -1225,6 +1278,7 @@ impl Mundo {
                 linha_defesa_recarga_ticks: 0,
                 discurso_recarga_ticks: 0,
                 moral_ticks: 0,
+                revolta_recarga_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1718,6 +1772,7 @@ impl Mundo {
         self.avancar_sabotagens();
         self.avancar_linhas_defesa();
         self.avancar_discurso();
+        self.avancar_paramilitares();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1740,7 +1795,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "26 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "27 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1764,6 +1819,7 @@ impl Mundo {
         let mut sabotagens_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut linhas_defesa_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut discursos_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut revoltas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1862,6 +1918,8 @@ impl Mundo {
             } else if comando.acao == "discurso_inspirador" {
                 atualizar_monotonicos =
                     self.aplicar_discurso_inspirador(comando, &mut discursos_realizados);
+            } else if comando.acao == "a_revolta" {
+                atualizar_monotonicos = self.aplicar_a_revolta(comando, &mut revoltas_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -3775,6 +3833,118 @@ impl Mundo {
         true
     }
 
+    /// Aplica `a_revolta`: invoca três paramilitares aliados ao redor do
+    /// conjurador por 12 s, no máximo uma vez por tick (`[HIPÓTESE]`/GDD §10.5,
+    /// ciclo 093).
+    ///
+    /// Exige Fôlego e Suprimentos suficientes e recarga zerada (ação pessoal,
+    /// sem destino). Os paramilitares nascem em offsets fixos e atacam jogadores
+    /// da equipe adversária. Retorna `true` quando a revolta ocorreu.
+    fn aplicar_a_revolta(&mut self, comando: &Comando, revoltas: &mut BTreeSet<u64>) -> bool {
+        let Some((origem, folego, suprimentos, recarga, equipe)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.suprimentos,
+                    jogador.revolta_recarga_ticks,
+                    jogador.equipe,
+                )
+            })
+        else {
+            return false;
+        };
+        if folego < CUSTO_REVOLTA_FOLEGO || suprimentos < CUSTO_REVOLTA_SUPRIMENTOS || recarga > 0 {
+            return false;
+        }
+        if !revoltas.insert(comando.peer_id) {
+            return false;
+        }
+        for indice in 0..PARAMILITARES_POR_REVOLTA {
+            let id = self.proximo_paramilitar_id;
+            self.proximo_paramilitar_id += 1;
+            // Três posições fixas a 2 m: frente, e duas atrás em diagonal.
+            let posicao = match indice {
+                0 => (origem.0, origem.1 + OFFSET_PARAMILITAR_M),
+                1 => (
+                    origem.0 - OFFSET_PARAMILITAR_M,
+                    origem.1 - OFFSET_PARAMILITAR_M,
+                ),
+                _ => (
+                    origem.0 + OFFSET_PARAMILITAR_M,
+                    origem.1 - OFFSET_PARAMILITAR_M,
+                ),
+            };
+            self.paramilitares.insert(
+                id,
+                Paramilitar {
+                    id,
+                    dono: comando.peer_id,
+                    equipe,
+                    posicao,
+                    pv: PV_PARAMILITAR,
+                    ataque_ticks: 0,
+                    ticks_restantes: TICKS_PARAMILITAR,
+                },
+            );
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_REVOLTA_FOLEGO;
+            jogador.suprimentos = jogador
+                .suprimentos
+                .saturating_sub(CUSTO_REVOLTA_SUPRIMENTOS);
+            jogador.revolta_recarga_ticks = RECARGA_REVOLTA_TICKS;
+        }
+        self.sinais.push_back(format!(
+            "a_revolta:{}:{}",
+            comando.peer_id, PARAMILITARES_POR_REVOLTA
+        ));
+        true
+    }
+
+    /// Avança a recarga da revolta, a cadência e a vida dos paramilitares.
+    ///
+    /// Cada paramilitar ataca o jogador de equipe diferente mais próximo a até
+    /// [`ALCANCE_ATAQUE_PNJ_M`], com `DANO_ATAQUE_PNJ`, e desaparece ao fim de
+    /// seus 12 s (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+    fn avancar_paramilitares(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.revolta_recarga_ticks = jogador.revolta_recarga_ticks.saturating_sub(1).max(0);
+        }
+        let ids: Vec<u64> = self.paramilitares.keys().copied().collect();
+        for id in ids {
+            let Some(paramilitar) = self.paramilitares.get_mut(&id) else {
+                continue;
+            };
+            paramilitar.ticks_restantes -= 1;
+            if paramilitar.ticks_restantes <= 0 {
+                self.paramilitares.remove(&id);
+                continue;
+            }
+            paramilitar.ataque_ticks += 1;
+            if paramilitar.ataque_ticks < TICKS_ATAQUE_PNJ {
+                continue;
+            }
+            paramilitar.ataque_ticks = 0;
+            let (origem, equipe) = (paramilitar.posicao, paramilitar.equipe);
+            let alvo = self
+                .jogadores
+                .iter()
+                .filter(|(_, jogador)| jogador.equipe != equipe && jogador.vida > 0)
+                .map(|(&alvo_id, jogador)| {
+                    (
+                        (jogador.posicao.0 - origem.0).hypot(jogador.posicao.1 - origem.1),
+                        alvo_id,
+                    )
+                })
+                .filter(|(distancia, _)| *distancia <= ALCANCE_ATAQUE_PNJ_M)
+                .min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+            if let Some((_, alvo_id)) = alvo {
+                let _ = self.aplicar_dano_a_jogador(alvo_id, DANO_ATAQUE_PNJ);
+            }
+        }
+    }
+
     /// Dano direto a um Nó respeitando o piso e o teto do GDD §6.2.
     ///
     /// Compartilhado por `atacar_no` e pelo completion da
@@ -4091,7 +4261,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4148,6 +4318,7 @@ impl Mundo {
                     linha_defesa_recarga_ticks = jogador.linha_defesa_recarga_ticks,
                     discurso_recarga_ticks = jogador.discurso_recarga_ticks,
                     moral_ticks = jogador.moral_ticks,
+                    revolta_recarga_ticks = jogador.revolta_recarga_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -4437,12 +4608,23 @@ impl Mundo {
             })
             .collect::<Vec<_>>()
             .join(";");
+        let paramilitares: String = self
+            .paramilitares
+            .values()
+            .map(|m| {
+                format!(
+                    "{}:{}:{}:{:?}:{}:{}:{}",
+                    m.id, m.dono, m.equipe, m.posicao, m.pv, m.ataque_ticks, m.ticks_restantes
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(";");
         let entrada = format!(
             concat!(
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
                 "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
-                "{escalonada_ticks}|{escalonados}|{linhas_defesa}",
+                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -4459,6 +4641,7 @@ impl Mundo {
             escalonada_ticks = self.escalonada_ticks_restantes,
             escalonados = escalonados,
             linhas_defesa = linhas_defesa,
+            paramilitares = paramilitares,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")
@@ -4515,6 +4698,9 @@ pub enum CodigoRecusa {
     /// `discurso_inspirador` durante a recarga de 240 ticks (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
     #[error("discurso inspirador em recarga")]
     DiscursoEmRecarga,
+    /// `a_revolta` durante a recarga de 3300 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
+    #[error("a revolta em recarga")]
+    RevoltaEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4757,6 +4943,24 @@ fn validar_discurso_inspirador(jogador: &Jogador) -> Result<(), CodigoRecusa> {
     Ok(())
 }
 
+/// Valida `a_revolta` quanto ao Fôlego, Suprimentos e recarga (ação pessoal,
+/// sem destino; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
+fn validar_a_revolta(jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if jogador.vida <= 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
+    if jogador.folego < CUSTO_REVOLTA_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.suprimentos < CUSTO_REVOLTA_SUPRIMENTOS {
+        return Err(CodigoRecusa::SaldoInsuficiente);
+    }
+    if jogador.revolta_recarga_ticks > 0 {
+        return Err(CodigoRecusa::RevoltaEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `sabotagem_estrutural` quanto ao alvo (Nó a ≤5 m), Fôlego,
 /// Materiais, recarga e Nó não convertido (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
 fn validar_sabotagem_estrutural(
@@ -4934,7 +5138,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 26 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 27 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -5126,6 +5330,10 @@ impl ValidacaoComandos {
 
         if acao == "discurso_inspirador" {
             validar_discurso_inspirador(jogador)?;
+        }
+
+        if acao == "a_revolta" {
+            validar_a_revolta(jogador)?;
         }
 
         if acao == "atacar_pnj" {
