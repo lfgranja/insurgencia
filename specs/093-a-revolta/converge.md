@@ -1,0 +1,29 @@
+# Converge — 093-a-revolta (append-only)
+
+## 2026-12-17 — 1ª entrada (Camponês R: A Revolta)
+
+- Token `a_revolta` no `sim` (26→27): sem destino (7ª exceção), 45 de
+  Fôlego + 20 Suprimentos (débito imediato), recarga 3300t (110 s),
+  nível 6, bloqueada por silêncio, recusa `RevoltaEmRecarga` (nova);
+  razões `#[expect]` atualizadas para 27 ações.
+- `Miliciano { id, dono, equipe, posicao, pv, ataque_ticks, ticks_restantes }`
+  em `milicianos`/`proximo_miliciano_id` no `Mundo`; 3 por cast em
+  offsets fixos de 2 m, 200 PV, equipe do dono, 360 ticks (12 s);
+  `avancar_milicianos` decrementa recarga/duração, ataca o jogador de
+  equipe diferente mais próximo a ≤2 m com `DANO_ATAQUE_PNJ` na cadência
+  `TICKS_ATAQUE_PNJ` e remove expirados. Hash cobre recarga e
+  milicianos.
+- Adaptações declaradas: sem deslocamento/seguir (PNJ do protótipo não
+  se move); milicianos não são alvo de ataque neste ciclo; sem
+  velocidade de ataque; sem itens.
+- Cliente: `Digit4`, sistema separado `solicitar_a_revolta`, 14º slot
+  `4 Revolta`, fileira recalibrada (compacto 52/4/796 → 620,9px físicos
+  ≤ 640; normal 1184), fonte compacta 12px, rótulo do feed. Servidor
+  diff zero em produção (27 ações / 20 com destino).
+- Prova: 4 testes novos no `sim` (invocação/expiração/custo/sinal;
+  ataque a inimigo sem atingir aliado; guardas/recarga/nível/silêncio;
+  hash) + suíte 213; lib 39; servidor 20; `./verify.sh` ALL STAGES OK
+  (300 testes); 5 gates Python PASS.
+- R6 (`taskstoissues`) não executável neste alvo (BF-007).
+- Baseline append-only: entrada adicionada ao
+  `converge-append-only-baseline.json` (+1).
