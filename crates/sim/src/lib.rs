@@ -1795,7 +1795,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "26 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "27 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -4946,6 +4946,9 @@ fn validar_discurso_inspirador(jogador: &Jogador) -> Result<(), CodigoRecusa> {
 /// Valida `a_revolta` quanto ao Fôlego, Suprimentos e recarga (ação pessoal,
 /// sem destino; `[HIPÓTESE]`/GDD §10.5, ciclo 093).
 fn validar_a_revolta(jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if jogador.vida <= 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
     if jogador.folego < CUSTO_REVOLTA_FOLEGO {
         return Err(CodigoRecusa::FolegoInsuficiente);
     }
@@ -5135,7 +5138,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 26 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 27 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,

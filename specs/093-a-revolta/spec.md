@@ -36,5 +36,11 @@
 
 ## Fora do escopo
 
-Seguir/deslocar paramilitares, paramilitares como alvo, velocidade de ataque,
-itens/Ouro, uso pelos bots locais, `Ouro`, demais habilidades da Fase 5.
+Seguir/deslocar paramilitares, paramilitares como alvo, velocidade de
+ataque, itens/Ouro, uso pelos bots locais, `Ouro`, demais habilidades da
+Fase 5. **Adaptações declaradas (ACR 093)**: os paramilitares **não**
+contam como Súditos para Discurso Inspirador/Propaganda (critério do GDD
+§10.5 não implementado: não entram em `suditos`); execução **instantânea**
+no tick do comando (sem o 1 s do GDD, molde dos demais ciclos); com a
+convenção de expiração-antes-da-ação, o paramilitar atua por 359 ticks
+(último ataque no tick 270), como armadilhas e linhas de defesa.

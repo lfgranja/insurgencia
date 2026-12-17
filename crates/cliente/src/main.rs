@@ -1351,7 +1351,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 bottom: px(14.0),
                 max_width: Val::Percent(90.0),
                 flex_direction: FlexDirection::Row,
-                column_gap: px(dimensoes_fileira_slots(1280.0, 13).1),
+                column_gap: px(dimensoes_fileira_slots(1280.0, 14).1),
                 padding: UiRect::all(px(8.0)),
                 ..default()
             },
@@ -1369,7 +1369,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                     .spawn((
                         Node {
                             flex_direction: FlexDirection::Column,
-                            width: px(dimensoes_fileira_slots(1280.0, 13).0),
+                            width: px(dimensoes_fileira_slots(1280.0, 14).0),
                             row_gap: px(4.0),
                             ..default()
                         },

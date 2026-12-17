@@ -748,7 +748,7 @@ pub fn geometria_vertical_janela(
         ALTURA_MINIMAPA_LAYOUT_PX
     };
     let slots_esquerda =
-        (largura_janela - dimensoes_fileira_slots(largura_janela, 13).2 * fator) / 2.0;
+        (largura_janela - dimensoes_fileira_slots(largura_janela, 14).2 * fator) / 2.0;
     let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura_janela);
     // Elevar os slots fora do compacto só em janela baixa: a H≥600 e
     // W≥900 o teto cheio do painel cruzaria a fileira elevada.
@@ -1486,7 +1486,7 @@ mod testes {
             let slots_topo = (geometria.bottom_slots_px + super::ALTURA_SLOTS_LAYOUT_PX) * fator;
             let painel_base = 14.0 * fator + geometria.teto_altura_painel_percent / 100.0 * altura;
             let slots_esquerda =
-                (largura - super::dimensoes_fileira_slots(largura, 13).2 * fator) / 2.0;
+                (largura - super::dimensoes_fileira_slots(largura, 14).2 * fator) / 2.0;
             let minimapa_direita = 14.0 * fator + (264.0 * fator).min(0.30 * largura);
             let painel_percentual = if fator < 1.0 {
                 super::LARGURA_MAX_PAINEL_COMPACTO_PERCENT
