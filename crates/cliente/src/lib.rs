@@ -541,6 +541,7 @@ pub fn rotulo_evento_sinal(sinal: &str) -> String {
             }
         }
         "sabotagem_estrutural" => "Sabotagem Estrutural: canalizando".to_owned(),
+        "discurso_inspirador" => "Discurso Inspirador: moral concedida".to_owned(),
         "linha_defesa" => "Linha de Defesa erguida".to_owned(),
         _ => format!("Evento: {sinal}"),
     }
@@ -673,9 +674,9 @@ pub const LARGURA_SLOT_PX: f32 = 76.0;
 /// Espaço entre slots em px de layout (modo normal).
 pub const GAP_SLOTS_PX: f32 = 8.0;
 
-/// Largura de um slot em janelas estreitas (<900px), onde a fileira de 12
-/// slots a 76px não cabe nos 640px do piso de aceite (ciclo 091).
-pub const LARGURA_SLOT_COMPACTO_PX: f32 = 60.0;
+/// Largura de um slot em janelas estreitas (<900px), onde a fileira de 13
+/// slots a 76px não cabe nos 640px do piso de aceite (ciclos 091/092).
+pub const LARGURA_SLOT_COMPACTO_PX: f32 = 56.0;
 
 /// Espaço entre slots em janelas estreitas.
 pub const GAP_SLOTS_COMPACTO_PX: f32 = 4.0;
@@ -687,8 +688,8 @@ pub const PADDING_SLOTS_PX: f32 = 8.0;
 /// largura total em px de layout).
 ///
 /// Em janelas estreitas (<900px, fator 0,78) encolhe slot e gap para a
-/// fileira caber na janela mínima de 640px: 12×60 + 11×4 + 16 = 780 px de
-/// layout → 608 px físicos. Sem mudança acima de 900px (1016 px).
+/// fileira caber na janela mínima de 640px: 13×56 + 12×4 + 16 = 792 px de
+/// layout → 617,8 px físicos. Sem mudança acima de 900px (1100 px).
 #[must_use]
 pub fn dimensoes_fileira_slots(largura_janela: f32, total_slots: usize) -> (f32, f32, f32) {
     let compacto = fator_escala_responsiva(largura_janela) < 1.0;
@@ -727,7 +728,7 @@ pub struct GeometriaVerticalJanela {
 ///
 /// Espelha os spawns: minimapa em `left/bottom 14px`, largura `264px`
 /// (teto de 30% da largura), altura de `ALTURA_MINIMAPA_LAYOUT_PX` (ou a
-/// reduzida em janelas baixas); slots centrados com a largura de `dimensoes_fileira_slots` (12 slots).
+/// reduzida em janelas baixas); slots centrados com a largura de `dimensoes_fileira_slots` (13 slots).
 /// Para H≥600 devolve exatamente a geometria atual (minimapa cheio,
 /// slots elevados só no compacto quando cruzam o minimapa, tetos de
 /// 58%/92%). Para H<600 o teto do painel é o maior valor que deixa ≥8px
@@ -1329,20 +1330,20 @@ mod testes {
         // Âncora exata do modo compacto (ACR 091: o teste não pode só
         // replicar a fórmula do helper).
         let (slot_compacto, gap_compacto, total_compacto) =
-            super::dimensoes_fileira_slots(640.0, 12);
+            super::dimensoes_fileira_slots(640.0, 13);
         assert_eq!(
             (slot_compacto, gap_compacto, total_compacto),
-            (60.0, 4.0, 780.0)
+            (56.0, 4.0, 792.0)
         );
         assert!(
             total_compacto * 0.78 <= 640.0,
             "fileira compacta {total_compacto} não cabe em 640px"
         );
         // n = 0 não gera gap negativo.
-        assert_eq!(super::dimensoes_fileira_slots(640.0, 0).2, 76.0);
+        assert_eq!(super::dimensoes_fileira_slots(640.0, 0).2, 72.0);
         // Sem regressão a 1280px: âncora do modo normal.
-        let (slot, gap, total) = super::dimensoes_fileira_slots(1280.0, 12);
-        assert_eq!((slot, gap, total), (76.0, 8.0, 1016.0));
+        let (slot, gap, total) = super::dimensoes_fileira_slots(1280.0, 13);
+        assert_eq!((slot, gap, total), (76.0, 8.0, 1100.0));
     }
 
     #[test]
@@ -1529,8 +1530,8 @@ mod testes {
         // a fileira (medido nas capturas da rodada 1 da ACR).
         // Âncora independente da largura da fileira (12 slots × 76px + 11 gaps + padding).
         assert_eq!(
-            super::dimensoes_fileira_slots(1280.0, 12).2,
-            12.0 * 76.0 + 11.0 * 8.0 + 16.0
+            super::dimensoes_fileira_slots(1280.0, 13).2,
+            13.0 * 76.0 + 12.0 * 8.0 + 16.0
         );
         let baixa640 = geometria_vertical_janela(640.0, 480.0);
         assert!((baixa640.teto_altura_painel_percent - 55.43).abs() < 0.6);

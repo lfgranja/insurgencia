@@ -37,16 +37,16 @@ use insurgencia_cliente::{
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_RUMORES_M,
-    ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_FERRAMENTAS_FOLEGO,
-    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_SABOTAGEM_FOLEGO,
-    CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
-    POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
-    RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS,
-    RECARGA_LINHA_DEFESA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
-    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
-    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    VIDA_MAXIMA,
+    ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_DISCURSO_FOLEGO,
+    CUSTO_FERRAMENTAS_FOLEGO, CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS,
+    CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS,
+    NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
+    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS,
+    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -414,6 +414,7 @@ fn main() {
         .add_systems(Update, solicitar_sabotagem_estrutural)
         .add_systems(Update, solicitar_linha_defesa)
         .add_systems(Update, fonte_slots_responsiva)
+        .add_systems(Update, solicitar_discurso_inspirador)
         .run();
 }
 
@@ -1321,7 +1322,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 12] = [
+const SLOTS_ACAO: [(&str, &str); 13] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1334,6 +1335,7 @@ const SLOTS_ACAO: [(&str, &str); 12] = [
     ("O", "Ferram."),
     ("1", "Sabot."),
     ("2", "Linha"),
+    ("3", "Discurso"),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -2791,6 +2793,47 @@ fn atualizado_invalido_linha(jogador: &insurgencia_sim::Jogador) -> bool {
         || jogador.folego < CUSTO_LINHA_DEFESA_FOLEGO
         || jogador.materiais < CUSTO_LINHA_DEFESA_MATERIAIS
         || jogador.linha_defesa_recarga_ticks > 0
+        || jogador.vida <= 0
+}
+
+/// Solicita o Discurso Inspirador (tecla `3`) no espelho local.
+///
+/// Ação pessoal sem destino: confere nível ≥1, Fôlego ≥25, recarga zerada e
+/// vida antes de agendar (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_discurso_inspirador(
+    teclado: Res<ButtonInput<KeyCode>>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit3) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    if atualizado_invalido_discurso(atual) {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "discurso_inspirador".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: None,
+    });
+}
+
+/// Indica se o espelho local impede agendar o Discurso (nível/Fôlego/recarga/vida).
+fn atualizado_invalido_discurso(jogador: &insurgencia_sim::Jogador) -> bool {
+    jogador.nivel < 1
+        || jogador.folego < CUSTO_DISCURSO_FOLEGO
+        || jogador.discurso_recarga_ticks > 0
         || jogador.vida <= 0
 }
 
@@ -4350,15 +4393,15 @@ fn responsivo_escala(
     }
 }
 
-/// Ajusta a fonte dos rótulos dos slots ao modo: 14px no compacto
-/// ("Rumores" mede ~59px em 60px de slot; a 18px vazaria), 18px no normal.
+/// Ajusta a fonte dos rótulos dos slots ao modo: 13px no compacto
+/// ("Rumores" mede ~55px em 56px de slot; a 18px vazaria), 18px no normal.
 fn fonte_slots_responsiva(
     janelas: Query<&Window, With<PrimaryWindow>>,
     mut rotulos: Query<&mut TextFont, With<RotuloSlot>>,
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let tamanho = if fator_escala_responsiva(largura) < 1.0 {
-        14.0
+        13.0
     } else {
         18.0
     };
@@ -4517,7 +4560,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 12] = [
+    let dados: [(i64, i64); 13] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4539,10 +4582,11 @@ fn sincronizar_slots_acao(
             jogador.linha_defesa_recarga_ticks,
             RECARGA_LINHA_DEFESA_TICKS,
         ),
+        (jogador.discurso_recarga_ticks, RECARGA_DISCURSO_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(11)];
+        let (restantes, total) = dados[usize::from(slot.0).min(12)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4553,7 +4597,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(11);
+        let indice = usize::from(slot.0).min(12);
         let (restantes, _) = dados[indice];
         let (tecla, nome_base) = SLOTS_ACAO[indice];
         // O slot das Ferramentas exibe a postura corrente no lugar do nome fixo.

@@ -401,6 +401,22 @@ pub const RAIO_RESISTENCIA_LINHA_M: f64 = 8.0;
 /// (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
 pub const REDUCAO_LINHA_DEFESA_PERCENT: i64 = 20;
 
+/// Custo de Fôlego de `discurso_inspirador` (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+pub const CUSTO_DISCURSO_FOLEGO: i64 = 25;
+
+/// Alcance da aura de moral do `discurso_inspirador`, em metros
+/// (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+pub const ALCANCE_DISCURSO_M: f64 = 8.0;
+
+/// Duração da moral em ticks (4 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
+pub const TICKS_MORAL: i64 = 120;
+
+/// Recarga de `discurso_inspirador` em ticks (8 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
+pub const RECARGA_DISCURSO_TICKS: i64 = 240;
+
+/// Fator do limite de `mover` sob moral (+20%; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
+pub const FATOR_MORAL_MOVIMENTO: f64 = 1.2;
+
 /// Indica se os segmentos `a1→a2` e `b1→b2` se cruzam com interseção
 /// **própria** (um ponto de cada lado do outro segmento), por orientação com
 /// produto vetorial. Tocar extremos, terminar sobre o outro ou partir dele
@@ -507,6 +523,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "ferramentas_agricolas",
     "sabotagem_estrutural",
     "linha_defesa",
+    "discurso_inspirador",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -559,9 +576,9 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Indica se a ação exige coordenadas de destino no comando.
 ///
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
-/// `intentar_critico_ilha_meio`, `fuga_pelas_sombras` e
-/// `ferramentas_agricolas` dispensam destino; as outras 20 ações do
-/// contrato exigem coordenadas.
+/// `intentar_critico_ilha_meio`, `fuga_pelas_sombras`,
+/// `ferramentas_agricolas` e `discurso_inspirador` dispensam destino; as
+/// outras 20 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -571,6 +588,7 @@ pub fn acao_exige_destino(acao: &str) -> bool {
             | "intentar_critico_ilha_meio"
             | "fuga_pelas_sombras"
             | "ferramentas_agricolas"
+            | "discurso_inspirador"
     )
 }
 
@@ -588,6 +606,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "carga_piquete"
             | "sabotagem_estrutural"
             | "linha_defesa"
+            | "discurso_inspirador"
     )
 }
 
@@ -757,6 +776,10 @@ pub struct Jogador {
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
     pub linha_defesa_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `discurso_inspirador` (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+    pub discurso_recarga_ticks: i64,
+    /// Ticks restantes de moral do `discurso_inspirador`; zero quando inativa.
+    pub moral_ticks: i64,
     /// Ticks de canalização acumulados da `sabotagem_estrutural` em curso.
     pub sabotagem_ticks: i64,
     /// Nó alvo da canalização de `sabotagem_estrutural`; `None` quando inativa.
@@ -854,6 +877,9 @@ pub struct Sudito {
     pub propaganda_ticks: i64,
     /// Ticks restantes de reversão após dano de jogador.
     pub reversao_ticks: i64,
+    /// Ticks restantes de moral do `discurso_inspirador`; enquanto positivo,
+    /// a propaganda avança um tick extra por tick (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+    pub moral_ticks: i64,
 }
 
 /// Ponto de coleta de recurso da Ilha Inferior.
@@ -1197,6 +1223,8 @@ impl Mundo {
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
                 linha_defesa_recarga_ticks: 0,
+                discurso_recarga_ticks: 0,
+                moral_ticks: 0,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1237,6 +1265,7 @@ impl Mundo {
                 convertido: false,
                 propaganda_ticks: 0,
                 reversao_ticks: 0,
+                moral_ticks: 0,
             },
         );
     }
@@ -1688,6 +1717,7 @@ impl Mundo {
         self.avancar_ferramentas_agricolas();
         self.avancar_sabotagens();
         self.avancar_linhas_defesa();
+        self.avancar_discurso();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1710,7 +1740,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "25 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "26 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1733,6 +1763,7 @@ impl Mundo {
         let mut ferramentas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut sabotagens_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut linhas_defesa_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut discursos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1828,6 +1859,9 @@ impl Mundo {
             } else if comando.acao == "linha_defesa" {
                 atualizar_monotonicos =
                     self.aplicar_linha_defesa(comando, &mut linhas_defesa_realizadas);
+            } else if comando.acao == "discurso_inspirador" {
+                atualizar_monotonicos =
+                    self.aplicar_discurso_inspirador(comando, &mut discursos_realizados);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2668,6 +2702,31 @@ impl Mundo {
         }
         self.linhas_defesa
             .retain(|_, linha| linha.ticks_restantes > 0);
+    }
+
+    /// Decrementa a recarga e a moral do Discurso Inspirador e avança a
+    /// propaganda dos Súditos sob moral em um tick (`[HIPÓTESE]`/GDD §10.2,
+    /// ciclo 092).
+    fn avancar_discurso(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.discurso_recarga_ticks =
+                jogador.discurso_recarga_ticks.saturating_sub(1).max(0);
+            jogador.moral_ticks = jogador.moral_ticks.saturating_sub(1).max(0);
+        }
+        // Súditos sob moral panfletam: a propaganda avança um tick extra por
+        // tick (adaptação declarada — o `sim` não tem ataque de Súdito a
+        // estruturas). A conversão segue a regra existente do limiar.
+        for sudito in self.suditos.values_mut() {
+            if sudito.moral_ticks > 0 {
+                sudito.moral_ticks -= 1;
+                if !sudito.convertido {
+                    sudito.propaganda_ticks += 1;
+                    if sudito.propaganda_ticks == TICKS_PROPAGANDA {
+                        sudito.convertido = true;
+                    }
+                }
+            }
+        }
     }
 
     /// Decrementa arme, duração, recarga e imobilização em um tick e dispara
@@ -3653,6 +3712,69 @@ impl Mundo {
         }
     }
 
+    /// Aplica `discurso_inspirador`: aura de moral no tick do cast, no máximo
+    /// uma vez por tick (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+    ///
+    /// Exige Fôlego e recarga zerada (sem destino). Atribui `moral_ticks` ao
+    /// conjurador, aos jogadores da mesma equipe e aos Súditos a até 8 m
+    /// (atribuição, nunca acúmulo). Retorna `true` quando o discurso ocorreu.
+    fn aplicar_discurso_inspirador(
+        &mut self,
+        comando: &Comando,
+        discursos: &mut BTreeSet<u64>,
+    ) -> bool {
+        let Some((origem, folego, recarga, equipe)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.discurso_recarga_ticks,
+                    jogador.equipe,
+                )
+            })
+        else {
+            return false;
+        };
+        if folego < CUSTO_DISCURSO_FOLEGO || recarga > 0 {
+            return false;
+        }
+        if !discursos.insert(comando.peer_id) {
+            return false;
+        }
+        let aliados: Vec<u64> = self
+            .jogadores
+            .iter()
+            .filter(|(_, jogador)| {
+                jogador.equipe == equipe
+                    && dentro_do_alcance(origem, jogador.posicao, ALCANCE_DISCURSO_M)
+            })
+            .map(|(&id, _)| id)
+            .collect();
+        for id in aliados {
+            if let Some(jogador) = self.jogadores.get_mut(&id) {
+                jogador.moral_ticks = TICKS_MORAL;
+            }
+        }
+        let suditos: Vec<u64> = self
+            .suditos
+            .iter()
+            .filter(|(_, sudito)| dentro_do_alcance(origem, sudito.posicao, ALCANCE_DISCURSO_M))
+            .map(|(&id, _)| id)
+            .collect();
+        for id in suditos {
+            if let Some(sudito) = self.suditos.get_mut(&id) {
+                sudito.moral_ticks = TICKS_MORAL;
+            }
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_DISCURSO_FOLEGO;
+            jogador.discurso_recarga_ticks = RECARGA_DISCURSO_TICKS;
+        }
+        self.sinais
+            .push_back(format!("discurso_inspirador:{}", comando.peer_id));
+        true
+    }
+
     /// Dano direto a um Nó respeitando o piso e o teto do GDD §6.2.
     ///
     /// Compartilhado por `atacar_no` e pelo completion da
@@ -3969,7 +4091,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4024,6 +4146,8 @@ impl Mundo {
                     sabotagem_ticks = jogador.sabotagem_ticks,
                     sabotagem_no_alvo = jogador.sabotagem_no_alvo,
                     linha_defesa_recarga_ticks = jogador.linha_defesa_recarga_ticks,
+                    discurso_recarga_ticks = jogador.discurso_recarga_ticks,
+                    moral_ticks = jogador.moral_ticks,
                 )
             })
             .collect::<Vec<_>>()
@@ -4091,13 +4215,14 @@ impl Mundo {
             .map(|sudito| {
                 let (x, y) = sudito.posicao;
                 format!(
-                    "{}:{}:{}:{}:{}:{}",
+                    "{}:{}:{}:{}:{}:{}:{}",
                     sudito.id,
                     x,
                     y,
                     sudito.convertido,
                     sudito.propaganda_ticks,
-                    sudito.reversao_ticks
+                    sudito.reversao_ticks,
+                    sudito.moral_ticks
                 )
             })
             .collect::<Vec<_>>()
@@ -4387,6 +4512,9 @@ pub enum CodigoRecusa {
     /// Deslocamento de `mover` que cruzaria uma `linha_defesa` ativa (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
     #[error("caminho bloqueado por linha de defesa")]
     CaminhoBloqueado,
+    /// `discurso_inspirador` durante a recarga de 240 ticks (`[HIPÓTESE]`/GDD §10.2, ciclo 092).
+    #[error("discurso inspirador em recarga")]
+    DiscursoEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4617,6 +4745,18 @@ fn validar_linha_defesa(
     Ok(())
 }
 
+/// Valida `discurso_inspirador` quanto ao Fôlego e à recarga (ação pessoal,
+/// sem destino; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
+fn validar_discurso_inspirador(jogador: &Jogador) -> Result<(), CodigoRecusa> {
+    if jogador.folego < CUSTO_DISCURSO_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.discurso_recarga_ticks > 0 {
+        return Err(CodigoRecusa::DiscursoEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `sabotagem_estrutural` quanto ao alvo (Nó a ≤5 m), Fôlego,
 /// Materiais, recarga e Nó não convertido (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
 fn validar_sabotagem_estrutural(
@@ -4794,7 +4934,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 25 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 26 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -4846,6 +4986,13 @@ impl ValidacaoComandos {
                 LIMITE_MOVIMENTO_M * FATOR_MOVIMENTO_FAMILIARIDADE
             } else {
                 LIMITE_MOVIMENTO_M
+            };
+            // Moral do Discurso (GDD §10.2): +20% sobre o limite acima,
+            // compondo com lentidão/Familiaridade.
+            let limite = if jogador.moral_ticks > 0 {
+                limite * FATOR_MORAL_MOVIMENTO
+            } else {
+                limite
             };
             if (x - origem_x).hypot(y - origem_y) > limite {
                 return Err(CodigoRecusa::MovimentoForaDoLimite);
@@ -4975,6 +5122,10 @@ impl ValidacaoComandos {
 
         if acao == "linha_defesa" {
             validar_linha_defesa(jogador, destino)?;
+        }
+
+        if acao == "discurso_inspirador" {
+            validar_discurso_inspirador(jogador)?;
         }
 
         if acao == "atacar_pnj" {
