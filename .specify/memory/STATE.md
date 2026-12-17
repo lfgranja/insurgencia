@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 092 — Intelectual Q: Discurso Inspirador (2026-12-17) — sessão `insurgencia - ciclo 092 discurso`
+
+- **Sessão**: `20261217T000000Z-ciclo-092-discurso`. Branch `feature/092-discurso-inspirador`, base `origin/dev = 3487783` (091; promoção #144 mergeada pelo SWE, `main=10c11d0`). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: Discurso Inspirador do GDD §10.2 (432 no placar: buff de movimento reusa `mover` do 088/091; Súditos e equipes existem). Anti-loop: ciclo anterior foi CORREÇÃO (091); este é IMPLEMENTAÇÃO. Filtrados: Oficina/Mercantil (sem Ouro), Propaganda W (sem visão), elites (sem semeadura), rede real (`needs-clarification`). R6 não executável (BF-007).
+- **Implementação ([EV])**: `sim` — token `discurso_inspirador` (26), sem destino (6ª exceção), custo 25, recarga 240t, nível 1, silêncio bloqueia; `moral_ticks` de 120 atribuído ao conjurador, aliados da mesma equipe e Súditos a ≤8 m; `mover` ×1,2 sob moral; Súdito com moral avança propaganda +1/tick; hash cobre recarga e morais. Cliente — tecla `Digit3`, 13º slot `3 Discurso`, fileira recalibrada (compacto 56/4/792 → 617,8px ≤ 640; normal 1100), fonte compacta 13px, rótulo do feed. Servidor diff zero (26 ações / 20 com destino).
+- **Prova ([EV])**: 5 testes novos no `sim` + suíte 209; lib 39; servidor 20; `./verify.sh` ALL STAGES OK (**296 testes**); 5/5 gates Python PASS (baseline de converge +1); capturas headless sem janela 1280×720 (12→13 slots; 1ª barra 140→98) e 640×480 (cabe). Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1 entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa; após o merge, promoção `dev → main` e escalonamento ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Correção 091 — fileira de slots em janelas estreitas (2026-12-16) — sessão `insurgencia - fileira estreita`
 
 - **Sessão**: `20261216T172000Z-ciclo-091-fileira`. Branch `fix/091-fileira-estreita`, base `origin/dev = 5a07a9a` (090 + mídia). Rota §4: fix direto (sem assess/spec nova; classe CORREÇÃO) de um defeito medido nas evidências 088–090.

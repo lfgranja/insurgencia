@@ -559,3 +559,13 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Verificação local ([EV])**: lib **39 testes** (âncora do compacto + regressão do normal); `./verify.sh` → `ALL STAGES OK` (291 testes); captura headless 640×480: rótulos 39–639 (antes, cortado) → 23–613 (depois, cabe; par comparável com tick fixo).
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR.
+
+## 2026-12-17 — Ciclo 092: Discurso Inspirador do Intelectual (Q)
+
+- **Sessão**: `insurgencia - ciclo 092 discurso` (`20261217T000000Z-ciclo-092-discurso`), worktree `.specify/queue/worktrees/ciclo-092`, branch `feature/092-discurso-inspirador`, base `origin/dev = 3487783`.
+- **Abertura ([EV])**: 0 PRs abertos; promoção #144 mergeada pelo SWE (`main=10c11d0`); ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
+- **Decisão 80/20**: **432** (`4×4×3×3×3`) para Discurso Inspirador (GDD §10.2): buff de movimento reusa o limite de `mover`, Súditos e equipes já existem. Filtrados: Ouro (Oficina/Mercantil), visão (Propaganda W), semeadura de elites.
+- **Escopo**: token `discurso_inspirador` (26ª ação, sem destino), moral de 4 s para aliados e Súditos a ≤8 m, `mover` ×1,2, propaganda de Súdito acelerada, hash, HUD com 13º slot e fileira recalibrada (56/4 no compacto).
+- **Verificação local ([EV])**: sim **209 testes**, lib do cliente **39**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **296 testes**; 5/5 gates Python PASS; capturas headless 12→13 slots (1ª barra 140→98) e 640px cabendo.
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e promoção ao SWE.
