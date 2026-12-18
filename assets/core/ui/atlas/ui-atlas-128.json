@@ -1,0 +1,219 @@
+{
+  "titulo": "Atlas UI familia 128px (briefing 023)",
+  "formato": "RGBA8",
+  "grade": {
+    "colunas": 8,
+    "linhas": 4,
+    "celula_px": 136,
+    "padding_px": 4
+  },
+  "dimensoes_atlas": [
+    1088,
+    544
+  ],
+  "celulas_total": 25,
+  "ordem_celulas_estavel": true,
+  "coordenadas_por_slug": {
+    "chip-dano": {
+      "x": 4,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 0,
+      "arquivo_fonte": "assets/core/ui/icones/chip-dano.png"
+    },
+    "chip-distancia": {
+      "x": 140,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 1,
+      "arquivo_fonte": "assets/core/ui/icones/chip-distancia.png"
+    },
+    "chip-soltura": {
+      "x": 276,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 2,
+      "arquivo_fonte": "assets/core/ui/icones/chip-soltura.png"
+    },
+    "efeito-escudo": {
+      "x": 412,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 3,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-escudo.png"
+    },
+    "efeito-gas": {
+      "x": 548,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 4,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-gas.png"
+    },
+    "efeito-silencio": {
+      "x": 684,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 5,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-silencio.png"
+    },
+    "ilha-ativo": {
+      "x": 820,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 6,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-ativo.png"
+    },
+    "ilha-bloqueada": {
+      "x": 956,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 7,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-bloqueada.png"
+    },
+    "ilha-central": {
+      "x": 4,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 8,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-central.png"
+    },
+    "ilha-contestado": {
+      "x": 140,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 9,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-contestado.png"
+    },
+    "ilha-convertido": {
+      "x": 276,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 10,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-convertido.png"
+    },
+    "ilha-latente": {
+      "x": 412,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 11,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-latente.png"
+    },
+    "ilha-preparado": {
+      "x": 548,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 12,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-preparado.png"
+    },
+    "ilha-reconvertido": {
+      "x": 684,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 13,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-reconvertido.png"
+    },
+    "rec-equipe": {
+      "x": 820,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 14,
+      "arquivo_fonte": "assets/core/ui/icones/rec-equipe.png"
+    },
+    "rec-folego": {
+      "x": 956,
+      "y": 140,
+      "w": 128,
+      "h": 128,
+      "celula": 15,
+      "arquivo_fonte": "assets/core/ui/icones/rec-folego.png"
+    },
+    "rec-materiais": {
+      "x": 4,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 16,
+      "arquivo_fonte": "assets/core/ui/icones/rec-materiais.png"
+    },
+    "rec-ouro": {
+      "x": 140,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 17,
+      "arquivo_fonte": "assets/core/ui/icones/rec-ouro.png"
+    },
+    "rec-suprimentos": {
+      "x": 276,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 18,
+      "arquivo_fonte": "assets/core/ui/icones/rec-suprimentos.png"
+    },
+    "rec-tempo": {
+      "x": 412,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 19,
+      "arquivo_fonte": "assets/core/ui/icones/rec-tempo.png"
+    },
+    "rec-vida": {
+      "x": 548,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 20,
+      "arquivo_fonte": "assets/core/ui/icones/rec-vida.png"
+    },
+    "rec-xp": {
+      "x": 684,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 21,
+      "arquivo_fonte": "assets/core/ui/icones/rec-xp.png"
+    },
+    "sinc-falha": {
+      "x": 820,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 22,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-falha.png"
+    },
+    "sinc-pendente": {
+      "x": 956,
+      "y": 276,
+      "w": 128,
+      "h": 128,
+      "celula": 23,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-pendente.png"
+    },
+    "sinc-pronta": {
+      "x": 4,
+      "y": 412,
+      "w": 128,
+      "h": 128,
+      "celula": 24,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-pronta.png"
+    }
+  },
+  "bytes_png": 78799
+}

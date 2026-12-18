@@ -1,0 +1,4 @@
+/home/luis/development/MDMV/projetos/insurgencia/tools/spike-gltf/boneco-teste.glb
+Errors: 0, Warnings: 0, Infos: 0, Hints: 9
+Time: 12ms
+

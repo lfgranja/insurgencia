@@ -1,0 +1,570 @@
+{
+  "arquivos": [
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 257,
+      "caminho": "assets/modulo.yaml",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-modulo",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "cce13b0e269a13c689b2b0cb617b83295975df4683612ee8b6edb0766b0924ed",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "modulo",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 1026,
+      "caminho": "assets/manifest.json",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-manifesto",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "2a5bfa097547b9cad5c1e9400e8d94eaf7c176816199ccabd2dc9e885b65f815",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "manifesto",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 2166,
+      "caminho": "assets/REUSE.toml",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-reuse",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "0f75cda9ae245e2dad4951d10bc9cef8620896145f886e621b4fc6c152f1509e",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "anotacoes-reuse",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 4386,
+      "caminho": "assets/LICENSES/OFL-1.1.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-licenca-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "cópia de assets/fonts/OFL.txt"
+      ],
+      "sha256": "4b0e3cf405082dc00cc396e53af77cd6ba6cfe02537e19786e5d113c9158d107",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Creative Commons",
+      "bytes": 7048,
+      "caminho": "assets/LICENSES/CC0-1.0.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+      "id": "003-licenca-cc0",
+      "licenca_spdx": "CC0-1.0",
+      "restricoes": [
+        "snapshot obtido por curl em 2026-12-12"
+      ],
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Creative Commons",
+      "bytes": 18657,
+      "caminho": "assets/LICENSES/CC-BY-4.0.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+      "id": "003-licenca-ccby",
+      "licenca_spdx": "CC-BY-4.0",
+      "restricoes": [
+        "snapshot obtido por curl em 2026-12-12"
+      ],
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 1085,
+      "caminho": "assets/LICENSES/MIT.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-licenca-mit",
+      "licenca_spdx": "MIT",
+      "restricoes": [
+        "cópia da LICENSE da raiz do repositório"
+      ],
+      "sha256": "ac9dd0b3743c5068da8665afe6f88f2210fd93997f80d25beb95573d725f4348",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 548,
+      "caminho": "assets/core/fontes/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-core-fontes-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "5e19cde59b315cb277348d2f2477a2fb1732ecae789167eb101fdec09e5e2ccd",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 366,
+      "caminho": "assets/core/ui/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-core-ui-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "e86825a7b764ff07c0b38f299868f646cf4fccdcf3017db265d64e35d168eafc",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 402,
+      "caminho": "assets/greybox/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-greybox-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "b6a4e63e2a1619c2c3e01c08dca98c990901f0898aa0998fc49e5b7d82c8b7e4",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 364,
+      "caminho": "assets/modulos/insurgencia-vanilla/personagens/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-personagens-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "bfcec8debc96c8f47baead51ae2b47ed626bf7a92d0246b600b385d974af0acf",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 272,
+      "caminho": "assets/modulos/insurgencia-vanilla/mapas/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-mapas-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "7c32482f9d93b8bf0ee130a714c709922afe442958cae762c26e4df678f02f78",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 280,
+      "caminho": "assets/modulos/insurgencia-vanilla/texturas/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-texturas-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "fdeb6663285fedb6cbeb890e87dd28d1653a155b993177b498108ca1b8d8b7e6",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 308,
+      "caminho": "assets/modulos/insurgencia-vanilla/audio/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-audio-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "25f187b6380e5f857539b9e4479125c171531a55cabcb51497b80fbf4b316a31",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 286,
+      "caminho": "assets/modulos/insurgencia-vanilla/ui/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-ui-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "393fcf9e0063faeec32b7395a9bb8112087d0d9bf9614148b2a5741c050e7470",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 257,
+      "caminho": "assets/modulos/insurgencia-vanilla/fontes/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-fontes-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "553fa34ce13944d73ba21c9282bf6c3425e9d58dbe3d529b3d783250c28fe5e2",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 262,
+      "caminho": "assets/modulos/insurgencia-vanilla/regras/README.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-mod-regras-readme",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "ab54e8a3e609ba1fd13d8b48d0c03deace7e6b791ae4aea20d16f21fdced7c9d",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 13507,
+      "caminho": "scripts/ci/check_asset_manifest.py",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-validador",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "2bc25a2739fa8568d560579c3894ba4301588d3e3a067c3c2e15d30f6ef3f36a",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "ferramenta",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 10224,
+      "caminho": "docs/governance/asset-pipeline.md",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-pipeline-doc",
+      "licenca_spdx": "MIT",
+      "restricoes": [],
+      "sha256": "e74617044d24cdaa118ec69823036816be9ff06870f513df20d0af5c384019bb",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "documentacao",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 3094,
+      "caminho": "tools/originals/piloto-003/gerar_piloto.py",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": null,
+      "id": "003-piloto-gerador",
+      "licenca_spdx": "MIT",
+      "restricoes": [
+        "piloto sintético fora do pacote"
+      ],
+      "sha256": "5eaaf30097ef168a8bc40b272a1595c2ef14f282196e393d3a353731380a0a6a",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "ferramenta",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 856,
+      "caminho": "tools/originals/piloto-003/triangulo-teste.glb",
+      "data_aquisicao": "2026-12-12",
+      "estado": "planejado",
+      "fonte_url": null,
+      "id": "003-piloto-glb",
+      "licenca_spdx": "MIT",
+      "restricoes": [
+        "piloto sintético fora do pacote — descartado, não embarcar"
+      ],
+      "sha256": "ae4f165e0c709a611e094a85ccf19730f1fa4407763ec36b192b98f8bd5d4815",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": 1
+      },
+      "tipo": "modelo",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    },
+    {
+      "autor": "Luís Felipe Mesquita Granja",
+      "bytes": 337,
+      "caminho": "tools/originals/piloto-003/piloto.png",
+      "data_aquisicao": "2026-12-12",
+      "estado": "planejado",
+      "fonte_url": null,
+      "id": "003-piloto-png",
+      "licenca_spdx": "MIT",
+      "restricoes": [
+        "piloto sintético fora do pacote — descartado, não embarcar"
+      ],
+      "sha256": "0796f76bcf8e42ca8fdc219860a44d2059f21d9e58915cdb1bd246ea618eb635",
+      "tecnico": {
+        "alpha": true,
+        "loudness": null,
+        "textura_max": "64x64",
+        "triangulos": null
+      },
+      "tipo": "textura",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": null
+      }
+    }
+  ],
+  "fragmento": "003",
+  "schema_version": 1
+}

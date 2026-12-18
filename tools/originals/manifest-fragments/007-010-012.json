@@ -1,0 +1,508 @@
+{
+  "arquivos": [
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 646160,
+      "caminho": "assets/fonts/noto-sans/NotoSans-Regular.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "id": "010-noto-sans-regular",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSans[wdth,wght].ttf wght=400 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "aaee3ffe0338954de6eedd86b75252452a15afebdfe09c4486adb959478b3796",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 648648,
+      "caminho": "assets/fonts/noto-sans/NotoSans-SemiBold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "id": "010-noto-sans-semibold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSans[wdth,wght].ttf wght=600 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "c1fe896c3f66c7814a731cbd31e5b8a438a642e374c8125bd969d2acde948660",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 648284,
+      "caminho": "assets/fonts/noto-sans/NotoSans-Bold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "id": "010-noto-sans-bold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSans[wdth,wght].ttf wght=700 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "b7b12172d360050852d8275d7d8a46f1568f5020920d8fe65ab0c95c1861b787",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 648652,
+      "caminho": "assets/fonts/noto-sans/NotoSans-ExtraBold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "id": "010-noto-sans-extrabold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSans[wdth,wght].ttf wght=800 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "e16c36d3479c11c284277dc8787b11c311e1fe6ad78358d6272c7d74ffea0b0d",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Oswald Project Authors",
+      "bytes": 88912,
+      "caminho": "assets/fonts/oswald/Oswald-Medium.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+      "id": "011-oswald-medium",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de Oswald[wght].ttf wght=500 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "958969996776f4ce92cf63411a5e49d84bf595edd26fbbe863fb83003d2a98ca",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Oswald Project Authors",
+      "bytes": 88932,
+      "caminho": "assets/fonts/oswald/Oswald-SemiBold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+      "id": "011-oswald-semibold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de Oswald[wght].ttf wght=600 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "a5017928c523f8d2f7617a30e5e0ec5170c1392386b51ee5bf2a4e86e9d4f050",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Oswald Project Authors",
+      "bytes": 88908,
+      "caminho": "assets/fonts/oswald/Oswald-Bold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+      "id": "011-oswald-bold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de Oswald[wght].ttf wght=700 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "1254e291f765a5570ccf3737347d08dc5d8687834db783333c41227fe32b9cc9",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Anton Project Authors",
+      "bytes": 170812,
+      "caminho": "assets/fonts/anton/Anton-Regular.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf",
+      "id": "012-anton-regular",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "cópia direta do estático publicado Anton-Regular.ttf com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado"
+      ],
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 405760,
+      "caminho": "assets/fonts/noto-sans-mono/NotoSansMono-Regular.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansmono/NotoSansMono%5Bwdth%2Cwght%5D.ttf",
+      "id": "012-noto-sans-mono-regular",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSansMono[wdth,wght].ttf wght=400 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado"
+      ],
+      "sha256": "5da54b3a4216bbca30345483c4ddc497811088d977a4179de9e431b2c8fb6582",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 405484,
+      "caminho": "assets/fonts/noto-sans-mono/NotoSansMono-Bold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansmono/NotoSansMono%5Bwdth%2Cwght%5D.ttf",
+      "id": "012-noto-sans-mono-bold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de NotoSansMono[wdth,wght].ttf wght=700 wdth=100 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado"
+      ],
+      "sha256": "efaafd3d6d4138abc8dd15f06a641b7daf9238e4ed9acdbf31828e5059a21665",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Atkinson Hyperlegible Next Project Authors",
+      "bytes": 48216,
+      "caminho": "assets/fonts/atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Regular.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf",
+      "id": "012-atkinson-hyperlegible-next-regular",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de AtkinsonHyperlegibleNext[wght].ttf wght=400 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "e132f9aeb3758f39f2e92eea69511b7c0bd107f71ce52e42e7c426393aff4351",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Atkinson Hyperlegible Next Project Authors",
+      "bytes": 48104,
+      "caminho": "assets/fonts/atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Bold.ttf",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf",
+      "id": "012-atkinson-hyperlegible-next-bold",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "OFL-1.1: manter o OFL.txt da família junto ao binário; não vender a fonte isoladamente",
+        "sem subset aplicado (arquivo completo); subset só após auditoria de fallback [NV]",
+        "instanciada de AtkinsonHyperlegibleNext[wght].ttf wght=700 com fontTools.varLib.instancer (updateFontNames=True); peso conferido via name table/OS/2",
+        "nenhum Reserved Font Name especificado após a linha de copyright do OFL arquivado",
+        "setas ↑↓←→ ausentes no cmap — [NV/bloqueio de subset-fallback]; usar ícone-imagem (briefings 011/019–021) ou família com o glifo"
+      ],
+      "sha256": "d60ec3a23d22505a75b629ca6529d9244eaa867234fbb4f28cc5ccd865cf6637",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "fonte",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 4396,
+      "caminho": "assets/fonts/noto-sans/OFL.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/OFL.txt",
+      "id": "010-noto-sans-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "texto integral do OFL-1.1 da família; snapshot de 2026-12-12 do google/fonts (raw)"
+      ],
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Oswald Project Authors",
+      "bytes": 4483,
+      "caminho": "assets/fonts/oswald/OFL.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/OFL.txt",
+      "id": "011-oswald-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "texto integral do OFL-1.1 da família; snapshot de 2026-12-12 do google/fonts (raw)"
+      ],
+      "sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Anton Project Authors",
+      "bytes": 4484,
+      "caminho": "assets/fonts/anton/OFL.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt",
+      "id": "012-anton-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "texto integral do OFL-1.1 da família; snapshot de 2026-12-12 do google/fonts (raw)"
+      ],
+      "sha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Noto Project Authors",
+      "bytes": 4396,
+      "caminho": "assets/fonts/noto-sans-mono/OFL.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansmono/OFL.txt",
+      "id": "012-noto-sans-mono-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "texto integral do OFL-1.1 da família; snapshot de 2026-12-12 do google/fonts (raw)"
+      ],
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    },
+    {
+      "autor": "The Atkinson Hyperlegible Next Project Authors",
+      "bytes": 4431,
+      "caminho": "assets/fonts/atkinson-hyperlegible-next/OFL.txt",
+      "data_aquisicao": "2026-12-12",
+      "estado": "final",
+      "fonte_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/atkinsonhyperlegiblenext/OFL.txt",
+      "id": "012-atkinson-hyperlegible-next-ofl",
+      "licenca_spdx": "OFL-1.1",
+      "restricoes": [
+        "texto integral do OFL-1.1 da família; snapshot de 2026-12-12 do google/fonts (raw)"
+      ],
+      "sha256": "aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030",
+      "tecnico": {
+        "alpha": null,
+        "loudness": null,
+        "textura_max": null,
+        "triangulos": null
+      },
+      "tipo": "licenca",
+      "verificacao": {
+        "aprovado_por": null,
+        "em_engine": null,
+        "gltf_validator": null,
+        "raster_qa": "auditoria de cmap em tools/originals/fontes-007/auditoria-glifos.md; inspeção visual e smoke em-engine [NV] pendentes"
+      }
+    }
+  ]
+}
