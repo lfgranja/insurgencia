@@ -2,16 +2,17 @@
 #![deny(clippy::pedantic)]
 
 use insurgencia_sim::{
-    acao_exige_destino, Barreira, CodigoRecusa, Comando, Funcao, Mundo, Ponte, PosturaAgricola,
-    ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
-    ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
-    ALCANCE_DELTA_M, ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
-    ALCANCE_PLANO_M, ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M,
-    BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA,
-    CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO,
-    CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO,
-    CUSTO_DISCURSO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO,
-    CUSTO_GREVE, CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO,
+    acao_exige_destino, carregar_modulo, codigo_erro_modulo, Barreira, CodigoRecusa, Comando,
+    ErroCompatibilidade, ErroModulo, Funcao, Mundo, Ponte, PosturaAgricola, ResultadoPartida,
+    ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
+    ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M, ALCANCE_DELTA_M,
+    ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
+    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT,
+    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
+    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
+    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO,
+    CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
+    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO,
     CUSTO_PONTE_MATERIAIS, CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES,
     CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
     DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
@@ -8692,4 +8693,52 @@ fn hash_estado_cobre_plano_e_enfraquecimento() {
         no.enfraquecimento = 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// `module.json` válido cujo `content_hash` é o SHA-256 de `REGRAS_MODULO`.
+const REGRAS_MODULO: &[u8] = b"regras do modulo de exemplo\n";
+const MODULO_JSON_TESTE: &str = r#"{
+    "contract_version": "1.0.0",
+    "module_id": "insurgencia.exemplo",
+    "display_name": "Módulo de exemplo",
+    "protocol_version": 1,
+    "content_hash": "HASH_AQUI",
+    "content_files": ["module.json", "regras.cfg"],
+    "rules": "regras.cfg"
+}"#;
+
+/// SHA-256 hexadecimal de `REGRAS_MODULO`, calculado uma vez no teste.
+fn hash_regras_modulo() -> String {
+    use sha2::{Digest, Sha256};
+    format!("{:x}", Sha256::digest(REGRAS_MODULO))
+}
+
+#[test]
+fn carregar_modulo_aceita_regras_com_hash_correto() {
+    let json = MODULO_JSON_TESTE.replace("HASH_AQUI", &hash_regras_modulo());
+    let modulo = carregar_modulo(&json, |nome| {
+        assert_eq!(nome, "regras.cfg");
+        Ok(REGRAS_MODULO.to_vec())
+    })
+    .expect("módulo válido");
+    assert_eq!(modulo.module_id, "insurgencia.exemplo");
+    assert_eq!(modulo.rules, "regras.cfg");
+}
+
+#[test]
+fn carregar_modulo_recusa_leitura_e_hash_divergente() {
+    let json = MODULO_JSON_TESTE.replace("HASH_AQUI", &hash_regras_modulo());
+    let erro = carregar_modulo(&json, |_| Err(std::io::Error::other("disco")))
+        .expect_err("falha de leitura");
+    assert!(matches!(erro, ErroModulo::Leitura { .. }));
+    assert!(codigo_erro_modulo(&erro).starts_with("falha ao ler regras.cfg:"));
+
+    let erro =
+        carregar_modulo(&json, |_| Ok(b"outras regras".to_vec())).expect_err("hash divergente");
+    assert!(matches!(
+        erro,
+        ErroModulo::Compatibilidade(ErroCompatibilidade::HashModuloDivergente)
+    ));
+    // Código literal estável do contrato (REJEICAO_HASH), não a mensagem legível.
+    assert_eq!(codigo_erro_modulo(&erro), "HASH_MODULO_DIVERGENTE");
 }
