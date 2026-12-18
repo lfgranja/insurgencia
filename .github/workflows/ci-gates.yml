@@ -1,5 +1,13 @@
 name: deterministic-gates
 
+# Repaginação path-aware (ciclo 098, INBOX do SWE de 2026-12-08):
+# - o trigger NUNCA filtra por `paths:` (o check obrigatório não pode "skipping");
+# - `changes` classifica os arquivos do evento; shared e desconhecido => run completo;
+# - `rust-gate` é o job pesado condicional; `rust` é o agregador único required
+#   (`if: always()`) que preserva o nome protegido do contexto;
+# - cache de dependências por pool de confiança: restore em PR, save só em push,
+#   nunca `target/`; run completo pós-merge e nightly.
+
 on:
   pull_request:
     branches:
@@ -9,11 +17,46 @@ on:
     branches:
       - dev
       - main
+  schedule:
+    # Run completo diário: rede permanente contra deriva.
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read
 
 jobs:
+  # Classifica os arquivos do evento. Só `pull_request` pode pular o gate Rust;
+  # push (pós-merge) e schedule são sempre completos.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.dominios.outputs.rust }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Self-test da classificação
+        run: python3 scripts/ci/classificar_dominios.py --self-test
+      - name: Classificar domínios
+        id: dominios
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "evento $EVENTO: run completo"
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin "$BASE" --quiet
+          arquivos=$(git diff --name-only "origin/$BASE...$HEAD")
+          rust=$(printf '%s\n' "$arquivos" | python3 scripts/ci/classificar_dominios.py)
+          echo "arquivos=$(printf '%s\n' "$arquivos" | grep -c . || true) rust=$rust"
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
+
   gates:
     runs-on: ubuntu-latest
     steps:
@@ -43,7 +86,10 @@ jobs:
       - name: Check asset manifest
         run: python3 scripts/ci/check_asset_manifest.py
 
-  rust:
+  # Job pesado, executado só quando há domínio Rust/shared afetado.
+  rust-gate:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,7 +108,48 @@ jobs:
           toolchain: '1.99.1'
           components: clippy, rustfmt
 
+      # Pool de confiança: o cache só é salvo em push; PR apenas restaura.
+      - name: Restore cargo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-
+
       # verify.sh usa cargo nextest quando disponível e faz fallback para
       # cargo test --locked --workspace; nenhuma action de terceiros é exigida.
       - name: Gate Rust (verify.sh)
         run: ./verify.sh
+
+      - name: Save cargo cache (push)
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
+
+  # Agregador único required: preserva o nome protegido `rust` (INBOX: nunca
+  # alterar o contexto required). Verde só quando `changes` teve sucesso e o
+  # pesado terminou success (rodou) ou skipped (pulo legítimo).
+  rust:
+    needs: [changes, rust-gate]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Agregador do gate Rust
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          GATE: ${{ needs.rust-gate.result }}
+        run: |
+          set -euo pipefail
+          echo "changes=$CHANGES rust-gate=$GATE"
+          [ "$CHANGES" = "success" ] || exit 1
+          case "$GATE" in
+            success|skipped) exit 0 ;;
+            *) exit 1 ;;
+          esac
