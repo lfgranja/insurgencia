@@ -34,7 +34,7 @@ Um PR com teste Rust quebrado falha em `rust-gate` e o agregador `rust` **falha*
 - **FR-098-2**: o job `changes` calcula os domínios a partir da lista real de arquivos do evento; conjunto shared (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `clippy.toml`, `verify.sh`, `.github/**`, `scripts/ci/**`) ⇒ completo; arquivo não classificado ⇒ completo; `push`/`schedule` ⇒ completo.
 - **FR-098-3**: `rust-gate` (pesado, `./verify.sh`) roda condicionalmente; o job `rust` permanece como **agregador** `if: always()` com o nome protegido, verde somente se `changes` teve sucesso e `rust-gate` terminou `success` ou `skipped`; `failure`/`cancelled` ⇒ vermelho.
 - **FR-098-4**: o job `gates` (gates Python) permanece sempre executado com o mesmo nome.
-- **FR-098-5**: cache de dependências por pool de confiança: restore em PR, save apenas em `push`; nenhum `target/` cacheado; schedule/push sem cache de save.
+- **FR-098-5**: cache de dependências por pool de confiança: restore em PR, save apenas em `push` (schedule nunca salva); nenhum `target/` cacheado.
 - **FR-098-6**: provas por canário registradas com run IDs: docs-only (pulado/verde), shared (completo), vermelho plantado (agregador vermelho).
 - **FR-098-7**: nomes de contexto required, proteção de branch, secrets e deploy permanecem inalterados (Tier 4 intocado).
 

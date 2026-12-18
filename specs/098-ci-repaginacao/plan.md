@@ -5,12 +5,12 @@
 ## Superfície de código
 
 - `.github/workflows/ci-gates.yml` (único arquivo executável tocado):
-  - `changes`: checkout `fetch-depth: 0`; calcula lista de arquivos do evento (PR: `git diff base...head`; push: `before..sha`; schedule: vazio⇒full) e exporta `rust=true|false`.
+  - `changes`: checkout `fetch-depth: 0`; em PR calcula a lista de arquivos (`git diff origin/<base>...head`) e classifica com o script da **base** (nunca do head); push/schedule ⇒ `rust=true` sem lista.
   - `rust-gate`: `needs: changes`, `if: needs.changes.outputs.rust == 'true'`; instala libs de sistema + toolchain 1.99.1 + `./verify.sh` (com restore de cache cargo, save só em push).
   - `rust`: agregador `needs: [changes, rust-gate]`, `if: always()`; falha se `changes != success` ou `rust-gate ∉ {success, skipped}`.
   - `gates`: inalterado (sempre).
   - `on.schedule`: cron diário (`0 6 * * *`).
-- Classificação de domínio (script inline versionado no workflow):
+- Classificação de domínio (`scripts/ci/classificar_dominios.py`, versionado e com self-test):
   - shared/full: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `clippy.toml`, `verify.sh`, `.github/**`, `scripts/ci/**`, `crates/**`.
   - não-Rust (pode pular): `docs/**`, `specs/**`, `.specify/**`, `assets/**`, `tools/**`, `modulos/**`, `nucleo/**`, `ferramentas/**`, `tests/**`, `logs/**`, `*.md`, `LICENSE`, `COPYRIGHT.txt`, `icon.svg*`, `project.godot`, `Makefile`, `manifesto.json`, `.editorconfig`, `.gitattributes`, `.gitignore`.
   - qualquer outro ⇒ full (default seguro).
