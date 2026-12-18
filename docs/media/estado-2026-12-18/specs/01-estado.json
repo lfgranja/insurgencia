@@ -1,0 +1,32 @@
+{
+  "slug": "01-estado",
+  "title": "Estado verificado: 2026-12-18 (pós-099)",
+  "subtitle": "documentação viva · âncoras, contagens e pendências reconciliadas com o live",
+  "sections": [
+    {
+      "heading": "O que muda nos documentos",
+      "items": [
+        {"title": "AGENTS.md", "text": "32 ações no registro (25 com destino), núcleo do sim com 6.152 linhas, jobs de CI changes/gates/rust-gate + agregador rust"},
+        {"title": "OBJETIVO.md", "text": "nota vigente 18:45Z: dev 20a1ec8, main df3fd96, PR #169 verde na fila do SWE, 94 specs"},
+        {"title": "ROADMAP.md", "text": "camadas: 80/20 coberta, MVP sem rede real, Fase 5 em 22/24 habilidades base"},
+        {"title": "STATE.md", "text": "bloco do ciclo 099: DoD, 80/20, ACR em duas rodadas, prova do gate e topologia"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK, 343/343 testes no worktree ciclo-099 (head 23e63fd)"},
+        {"title": "6 gates Python", "text": "SDD 94/0; DAG 94/910/341/0; IDs 0; converge 73/73; hub-docs 0/0; assets 267/0"},
+        {"title": "topologia", "text": "main ancestral de dev após a reconciliação #168; promoção #169 com CI 8/8 verde"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "Tier 4", "text": "merge de #169 em main e deploy são exclusivos do SWE"},
+        {"title": "sem mudança de produto", "text": "só documentação e mídia; nenhum código de runtime alterado"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · estado 2026-12-18 · specs/*.json é a fonte; out/ é gerado"
+}

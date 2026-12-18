@@ -4,7 +4,7 @@
 - **Decided**: 2026-12-18
 - Veredito: go
 
-**Roteamento (80/20 §4 + Anexo F)**: IMPLEMENTAÇÃO de regra canônica (GDD §10.7) com consumidor nomeado (jogador da Aliança no `sim`/CLI). Ciclo anterior IMPLEMENTAÇÃO (097, Monopólio Local). Placar impacto × confiança × fechamento × (6−esforço) × (6−risco), escala 1–5:
+**Roteamento (80/20 §4 + Anexo F)**: IMPLEMENTAÇÃO de regra canônica (GDD §10.7) com consumidor nomeado (jogador da Aliança no `sim`/CLI). Ciclo anterior: 098 GOVERNANÇA (repaginação do CI); último de código: 097 IMPLEMENTAÇÃO (Monopólio Local). Placar impacto × confiança × fechamento × (6−esforço) × (6−risco), escala 1–5:
 
 | Candidato | I×C×F×(6−E)×(6−R) | Nota |
 |---|---|---|
