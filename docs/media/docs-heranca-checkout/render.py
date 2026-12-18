@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do PR #154 a partir dos specs declarativos.
+"""Renderiza a mídia da herança documental a partir dos specs declarativos.
 
-Uso: python3 docs/media/pr-154-outbox/render.py
+Uso: python3 docs/media/docs-heranca-checkout/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """

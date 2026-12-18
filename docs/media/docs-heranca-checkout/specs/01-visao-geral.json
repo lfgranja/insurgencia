@@ -16,7 +16,7 @@
       "items": [
         {"title": "refs", "text": "origin/dev=c275589 · origin/main=da00de8 · main é ancestral de dev"},
         {"title": "pendências", "text": "1 PR aberto (#158, promoção dev->main, CI verde, fila do SWE); 0 tags/releases"},
-        {"title": "artefatos", "text": "90 specs versionadas; nenhuma regra de jogo alterada por este PR"}
+        {"title": "artefatos", "text": "92 specs versionadas; nenhuma regra de jogo alterada por este PR"}
       ]
     },
     {
