@@ -24,7 +24,7 @@
       "items": [
         {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE; o agente prepara, babystita e escala"},
         {"title": "sem deploy automático", "text": "o workflow do repositório não tem job de deploy"},
-        {"title": "pós-merge", "text": "reconciliar main→dev no mesmo ciclo"}
+        {"title": "pós-merge", "text": "reconciliar main->dev no mesmo ciclo"}
       ]
     }
   ],

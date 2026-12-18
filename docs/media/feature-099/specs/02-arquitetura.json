@@ -8,7 +8,7 @@
       "items": [
         {"title": "registro", "text": "ACOES_PERMITIDAS + nível 2 + silêncio + acao_exige_destino (default true)"},
         {"title": "validação", "text": "ValidacaoComandos::validar: destino ≤12 m, Fôlego ≥35, recarga zerada"},
-        {"title": "execução", "text": "fase_skills → iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)"},
+        {"title": "execução", "text": "fase_skills -> iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)"},
         {"title": "travessia", "text": "no ramo mover: creditar_travessias por segmentos_se_cruzam (mesma geometria da Linha de Defesa)"},
         {"title": "estado", "text": "Rota em Mundo::rotas; rota_ticks/rota_destino/rota_recarga_ticks em Jogador; hash cobre tudo"}
       ]
