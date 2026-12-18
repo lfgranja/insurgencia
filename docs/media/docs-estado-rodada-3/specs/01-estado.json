@@ -1,0 +1,31 @@
+{
+  "slug": "01-estado",
+  "title": "Estado verificado: rodada 3 (2026-12-18)",
+  "subtitle": "rede-real decidida no transporte · 94 specs · promoção 099 na fila do SWE",
+  "sections": [
+    {
+      "heading": "O que muda",
+      "items": [
+        {"title": "OBJETIVO/ROADMAP", "text": "nova nota 23:25Z (dev 8a451e2, 1 PR aberto, 94/122/94/93), nota de 18:45Z rebaixada a histórica"},
+        {"title": "STATE", "text": "bloco do assess rede-real: autorização, evidência do spike, decisão condicional, ACR em duas rodadas e merges"},
+        {"title": "spike rede-real", "text": "correções de redação (porta efêmera, envio único, features usadas)"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "A1 executável", "text": "servidor Lightyear + 2 clientes em loopback; hash do sim confirmado por ambos (64 bytes/cliente)"},
+        {"title": "6 gates Python", "text": "SDD 94/0; DAG 94/910/341/0; IDs 0; converge 73/73; hub-docs 0/0; assets 267/0"},
+        {"title": "promoção", "text": "#169 verde, head acompanha dev; merge em main e deploy são do SWE"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "sem código de produto", "text": "apenas documentação, mídia e o relatório do spike"},
+        {"title": "Tier 4", "text": "promoção dev→main e deploy continuam exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · rodada 3 de estado · specs/*.json é a fonte; out/ é gerado"
+}
