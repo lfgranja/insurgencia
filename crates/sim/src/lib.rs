@@ -331,6 +331,27 @@ pub const LARGURA_CORREDOR_CARGA_M: f64 = 1.5;
 /// Fator do limite de `mover` sob lentidão (−15%; `[HIPÓTESE]`/GDD §10.6, ciclo 087).
 pub const FATOR_LENTIDAO_MOVIMENTO: f64 = 0.85;
 
+/// Custo de Fôlego do `escambo` (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+pub const CUSTO_ESCAMBO_FOLEGO: i64 = 10;
+
+/// Ouro do time debitado por `escambo` (canônico, GDD §10.7).
+pub const CUSTO_ESCAMBO_OURO: i64 = 20;
+
+/// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
+pub const ESCAMBO_MATERIAIS: i64 = 15;
+
+/// Suprimentos creditados por `escambo_suprimentos` (canônico, GDD §10.7).
+pub const ESCAMBO_SUPRIMENTOS: i64 = 15;
+
+/// Alcance do posto neutro para `escambo`, em metros (canônico, GDD §10.7).
+pub const ALCANCE_ESCAMBO_M: f64 = 3.0;
+
+/// Recarga do `escambo` em ticks (8 s × 30 Hz; `[HIPÓTESE]`/GDD §10.7, ciclo 096).
+pub const RECARGA_ESCAMBO_TICKS: i64 = 240;
+
+/// Ouro creditado ao time por abate de PNJ (`[HIPÓTESE]`/GDD §11, ciclo 096).
+pub const OURO_POR_ABATE_PNJ: i64 = 12;
+
 /// Custo de Fôlego de `ferramentas_agricolas` (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
 pub const CUSTO_FERRAMENTAS_FOLEGO: i64 = 10;
 
@@ -572,6 +593,8 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "discurso_inspirador",
     "a_revolta",
     "plano_mestre",
+    "escambo_materiais",
+    "escambo_suprimentos",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -631,7 +654,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio`, `fuga_pelas_sombras`,
 /// `ferramentas_agricolas`, `discurso_inspirador` e `a_revolta` dispensam
-/// destino; as outras 21 ações do contrato exigem coordenadas.
+/// destino; as outras 23 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -663,7 +686,18 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "discurso_inspirador"
             | "a_revolta"
             | "plano_mestre"
+            | "escambo_materiais"
+            | "escambo_suprimentos"
     )
+}
+
+/// Recurso creditado pelo `escambo` (GDD §10.7).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum RecursoEscambo {
+    /// 15 Materiais por 20 Ouro.
+    Materiais,
+    /// 15 Suprimentos por 20 Ouro.
+    Suprimentos,
 }
 
 /// Origem do alvo de Nó fixado no jogador.
@@ -828,6 +862,8 @@ pub struct Jogador {
     pub postura: Option<PosturaAgricola>,
     /// Ticks restantes de recarga de `ferramentas_agricolas`; zero quando disponível.
     pub ferramentas_recarga_ticks: i64,
+    /// Recarga do `escambo` em ticks (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+    pub escambo_recarga_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
@@ -1191,6 +1227,8 @@ pub struct Mundo {
     /// Última recusa aplicada pelo gate de nível no núcleo; não é limpa por
     /// comandos aceitos (`[HIPÓTESE]`/protótipo, não cânone).
     pub ultima_recusa: Option<CodigoRecusa>,
+    /// Reserva de Ouro do time (GDD §11; `[HIPÓTESE]`/protótipo, ciclo 096).
+    pub ouro: i64,
 }
 
 impl Default for Mundo {
@@ -1273,6 +1311,7 @@ impl Mundo {
             nos: BTreeMap::new(),
             resistencia_ideologica: RESISTENCIA_INICIAL,
             resultado: None,
+            ouro: 0,
         }
     }
 
@@ -1311,6 +1350,7 @@ impl Mundo {
                 resiliencia_ticks: 0,
                 postura: None,
                 ferramentas_recarga_ticks: 0,
+                escambo_recarga_ticks: 0,
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
@@ -1868,6 +1908,7 @@ impl Mundo {
         let mut discursos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut revoltas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut planos_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut escambos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1973,6 +2014,18 @@ impl Mundo {
                 atualizar_monotonicos = self.aplicar_a_revolta(comando, &mut revoltas_realizadas);
             } else if comando.acao == "plano_mestre" {
                 atualizar_monotonicos = self.iniciar_plano(comando, &mut planos_realizados);
+            } else if comando.acao == "escambo_materiais" {
+                atualizar_monotonicos = self.aplicar_escambo(
+                    comando,
+                    &mut escambos_realizados,
+                    RecursoEscambo::Materiais,
+                );
+            } else if comando.acao == "escambo_suprimentos" {
+                atualizar_monotonicos = self.aplicar_escambo(
+                    comando,
+                    &mut escambos_realizados,
+                    RecursoEscambo::Suprimentos,
+                );
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2351,7 +2404,9 @@ impl Mundo {
         if !atacantes.insert(comando.peer_id) {
             return false;
         }
-        self.aplicar_dano_a_pnj(id, DANO_ATAQUE);
+        if self.aplicar_dano_a_pnj(id, DANO_ATAQUE) {
+            self.ouro += OURO_POR_ABATE_PNJ;
+        }
         // Enxada (GDD §10.5): o ataque básico aplicado inflige lentidão ao PNJ.
         if enxada {
             if let Some(pnj) = self.pnjs.get_mut(&id) {
@@ -2584,6 +2639,43 @@ impl Mundo {
     /// física de ferramenta). A primeira ativação entra em `Enxada`; as
     /// seguintes alternam. Retorna `true` somente quando a postura
     /// trocou, para que os monotônicos avancem apenas em comando aceito.
+    /// Aplica `escambo` (Aliança Mercantil Q): troca 20 Ouro do time por 15
+    /// Materiais ou 15 Suprimentos junto a um posto neutro (GDD §10.7).
+    ///
+    /// Exige destino num ponto de coleta a até 3 m, Fôlego, 20 Ouro e recarga
+    /// zerada; é bloqueada por silêncio e limitada a um escambo por jogador por
+    /// tick. Retorna `true` só quando a troca ocorre, para que os monotônicos
+    /// avancem apenas em comando aceito (`[HIPÓTESE]`/protótipo, ciclo 096).
+    fn aplicar_escambo(
+        &mut self,
+        comando: &Comando,
+        escambos: &mut BTreeSet<u64>,
+        recurso: RecursoEscambo,
+    ) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if validar_escambo(self, jogador, Some(destino)).is_err()
+            || !escambos.insert(comando.peer_id)
+        {
+            return false;
+        }
+        let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
+            return false;
+        };
+        jogador.folego -= CUSTO_ESCAMBO_FOLEGO;
+        jogador.escambo_recarga_ticks = RECARGA_ESCAMBO_TICKS;
+        match recurso {
+            RecursoEscambo::Materiais => jogador.materiais += ESCAMBO_MATERIAIS,
+            RecursoEscambo::Suprimentos => jogador.suprimentos += ESCAMBO_SUPRIMENTOS,
+        }
+        self.ouro -= CUSTO_ESCAMBO_OURO;
+        true
+    }
+
     fn aplicar_ferramentas_agricolas(
         &mut self,
         comando: &Comando,
@@ -2786,6 +2878,7 @@ impl Mundo {
         for jogador in self.jogadores.values_mut() {
             jogador.ferramentas_recarga_ticks =
                 jogador.ferramentas_recarga_ticks.saturating_sub(1).max(0);
+            jogador.escambo_recarga_ticks = jogador.escambo_recarga_ticks.saturating_sub(1).max(0);
         }
     }
 
@@ -4433,7 +4526,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4483,6 +4576,7 @@ impl Mundo {
                     carga_recarga_ticks = jogador.carga_recarga_ticks,
                     lentidao_ticks = jogador.lentidao_ticks,
                     ferramentas_recarga_ticks = jogador.ferramentas_recarga_ticks,
+                    escambo_recarga_ticks = jogador.escambo_recarga_ticks,
                     postura = jogador.postura,
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
@@ -4800,7 +4894,7 @@ impl Mundo {
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
                 "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
-                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}",
+                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}|{ouro}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -4818,6 +4912,7 @@ impl Mundo {
             escalonados = escalonados,
             linhas_defesa = linhas_defesa,
             paramilitares = paramilitares,
+            ouro = self.ouro,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")
@@ -4862,6 +4957,9 @@ pub enum CodigoRecusa {
     /// `ferramentas_agricolas` durante a recarga de 90 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 088).
     #[error("ferramentas agrícolas em recarga")]
     FerramentasEmRecarga,
+    /// `escambo` durante a recarga de 240 ticks (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+    #[error("escambo em recarga")]
+    EscamboEmRecarga,
     /// `sabotagem_estrutural` durante a recarga de 3000 ticks (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     #[error("sabotagem estrutural em recarga")]
     SabotagemEmRecarga,
@@ -5068,6 +5166,31 @@ fn validar_carga_piquete(
     }
     if jogador.carga_recarga_ticks > 0 {
         return Err(CodigoRecusa::CargaEmRecarga);
+    }
+    Ok(())
+}
+
+/// Valida `escambo` quanto ao posto neutro (ponto de coleta no destino e
+/// jogador a ≤3 m), Fôlego, Ouro do time e recarga (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+fn validar_escambo(
+    mundo: &Mundo,
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    if mundo.ponto_coleta_id_em_ponto(ponto).is_none()
+        || !dentro_do_alcance(jogador.posicao, ponto, ALCANCE_ESCAMBO_M)
+    {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_ESCAMBO_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.escambo_recarga_ticks > 0 {
+        return Err(CodigoRecusa::EscamboEmRecarga);
+    }
+    if mundo.ouro < CUSTO_ESCAMBO_OURO {
+        return Err(CodigoRecusa::SaldoInsuficiente);
     }
     Ok(())
 }
@@ -5547,6 +5670,10 @@ impl ValidacaoComandos {
 
         if acao == "plano_mestre" {
             validar_plano_mestre(mundo, jogador, destino)?;
+        }
+
+        if acao == "escambo_materiais" || acao == "escambo_suprimentos" {
+            validar_escambo(mundo, jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {

@@ -40,6 +40,10 @@ use insurgencia_sim::{
     TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
     TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
+use insurgencia_sim::{
+    CUSTO_ESCAMBO_FOLEGO, CUSTO_ESCAMBO_OURO, ESCAMBO_MATERIAIS, ESCAMBO_SUPRIMENTOS,
+    OURO_POR_ABATE_PNJ, RECARGA_ESCAMBO_TICKS,
+};
 use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
 
 /// Monta um `Mundo` com uma ilha e três alavancas bem separadas.
@@ -5593,8 +5597,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 28 tokens desde `plano_mestre` (Plano Mestre, ciclo 094).
-    assert_eq!(ACOES_PERMITIDAS.len(), 28);
+    // 30 tokens desde `escambo_materiais`/`escambo_suprimentos` (Aliança Mercantil Q, ciclo 096).
+    assert_eq!(ACOES_PERMITIDAS.len(), 30);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5602,7 +5606,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        21,
+        23,
     );
 }
 
@@ -8691,5 +8695,133 @@ fn hash_estado_cobre_plano_e_enfraquecimento() {
     if let Some(no) = segundo.nos.get_mut(&1) {
         no.enfraquecimento = 1;
     }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com Ouro de time e um posto neutro na origem.
+fn mundo_para_escambo() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+    mundo.ouro = CUSTO_ESCAMBO_OURO;
+    mundo
+}
+
+/// Valida e agenda um `escambo` no posto fixo, avançando um tick.
+fn agendar_escambo(mundo: &mut Mundo, acao: &str, seq: i64) {
+    assert!(
+        ValidacaoComandos::validar(mundo, 1, acao, seq, seq, Some((0.0, 0.0))).is_ok(),
+        "validação deveria aceitar {acao}"
+    );
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: acao.to_string(),
+        seq,
+        request_id: seq,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+}
+
+#[test]
+fn escambo_materiais_troca_vinte_de_ouro_por_quinze_materiais() {
+    let mut mundo = mundo_para_escambo();
+    agendar_escambo(&mut mundo, "escambo_materiais", 1);
+    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.jogadores[&1].materiais, ESCAMBO_MATERIAIS);
+    assert_eq!(
+        mundo.jogadores[&1].escambo_recarga_ticks,
+        RECARGA_ESCAMBO_TICKS
+    );
+}
+
+#[test]
+fn escambo_libera_apos_a_recarga_e_debita_folego() {
+    let mut mundo = mundo_para_escambo();
+    let folego_inicial = mundo.jogadores[&1].folego;
+    agendar_escambo(&mut mundo, "escambo_materiais", 1);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        folego_inicial - CUSTO_ESCAMBO_FOLEGO
+    );
+    for _ in 0..RECARGA_ESCAMBO_TICKS {
+        mundo.avancar_tick();
+    }
+    mundo.ouro = CUSTO_ESCAMBO_OURO;
+    agendar_escambo(&mut mundo, "escambo_suprimentos", 2);
+    assert_eq!(mundo.jogadores[&1].suprimentos, ESCAMBO_SUPRIMENTOS);
+}
+
+#[test]
+fn escambo_suprimentos_troca_vinte_de_ouro_por_quinze_suprimentos() {
+    let mut mundo = mundo_para_escambo();
+    agendar_escambo(&mut mundo, "escambo_suprimentos", 1);
+    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.jogadores[&1].suprimentos, ESCAMBO_SUPRIMENTOS);
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+}
+
+#[test]
+fn escambo_sem_ouro_suficiente_e_recusado() {
+    let mut mundo = mundo_para_escambo();
+    mundo.ouro = CUSTO_ESCAMBO_OURO - 1;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "escambo_materiais", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    assert_eq!(mundo.ouro, CUSTO_ESCAMBO_OURO - 1);
+    assert_eq!(mundo.jogadores[&1].materiais, 0);
+}
+
+#[test]
+fn escambo_fora_do_alcance_do_posto_e_recusado() {
+    let mut mundo = mundo_para_escambo();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.posicao = (10.0, 0.0);
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "escambo_materiais", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn escambo_em_recarga_e_recusado() {
+    let mut mundo = mundo_para_escambo();
+    agendar_escambo(&mut mundo, "escambo_materiais", 1);
+    mundo.ouro = CUSTO_ESCAMBO_OURO;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "escambo_suprimentos", 2, 2, Some((0.0, 0.0))),
+        Err(CodigoRecusa::EscamboEmRecarga)
+    );
+}
+
+#[test]
+fn abate_de_pnj_credita_ouro_ao_time() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_pnj(1, (0.0, 0.0));
+    if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+        pnj.pv = 1;
+    }
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "atacar_pnj".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, OURO_POR_ABATE_PNJ);
+}
+
+#[test]
+fn hash_estado_cobre_o_ouro_do_time() {
+    let mut primeiro = Mundo::new();
+    primeiro.adicionar_jogador(1);
+    let mut segundo = Mundo::new();
+    segundo.adicionar_jogador(1);
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    primeiro.ouro = 1;
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
