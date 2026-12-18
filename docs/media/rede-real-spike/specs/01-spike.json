@@ -1,0 +1,37 @@
+{
+  "slug": "01-spike",
+  "title": "Spike de rede: loopback autorizado (rede-real)",
+  "subtitle": "B1 e A1 provados em loopback · servidor + 2 clientes com hash conferido · go condicional",
+  "sections": [
+    {
+      "heading": "Decisões do operador (2026-12-18)",
+      "items": [
+        {"title": "NC-3a", "text": "escopo autorizado = só loopback (processos locais); LAN, hosting público, contas e deploy seguem fora"},
+        {"title": "NC-3b", "text": "spike A1×B1 primeiro; ADR de transporte (Lightyear × UDP próprio) só depois da evidência"}
+      ]
+    },
+    {
+      "heading": "Evidência do spike (tools/spike-rede)",
+      "items": [
+        {"title": "B1 [EV]", "text": "dois peers UdpSocket em loopback trocam 64 snapshots; ordem, origem e conteúdo conferidos"},
+        {"title": "A1 [EV]", "text": "servidor Lightyear + 2 clientes trocam o hash do sim em UDP loopback; ambos confere=true (64 bytes por cliente)"},
+        {"title": "A1 restrição [EV]", "text": "default-features = false exige reenumerar as features; sem elas, ParallelCommands em lightyear_messages"}
+      ]
+    },
+    {
+      "heading": "Veredito e próximo passo",
+      "items": [
+        {"title": "go condicional", "text": "Condições: loopback, CL-7 desde o desenho, ADR-004 mantida; replicação de snapshot entra no specify"},
+        {"title": "Precondition", "text": "loopback concedido; LAN/exposição exigem nova autorização"},
+        {"title": "Revisit stage", "text": "decide, para redecidir em go restrito à via vencedora, sem novo ciclo de pesquisa"}
+      ]
+    },
+    {
+      "heading": "O que não entrou",
+      "items": [
+        {"title": "[NV]", "text": "replicação de snapshot por tick, sessão/token, custo de quadro e banda em partida real"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · assess rede-real · specs/*.json é a fonte; out/ é gerado"
+}

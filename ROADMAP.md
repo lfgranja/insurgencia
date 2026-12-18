@@ -1,6 +1,51 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-18T11:14Z) — vigente.** Pós-ciclo 096 (Ouro/Escambo).
+> **Nota datada (2026-12-18T23:17Z) — vigente.** Pós-assess `rede-real` (spike A1 executável) e PRs #171/#172.
+> `origin/dev=8a451e2`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, verde, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
+> - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
+> - **Camada 2 (MVP §16.4)**: decisão de rede desbloqueada no transporte (A1 executável em loopback, go condicional); os critérios de rede do MVP seguem não fechados até a replicação de snapshot.
+> - **Camada 3 (Fase 5)**: 22/24 habilidades base (32 ações); faltam Aliança R, Artesão W, elites, editor e governança.
+> - As notas de 18:45Z e anteriores são **histórico**.
+> **Nota datada (2026-12-18T18:45Z) — histórica (superada pela nota de 2026-12-18T23:17Z).** Pós-ciclo 099 (Rotas Comerciais) e reconciliação `main→dev`.
+> `origin/dev=20a1ec8`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, CI 8/8 verde em `20a1ec8`, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
+> - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
+> - **Camada 2 (MVP §16.4)**: mecânicas locais e cliente solo; rede real não fechada.
+> - **Camada 3 (Fase 5)**: **22/24 habilidades base** (32 ações) após o 099 (Aliança W); faltam Aliança R (Boicote Geral), Artesão W (Oficina de Campo), elites, editor e governança.
+> - As notas de 17:04Z e anteriores são **histórico**.
+> **Nota datada (2026-12-18T17:04Z) — histórica (superada pela nota de 2026-12-18T18:45Z).** Pós-ciclo 098 (repaginação do CI).
+> Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-18):
+> `origin/dev=43c6302`, `origin/main=df3fd96` (promoção #164 às 16:24Z, contém até o 098);
+> `main` **não** é ancestral de `dev` (main = dev + merge commit) → reconciliar `main→dev`
+> antes da próxima promoção; **0 PRs abertos**; runs `deterministic-gates` **success** nos
+> heads exatos `43c6302` e `df3fd96`; 93 specs versionadas; **0 tags/releases**; workflow
+> sem job de deploy. As notas de 11:14Z e anteriores são **histórico**. "80/20" ordena a
+> fila, nunca percentual de conclusão. Gate local reexecutado em `dev` `43c6302`:
+> `./verify.sh` → **ALL STAGES OK, 329/329 testes**.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** equivalentes Rust presentes e verdes em CI
+>   contínuo (contratos v1, `sim` determinístico, servidor CLI headless, manifesto+gates
+>   Python, evidência por PR).
+> - **Camada 2 (MVP GDD §16.4):** mecânicas locais implementadas e testadas no `sim` solo
+>   (ilhas, combate/barricada/escudo, vitória por Autogestão) mais cliente solo jogável.
+>   **Não fechado:** os critérios de rede exigem duas partidas consecutivas (uma com
+>   cliente modificado) sobre rede real — inexistente na stack Rust (Lightyear só na
+>   ADR-004; assessment `rede-real` em `needs-clarification`).
+> - **Camada 3 (pós-MVP/Fase 5):** avançou até o 097. **21/24 habilidades base** no
+>   registro (31 ações): faltam Aliança Mercantil W (Rotas Comerciais) e R (Boicote Geral)
+>   e Artesão W (Oficina de Campo). Faltam também elites semeadas de fábrica, editor de
+>   conteúdo e governança de comunidade; federação forte **[NV]**. O runtime de Módulos
+>   (095) **está mesclado** (`carregar_modulo` no `sim`, `--modulo` no servidor) — a nota
+>   de 11:14Z estava desatualizada nesse ponto.
+>
+> **Falta para estar completa e definitivamente implementada:** (a) rede autoritativa
+> multi-cliente + aceite §16.4 em duas partidas; (b) habilidades/elites/editor/governança
+> restantes da Fase 5; (c) federação forte em sentido amplo **[NV]**; (d) reconciliação
+> `main→dev` antes da próxima promoção; (e) deploy/publicação e primeira release SemVer
+> (exclusivos do SWE; 0 tags); (f) R6 executável (BF-007: não simular issue, escalar ao SWE).
+> **[NV]**: resize/HiDPI em GUI real, custo de frame sem profiling.
+
+> **Nota datada (2026-12-18T11:14Z) — histórica (superada pela nota de 2026-12-18T17:04Z).** Pós-ciclo 096 (Ouro/Escambo).
 > Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-18):
 > `origin/dev=7cff146` (merge #151 do ciclo 096), `origin/main=6da28b1` (merge #150
 > `dev→main` pelo SWE, contém até o 094); `main` **não** é ancestral de `dev` nem

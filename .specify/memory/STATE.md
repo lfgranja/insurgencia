@@ -1,5 +1,27 @@
 # STATE.md — Insurgência
 
+## Assess rede-real — spike A1 e decisão condicional (2026-12-18) — sessão `Insurgência - assess rede-real (spike loopback)`
+
+- **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV` (a mesma do bloco 099 abaixo: unidades distintas na mesma sessão).
+- **Autorização do SWE**: só loopback; spike A1×B1 antes da via; ADR de transporte só com evidência.
+- **Evidência [EV]**: `tools/spike-rede` (crate standalone): B1 com 64 snapshots UDP; A1 com servidor Lightyear + 2 clientes em loopback trocando `Mundo::new().hash_estado()` (`4a791a69…`), ambos `confere=true` (64 bytes/cliente; servidor com 2 mensagens/128 bytes); build incremental ~2 min; `cargo check` sem warnings e clippy pedantic limpo (saídas da sessão, não versionadas).
+- **Decisão**: `decision.md` convertido para `go` condicional (loopback, CL-7, ADR-004 mantida) e `concept.md` com `Recommended option: A` (reavaliação datada).
+- **ACR**: #171 APPROVE (1 médio corrigido); #172 BLOCK na rodada 1 (1 alto, 1 médio, baixos) → APPROVE na rodada 2 após correções. (Registro da sessão: os PRs não têm reviews públicas; os commits `d28c29c`/`225cce8` corroboram as correções, as contagens de severidade são `[NV]`.)
+- **Merges**: #171 (`5c4c7d9`) e #172 (`8a451e2`) em `dev`; promoção #169 escalada ao SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
+## Ciclo 099 — Aliança Mercantil W: Rotas Comerciais (2026-12-18) — sessão `Insurgência - ciclo 099 rotas comerciais`
+
+- **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV`. Branch `feature/099-rotas-comerciais`, worktree `ciclo-099`, base `origin/dev = 43c6302`.
+- **DoD (Anexo F)**: ação `rotas_comerciais` com consumidor jogador da Aliança; prova = 14 testes + gate; backlog fechado = Aliança W (Fase 5).
+- **Decisão 80/20**: IMPLEMENTAÇÃO (Rotas 60, Boicote 32, Oficina 12 no placar registrado no decision do 097). Ciclo anterior: 098 GOVERNANÇA (CI); este é IMPLEMENTAÇÃO.
+- **Implementação**: token `rotas_comerciais` (32ª ação; 25 com destino), destino ≤12 m, 35 Fôlego + recarga 750t no início, canalização de 60 ticks cancelável por dano/movimento, `Rota` (segmento origem→destino, 600 ticks), 10 de Ouro por travessia aliada (máx. 8), hash canônico; servidor herda a whitelist; cliente sem tecla/HUD (declarado).
+- **ACR independente**: rodada 1 APPROVE (2 médios e 9 baixos; médios corrigidos), rodada 2 APPROVE sem regressões; par autor→revisor mesmo modelo com contexto independente.
+- **Prova ([EV])**: `./verify.sh` ALL STAGES OK (343/343 testes); 6 gates Python PASS; PR #167 CI 4/4 verde em `23e63fd`, merge `6f9d712`.
+- **R4/R7**: `validate.md` aprovado; `release.md` MINOR local; `converge.md` 1 entrada + baseline.
+- **Merge/topologia**: #167 em `dev`; reconciliação #168 (`20a1ec8`) restaurou `main` como ancestral de `dev`; promoção #169 `dev → main` aberta com CI 8/8 verde e escalada ao SWE (nunca mesclada pelo agente). Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 098 — Repaginação path-aware do CI/CD (2026-12-18) — sessão `Insurgência - ciclo 098 repaginação CI`
 
 - **Sessão**: `ses_d772d7da2ffezFlaAYgoJ7C3EK`. Branch `feature/098-ci-repaginacao`, worktree `ciclo-098`, base `origin/dev = c0339c6`.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Onde a mudança vive</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Onde a mudança vive</h1>
+<p class="sub">sim concentra a regra · servidor herda a whitelist · cliente fora (declarado)</p>
+<section><h2>crates/sim/src/lib.rs</h2><ul><li><strong>registro</strong> ACOES_PERMITIDAS + nível 2 + silêncio + acao_exige_destino (default true)</li>
+<li><strong>validação</strong> ValidacaoComandos::validar: destino ≤12 m, Fôlego ≥35, recarga zerada</li>
+<li><strong>execução</strong> fase_skills → iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)</li>
+<li><strong>travessia</strong> no ramo mover: creditar_travessias por segmentos_se_cruzam (mesma geometria da Linha de Defesa)</li>
+<li><strong>estado</strong> Rota em Mundo::rotas; rota_ticks/rota_destino/rota_recarga_ticks em Jogador; hash cobre tudo</li></ul></section><section><h2>Demais crates</h2><ul><li><strong>servidor</strong> sem código novo: valida contra a mesma lista e exige destino; testes fixam 32 ações / 25 com destino</li>
+<li><strong>cliente</strong> fora do ciclo: nenhuma tecla ou HUD nova</li>
+<li><strong>testes</strong> crates/sim/tests/simulacao.rs: 12 cenários + tripwires de contagem</li></ul></section><section><h2>Artefatos SDD</h2><ul><li><strong>assess</strong> .specify/assessments/rotas-comerciais: intake, research, define, shape, decision (go)</li>
+<li><strong>spec</strong> specs/099-rotas-comerciais: spec, plan, tasks, checklist, analyze, converge</li>
+<li><strong>evidência</strong> .specify/validations/rotas-comerciais: roteiro, validate, evidence; release em .specify/releases</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 099 · fronteira: nenhum contrato de protocolo ou GDD alterado</footer>
+</main></body></html>

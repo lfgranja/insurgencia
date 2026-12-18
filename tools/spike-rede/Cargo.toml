@@ -1,0 +1,17 @@
+[package]
+name = "spike-rede"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Spike fora do workspace: não é membro e não entra no gate do produto.
+[workspace]
+
+[features]
+a1 = ["dep:lightyear", "dep:bevy", "dep:bevy_state", "dep:insurgencia-sim"]
+
+[dependencies]
+bevy = { version = "=0.20.1", default-features = false, optional = true }
+bevy_state = { version = "=0.20.1", optional = true }
+insurgencia-sim = { path = "../../crates/sim", optional = true }
+lightyear = { version = "=0.31.0", optional = true, default-features = false, features = ["std", "client", "server", "udp", "raw_connection"] }
