@@ -1,0 +1,34 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Repaginação path-aware do CI/CD (098)",
+  "subtitle": "workflow sempre dispara · agregador único preserva o contexto protegido · canários provam",
+  "sections": [
+    {
+      "heading": "Fluxo novo",
+      "items": [
+        {"title": "changes", "text": "classifica os arquivos do evento; shared⇒full, desconhecido⇒full, push/schedule⇒full"},
+        {"title": "rust-gate", "text": "job pesado (./verify.sh) só quando há domínio Rust/shared afetado"},
+        {"title": "rust", "text": "agregador if: always() com o nome protegido: verde se o pesado rodou ok ou foi pulado legitimamente"},
+        {"title": "gates", "text": "inalterado: 6 scripts Python (incl. manifesto de assets) sempre"}
+      ]
+    },
+    {
+      "heading": "Garantias",
+      "items": [
+        {"title": "sem falso-verde", "text": "vermelho plantado faz o agregador falhar (canário)"},
+        {"title": "sem paths: no trigger", "text": "o check obrigatório nunca fica 'skipping'"},
+        {"title": "cache por confiança", "text": "restore em PR; save só em push; nunca target/"},
+        {"title": "Tier 4 intocado", "text": "nomes de contexto, proteção, secrets e deploy inalterados"}
+      ]
+    },
+    {
+      "heading": "Baseline e provas",
+      "items": [
+        {"title": "baseline", "text": "p50 5,1 min/PR (40 runs verdes, 2026-12-18)"},
+        {"title": "shared", "text": "este PR toca .github/ e scripts/ci/: run completo"},
+        {"title": "docs-only / vermelho", "text": "canários pós-merge registrados com run IDs"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 098 · specs/*.json é a fonte; out/ é gerado"
+}
