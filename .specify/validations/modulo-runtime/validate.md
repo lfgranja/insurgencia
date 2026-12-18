@@ -19,6 +19,6 @@ executadas pelo motor; sem mudança de UI no cliente (declarado no PR).
 
 ## Gates desta rodada
 
-- `./verify.sh` na worktree: (preencher com a saída observada).
-- 5 gates Python: (preencher).
+- `./verify.sh` na worktree: `ALL STAGES OK` (320/320 testes; check, clippy, nextest, fmt) `[EV]` 2026-12-18.
+- 5 gates Python: todos PASS (sdd-completeness 91 specs/0 gaps; DAG 91/883/341/0; task-ids 0 dup; converge 70 baselined; hub-docs 0/0) `[EV]` 2026-12-18.
 - CI remoto no head exato do PR é a perna (i) da tríade de merge.
