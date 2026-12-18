@@ -338,6 +338,27 @@ pub const CUSTO_ESCAMBO_FOLEGO: i64 = 10;
 /// Ouro do time debitado por `escambo` (canônico, GDD §10.7).
 pub const CUSTO_ESCAMBO_OURO: i64 = 20;
 
+/// Ouro do time debitado por `monopolio_local` (canônico, GDD §10.7).
+pub const CUSTO_MONOPOLIO_OURO: i64 = 30;
+
+/// Custo de Fôlego do `monopolio_local` (`[HIPÓTESE]`/GDD §10.7: 30).
+pub const CUSTO_MONOPOLIO_FOLEGO: i64 = 30;
+
+/// Alcance do `monopolio_local` até o ponto de coleta, em metros (GDD §10.7: 10 m).
+pub const ALCANCE_MONOPOLIO_M: f64 = 10.0;
+
+/// Duração do monopólio em ticks (8 s × 30 Hz; canônico, GDD §10.7).
+pub const DURACAO_MONOPOLIO_TICKS: i64 = 240;
+
+/// Recarga do `monopolio_local` em ticks (18 s × 30 Hz; canônico, GDD §10.7).
+pub const RECARGA_MONOPOLIO_TICKS: i64 = 540;
+
+/// Ouro creditado ao time por segundo de monopólio (canônico, GDD §10.7: 5/s).
+pub const OURO_MONOPOLIO_POR_SEGUNDO: i64 = 5;
+
+/// Ticks entre créditos de renda do monopólio (1 s a 30 Hz).
+const TICKS_MONOPOLIO_CREDITO: i64 = 30;
+
 /// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
 pub const ESCAMBO_MATERIAIS: i64 = 15;
 
@@ -596,6 +617,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "plano_mestre",
     "escambo_materiais",
     "escambo_suprimentos",
+    "monopolio_local",
 ];
 
 /// Recusa ao carregar um Módulo externo.
@@ -705,7 +727,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "analise_materialista"
         | "armadilha"
         | "espalhar_rumores"
-        | "carga_piquete" => 3,
+        | "carga_piquete"
+        | "monopolio_local" => 3,
         "atacar_no"
         | "greve_geral"
         | "sabotagem_estrutural"
@@ -721,7 +744,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio`, `fuga_pelas_sombras`,
 /// `ferramentas_agricolas`, `discurso_inspirador` e `a_revolta` dispensam
-/// destino; as outras 23 ações do contrato exigem coordenadas.
+/// destino; as outras 24 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(
@@ -755,6 +778,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "plano_mestre"
             | "escambo_materiais"
             | "escambo_suprimentos"
+            | "monopolio_local"
     )
 }
 
@@ -931,6 +955,8 @@ pub struct Jogador {
     pub ferramentas_recarga_ticks: i64,
     /// Recarga do `escambo` em ticks (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
     pub escambo_recarga_ticks: i64,
+    /// Ticks restantes de recarga do `monopolio_local`; zero quando disponível.
+    pub monopolio_recarga_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
@@ -1091,6 +1117,10 @@ pub struct PontoDeColeta {
     pub ciclo_ticks: i64,
     /// Coletor do ciclo corrente; `None` quando ninguém canaliza.
     pub coletor: Option<u64>,
+    /// Ticks restantes do monopólio ativo; zero quando o ponto está livre.
+    pub monopolio_ticks: i64,
+    /// Jogador que comprou o monopólio; `None` quando o ponto está livre.
+    pub monopolio_dono: Option<u64>,
 }
 
 /// Ilha cujo controle depende da presença contínua de Súdito da Comuna.
@@ -1418,6 +1448,7 @@ impl Mundo {
                 postura: None,
                 ferramentas_recarga_ticks: 0,
                 escambo_recarga_ticks: 0,
+                monopolio_recarga_ticks: 0,
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
@@ -1582,6 +1613,8 @@ impl Mundo {
                 recarga_ticks: 0,
                 ciclo_ticks: 0,
                 coletor: None,
+                monopolio_ticks: 0,
+                monopolio_dono: None,
             },
         );
         self.proximo_ponto_coleta_id = self.proximo_ponto_coleta_id.max(id.saturating_add(1));
@@ -1976,6 +2009,7 @@ impl Mundo {
         let mut revoltas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut planos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escambos_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut monopolios_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -2093,6 +2127,8 @@ impl Mundo {
                     &mut escambos_realizados,
                     RecursoEscambo::Suprimentos,
                 );
+            } else if comando.acao == "monopolio_local" {
+                atualizar_monotonicos = self.aplicar_monopolio(comando, &mut monopolios_realizados);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2137,6 +2173,7 @@ impl Mundo {
         }
         self.avancar_coletas_automaticas(&mut coleta_avancada);
         self.avancar_pontos_coleta();
+        self.avancar_monopolios();
         self.comandos_do_tick = comandos;
     }
 
@@ -2743,6 +2780,42 @@ impl Mundo {
         true
     }
 
+    /// Aplica `monopolio_local` (Aliança Mercantil E): compra um ponto de
+    /// coleta por 8 s, restringindo a coleta ao conjurador e rendendo 5 de
+    /// Ouro por segundo ao time (GDD §10.7).
+    ///
+    /// Exige destino num ponto a até 10 m, Fôlego, 30 Ouro e recarga zerada;
+    /// é bloqueada por silêncio e limitada a uma ativação por jogador por
+    /// tick. Retorna `true` só quando a compra ocorre (`[HIPÓTESE]`/protótipo,
+    /// ciclo 097).
+    fn aplicar_monopolio(&mut self, comando: &Comando, ativacoes: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if validar_monopolio(self, jogador, Some(destino)).is_err()
+            || !ativacoes.insert(comando.peer_id)
+        {
+            return false;
+        }
+        let Some(id) = self.ponto_coleta_id_em_ponto(destino) else {
+            return false;
+        };
+        let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
+            return false;
+        };
+        jogador.folego -= CUSTO_MONOPOLIO_FOLEGO;
+        jogador.monopolio_recarga_ticks = RECARGA_MONOPOLIO_TICKS;
+        self.ouro -= CUSTO_MONOPOLIO_OURO;
+        if let Some(ponto) = self.pontos_coleta.get_mut(&id) {
+            ponto.monopolio_ticks = DURACAO_MONOPOLIO_TICKS;
+            ponto.monopolio_dono = Some(comando.peer_id);
+        }
+        true
+    }
+
     fn aplicar_ferramentas_agricolas(
         &mut self,
         comando: &Comando,
@@ -2946,6 +3019,8 @@ impl Mundo {
             jogador.ferramentas_recarga_ticks =
                 jogador.ferramentas_recarga_ticks.saturating_sub(1).max(0);
             jogador.escambo_recarga_ticks = jogador.escambo_recarga_ticks.saturating_sub(1).max(0);
+            jogador.monopolio_recarga_ticks =
+                jogador.monopolio_recarga_ticks.saturating_sub(1).max(0);
         }
     }
 
@@ -3396,6 +3471,9 @@ impl Mundo {
         let Some(estado) = self.pontos_coleta.get_mut(&id) else {
             return;
         };
+        if estado.monopolio_ticks > 0 && estado.monopolio_dono != Some(comando.peer_id) {
+            return;
+        }
         if estado.recarga_ticks > 0 || estado.ciclos_restantes == 0 {
             return;
         }
@@ -3425,6 +3503,11 @@ impl Mundo {
             let Some(coletor) = estado.coletor else {
                 continue;
             };
+            if estado.monopolio_ticks > 0 && estado.monopolio_dono != Some(coletor) {
+                estado.coletor = None;
+                estado.ciclo_ticks = 0;
+                continue;
+            }
             let fora_do_alcance = self.jogadores.get(&coletor).is_none_or(|jogador| {
                 !dentro_do_alcance(jogador.posicao, estado.posicao, ALCANCE_PONTO_COLETA_M)
             });
@@ -3454,6 +3537,27 @@ impl Mundo {
         for id in esgotados {
             self.sinais.push_back(format!("ponto_esgotado:{id}"));
         }
+    }
+
+    /// Avança um tick os monopólios ativos: credita
+    /// [`OURO_MONOPOLIO_POR_SEGUNDO`] ao time a cada
+    /// [`TICKS_MONOPOLIO_CREDITO`] ticks e libera o ponto ao fim de
+    /// [`DURACAO_MONOPOLIO_TICKS`].
+    fn avancar_monopolios(&mut self) {
+        let mut renda = 0;
+        for ponto in self.pontos_coleta.values_mut() {
+            if ponto.monopolio_ticks <= 0 {
+                continue;
+            }
+            ponto.monopolio_ticks -= 1;
+            if ponto.monopolio_ticks % TICKS_MONOPOLIO_CREDITO == 0 {
+                renda += OURO_MONOPOLIO_POR_SEGUNDO;
+            }
+            if ponto.monopolio_ticks == 0 {
+                ponto.monopolio_dono = None;
+            }
+        }
+        self.ouro += renda;
     }
 
     /// Crédito atômico e limpeza da canalização de coleta concluída.
@@ -4593,7 +4697,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4644,6 +4748,7 @@ impl Mundo {
                     lentidao_ticks = jogador.lentidao_ticks,
                     ferramentas_recarga_ticks = jogador.ferramentas_recarga_ticks,
                     escambo_recarga_ticks = jogador.escambo_recarga_ticks,
+                    monopolio_recarga_ticks = jogador.monopolio_recarga_ticks,
                     postura = jogador.postura,
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
@@ -4878,7 +4983,11 @@ impl Mundo {
                 let coletor = ponto
                     .coletor
                     .map_or_else(|| "-1".to_owned(), |v| v.to_string());
-                format!("{id}:{x}:{y}:{ciclos}:{recarga}:{ciclo}:{coletor}")
+                let monopolio = ponto.monopolio_ticks;
+                let dono = ponto
+                    .monopolio_dono
+                    .map_or_else(|| "-1".to_owned(), |v| v.to_string());
+                format!("{id}:{x}:{y}:{ciclos}:{recarga}:{ciclo}:{coletor}:{monopolio}:{dono}")
             })
             .collect::<Vec<_>>()
             .join(";")
@@ -5027,6 +5136,12 @@ pub enum CodigoRecusa {
     /// `escambo` durante a recarga de 240 ticks (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
     #[error("escambo em recarga")]
     EscamboEmRecarga,
+    /// `monopolio_local` durante a recarga de 540 ticks (GDD §10.7, ciclo 097).
+    #[error("monopolio local em recarga")]
+    MonopolioEmRecarga,
+    /// `monopolio_local` num ponto que já está sob monopólio ativo (GDD §10.7).
+    #[error("monopolio local ativo no ponto")]
+    MonopolioAtivo,
     /// `sabotagem_estrutural` durante a recarga de 3000 ticks (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     #[error("sabotagem estrutural em recarga")]
     SabotagemEmRecarga,
@@ -5258,6 +5373,40 @@ fn validar_escambo(
     }
     if mundo.ouro < CUSTO_ESCAMBO_OURO {
         return Err(CodigoRecusa::SaldoInsuficiente);
+    }
+    Ok(())
+}
+
+/// Valida `monopolio_local` quanto ao ponto de coleta no destino (≤10 m),
+/// Fôlego, Ouro do time, recarga e monopólio já ativo
+/// (`[HIPÓTESE]`/GDD §10.7, ciclo 097).
+fn validar_monopolio(
+    mundo: &Mundo,
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let Some(id) = mundo.ponto_coleta_id_em_ponto(ponto) else {
+        return Err(CodigoRecusa::DestinoInvalido);
+    };
+    if !dentro_do_alcance(jogador.posicao, ponto, ALCANCE_MONOPOLIO_M) {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_MONOPOLIO_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.monopolio_recarga_ticks > 0 {
+        return Err(CodigoRecusa::MonopolioEmRecarga);
+    }
+    if mundo.ouro < CUSTO_MONOPOLIO_OURO {
+        return Err(CodigoRecusa::SaldoInsuficiente);
+    }
+    if mundo
+        .pontos_coleta
+        .get(&id)
+        .is_some_and(|estado| estado.monopolio_ticks > 0)
+    {
+        return Err(CodigoRecusa::MonopolioAtivo);
     }
     Ok(())
 }
@@ -5741,6 +5890,10 @@ impl ValidacaoComandos {
 
         if acao == "escambo_materiais" || acao == "escambo_suprimentos" {
             validar_escambo(mundo, jogador, destino)?;
+        }
+
+        if acao == "monopolio_local" {
+            validar_monopolio(mundo, jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {
