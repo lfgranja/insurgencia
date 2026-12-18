@@ -20,7 +20,7 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
 <p class="sub">sim concentra a regra · servidor herda a whitelist · cliente fora (declarado)</p>
 <section><h2>crates/sim/src/lib.rs</h2><ul><li><strong>registro</strong> ACOES_PERMITIDAS + nível 2 + silêncio + acao_exige_destino (default true)</li>
 <li><strong>validação</strong> ValidacaoComandos::validar: destino ≤12 m, Fôlego ≥35, recarga zerada</li>
-<li><strong>execução</strong> fase_skills → iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)</li>
+<li><strong>execução</strong> fase_skills -&gt; iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)</li>
 <li><strong>travessia</strong> no ramo mover: creditar_travessias por segmentos_se_cruzam (mesma geometria da Linha de Defesa)</li>
 <li><strong>estado</strong> Rota em Mundo::rotas; rota_ticks/rota_destino/rota_recarga_ticks em Jogador; hash cobre tudo</li></ul></section><section><h2>Demais crates</h2><ul><li><strong>servidor</strong> sem código novo: valida contra a mesma lista e exige destino; testes fixam 32 ações / 25 com destino</li>
 <li><strong>cliente</strong> fora do ciclo: nenhuma tecla ou HUD nova</li>

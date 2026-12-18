@@ -21,8 +21,8 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
 <section><h2>Regra</h2><ul><li><strong>geometria</strong> segmentos_se_cruzam(origem, destino, rota.inicio, rota.fim): cruzamento próprio, como na Linha de Defesa</li>
 <li><strong>aliado</strong> jogador.equipe == rota.equipe; inimigo não credita nem consome o limite</li>
 <li><strong>crédito</strong> rota.travessias += 1 e Mundo::ouro += 10, enquanto travessias &lt; 8</li>
-<li><strong>determinismo</strong> rotas em BTreeMap: ordem por id; nenhum relógio, rede ou aleatoriedade</li></ul></section><section><h2>Exemplo do teste</h2><ul><li><strong>rota</strong> (0,0) → (10,0), equipe 0</li>
-<li><strong>aliado</strong> move (5,−1) → (5,1): cruza em (5,0), Ouro 0 → 10, travessias 0 → 1</li>
+<li><strong>determinismo</strong> rotas em BTreeMap: ordem por id; nenhum relógio, rede ou aleatoriedade</li></ul></section><section><h2>Exemplo do teste</h2><ul><li><strong>rota</strong> (0,0) -&gt; (10,0), equipe 0</li>
+<li><strong>aliado</strong> move (5,−1) -&gt; (5,1): cruza em (5,0), Ouro 0 -&gt; 10, travessias 0 -&gt; 1</li>
 <li><strong>limite</strong> com travessias = 8, o mesmo movimento não altera Ouro nem contador</li>
 <li><strong>inimigo</strong> equipe 1 cruzando: Ouro e contador intactos</li></ul></section><section><h2>Recusas</h2><ul><li><strong>DestinoInvalido</strong> sem destino, mesmo ponto ou além de 12 m</li>
 <li><strong>FolegoInsuficiente</strong> menos de 35 de Fôlego</li>

@@ -23,7 +23,7 @@
       "heading": "Fronteiras",
       "items": [
         {"title": "sem código de produto", "text": "apenas documentação, mídia e o relatório do spike"},
-        {"title": "Tier 4", "text": "promoção dev→main e deploy continuam exclusivos do SWE"}
+        {"title": "Tier 4", "text": "promoção dev->main e deploy continuam exclusivos do SWE"}
       ]
     }
   ],

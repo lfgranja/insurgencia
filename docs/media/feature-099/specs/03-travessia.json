@@ -15,8 +15,8 @@
     {
       "heading": "Exemplo do teste",
       "items": [
-        {"title": "rota", "text": "(0,0) → (10,0), equipe 0"},
-        {"title": "aliado", "text": "move (5,−1) → (5,1): cruza em (5,0), Ouro 0 → 10, travessias 0 → 1"},
+        {"title": "rota", "text": "(0,0) -> (10,0), equipe 0"},
+        {"title": "aliado", "text": "move (5,−1) -> (5,1): cruza em (5,0), Ouro 0 -> 10, travessias 0 -> 1"},
         {"title": "limite", "text": "com travessias = 8, o mesmo movimento não altera Ouro nem contador"},
         {"title": "inimigo", "text": "equipe 1 cruzando: Ouro e contador intactos"}
       ]
