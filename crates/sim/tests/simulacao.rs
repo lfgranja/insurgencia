@@ -41,8 +41,8 @@ use insurgencia_sim::{
     TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 use insurgencia_sim::{
-    CUSTO_ESCAMBO_OURO, ESCAMBO_MATERIAIS, ESCAMBO_SUPRIMENTOS, OURO_POR_ABATE_PNJ,
-    RECARGA_ESCAMBO_TICKS,
+    CUSTO_ESCAMBO_FOLEGO, CUSTO_ESCAMBO_OURO, ESCAMBO_MATERIAIS, ESCAMBO_SUPRIMENTOS,
+    OURO_POR_ABATE_PNJ, RECARGA_ESCAMBO_TICKS,
 };
 use insurgencia_sim::{POSICAO_EXPULSAO_SINCRONIA, POSICAO_PONTO_COLETA};
 
@@ -8733,6 +8733,23 @@ fn escambo_materiais_troca_vinte_de_ouro_por_quinze_materiais() {
         mundo.jogadores[&1].escambo_recarga_ticks,
         RECARGA_ESCAMBO_TICKS
     );
+}
+
+#[test]
+fn escambo_libera_apos_a_recarga_e_debita_folego() {
+    let mut mundo = mundo_para_escambo();
+    let folego_inicial = mundo.jogadores[&1].folego;
+    agendar_escambo(&mut mundo, "escambo_materiais", 1);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        folego_inicial - CUSTO_ESCAMBO_FOLEGO
+    );
+    for _ in 0..RECARGA_ESCAMBO_TICKS {
+        mundo.avancar_tick();
+    }
+    mundo.ouro = CUSTO_ESCAMBO_OURO;
+    agendar_escambo(&mut mundo, "escambo_suprimentos", 2);
+    assert_eq!(mundo.jogadores[&1].suprimentos, ESCAMBO_SUPRIMENTOS);
 }
 
 #[test]

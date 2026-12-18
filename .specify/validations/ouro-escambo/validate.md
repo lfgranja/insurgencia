@@ -21,3 +21,11 @@ fonte (equiparação PNJ ≙ Súdito inimigo); cliente ainda sem tecla/HUD de Ou
 
 `./verify.sh` → ALL STAGES OK, 312/312 testes; 5/5 gates Python PASS
 (`sdd-completeness`: 90 specs, 0 gaps). Rollback: revert do commit.
+
+## ACR (rodada 1)
+
+Revisor independente (contexto limpo) sobre o diff: sem achados críticos/altos; 4 LOW
+(doc deslocado, ordem débito/validação, precedência de recusa, docs de contagem).
+Correções aplicadas no commit seguinte: doc do `escambo` corrigido, Ouro debitado só após
+o crédito ao jogador, recarga validada antes do saldo, teste de expiração da recarga +
+débito de Fôlego. Nenhum blocker determinístico pendente.

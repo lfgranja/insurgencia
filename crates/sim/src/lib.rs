@@ -2643,9 +2643,9 @@ impl Mundo {
     /// Materiais ou 15 Suprimentos junto a um posto neutro (GDD §10.7).
     ///
     /// Exige destino num ponto de coleta a até 3 m, Fôlego, 20 Ouro e recarga
-    /// zerada; no máximo um escambo por jogador por tick. Retorna `true` só
-    /// quando a troca ocorre, para que os monotônicos avancem apenas em
-    /// comando aceito (`[HIPÓTESE]`/protótipo, ciclo 096).
+    /// zerada; é bloqueada por silêncio e limitada a um escambo por jogador por
+    /// tick. Retorna `true` só quando a troca ocorre, para que os monotônicos
+    /// avancem apenas em comando aceito (`[HIPÓTESE]`/protótipo, ciclo 096).
     fn aplicar_escambo(
         &mut self,
         comando: &Comando,
@@ -2663,7 +2663,6 @@ impl Mundo {
         {
             return false;
         }
-        self.ouro -= CUSTO_ESCAMBO_OURO;
         let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) else {
             return false;
         };
@@ -2673,6 +2672,7 @@ impl Mundo {
             RecursoEscambo::Materiais => jogador.materiais += ESCAMBO_MATERIAIS,
             RecursoEscambo::Suprimentos => jogador.suprimentos += ESCAMBO_SUPRIMENTOS,
         }
+        self.ouro -= CUSTO_ESCAMBO_OURO;
         true
     }
 
@@ -5186,11 +5186,11 @@ fn validar_escambo(
     if jogador.folego < CUSTO_ESCAMBO_FOLEGO {
         return Err(CodigoRecusa::FolegoInsuficiente);
     }
-    if mundo.ouro < CUSTO_ESCAMBO_OURO {
-        return Err(CodigoRecusa::SaldoInsuficiente);
-    }
     if jogador.escambo_recarga_ticks > 0 {
         return Err(CodigoRecusa::EscamboEmRecarga);
+    }
+    if mundo.ouro < CUSTO_ESCAMBO_OURO {
+        return Err(CodigoRecusa::SaldoInsuficiente);
     }
     Ok(())
 }
