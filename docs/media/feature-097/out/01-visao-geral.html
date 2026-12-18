@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Monopólio Local — Aliança Mercantil E (097)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Monopólio Local — Aliança Mercantil E (097)</h1>
+<p class="sub">compra um ponto de coleta por 8 s: 5 Ouro/s ao time e coleta restrita ao conjurador</p>
+<section><h2>Regra (GDD §10.7)</h2><ul><li><strong>custo</strong> 30 Ouro do time + 30 Fôlego; alcance 10 m; recarga 18 s</li>
+<li><strong>efeito</strong> 8 s de monopólio no ponto: renda de 5 Ouro/s e só o dono coleta</li>
+<li><strong>recusas</strong> sem saldo, sem fôlego, fora de alcance, em recarga, ponto já monopolizado</li></ul></section><section><h2>No protótipo</h2><ul><li><strong>estado no ponto</strong> monopolio_ticks e monopolio_dono; recarga por jogador; tudo no hash</li>
+<li><strong>adaptação</strong> funções/classes por jogador não existem: &#x27;Aliança&#x27; = conjurador</li>
+<li><strong>fases determinísticas</strong> compra em fase_skills; avanço após pontos de coleta</li></ul></section><section><h2>Prova</h2><ul><li><strong>testes</strong> 6 novos: compra/renda, recusas, recarga/ativo, coleta restrita, 1/tick, hash</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK (329/329) + 5 gates Python PASS</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 097 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
