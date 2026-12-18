@@ -272,6 +272,10 @@
     "specs/094-plano-mestre/converge.md": {
       "bytes": 2928,
       "sha256": "a19d71707f4bbcaf27ed3c6e5cc57fb0dfff305103c0fbb0799d8babf1124ba3"
+    },
+    "specs/095-modulo-runtime/converge.md": {
+      "bytes": 1600,
+      "sha256": "d678a2bdd6ddfcf709c7787cc10d25cdeea8a8d655d60527e983db2bedb5db05"
     }
   },
   "schema_version": "087.1.0"
