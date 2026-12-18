@@ -59,7 +59,11 @@ jobs:
             exit 0
           fi
           arquivos=$(git diff --name-only "origin/$BASE...$HEAD")
-          rust=$(printf '%s\n' "$arquivos" | git show "origin/$BASE:scripts/ci/classificar_dominios.py" | python3 -)
+          # O script vai para um arquivo: `python3 -` consumiria o stdin com o
+          # próprio programa e a lista de arquivos chegaria vazia (falso-verde,
+          # pego pelo canário de vermelho plantado do ciclo 098).
+          git show "origin/$BASE:scripts/ci/classificar_dominios.py" > "$RUNNER_TEMP/classificar_dominios.py"
+          rust=$(printf '%s\n' "$arquivos" | python3 "$RUNNER_TEMP/classificar_dominios.py")
           echo "arquivos=$(printf '%s\n' "$arquivos" | grep -c . || true) rust=$rust"
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
 
