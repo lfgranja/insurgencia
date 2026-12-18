@@ -4,13 +4,13 @@
 
 ## Conferência contra a spec (FR-099-1..8)
 
-- FR-099-1: token no registro (32), nível 2, bloqueio por silêncio e destino obrigatório `[EV]` (testes de whitelist e contagem em `sim`/`servidor`).
-- FR-099-2: recusas exatas `FolegoInsuficiente`, `DestinoInvalido` (fora de 12 m, mesmo ponto, sem destino) e `AcaoBloqueada` (recarga) `[EV]`.
+- FR-099-1: token no registro (32), nível 2, bloqueio por silêncio e destino obrigatório `[EV]` (whitelist/contagem em `sim`/`servidor`; recusa por silêncio e cancelamento da canalização no teste `rotas_silenciado_e_recusado_e_cancela_canalizacao`).
+- FR-099-2: recusas exatas `FolegoInsuficiente`, `DestinoInvalido` (fora de 12 m, mesmo ponto, sem destino) e `AcaoBloqueada` (recarga, silêncio, partida encerrada) `[EV]`; alcance inclusivo em 12 m exato `[EV]`.
 - FR-099-3: débito de 35 de Fôlego e recarga de 750 ticks no início; 60 ticks de canalização; cancelamento por dano (`aplicar_dano_a_jogador`) e por `mover`, sem devolução `[EV]`.
 - FR-099-4: rota criada com dono, equipe, início (posição na conclusão), fim (destino), 600 ticks e 0 travessias `[EV]`.
 - FR-099-5: travessia aliada credita 10 de Ouro; limite de 8; inimigo não credita `[EV]`.
 - FR-099-6: expiração após a duração `[EV]`.
-- FR-099-7: o hash muda quando uma rota existe `[EV]`.
+- FR-099-7: o hash muda para cada campo do jogador (`rota_ticks`, `rota_destino`, `rota_recarga_ticks`) e da rota (`ticks_restantes`, `travessias`) `[EV]`.
 - FR-099-8: uma ativação por jogador por tick (`BTreeSet`, padrão das demais ações) `[EV]` por inspeção + teste de criação única.
 
 ## Gates desta rodada

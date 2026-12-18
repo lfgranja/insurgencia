@@ -5341,7 +5341,8 @@ pub enum CodigoRecusa {
     #[error("alvo invalido")]
     AlvoInvalido,
     /// Fôlego abaixo do custo de `atacar_forte`, `coleta_eficiente`, `vandalismo`,
-    /// `analise_materialista`, `espalhar_rumores`, `greve_geral`, `escudo` ou `armadilha`.
+    /// `analise_materialista`, `espalhar_rumores`, `greve_geral`, `escudo`,
+    /// `armadilha` ou `rotas_comerciais`.
     #[error("folego insuficiente")]
     FolegoInsuficiente,
     /// `analise_materialista` durante a recarga de 450 ticks.
@@ -5911,8 +5912,10 @@ impl ValidacaoComandos {
     /// `coleta_eficiente` exige o ponto do jogador, 15 de Fôlego, recarga zerada
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
+    /// `rotas_comerciais` exige partida em curso, destino a até 12 m e
+    /// distinto da posição, Fôlego e recarga zerada.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 28 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 32 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -5986,6 +5989,9 @@ impl ValidacaoComandos {
         }
 
         if acao == "rotas_comerciais" {
+            if mundo.resultado.is_some() {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
             let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
             if (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1)
                 > ALCANCE_ROTAS_M

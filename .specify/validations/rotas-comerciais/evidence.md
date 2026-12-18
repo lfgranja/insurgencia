@@ -6,14 +6,14 @@ Data: 2026-12-18 · worktree `.specify/queue/worktrees/ciclo-099` (base `origin/
 
 ```text
 $ cargo test -p insurgencia-sim --test simulacao rotas
-cargo test: 12 passed, 235 filtered out (1 suite, 0.00s)
+cargo test: 14 passed, 235 filtered out (1 suite, 0.02s)
 ```
 
 ## 2. Suíte completa
 
 ```text
 $ cargo nextest run --workspace
-Summary [   3.801s] 341 tests run: 341 passed, 0 skipped
+Summary [   2.271s] 343 tests run: 343 passed, 0 skipped
 ```
 
 ## 3. Gate autoritativo

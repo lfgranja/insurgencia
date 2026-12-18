@@ -10,3 +10,4 @@
 - Servidor: sem mudança de código de produção; testes de whitelist fixam a contagem.
 - Cliente: sem tecla/HUD neste ciclo (declarado no PR).
 - R6 (`taskstoissues`) não executável neste alvo (BF-007).
+- ACR (rodada 1): APPROVE sem crítico/alto; médios corrigidos com teste de silêncio/partida encerrada e sensibilidade do hash por campo; bordas cobertas (59/60 ticks, 12 m exato, duas direções, 7→8 travessias, dreno da recarga, vida completa da rota).

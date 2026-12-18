@@ -28,12 +28,14 @@
 - T-4 `rotas_em_recarga_e_recusada_ate_o_fim`
 - T-5 `rotas_dano_durante_canalizacao_cancela_sem_devolver_folego`
 - T-6 `rotas_mover_durante_canalizacao_cancela`
-- T-7 `rotas_travessia_aliada_credita_10_de_ouro`
+- T-7 `rotas_travessia_aliada_credita_10_de_ouro_nas_duas_direcoes`
 - T-8 `rotas_limite_de_oito_travessias`
 - T-9 `rotas_inimigo_nao_credita`
-- T-10 `rotas_expira_apos_600_ticks`
-- T-11 `hash_estado_cobre_rotas`
+- T-10 `rotas_expira_apos_a_duracao` (vida completa, 599→1→0)
+- T-11 `hash_estado_cobre_rotas` (campos do jogador e da rota)
 - T-12 `rotas_exige_nivel_2`
+- T-13 `rotas_silenciado_e_recusado_e_cancela_canalizacao`
+- T-14 `rotas_recusa_com_partida_encerrada`
 
 ## Riscos
 

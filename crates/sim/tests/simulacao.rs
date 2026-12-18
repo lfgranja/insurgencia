@@ -9123,6 +9123,14 @@ fn inserir_rota(mundo: &mut Mundo, inicio: (f64, f64), fim: (f64, f64), equipe: 
     );
 }
 
+/// Posiciona o jogador em `origem` e agenda `mover` até `destino`.
+fn mover_de(mundo: &mut Mundo, peer_id: u64, seq: i64, origem: (f64, f64), destino: (f64, f64)) {
+    if let Some(jogador) = mundo.jogadores.get_mut(&peer_id) {
+        jogador.posicao = origem;
+    }
+    mundo.agendar_comando(comando_mover(peer_id, seq, seq, destino));
+}
+
 #[test]
 fn rotas_comerciais_esta_na_whitelist_e_exige_destino() {
     assert!(ACOES_PERMITIDAS.contains(&"rotas_comerciais"));
@@ -9153,9 +9161,13 @@ fn rotas_canaliza_60_ticks_e_cria_passagem_de_600_ticks() {
         RECARGA_ROTAS_TICKS - 1
     );
     assert!(mundo.rotas.is_empty());
-    for _ in 1..TICKS_CANALIZACAO_ROTAS {
+    // No 59º tick a rota ainda não existe; no 60º, sim.
+    for _ in 1..(TICKS_CANALIZACAO_ROTAS - 1) {
         mundo.avancar_tick();
     }
+    assert_eq!(mundo.jogadores[&1].rota_ticks, TICKS_CANALIZACAO_ROTAS - 1);
+    assert!(mundo.rotas.is_empty());
+    mundo.avancar_tick();
     assert_eq!(mundo.rotas.len(), 1);
     let rota = mundo.rotas.values().next().expect("rota criada");
     assert_eq!(rota.dono, 1);
@@ -9194,21 +9206,34 @@ fn rotas_recusa_sem_folego_fora_de_alcance_e_sem_destino() {
         ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((0.0, 0.0))),
         Err(CodigoRecusa::DestinoInvalido)
     );
+    // O alcance é inclusivo: exatamente 12 m é aceito.
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "rotas_comerciais",
+            1,
+            1,
+            Some((ALCANCE_ROTAS_M, 0.0))
+        ),
+        Ok(())
+    );
 }
 
 #[test]
 fn rotas_em_recarga_e_recusada_ate_o_fim() {
     let mut mundo = mundo_para_rotas();
     if let Some(jogador) = mundo.jogadores.get_mut(&1) {
-        jogador.rota_recarga_ticks = 1;
+        jogador.rota_recarga_ticks = 2;
     }
     assert_eq!(
         ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
         Err(CodigoRecusa::AcaoBloqueada)
     );
-    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
-        jogador.rota_recarga_ticks = 0;
-    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].rota_recarga_ticks, 1);
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].rota_recarga_ticks, 0);
     assert_eq!(
         ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
         Ok(())
@@ -9247,17 +9272,52 @@ fn rotas_mover_durante_canalizacao_cancela() {
 }
 
 #[test]
-fn rotas_travessia_aliada_credita_10_de_ouro() {
+fn rotas_silenciado_e_recusado_e_cancela_canalizacao() {
+    let mut mundo = mundo_para_rotas();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 0;
+    }
+    mundo.agendar_comando(comando_rotas(1, 1, Some((10.0, 0.0))));
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&1].rota_destino.is_some());
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 2;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].rota_destino, None);
+}
+
+#[test]
+fn rotas_recusa_com_partida_encerrada() {
+    let mut mundo = mundo_para_rotas();
+    mundo.resultado = Some(ResultadoPartida::Vitoria);
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+}
+
+#[test]
+fn rotas_travessia_aliada_credita_10_de_ouro_nas_duas_direcoes() {
     let mut mundo = mundo_para_rotas();
     inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
     mundo.ouro = 0;
-    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
-        jogador.posicao = (5.0, -1.0);
-    }
-    mundo.agendar_comando(comando_mover(2, 1, 1, (5.0, 1.0)));
+    mover_de(&mut mundo, 2, 1, (5.0, -1.0), (5.0, 1.0));
     mundo.avancar_tick();
     assert_eq!(mundo.ouro, OURO_POR_TRAVESSIA_ROTA);
     assert_eq!(mundo.rotas[&1].travessias, 1);
+    // Sentido inverso também atravessa.
+    mover_de(&mut mundo, 2, 2, (5.0, 1.0), (5.0, -1.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 2 * OURO_POR_TRAVESSIA_ROTA);
+    assert_eq!(mundo.rotas[&1].travessias, 2);
 }
 
 #[test]
@@ -9265,15 +9325,18 @@ fn rotas_limite_de_oito_travessias() {
     let mut mundo = mundo_para_rotas();
     inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
     if let Some(rota) = mundo.rotas.get_mut(&1) {
-        rota.travessias = MAX_TRAVESSIAS_ROTA;
+        rota.travessias = MAX_TRAVESSIAS_ROTA - 1;
     }
     mundo.ouro = 0;
-    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
-        jogador.posicao = (5.0, -1.0);
-    }
-    mundo.agendar_comando(comando_mover(2, 1, 1, (5.0, 1.0)));
+    // A 8ª travessia ainda credita.
+    mover_de(&mut mundo, 2, 1, (5.0, -1.0), (5.0, 1.0));
     mundo.avancar_tick();
-    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.ouro, OURO_POR_TRAVESSIA_ROTA);
+    assert_eq!(mundo.rotas[&1].travessias, MAX_TRAVESSIAS_ROTA);
+    // A 9ª não credita nem incrementa.
+    mover_de(&mut mundo, 2, 2, (5.0, 1.0), (5.0, -1.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, OURO_POR_TRAVESSIA_ROTA);
     assert_eq!(mundo.rotas[&1].travessias, MAX_TRAVESSIAS_ROTA);
 }
 
@@ -9282,10 +9345,7 @@ fn rotas_inimigo_nao_credita() {
     let mut mundo = mundo_para_rotas();
     inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
     mundo.ouro = 0;
-    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
-        jogador.posicao = (5.0, -1.0);
-    }
-    mundo.agendar_comando(comando_mover(3, 1, 1, (5.0, 1.0)));
+    mover_de(&mut mundo, 3, 1, (5.0, -1.0), (5.0, 1.0));
     mundo.avancar_tick();
     assert_eq!(mundo.ouro, 0);
     assert_eq!(mundo.rotas[&1].travessias, 0);
@@ -9294,10 +9354,16 @@ fn rotas_inimigo_nao_credita() {
 #[test]
 fn rotas_expira_apos_a_duracao() {
     let mut mundo = mundo_para_rotas();
-    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
-    if let Some(rota) = mundo.rotas.get_mut(&1) {
-        rota.ticks_restantes = 1;
+    mundo.agendar_comando(comando_rotas(1, 1, Some((10.0, 0.0))));
+    for _ in 0..TICKS_CANALIZACAO_ROTAS {
+        mundo.avancar_tick();
     }
+    assert_eq!(mundo.rotas.len(), 1);
+    let id = *mundo.rotas.keys().next().expect("rota criada");
+    for _ in 0..(DURACAO_ROTAS_TICKS - 1) {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.rotas[&id].ticks_restantes, 1);
     mundo.avancar_tick();
     assert!(mundo.rotas.is_empty());
 }
@@ -9307,9 +9373,36 @@ fn hash_estado_cobre_rotas() {
     let base = mundo_para_rotas();
     let igual = mundo_para_rotas();
     assert_eq!(base.hash_estado(), igual.hash_estado());
+
+    // Campos do jogador: cada um muda o hash.
+    for campo in 0..3 {
+        let mut mundo = mundo_para_rotas();
+        if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+            match campo {
+                0 => jogador.rota_ticks = 1,
+                1 => jogador.rota_destino = Some((1.0, 0.0)),
+                _ => jogador.rota_recarga_ticks = 1,
+            }
+        }
+        assert_ne!(base.hash_estado(), mundo.hash_estado(), "campo {campo}");
+    }
+
+    // Campos da rota: ticks restantes e travessias.
     let mut com_rota = mundo_para_rotas();
     inserir_rota(&mut com_rota, (0.0, 0.0), (10.0, 0.0), 0);
     assert_ne!(base.hash_estado(), com_rota.hash_estado());
+    for campo in 0..2 {
+        let mut mundo = mundo_para_rotas();
+        inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
+        if let Some(rota) = mundo.rotas.get_mut(&1) {
+            if campo == 0 {
+                rota.ticks_restantes -= 1;
+            } else {
+                rota.travessias = 1;
+            }
+        }
+        assert_ne!(com_rota.hash_estado(), mundo.hash_estado(), "rota {campo}");
+    }
 }
 
 #[test]
