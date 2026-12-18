@@ -21,7 +21,7 @@
     {
       "heading": "Veredito e próximo passo",
       "items": [
-        {"title": "defer", "text": "Trigger: exemplo headless A1 executável em loopback (servidor + 2 clientes, hash conferido) com custo/banda comparado ao B1"},
+        {"title": "needs-clarification (espera)", "text": "Trigger: exemplo headless A1 executável em loopback (servidor + 2 clientes, hash conferido) com custo/banda comparado ao B1"},
         {"title": "Precondition", "text": "loopback concedido; LAN/exposição exigem nova autorização"},
         {"title": "Revisit stage", "text": "decide, para redecidir em go restrito à via vencedora, sem novo ciclo de pesquisa"}
       ]

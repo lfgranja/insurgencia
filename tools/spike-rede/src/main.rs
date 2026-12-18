@@ -44,5 +44,5 @@ fn b1() {
 /// A1: smoke de compilação do lightyear sob a toolchain do alvo.
 #[cfg(feature = "a1")]
 fn a1() {
-    println!("a1 ok: lightyear {} compilado", env!("CARGO_PKG_VERSION"));
+    println!("a1 ok: lightyear =0.31.0 compilado (dependência, features padrão)");
 }

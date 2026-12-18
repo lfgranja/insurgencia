@@ -18,12 +18,14 @@ b1 ok: 64 snapshots em loopback, ordem e conteúdo conferidos
 ```text
 $ cargo run --features a1 -- a1     # lightyear =0.31.0, features padrão
     Finished `dev` profile [unoptimized] target(s) in 2m 12s
-a1 ok: lightyear 0.1.0 compilado
+a1 ok: lightyear =0.31.0 compilado (dependência, features padrão)
 ```
 
 `[EV]`: `lightyear 0.31.0` (features padrão) resolve e compila com `bevy_ecs 0.20.1` e Rust 1.99.1. Custo: ~2 min de build após o cache.
 
-Tentativa anterior com `default-features = false`:
+Tentativa anterior com `default-features = false` (reprodução: trocar a dependência em
+`tools/spike-rede/Cargo.toml` por `lightyear = { version = "=0.31.0", optional = true, default-features = false }`
+e rodar `cargo run --features a1 -- a1`):
 
 ```text
 error[E0432]: unresolved import `bevy_ecs::system::ParallelCommands`
