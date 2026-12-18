@@ -1,6 +1,50 @@
 # OBJETIVO.md — Insurgência
 
-> **Nota datada (2026-12-18T11:14Z) — vigente.** Estado pós-ciclo 096 (Ouro/Escambo),
+> **Nota datada (2026-12-18T18:45Z) — vigente.** Estado após o ciclo 099 (Rotas Comerciais) e a reconciliação `main→dev`:
+> - **Âncoras [EV]**: `origin/dev=20a1ec8` (merge #168), `origin/main=df3fd96`; `main` é ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, CI 8/8 verde no head `20a1ec8`, na fila do SWE); **0 tags/releases**; workflow sem job de deploy; 94 specs versionadas, 122 assessments, 94 validations, 93 releases, 0 bugs, 15 research.
+> - **Ciclo 099 [EV]**: `rotas_comerciais` (32ª ação; 25 com destino), canalização de 2 s, rota de 20 s, 10 de Ouro por travessia aliada (máx. 8), cancelamento por dano/movimento; 14 testes; `./verify.sh` ALL STAGES OK (343/343) no worktree; PR #167 mergeado (`6f9d712`) com ACR APPROVE em duas rodadas.
+> - **Pendente**: merge de #169 em `main` e deploy (exclusivos do SWE).
+> - A nota de 17:04Z e anteriores são **histórico**.
+> **Nota datada (2026-12-18T17:04Z) — histórica (superada pela nota de 2026-12-18T18:45Z).** Estado pós-ciclo 098 (repaginação do CI),
+> verificado ao vivo nesta sessão (`git fetch` + `gh` + contagens locais neste checkout em `dev`):
+> - **Âncoras [EV]**: `origin/dev=43c6302` (merge #166, correção do classificador do 098),
+>   `origin/main=df3fd96` (merge #164 `dev→main` às 16:24Z, contém até o 098); `dev` é ancestral
+>   de `main`, `main` **não** é ancestral de `dev` (main = dev + merge commit) → reconciliar
+>   `main→dev` antes da próxima promoção (como nos PRs #156/#161); **0 PRs abertos**; CI
+>   `deterministic-gates` **success** nos heads exatos `43c6302` (run 50331165361, push) e
+>   `df3fd96` (run 50337491400, push); a única execução FAIL recente é `e6ca709`, do branch
+>   canário vermelho (`canario/vermelho-098`), não dos heads de `dev`/`main`; **0 tags/releases**;
+>   workflow sem job de deploy; 93 specs versionadas, 121 assessments, 93 validations,
+>   92 releases, 0 bugs, 15 research.
+> - **Proteção remota [EV]**: `dev` e `main` = required checks `["gates","rust"]`,
+>   `strict=true`, `enforce_admins=false` (`gh api`).
+> - **Já funciona (CI verde no head exato e `./verify.sh` reexecutado localmente nesta sessão:
+>   ALL STAGES OK, 329/329 testes; o job `rust-gate` roda o mesmo script)**:
+>   núcleo `sim` determinístico com **31 ações** (incl. `monopolio_local` 097), hash SHA-256
+>   canônico, servidor CLI headless com validação anti-replay e `--modulo DIR`, cliente Bevy
+>   jogável solo (HUD, minimapa, bots 4–10, geometria responsiva), contratos v1 com
+>   normalização anti-forja, exportação JSON ordenada e telemetria sintética determinística
+>   (**não** é medição de rede). Runtime de Módulos (095) **está mesclado**: `carregar_modulo`
+>   no `sim` + `--modulo` no servidor.
+> - **Deveria, mas não funciona / ainda não implementado**: rede multi-cliente real (zero
+>   sockets; Lightyear só na ADR-004) e os critérios de rede do GDD §16.4 em duas partidas,
+>   uma com cliente modificado; Aliança Mercantil W/R e `oficina_de_campo` (Artesão W);
+>   elites semeadas de fábrica; editor de conteúdo e governança de comunidade; federação
+>   forte **[NV]**; deploy/publicação e primeira release SemVer (exclusivos do SWE; 0 tags);
+>   adaptador R6 (`taskstoissues`) não executável (BF-007).
+> - **Nunca fará (GDD)**: inalterado — anti-cheat de kernel proprietário, serviço central
+>   obrigatório no caminho crítico, lobby/matchmaking centralizado como porta de entrada,
+>   magia ou campeão solitário como regra de vitória, vitória por destruição da base (a
+>   vitória é Autogestão na Ilha Central).
+> - **Checkout compartilhado**: agora em `dev` `43c6302`, limpo exceto a edição local de
+>   `AGENTS.md` desta sessão; 0 stashes, 1 worktree, `.specify/queue/worktrees/` vazio.
+>   Branches locais antigas paradas (`main` 237 atrás de `origin/main`; `feature/067` com
+>   upstream `gone`).
+> - A nota de 11:14Z e anteriores são **histórico**; ela dizia que o runtime de Módulos não
+>   estava mesclado, o que esta sessão verificou ser falso.
+> - **[NV]**: federação em sentido forte, resize/HiDPI em GUI real, custo de frame sem profiling.
+
+> **Nota datada (2026-12-18T11:14Z) — histórica (superada pela nota de 2026-12-18T17:04Z).** Estado pós-ciclo 096 (Ouro/Escambo),
 > verificado ao vivo nesta sessão (`git fetch` + `gh`) neste checkout compartilhado
 > (gate local não reexecutado: ver "Checkout compartilhado"):
 > - **Âncoras [EV]**: `origin/dev=7cff146` (merge #151, ciclo 096 Ouro/Escambo),

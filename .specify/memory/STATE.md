@@ -1,5 +1,17 @@
 # STATE.md — Insurgência
 
+## Ciclo 099 — Aliança Mercantil W: Rotas Comerciais (2026-12-18) — sessão `Insurgência - ciclo 099 rotas comerciais`
+
+- **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV`. Branch `feature/099-rotas-comerciais`, worktree `ciclo-099`, base `origin/dev = 43c6302`.
+- **DoD (Anexo F)**: ação `rotas_comerciais` com consumidor jogador da Aliança; prova = 14 testes + gate; backlog fechado = Aliança W (Fase 5).
+- **Decisão 80/20**: IMPLEMENTAÇÃO (Rotas 60, Boicote 32, Oficina 12 no placar registrado no decision do 097). Ciclo anterior: 098 GOVERNANÇA (CI); este é IMPLEMENTAÇÃO.
+- **Implementação**: token `rotas_comerciais` (32ª ação; 25 com destino), destino ≤12 m, 35 Fôlego + recarga 750t no início, canalização de 60 ticks cancelável por dano/movimento, `Rota` (segmento origem→destino, 600 ticks), 10 de Ouro por travessia aliada (máx. 8), hash canônico; servidor herda a whitelist; cliente sem tecla/HUD (declarado).
+- **ACR independente**: rodada 1 APPROVE (2 médios e 9 baixos; médios corrigidos), rodada 2 APPROVE sem regressões; par autor→revisor mesmo modelo com contexto independente.
+- **Prova ([EV])**: `./verify.sh` ALL STAGES OK (343/343 testes); 6 gates Python PASS; PR #167 CI 4/4 verde em `23e63fd`, merge `6f9d712`.
+- **R4/R7**: `validate.md` aprovado; `release.md` MINOR local; `converge.md` 1 entrada + baseline.
+- **Merge/topologia**: #167 em `dev`; reconciliação #168 (`20a1ec8`) restaurou `main` como ancestral de `dev`; promoção #169 `dev → main` aberta com CI 8/8 verde e escalada ao SWE (nunca mesclada pelo agente). Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 098 — Repaginação path-aware do CI/CD (2026-12-18) — sessão `Insurgência - ciclo 098 repaginação CI`
 
 - **Sessão**: `ses_d772d7da2ffezFlaAYgoJ7C3EK`. Branch `feature/098-ci-repaginacao`, worktree `ciclo-098`, base `origin/dev = c0339c6`.
