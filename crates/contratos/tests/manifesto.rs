@@ -2,7 +2,8 @@
 #![deny(clippy::pedantic)]
 
 use insurgencia_contratos::manifesto::{
-    conferir, validar_formato, ErroCompatibilidade, ManifestoCompatibilidade, REGRAS_AUSENTES,
+    conferir, conferir_modulo, validar_formato, validar_modulo, ErroCompatibilidade,
+    ManifestoCompatibilidade, REGRAS_AUSENTES,
 };
 use insurgencia_contratos::{
     MODULO_ID, PROTOCOL_VERSION, REJEICAO_HASH, REJEICAO_MANIFESTO, REJEICAO_MODULO,
@@ -172,4 +173,66 @@ fn arquivo_de_regras_ausente_falha() {
         codigo_falha(conferir(&json, MODULO_ID, PROTOCOL_VERSION, None)),
         REGRAS_AUSENTES
     );
+}
+
+/// `module.json` mínimo válido do Módulo externo.
+const MODULO_JSON: &str = r#"{
+    "contract_version": "1.0.0",
+    "module_id": "insurgencia.exemplo",
+    "display_name": "Módulo de exemplo",
+    "protocol_version": 1,
+    "content_hash": "b2c11e6d84ac9db0ff4698343a3d47132e34f5e54d2f5b7f54c0d6374d4cd746",
+    "content_files": ["module.json", "regras.cfg"],
+    "rules": "regras.cfg"
+}"#;
+
+#[test]
+fn modulo_externo_valido_e_aceito() {
+    let modulo = validar_modulo(MODULO_JSON).expect("módulo válido");
+    assert_eq!(modulo.module_id, "insurgencia.exemplo");
+    assert_eq!(modulo.protocol_version, PROTOCOL_VERSION);
+    assert_eq!(modulo.rules, "regras.cfg");
+    assert_eq!(modulo.content_files.len(), 2);
+}
+
+#[test]
+fn modulo_externo_recusa_formato_e_campos_obrigatorios() {
+    for invalido in [
+        "não é json",
+        "[]",
+        r#"{"module_id": "x"}"#,
+        r#"{"contract_version": "1.0.0", "module_id": "x", "display_name": "x", "protocol_version": "um", "content_hash": "h", "content_files": [], "rules": "r"}"#,
+        r#"{"contract_version": "1.0.0", "module_id": "x", "display_name": "x", "protocol_version": 300, "content_hash": "h", "content_files": [], "rules": "r"}"#,
+        r#"{"contract_version": "1.0.0", "module_id": "x", "display_name": "x", "protocol_version": 1, "content_hash": "h", "content_files": [1], "rules": "r"}"#,
+    ] {
+        assert_eq!(
+            validar_modulo(invalido),
+            Err(ErroCompatibilidade::ManifestoInvalido),
+            "caso: {invalido}"
+        );
+    }
+}
+
+#[test]
+fn modulo_externo_confere_versao_e_hash() {
+    let hash = "b2c11e6d84ac9db0ff4698343a3d47132e34f5e54d2f5b7f54c0d6374d4cd746";
+    assert_eq!(
+        conferir_modulo(MODULO_JSON, PROTOCOL_VERSION + 1, Some(hash)),
+        Err(ErroCompatibilidade::VersaoProtocoloDivergente)
+    );
+    assert_eq!(
+        conferir_modulo(MODULO_JSON, PROTOCOL_VERSION, None),
+        Err(ErroCompatibilidade::RegrasAusentes)
+    );
+    assert_eq!(
+        conferir_modulo(MODULO_JSON, PROTOCOL_VERSION, Some("outro")),
+        Err(ErroCompatibilidade::HashModuloDivergente)
+    );
+    // Hash malformado é recusado antes da presença das regras.
+    let malformado = MODULO_JSON.replace(hash, "abc");
+    assert_eq!(
+        conferir_modulo(&malformado, PROTOCOL_VERSION, Some(hash)),
+        Err(ErroCompatibilidade::ManifestoInvalido)
+    );
+    assert!(conferir_modulo(MODULO_JSON, PROTOCOL_VERSION, Some(hash)).is_ok());
 }
