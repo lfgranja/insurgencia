@@ -288,6 +288,10 @@
     "specs/098-ci-repaginacao/converge.md": {
       "bytes": 965,
       "sha256": "f575b81f00ac03a08133ae8d2b24cfa25cd684bb7962a916cc296bc3ce0ff75c"
+    },
+    "specs/099-rotas-comerciais/converge.md": {
+      "bytes": 994,
+      "sha256": "b9aa6b5c811131b5c9898c7a0c3594b60344b1d22413cf4702a6fc4a59286974"
     }
   },
   "schema_version": "087.1.0"

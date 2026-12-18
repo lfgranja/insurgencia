@@ -5599,8 +5599,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 31 tokens desde `monopolio_local` (Aliança Mercantil E, ciclo 097).
-    assert_eq!(ACOES_PERMITIDAS.len(), 31);
+    // 32 tokens desde `rotas_comerciais` (Aliança Mercantil W, ciclo 099).
+    assert_eq!(ACOES_PERMITIDAS.len(), 32);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5608,7 +5608,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        24,
+        25,
     );
 }
 
@@ -9071,4 +9071,255 @@ fn hash_estado_cobre_o_monopolio() {
         jogador.monopolio_recarga_ticks = 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+use insurgencia_sim::{
+    Rota, ALCANCE_ROTAS_M, CUSTO_ROTAS_FOLEGO, DURACAO_ROTAS_TICKS, MAX_TRAVESSIAS_ROTA,
+    OURO_POR_TRAVESSIA_ROTA, RECARGA_ROTAS_TICKS, TICKS_CANALIZACAO_ROTAS,
+};
+
+/// Monta um mundo com dois aliados (equipe 0) e um inimigo (equipe 1).
+fn mundo_para_rotas() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    mundo.adicionar_jogador(3);
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.equipe = 1;
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        // Slot W exige nível 2 (`nivel_minimo_para_acao`).
+        jogador.nivel = 2;
+    }
+    mundo
+}
+
+/// Monta um comando `rotas_comerciais` com os monotônicos preenchidos.
+fn comando_rotas(peer_id: u64, seq: i64, destino: Option<(f64, f64)>) -> Comando {
+    Comando {
+        peer_id,
+        acao: "rotas_comerciais".to_string(),
+        seq,
+        request_id: seq,
+        destino,
+    }
+}
+
+/// Insere uma rota ativa direto no mundo, sem pagar a canalização.
+fn inserir_rota(mundo: &mut Mundo, inicio: (f64, f64), fim: (f64, f64), equipe: u8) {
+    let id = mundo.proxima_rota_id;
+    mundo.proxima_rota_id += 1;
+    mundo.rotas.insert(
+        id,
+        Rota {
+            id,
+            dono: 1,
+            equipe,
+            inicio,
+            fim,
+            ticks_restantes: DURACAO_ROTAS_TICKS,
+            travessias: 0,
+        },
+    );
+}
+
+#[test]
+fn rotas_comerciais_esta_na_whitelist_e_exige_destino() {
+    assert!(ACOES_PERMITIDAS.contains(&"rotas_comerciais"));
+    assert!(acao_exige_destino("rotas_comerciais"));
+    let mundo = mundo_para_rotas();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn rotas_canaliza_60_ticks_e_cria_passagem_de_600_ticks() {
+    let mut mundo = mundo_para_rotas();
+    let folego_inicial = mundo.jogadores[&1].folego;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((10.0, 0.0))),
+        Ok(())
+    );
+    mundo.agendar_comando(comando_rotas(1, 1, Some((10.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        folego_inicial - CUSTO_ROTAS_FOLEGO
+    );
+    assert_eq!(
+        mundo.jogadores[&1].rota_recarga_ticks,
+        RECARGA_ROTAS_TICKS - 1
+    );
+    assert!(mundo.rotas.is_empty());
+    for _ in 1..TICKS_CANALIZACAO_ROTAS {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.rotas.len(), 1);
+    let rota = mundo.rotas.values().next().expect("rota criada");
+    assert_eq!(rota.dono, 1);
+    assert_eq!(rota.equipe, 0);
+    assert_eq!(rota.inicio, (0.0, 0.0));
+    assert_eq!(rota.fim, (10.0, 0.0));
+    assert_eq!(rota.ticks_restantes, DURACAO_ROTAS_TICKS);
+    assert_eq!(rota.travessias, 0);
+}
+
+#[test]
+fn rotas_recusa_sem_folego_fora_de_alcance_e_sem_destino() {
+    let mut mundo = mundo_para_rotas();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_ROTAS_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "rotas_comerciais",
+            1,
+            1,
+            Some((ALCANCE_ROTAS_M + 1.0, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn rotas_em_recarga_e_recusada_ate_o_fim() {
+    let mut mundo = mundo_para_rotas();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.rota_recarga_ticks = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.rota_recarga_ticks = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Ok(())
+    );
+}
+
+#[test]
+fn rotas_dano_durante_canalizacao_cancela_sem_devolver_folego() {
+    let mut mundo = mundo_para_rotas();
+    mundo.agendar_comando(comando_rotas(1, 1, Some((10.0, 0.0))));
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&1].rota_destino.is_some());
+    mundo.aplicar_dano_a_jogador(1, 5);
+    assert_eq!(mundo.jogadores[&1].rota_destino, None);
+    assert_eq!(mundo.jogadores[&1].rota_ticks, 0);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_ROTAS_FOLEGO
+    );
+    for _ in 0..TICKS_CANALIZACAO_ROTAS {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.rotas.is_empty());
+}
+
+#[test]
+fn rotas_mover_durante_canalizacao_cancela() {
+    let mut mundo = mundo_para_rotas();
+    mundo.agendar_comando(comando_rotas(1, 1, Some((10.0, 0.0))));
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&1].rota_destino.is_some());
+    mundo.agendar_comando(comando_mover(1, 2, 2, (1.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].rota_destino, None);
+    assert!(mundo.rotas.is_empty());
+}
+
+#[test]
+fn rotas_travessia_aliada_credita_10_de_ouro() {
+    let mut mundo = mundo_para_rotas();
+    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
+    mundo.ouro = 0;
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (5.0, -1.0);
+    }
+    mundo.agendar_comando(comando_mover(2, 1, 1, (5.0, 1.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, OURO_POR_TRAVESSIA_ROTA);
+    assert_eq!(mundo.rotas[&1].travessias, 1);
+}
+
+#[test]
+fn rotas_limite_de_oito_travessias() {
+    let mut mundo = mundo_para_rotas();
+    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
+    if let Some(rota) = mundo.rotas.get_mut(&1) {
+        rota.travessias = MAX_TRAVESSIAS_ROTA;
+    }
+    mundo.ouro = 0;
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (5.0, -1.0);
+    }
+    mundo.agendar_comando(comando_mover(2, 1, 1, (5.0, 1.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.rotas[&1].travessias, MAX_TRAVESSIAS_ROTA);
+}
+
+#[test]
+fn rotas_inimigo_nao_credita() {
+    let mut mundo = mundo_para_rotas();
+    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
+    mundo.ouro = 0;
+    if let Some(jogador) = mundo.jogadores.get_mut(&3) {
+        jogador.posicao = (5.0, -1.0);
+    }
+    mundo.agendar_comando(comando_mover(3, 1, 1, (5.0, 1.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.rotas[&1].travessias, 0);
+}
+
+#[test]
+fn rotas_expira_apos_a_duracao() {
+    let mut mundo = mundo_para_rotas();
+    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 0);
+    if let Some(rota) = mundo.rotas.get_mut(&1) {
+        rota.ticks_restantes = 1;
+    }
+    mundo.avancar_tick();
+    assert!(mundo.rotas.is_empty());
+}
+
+#[test]
+fn hash_estado_cobre_rotas() {
+    let base = mundo_para_rotas();
+    let igual = mundo_para_rotas();
+    assert_eq!(base.hash_estado(), igual.hash_estado());
+    let mut com_rota = mundo_para_rotas();
+    inserir_rota(&mut com_rota, (0.0, 0.0), (10.0, 0.0), 0);
+    assert_ne!(base.hash_estado(), com_rota.hash_estado());
+}
+
+#[test]
+fn rotas_exige_nivel_2() {
+    let mut mundo = mundo_para_rotas();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
 }

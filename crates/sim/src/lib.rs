@@ -358,6 +358,20 @@ pub const OURO_MONOPOLIO_POR_SEGUNDO: i64 = 5;
 
 /// Ticks entre créditos de renda do monopólio (1 s a 30 Hz).
 const TICKS_MONOPOLIO_CREDITO: i64 = 30;
+/// Custo de Fôlego do `rotas_comerciais` (canônico, GDD §10.7: 35).
+pub const CUSTO_ROTAS_FOLEGO: i64 = 35;
+/// Ticks de canalização do `rotas_comerciais` (2 s × 30 Hz; canônico, GDD §10.7).
+pub const TICKS_CANALIZACAO_ROTAS: i64 = 60;
+/// Recarga do `rotas_comerciais` em ticks (25 s × 30 Hz; canônico, GDD §10.7).
+pub const RECARGA_ROTAS_TICKS: i64 = 750;
+/// Alcance da rota até o destino, em metros (canônico, GDD §10.7: 12 m).
+pub const ALCANCE_ROTAS_M: f64 = 12.0;
+/// Duração da passagem em ticks (20 s × 30 Hz; canônico, GDD §10.7).
+pub const DURACAO_ROTAS_TICKS: i64 = 600;
+/// Ouro creditado ao time por travessia aliada (canônico, GDD §10.7: 10).
+pub const OURO_POR_TRAVESSIA_ROTA: i64 = 10;
+/// Travessias aliadas que ainda creditam Ouro (canônico, GDD §10.7: 8).
+pub const MAX_TRAVESSIAS_ROTA: u8 = 8;
 
 /// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
 pub const ESCAMBO_MATERIAIS: i64 = 15;
@@ -618,6 +632,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "escambo_materiais",
     "escambo_suprimentos",
     "monopolio_local",
+    "rotas_comerciais",
 ];
 
 /// Recusa ao carregar um Módulo externo.
@@ -721,7 +736,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "construir_ponte"
         | "escudo"
         | "fuga_pelas_sombras"
-        | "ferramentas_agricolas" => 2,
+        | "ferramentas_agricolas"
+        | "rotas_comerciais" => 2,
         "propaganda"
         | "propaganda_no"
         | "analise_materialista"
@@ -779,6 +795,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "escambo_materiais"
             | "escambo_suprimentos"
             | "monopolio_local"
+            | "rotas_comerciais"
     )
 }
 
@@ -957,6 +974,12 @@ pub struct Jogador {
     pub escambo_recarga_ticks: i64,
     /// Ticks restantes de recarga do `monopolio_local`; zero quando disponível.
     pub monopolio_recarga_ticks: i64,
+    /// Ticks de canalização acumulados de `rotas_comerciais` em curso.
+    pub rota_ticks: i64,
+    /// Destino da rota em canalização; `None` quando inativa.
+    pub rota_destino: Option<(f64, f64)>,
+    /// Ticks restantes de recarga de `rotas_comerciais`; zero quando disponível.
+    pub rota_recarga_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
@@ -1009,6 +1032,26 @@ pub struct Ponte {
     pub pv: i64,
     /// Ticks restantes de duração; zero expira a ponte.
     pub ticks_restantes: i64,
+}
+
+/// Rota Comercial ativa da Aliança Mercantil, identificada por `id`
+/// (`[HIPÓTESE]`/GDD §10.7, ciclo 099).
+#[derive(Clone, Debug)]
+pub struct Rota {
+    /// Identificador monotônico da rota.
+    pub id: u64,
+    /// `peer_id` do jogador que abriu a rota.
+    pub dono: u64,
+    /// Equipe do dono; só aliados dela creditam travessias.
+    pub equipe: u8,
+    /// Extremo inicial (posição do conjurador na conclusão).
+    pub inicio: (f64, f64),
+    /// Extremo final (destino do comando).
+    pub fim: (f64, f64),
+    /// Ticks restantes de duração; zero remove a rota.
+    pub ticks_restantes: i64,
+    /// Travessias aliadas já creditadas, saturando em [`MAX_TRAVESSIAS_ROTA`].
+    pub travessias: u8,
 }
 
 /// Linha de Defesa ativa do Guerreiro, identificada por `id`
@@ -1272,6 +1315,10 @@ pub struct Mundo {
     pub pontes: BTreeMap<u64, Ponte>,
     /// Próximo identificador de ponte, começando em um.
     pub proxima_ponte_id: u64,
+    /// Rotas Comerciais ativas indexadas por `id`.
+    pub rotas: BTreeMap<u64, Rota>,
+    /// Próximo identificador de rota, começando em um.
+    pub proxima_rota_id: u64,
     /// Armadilhas ativas indexadas por `id`, em ordem determinística.
     pub armadilhas: BTreeMap<u64, Armadilha>,
     /// Próximo identificador de armadilha, começando em um.
@@ -1384,6 +1431,8 @@ impl Mundo {
             proxima_barreira_id: 1,
             pontes: BTreeMap::new(),
             proxima_ponte_id: 1,
+            rotas: BTreeMap::new(),
+            proxima_rota_id: 1,
             armadilhas: BTreeMap::new(),
             proxima_armadilha_id: 1,
             linhas_defesa: BTreeMap::new(),
@@ -1449,6 +1498,9 @@ impl Mundo {
                 ferramentas_recarga_ticks: 0,
                 escambo_recarga_ticks: 0,
                 monopolio_recarga_ticks: 0,
+                rota_ticks: 0,
+                rota_destino: None,
+                rota_recarga_ticks: 0,
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
@@ -1560,6 +1612,8 @@ impl Mundo {
         jogador.sabotagem_no_alvo = None;
         jogador.plano_ticks = 0;
         jogador.plano_no_alvo = None;
+        jogador.rota_ticks = 0;
+        jogador.rota_destino = None;
         absorvido
     }
 
@@ -2010,6 +2064,7 @@ impl Mundo {
         let mut planos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escambos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut monopolios_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut rotas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -2043,6 +2098,16 @@ impl Mundo {
                 continue;
             }
             if comando.acao == "mover" {
+                let travessia = self
+                    .jogadores
+                    .get(&comando.peer_id)
+                    .map(|jogador| (jogador.posicao, jogador.equipe))
+                    .zip(comando.destino);
+                if let Some(((origem, equipe), destino)) = travessia {
+                    if !ponto_igual(destino, origem) {
+                        self.creditar_travessias(equipe, origem, destino);
+                    }
+                }
                 if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
                     if let Some(destino) = comando.destino {
                         if !ponto_igual(destino, jogador.posicao) {
@@ -2064,6 +2129,8 @@ impl Mundo {
                             jogador.sabotagem_no_alvo = None;
                             jogador.plano_ticks = 0;
                             jogador.plano_no_alvo = None;
+                            jogador.rota_ticks = 0;
+                            jogador.rota_destino = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -2129,6 +2196,8 @@ impl Mundo {
                 );
             } else if comando.acao == "monopolio_local" {
                 atualizar_monotonicos = self.aplicar_monopolio(comando, &mut monopolios_realizados);
+            } else if comando.acao == "rotas_comerciais" {
+                atualizar_monotonicos = self.iniciar_rota(comando, &mut rotas_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2174,6 +2243,7 @@ impl Mundo {
         self.avancar_coletas_automaticas(&mut coleta_avancada);
         self.avancar_pontos_coleta();
         self.avancar_monopolios();
+        self.avancar_rotas();
         self.comandos_do_tick = comandos;
     }
 
@@ -2816,6 +2886,141 @@ impl Mundo {
         true
     }
 
+    /// Inicia a canalização de `rotas_comerciais` (Aliança Mercantil W).
+    ///
+    /// Exige destino a até 12 m, Fôlego, recarga zerada e não silenciado.
+    /// Debita o Fôlego e fixa a recarga; a rota só nasce no completion
+    /// (`avancar_rotas`). Retorna `true` só quando a canalização começou
+    /// (`[HIPÓTESE]`/GDD §10.7, ciclo 099).
+    fn iniciar_rota(&mut self, comando: &Comando, rotas: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((origem, folego, recarga, silenciado)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.rota_recarga_ticks,
+                    jogador.silenciado_ticks,
+                )
+            })
+        else {
+            return false;
+        };
+        if self.resultado.is_some()
+            || (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_ROTAS_M
+            || ponto_igual(destino, origem)
+            || folego < CUSTO_ROTAS_FOLEGO
+            || recarga > 0
+            || silenciado > 0
+        {
+            return false;
+        }
+        if !rotas.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_ROTAS_FOLEGO;
+            jogador.rota_recarga_ticks = RECARGA_ROTAS_TICKS;
+            jogador.rota_destino = Some(destino);
+            jogador.rota_ticks = 0;
+        }
+        true
+    }
+    /// Avança a recarga, as canalizações e a duração das `rotas_comerciais`.
+    ///
+    /// Cancela a canalização (sem devolver Fôlego) quando o jogador morre,
+    /// fica silenciado, se afasta além de 12 m do destino ou a partida acaba.
+    /// No completion (60 ticks) cria a rota com 600 ticks; cada rota ativa
+    /// perde um tick por tick do mundo (`[HIPÓTESE]`/GDD §10.7, ciclo 099).
+    fn avancar_rotas(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.rota_recarga_ticks = jogador.rota_recarga_ticks.saturating_sub(1).max(0);
+        }
+        if self.resultado.is_some() {
+            for jogador in self.jogadores.values_mut() {
+                jogador.rota_ticks = 0;
+                jogador.rota_destino = None;
+            }
+        } else {
+            let mut concluidas: Vec<(u64, (f64, f64))> = Vec::new();
+            for (&peer_id, jogador) in &mut self.jogadores {
+                let Some(destino) = jogador.rota_destino else {
+                    continue;
+                };
+                let distancia =
+                    (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1);
+                if jogador.vida <= 0 || jogador.silenciado_ticks > 0 || distancia > ALCANCE_ROTAS_M
+                {
+                    jogador.rota_ticks = 0;
+                    jogador.rota_destino = None;
+                    continue;
+                }
+                jogador.rota_ticks += 1;
+                if jogador.rota_ticks >= TICKS_CANALIZACAO_ROTAS {
+                    jogador.rota_ticks = 0;
+                    jogador.rota_destino = None;
+                    concluidas.push((peer_id, destino));
+                }
+            }
+            for (peer_id, destino) in concluidas {
+                let Some(jogador) = self.jogadores.get(&peer_id) else {
+                    continue;
+                };
+                let (inicio, equipe) = (jogador.posicao, jogador.equipe);
+                self.criar_rota(peer_id, equipe, inicio, destino);
+            }
+        }
+        let ids: Vec<u64> = self.rotas.keys().copied().collect();
+        for id in ids {
+            let expirar = self.rotas.get_mut(&id).is_some_and(|rota| {
+                rota.ticks_restantes -= 1;
+                rota.ticks_restantes <= 0
+            });
+            if expirar {
+                self.rotas.remove(&id);
+            }
+        }
+    }
+    /// Cria a rota com duração cheia no tick da conclusão.
+    fn criar_rota(&mut self, dono: u64, equipe: u8, inicio: (f64, f64), fim: (f64, f64)) {
+        let id = self.proxima_rota_id;
+        self.proxima_rota_id += 1;
+        self.rotas.insert(
+            id,
+            Rota {
+                id,
+                dono,
+                equipe,
+                inicio,
+                fim,
+                // O tick de criação consome a unidade extra: o valor
+                // serializado ao fim dele é `DURACAO_ROTAS_TICKS`.
+                ticks_restantes: DURACAO_ROTAS_TICKS + 1,
+                travessias: 0,
+            },
+        );
+    }
+    /// Credita Ouro ao time pelas rotas aliadas cruzadas por um `mover`.
+    ///
+    /// Uma travessia por rota por movimento, até [`MAX_TRAVESSIAS_ROTA`]; só
+    /// aliados da equipe do dono creditam (`[HIPÓTESE]`/GDD §10.7, ciclo 099).
+    fn creditar_travessias(&mut self, equipe: u8, origem: (f64, f64), destino: (f64, f64)) {
+        let mut creditos = 0;
+        for rota in self.rotas.values_mut() {
+            if rota.equipe != equipe || rota.travessias >= MAX_TRAVESSIAS_ROTA {
+                continue;
+            }
+            if segmentos_se_cruzam(origem, destino, rota.inicio, rota.fim) {
+                rota.travessias += 1;
+                creditos += 1;
+            }
+        }
+        if creditos > 0 {
+            self.ouro = self.ouro.saturating_add(OURO_POR_TRAVESSIA_ROTA * creditos);
+        }
+    }
     fn aplicar_ferramentas_agricolas(
         &mut self,
         comando: &Comando,
@@ -4697,7 +4902,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4749,6 +4954,9 @@ impl Mundo {
                     ferramentas_recarga_ticks = jogador.ferramentas_recarga_ticks,
                     escambo_recarga_ticks = jogador.escambo_recarga_ticks,
                     monopolio_recarga_ticks = jogador.monopolio_recarga_ticks,
+                    rota_ticks = jogador.rota_ticks,
+                    rota_destino = jogador.rota_destino,
+                    rota_recarga_ticks = jogador.rota_recarga_ticks,
                     postura = jogador.postura,
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
@@ -4949,12 +5157,13 @@ impl Mundo {
         let alavancas = self.serializar_alavancas();
         let desafios_alavanca = self.serializar_desafios_alavanca();
         let pontos_coleta = self.serializar_pontos_coleta();
+        let rotas = self.serializar_rotas();
 
         format!(
             concat!(
                 "{barreiras}|{pontes}|{armadilhas}|{suditos}|{pnjs}|",
                 "{ilhas}|{ilhas_reconquistadas}|{sinais}|{alavancas}|{desafios_alavanca}|",
-                "{pontos_coleta}"
+                "{pontos_coleta}|{rotas}"
             ),
             barreiras = barreiras,
             pontes = pontes,
@@ -4967,9 +5176,26 @@ impl Mundo {
             alavancas = alavancas,
             desafios_alavanca = desafios_alavanca,
             pontos_coleta = pontos_coleta,
+            rotas = rotas,
         )
     }
 
+    /// Serializa as rotas para o hash canônico.
+    #[must_use]
+    fn serializar_rotas(&self) -> String {
+        self.rotas
+            .values()
+            .map(|rota| {
+                let (ix, iy) = rota.inicio;
+                let (fx, fy) = rota.fim;
+                format!(
+                    "{}:{}:{}:{ix}:{iy}:{fx}:{fy}:{}:{}",
+                    rota.id, rota.dono, rota.equipe, rota.ticks_restantes, rota.travessias
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(";")
+    }
     /// Serializa os pontos de coleta em ordem de `id`, incluindo o coletor.
     fn serializar_pontos_coleta(&self) -> String {
         self.pontos_coleta
@@ -5759,6 +5985,21 @@ impl ValidacaoComandos {
             }
         }
 
+        if acao == "rotas_comerciais" {
+            let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+            if (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1)
+                > ALCANCE_ROTAS_M
+                || ponto_igual(destino, jogador.posicao)
+            {
+                return Err(CodigoRecusa::DestinoInvalido);
+            }
+            if jogador.folego < CUSTO_ROTAS_FOLEGO {
+                return Err(CodigoRecusa::FolegoInsuficiente);
+            }
+            if jogador.rota_recarga_ticks > 0 {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+        }
         if acao == "atacar_forte" {
             validar_ataque_forte(mundo, peer_id, jogador, destino)?;
         }

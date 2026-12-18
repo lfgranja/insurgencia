@@ -1,0 +1,34 @@
+{
+  "slug": "02-arquitetura",
+  "title": "Onde a mudança vive",
+  "subtitle": "sim concentra a regra · servidor herda a whitelist · cliente fora (declarado)",
+  "sections": [
+    {
+      "heading": "crates/sim/src/lib.rs",
+      "items": [
+        {"title": "registro", "text": "ACOES_PERMITIDAS + nível 2 + silêncio + acao_exige_destino (default true)"},
+        {"title": "validação", "text": "ValidacaoComandos::validar: destino ≤12 m, Fôlego ≥35, recarga zerada"},
+        {"title": "execução", "text": "fase_skills → iniciar_rota; avancar_rotas por tick (canalização, criação, expiração)"},
+        {"title": "travessia", "text": "no ramo mover: creditar_travessias por segmentos_se_cruzam (mesma geometria da Linha de Defesa)"},
+        {"title": "estado", "text": "Rota em Mundo::rotas; rota_ticks/rota_destino/rota_recarga_ticks em Jogador; hash cobre tudo"}
+      ]
+    },
+    {
+      "heading": "Demais crates",
+      "items": [
+        {"title": "servidor", "text": "sem código novo: valida contra a mesma lista e exige destino; testes fixam 32 ações / 25 com destino"},
+        {"title": "cliente", "text": "fora do ciclo: nenhuma tecla ou HUD nova"},
+        {"title": "testes", "text": "crates/sim/tests/simulacao.rs: 12 cenários + tripwires de contagem"}
+      ]
+    },
+    {
+      "heading": "Artefatos SDD",
+      "items": [
+        {"title": "assess", "text": ".specify/assessments/rotas-comerciais: intake, research, define, shape, decision (go)"},
+        {"title": "spec", "text": "specs/099-rotas-comerciais: spec, plan, tasks, checklist, analyze, converge"},
+        {"title": "evidência", "text": ".specify/validations/rotas-comerciais: roteiro, validate, evidence; release em .specify/releases"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 099 · fronteira: nenhum contrato de protocolo ou GDD alterado"
+}
