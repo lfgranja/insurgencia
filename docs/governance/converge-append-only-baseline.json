@@ -268,6 +268,10 @@
     "specs/093-a-revolta/converge.md": {
       "bytes": 3226,
       "sha256": "387021d7118e627c3e06ee8472fb8ea1b698f15be1dbf71067253e906cd6ac43"
+    },
+    "specs/094-plano-mestre/converge.md": {
+      "bytes": 2928,
+      "sha256": "a19d71707f4bbcaf27ed3c6e5cc57fb0dfff305103c0fbb0799d8babf1124ba3"
     }
   },
   "schema_version": "087.1.0"

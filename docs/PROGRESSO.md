@@ -579,3 +579,13 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Verificação local ([EV])**: sim **213 testes**, lib do cliente **39**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **300 testes**; 5/5 gates Python PASS; capturas headless 13→14 slots com `4 Revolta 3220t` e evento no feed.
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e promoção ao SWE.
+
+## 2026-12-17 — Ciclo 094: Plano Mestre do Intelectual (R)
+
+- **Sessão**: `insurgencia - ciclo 094 plano mestre` (`20261217T233823Z-ciclo-094-plano-mestre`), worktree `.specify/queue/worktrees/ciclo-094`, branch `feature/094-plano-mestre`, base `origin/dev = 1b1b3b0`.
+- **Abertura ([EV])**: 0 PRs abertos; promoção #148 mergeada pelo SWE; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado.
+- **Decisão 80/20**: **288** (`4×2×3×4×3`) para Plano Mestre (GDD §10.2): canalização e estado por Nó existentes; confiança rebaixada por revelação sem névoa e debuff por ilha sem associação PNJ↔ilha. Filtrados: Intelectual W, Artesão W, Aliança Mercantil.
+- **Escopo**: token `plano_mestre` (28ª ação, Nó ≤25 m, 40 Fôlego em metades, recarga 90 s, nível 6), canalização de 3 s, enfraquecimento do Nó (máx 3) com −10% de dano de PNJ por acúmulo (maior entre Nós), hash, HUD com 15º slot e `TOTAL_SLOTS_HUD` como fonte única.
+- **Verificação local ([EV])**: sim **218 testes**, lib do cliente **39**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **305 testes**; 5/5 gates Python PASS; capturas headless 14→15 slots.
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e promoção ao SWE.
