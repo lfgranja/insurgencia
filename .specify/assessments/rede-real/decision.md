@@ -104,3 +104,16 @@ ciclo de pesquisa.
   - **Precondition**: autorização de loopback (concedida em 2026-12-18); LAN e exposição pública exigem nova autorização.
   - **Revisit stage**: decide (redecidir para `go` restrito à via vencedora, sem novo ciclo de pesquisa).
 - O `Verdict: needs-clarification` do topo permanece como histórico; a trava do `go` segue valendo até o trigger acima.
+
+## Rodada 3 — trigger satisfeito (2026-12-18)
+
+O exemplo headless A1 executável foi construído em `tools/spike-rede/` (worktree `spike-a1`): servidor Lightyear + 2 clientes em UDP loopback trocando o hash canônico do `sim`; ambos confirmaram `confere=true` (detalhes em `spike-rede-2026-12-18.md`).
+
+- **Veredito vigente (esta rodada): go**
+- **Go scope: conditional**
+- **Conditions:**
+  1. Fatia mínima restrita a loopback: servidor contínuo + snapshot serializável do `sim` + 2 clientes, hash por tick conferido; replicação de snapshot é requisito do specify.
+  2. Condições CL-7 desde o desenho: identidade sempre do transporte (nunca do payload), validação autoritativa no caminho de rede, tetos de taxa e replicação mínima; nenhuma exposição pública.
+  3. ADR-004 mantida: Lightyear é a via; nenhuma dependência no workspace do produto sem spec aprovada.
+  4. R6 N/A (BF-007); R4 antes de R7.
+- Trava conferida: `problem` strong, `evidence` adequate (spike executado), `Recommended option: A` em `concept.md` (reavaliação datada).

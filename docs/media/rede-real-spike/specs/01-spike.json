@@ -1,7 +1,7 @@
 {
   "slug": "01-spike",
   "title": "Spike de rede: loopback autorizado (rede-real)",
-  "subtitle": "B1 troca UDP provada · A1 lightyear 0.31 compila · escolha A×B ainda sem veredito",
+  "subtitle": "B1 e A1 provados em loopback · servidor + 2 clientes com hash conferido · go condicional",
   "sections": [
     {
       "heading": "Decisões do operador (2026-12-18)",
@@ -14,14 +14,14 @@
       "heading": "Evidência do spike (tools/spike-rede)",
       "items": [
         {"title": "B1 [EV]", "text": "dois peers UdpSocket em loopback trocam 64 snapshots; ordem, origem e conteúdo conferidos"},
-        {"title": "A1 [EV]", "text": "lightyear =0.31.0 (features padrão) compila com bevy_ecs 0.20.1 e Rust 1.99.1 em 2m12s"},
+        {"title": "A1 [EV]", "text": "servidor Lightyear + 2 clientes trocam o hash do sim em UDP loopback; ambos confere=true (64 bytes por cliente)"},
         {"title": "A1 restrição [EV]", "text": "default-features = false não compila (ParallelCommands em lightyear_messages)"}
       ]
     },
     {
       "heading": "Veredito e próximo passo",
       "items": [
-        {"title": "needs-clarification (espera)", "text": "Trigger: exemplo headless A1 executável em loopback (servidor + 2 clientes, hash conferido) com custo/banda comparado ao B1"},
+        {"title": "go condicional", "text": "Condições: loopback, CL-7 desde o desenho, ADR-004 mantida; replicação de snapshot entra no specify"},
         {"title": "Precondition", "text": "loopback concedido; LAN/exposição exigem nova autorização"},
         {"title": "Revisit stage", "text": "decide, para redecidir em go restrito à via vencedora, sem novo ciclo de pesquisa"}
       ]

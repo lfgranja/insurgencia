@@ -61,15 +61,13 @@ seguem sem consumidor.
 
 ## Recommendation
 
-**Recommended option: none** — nenhuma fatia de rede é especificável hoje
-sem violar uma trava: A exige spike de integração não executado (`[NV]`)
-e appetite large em cima de churn duplo; B diverge da ADR-004 e só é
-barata em loopback confiável, escopo que precisa de autorização para
-divergência registrada; C não responde à pergunta da rede. A sequência
-preferida, para quando o SWE decidir NC-3, é **C (valor imediato, ciclo
-próprio) → spike comparativo A1/B1 em loopback → escolha A×B por evidência
-do spike + novo ADR se B**. Até lá, expor servidor além de loopback/LAN
-confiável sem as condições CL-7 é no-go explícito desta síntese.
+**Recommended option: A** (Lightyear) para a fatia mínima de loopback.
+[Reavaliação 2026-12-18: o SWE autorizou só loopback; o spike A1 rodou
+servidor + 2 clientes em UDP loopback com o hash do `sim` conferido
+(`tools/spike-rede`), e B1 já estava provado. A recomendação original era
+`none` enquanto o spike era `[NV]`. Replicação de snapshot, escolha A×B
+fora de loopback e exposição pública seguem em aberto; expor servidor além
+de loopback/LAN confiável sem as condições CL-7 continua no-go.]
 
 ## Out of Scope (para qualquer fatia futura especificável)
 
