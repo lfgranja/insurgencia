@@ -1,6 +1,87 @@
 # OBJETIVO.md — Insurgência
 
-> **Nota datada (2026-12-16T04:19Z) — vigente.** Estado pós-ciclo 087, verificado
+> **Nota datada (2026-12-18T11:14Z) — vigente.** Estado pós-ciclo 096 (Ouro/Escambo),
+> verificado ao vivo nesta sessão (`git fetch` + `gh`) neste checkout compartilhado
+> (gate local não reexecutado: ver "Checkout compartilhado"):
+> - **Âncoras [EV]**: `origin/dev=7cff146` (merge #151, ciclo 096 Ouro/Escambo),
+>   `origin/main=6da28b1` (merge #150 `dev→main` pelo SWE, contém até o 094);
+>   `main` **não** é ancestral de `dev` e `dev` **não** é ancestral de `main`
+>   (reconciliar `main→dev` antes da próxima promoção); **0 PRs abertos**; CI
+>   `deterministic-gates` **success** nos heads exatos `7cff146` (run 50221732873)
+>   e `6da28b1` (run 50204857923); **0 tags/releases**; workflow sem job de deploy;
+>   90 specs versionadas; 118 assessments, 90 validations e 89 releases na árvore de `dev`.
+> - **Já funciona (verificado por CI verde no head exato `7cff146` — o job `rust`
+>   roda `./verify.sh` verbatim: check+clippy+testes+fmt)**: núcleo `sim`
+>   determinístico com **30 ações** (incl. `plano_mestre` 094 e
+>   `escambo_materiais`/`escambo_suprimentos` 096), hash SHA-256 canônico,
+>   servidor CLI headless com validação anti-replay, cliente Bevy jogável solo
+>   (HUD, minimapa, bots locais 4–10, geometria responsiva), contratos v1 com
+>   normalização anti-forja, exportação JSON ordenada e telemetria sintética
+>   determinística (**não** é medição de rede).
+> - **Deveria, mas não funciona / ainda não implementado**: rede multi-cliente
+>   real (zero sockets; Lightyear só na ADR-004; assessment `rede-real` em
+>   `needs-clarification`) e, por consequência, os critérios de rede do MVP
+>   (GDD §16.4) em duas partidas, uma com cliente modificado; Aliança Mercantil
+>   W/E/R (Q/Escambo feito no 096; 20/24 habilidades base) e `oficina_de_campo`
+>   do Artesão; elites semeadas de fábrica; editor de conteúdo e governança de
+>   comunidade; runtime de Módulos externos (não mesclado: branch
+>   `feature/095-modulo-runtime` sem commits próprios em `2078c60`; trabalho no
+>   worktree `ciclo-095`) e federação forte **[NV]**; deploy/publicação e
+>   primeira release SemVer (exclusivos do SWE; 0 tags); reconciliação
+>   `main→dev`; adaptador R6 (`taskstoissues`) não executável (BF-007).
+> - **Nunca fará (GDD)**: anti-cheat de kernel proprietário, dependência ou
+>   serviço central obrigatório no caminho crítico, lobby/matchmaking
+>   centralizado como porta de entrada, magia ou campeão solitário como regra de
+>   vitória, e vitória por destruição da base (a vitória é conversão —
+>   Autogestão na Ilha Central).
+> - **Checkout compartilhado**: `feature/067-critico-ilha-meio` `f3f8e5e`
+>   (upstream `gone`, 198 atrás / 1 à frente de `origin/dev`, placeholder de
+>   `sim` com 5 linhas, 4 conflitos `AA` em `specs/067-*`, 32 entradas sujas
+>   incl. untracked de terceiros em `assets/`/`tools/`; `feature.json` local →
+>   `specs/066-hud-hash`) — preservado intocado; trabalho novo só em worktree de
+>   `origin/dev`.
+> - As notas de 2026-12-18T03:09Z e anteriores são **histórico**.
+
+> **Nota datada (2026-12-18T03:09Z) — histórica** (superada pela nota de 2026-12-18T11:14Z). Estado pós-ciclo 094 (Plano Mestre)
+> e promoção a `main`, verificado ao vivo nesta sessão (`git fetch` + `gh`) e com
+> gate reexecutado em worktree descartável de `origin/dev`:
+> - **Âncoras [EV]**: `origin/dev=2078c60` (merge #149, ciclo 094 Plano Mestre),
+>   `origin/main=50e8564` (merge #150 `dev→main` pelo SWE); `dev` é ancestral de
+>   `main`, `main` não é ancestral de `dev`; **0 PRs abertos**; CI
+>   `deterministic-gates` **success** nos heads exatos `2078c60`, do PR #150 e
+>   `50e8564`; **0 tags/releases**; workflow sem job de deploy; 89 specs
+>   versionadas; 117 assessments, 89 validations e 88 releases na árvore de `dev`.
+> - **Já funciona (verificado por CI verde no head exato + `./verify.sh` ALL
+>   STAGES OK com 305/305 testes nesta sessão + inspeção de código)**: núcleo
+>   `sim` determinístico com **28 ações** (incl. `plano_mestre` 094), hash
+>   SHA-256 canônico, servidor CLI headless com validação anti-replay, cliente
+>   Bevy jogável solo (HUD, minimapa, bots locais 4–10, geometria responsiva),
+>   contratos v1 com normalização anti-forja, exportação JSON ordenada e
+>   telemetria sintética determinística (**não** é medição de rede).
+> - **Deveria, mas não funciona / ainda não implementado**: rede multi-cliente
+>   real (zero sockets; Lightyear só na ADR-004; assessment `rede-real` em
+>   `needs-clarification`) e, por consequência, os critérios de rede do MVP
+>   (GDD §16.4) em duas partidas, uma com cliente modificado; Aliança Mercantil
+>   inteira (0/4) e `oficina_de_campo` do Artesão; elites semeadas de fábrica;
+>   editor de conteúdo e governança de comunidade; runtime de Módulos externos
+>   (em andamento no worktree `ciclo-095`, não mesclado) e federação forte
+>   **[NV]**; deploy/publicação e primeira release SemVer (exclusivos do SWE;
+>   0 tags); reconciliação `main→dev` antes da próxima promoção; adaptador R6
+>   (`taskstoissues`) não executável (BF-007).
+> - **Nunca fará (GDD)**: anti-cheat de kernel proprietário, dependência ou
+>   serviço central obrigatório no caminho crítico, lobby/matchmaking
+>   centralizado como porta de entrada, magia ou campeão solitário como regra de
+>   vitória, e vitória por destruição da base (a vitória é conversão —
+>   Autogestão na Ilha Central).
+> - **Checkout compartilhado**: segue em `feature/067-critico-ilha-meio`
+>   `f3f8e5e` (upstream `gone`, placeholder de `sim` com 5 linhas, 4 conflitos
+>   `AA` em `specs/067-*`, 32 entradas sujas incl. untracked de terceiros em
+>   `assets/`/`tools/`; `feature.json` local → `specs/066-hud-hash`) —
+>   preservado intocado; worktree `ciclo-095` em `feature/095-modulo-runtime`
+>   com o runtime de Módulos em andamento; trabalho novo só em worktree de
+>   `origin/dev`.
+
+> **Nota datada (2026-12-16T04:19Z) — histórica** (superada pela nota de 2026-12-18). Estado pós-ciclo 087, verificado
 > ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-16; gates **não** reexecutados
 > localmente nesta nota documental — **[NV]**):
 > - **Âncoras [EV]**: `origin/dev=a108c44` (merge #133, ciclo 087 Carga de Piquete),
@@ -76,66 +157,33 @@
 >   (placeholder de `sim`, 4 conflitos `AA` em `specs/067-*`, untracked de terceiros
 >   em `assets/`/`tools/`) — preservado intocado; trabalho novo só em worktree
 >   de `origin/dev`.
-
-> **Nota datada (2026-12-13T01:00Z) — histórica** (superada pelas notas de 2026-12-14/16). Estado pós-ciclos 083–084, sessões
-> `insurgencia - ciclo 083` e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
-> `origin/main=21ee033` (contém até o 084); **1 PR aberto antes desta nota**
-> (este PR de docs); CI `deterministic-gates`
-> verde nos heads mergeados; 81 specs / 109 assessments / 80 validations / 80 releases
-> versionados (14 arquivos em docs/research/, incl. índice). As notas de 2026-12-12T22:36Z e 2026-11-24T12:15Z e as seções seguintes são **histórico**.
 >
-> **O objetivo** (inalterado): framework FOSS de MOBA onde comunidades hospedam suas
-> próprias versões do jogo — Núcleo de regras determinístico + Módulos declarativos,
-> vitória por **Autogestão na Ilha Central**, sem autoridade central, conta
-> corporativa ou servidor único. **O que já funciona de forma verificada:** núcleo
-> `sim` completo no escopo MVP/local e determinístico (20 ações incl. `espalhar_rumores`,
-> hash canônico, validação anti-replay),
-> cliente Bevy jogável solo (HUD completa, minimapa, bots locais determinísticos com
-> patrulha, penalidade de grupo ×2 da Ilha do Topo com guardas renderizados,
-> Espalhar Rumores por `Z` com slot de recarga,
-> geometria responsiva 640px/480px), servidor headless CLI autoritativo em lote,
-> contratos v1, exportação soberana e telemetria sintética. **O que falta para o
-> objetivo estar completo:** (1) rede autoritativa real multi-cliente na stack Rust
-> (hoje zero sockets — Lightyear só no papel da ADR-004; assess 076 parou em
-> `needs-clarification` aguardando autorização NC-3 do SWE + spike); (2) habilidades
-> restantes da Fase 5 (Intelectual Q/R, Artesão R/W, Agitador R, Guerreiro E/R,
-> Camponês W/R, Aliança Mercantil), elites semeadas de fábrica e editor de conteúdo; (3) deploy/publicação
-> (exclusivos do SWE; sem job no workflow) e federação forte **[NV]**; (4) R6 segue
-> não executável (BF-007). **O que o projeto nunca fará** (GDD): anti-cheat de kernel
-> proprietário, dependência proprietária ou serviço central obrigatório no caminho
-> crítico, lobby/matchmaking centralizado como porta de entrada, magia/campeão
-> solitário como regra de vitória.
+> **Nota datada (2026-12-12) — histórica** (superada pela nota de 2026-12-14). Auditoria do estado atual no checkout principal
+> (`feature/067-critico-ilha-meio`, HEAD `f3f8e5e`, `origin/feature/067-critico-ilha-meio: gone`,
+> `.specify/feature.json → specs/066-hud-hash`).
+> - **Worktrees e working tree ([EV])**: 2 worktrees ativos (principal em `feature/067-critico-ilha-meio`
+>   `f3f8e5e` e `.specify/queue/worktrees/hud-escala-075` em `feature/075-escala-800` `834c018`);
+>   working tree principal sujo com `M Cargo.lock`, 4 conflitos `AA` em `specs/067-critico-ilha-meio/`
+>   (`checklists/quality.md`, `plan.md`, `spec.md`, `tasks.md`) e untracked
+>   `.specify/memory/INBOX-repaginacao-ci-cd-2026-12-08.md`.
+> - **Estoque SDD ([EV])**: **66 specs** (`001`–`067`, com saltos), **93 assessments** (81 completos,
+>   12 incompletos; 28 `sb-*` sem spec), **66 validations**, **66 releases**, **0 bugs** (`.specify/bugs`
+>   inexistente).
+> - **Gates Python ([EV])**: **5/5 PASS** (`sdd-completeness`: 66 specs, 0 gaps; `work-order-dag`:
+>   66 arquivos, 679 tarefas, 341 arestas, 0 ciclos; `task-id-uniqueness`: 66 arquivos, 0 duplicatas;
+>   `converge-append-only`: 44/44; `hub-docs-gate`: 0 erros, 0 avisos).
+> - **Testes Rust ([EV])**: `cargo test --locked --workspace` **FALHOU** na compilação do exemplo
+>   `crates/sim/examples/demo_deterministica.rs` (`E0432`: `insurgencia_sim::{Comando, Mundo, PASSO_SEGUNDOS}`
+>   não resolvidos no root do crate neste HEAD `f3f8e5e`).
+> - **O que falta para fechar o objetivo**: (1) corrigir a compilação do exemplo `demo_deterministica.rs`
+>   e resolver o estado sujo/conflitos `AA` na branch `feature/067-critico-ilha-meio`; (2) rede real
+>   (Lightyear 0.31/ENet ausente do `Cargo.toml`), lobby/matchmaking, 5v5 e carregamento real de
+>   Módulos externos; (3) fechar os 18 critérios do MVP (GDD §16.4) em duas partidas consecutivas com
+>   cliente modificado; (4) pós-MVP (Fase 5: governança de comunidade, editor, funções restantes);
+>   (5) deploy/publicação externa (exclusivo SWE) e adaptador R6 (`taskstoissues`).
+> - **[NV]**: CI remoto ao vivo, captura visual da HUD, deploy/publicação, federação em sentido forte.
 
-> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T01:00Z). Estado pós-ciclos 076–082, sessões
-> `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
-> `origin/main=d88c654` (contém 076–082); **0 PRs abertos antes desta nota**; CI `deterministic-gates`
-> verde nos heads mergeados; 80 specs / 108 assessments / 79 validations / 79 releases
-> versionados (14 arquivos em docs/research/, incl. índice). A nota de 2026-11-24T12:15Z e as seções seguintes são **histórico**.
->
-> **O objetivo** (inalterado): framework FOSS de MOBA onde comunidades hospedam suas
-> próprias versões do jogo — Núcleo de regras determinístico + Módulos declarativos,
-> vitória por **Autogestão na Ilha Central**, sem autoridade central, conta
-> corporativa ou servidor único. **O que já funciona de forma verificada:** núcleo
-> `sim` completo no escopo MVP/local e determinístico (19 ações, hash canônico, validação anti-replay),
-> cliente Bevy jogável solo (HUD completa, minimapa, bots locais determinísticos com
-> patrulha, penalidade de grupo ×2 da Ilha do Topo com guardas renderizados,
-> geometria responsiva 640px/480px), servidor headless CLI autoritativo em lote,
-> contratos v1, exportação soberana e telemetria sintética. **O que falta para o
-> objetivo estar completo:** (1) rede autoritativa real multi-cliente na stack Rust
-> (hoje zero sockets — Lightyear só no papel da ADR-004; assess 076 parou em
-> `needs-clarification` aguardando autorização NC-3 do SWE + spike); (2) habilidades
-> restantes da Fase 5 (Intelectual Q/R, Artesão R/W, Agitador E/R, Guerreiro E/R,
-> Camponês W/R, Aliança Mercantil) e editor de conteúdo; (3) deploy/publicação
-> (exclusivos do SWE; sem job no workflow) e federação forte **[NV]**; (4) R6 segue
-> não executável (BF-007). **O que o projeto nunca fará** (GDD): anti-cheat de kernel
-> proprietário, dependência proprietária ou serviço central obrigatório no caminho
-> crítico, lobby/matchmaking centralizado como porta de entrada, magia/campeão
-> solitário como regra de vitória.
-
-> **Nota datada (2026-11-24T12:15Z) — histórica** (superada pela nota vigente de
-> 2026-12-12T22:36Z). Baseline do ciclo 057 no worktree
+> **Nota datada (2026-11-24T12:15Z) — histórica** (superada pela nota vigente de 2026-12-12). Baseline do ciclo 057 no worktree
 > `feature/057-armadilha-improvisada` (base `661890f`), sessão
 > `20261124T121311Z-armadilha-improvisada`, título `insurgencia - armadilha improvisada`. Fatos
 > **[EV]** verificados no baseline: ALVO `origin/dev=661890f` (`origin/main=2acf9e5`; checkout

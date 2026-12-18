@@ -1,6 +1,87 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-16T04:19Z) — vigente.** Pós-ciclo 087 (Carga de Piquete).
+> **Nota datada (2026-12-18T11:14Z) — vigente.** Pós-ciclo 096 (Ouro/Escambo).
+> Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-18):
+> `origin/dev=7cff146` (merge #151 do ciclo 096), `origin/main=6da28b1` (merge #150
+> `dev→main` pelo SWE, contém até o 094); `main` **não** é ancestral de `dev` nem
+> `dev` de `main` (reconciliar `main→dev` antes da próxima promoção); **0 PRs
+> abertos**; runs `deterministic-gates` **success** nos heads exatos `7cff146` e
+> `6da28b1`; 90 specs versionadas; **0 tags/releases**; workflow sem job de
+> deploy. Gate: o job `rust` da CI roda `./verify.sh` verbatim no head de `dev`
+> (verde); não reexecutado localmente nesta sessão (checkout compartilhado com
+> `sim` placeholder). As notas de 2026-12-18T03:09Z e anteriores são
+> **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** equivalentes Rust presentes e verdes em
+>   CI contínuo (contratos v1, `sim` determinístico, servidor CLI headless,
+>   manifesto+5 gates Python, evidência por PR).
+> - **Camada 2 (MVP GDD §16.4):** mecânicas locais implementadas e testadas no
+>   `sim` solo (Ilha Meio, Ilha Topo, Ilha Inferior, combate/barricada/escudo,
+>   vitória por Autogestão) mais cliente solo jogável. **Não fechado:** os
+>   critérios de rede exigem duas partidas consecutivas (uma com cliente
+>   modificado) sobre rede real — inexistente na stack Rust (Lightyear só na
+>   ADR-004; assessment `rede-real` em `needs-clarification`).
+> - **Camada 3 (pós-MVP/Fase 5):** avançou até o 096. Das 24 habilidades base do
+>   GDD §10, **20 estão no registro** (30 ações): Intelectual 4/4 (092, 094),
+>   Agitador 4/4 (084, 086), Camponês 4/4 (088, 093, E passiva), Guerreiro 4/4
+>   (087, 090), Artesão 3/4 (089; falta W Oficina de Campo), **Aliança Mercantil
+>   1/4** (096: Q Escambo; faltam W/E/R). Faltam também elites semeadas de
+>   fábrica (o campo `elite` existe, mas as seeds são comuns), editor de conteúdo
+>   e governança de comunidade. Runtime de Módulos não mesclado (branch
+>   `feature/095-modulo-runtime` sem commits próprios em `2078c60`; trabalho no
+>   worktree `ciclo-095`).
+>
+> **Falta para estar completa e definitivamente implementada:** (a) rede
+> autoritativa multi-cliente + aceite §16.4 em duas partidas; (b) habilidades/
+> elites/editor restantes da Fase 5; (c) runtime de Módulos externos mesclado e
+> federação forte **[NV]**; (d) reconciliação `main→dev` antes da próxima
+> promoção; (e) deploy/publicação e primeira release SemVer (exclusivos do SWE;
+> 0 tags); (f) R6 executável (BF-007: não simular issue, escalar ao SWE).
+> **[NV]**: resize/HiDPI em GUI real, custo de frame sem profiling, federação em
+> sentido forte.
+
+> **Nota datada (2026-12-18T03:09Z) — histórica** (superada pela nota de 2026-12-18T11:14Z). Pós-ciclo 094 (Plano Mestre) e
+> promoção a `main`. Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` +
+> `gh`, 2026-12-18): `origin/dev=2078c60` (merge #149 do ciclo 094),
+> `origin/main=50e8564` (merge #150 `dev→main` pelo SWE, contém até o 094);
+> `dev` é ancestral de `main`, `main` não é ancestral de `dev` (reconciliar
+> `main→dev` antes da próxima promoção); **0 PRs abertos**; runs
+> `deterministic-gates` **success** nos heads exatos `2078c60`, do PR #150 e
+> `50e8564`; 89 specs versionadas; **0 tags/releases**; workflow sem job de
+> deploy. Gate reexecutado nesta sessão em worktree descartável de `origin/dev`:
+> `./verify.sh` → **ALL STAGES OK, 305/305 testes**; **5/5 gates Python PASS**
+> (`sdd-completeness`: 89 specs, 0 gaps). As notas de 2026-12-16 e anteriores são
+> **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
+> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** equivalentes Rust presentes e verdes em
+>   CI contínuo (contratos v1, `sim` determinístico, servidor CLI headless,
+>   manifesto+5 gates Python, evidência por PR).
+> - **Camada 2 (MVP GDD §16.4):** mecânicas locais implementadas e testadas no
+>   `sim` solo (Ilha Meio, Ilha Topo, Ilha Inferior, combate/barricada/escudo,
+>   vitória por Autogestão) mais cliente solo jogável. **Não fechado:** os
+>   critérios de rede exigem duas partidas consecutivas (uma com cliente
+>   modificado) sobre rede real — inexistente na stack Rust (Lightyear só na
+>   ADR-004; assessment `rede-real` em `needs-clarification`).
+> - **Camada 3 (pós-MVP/Fase 5):** avançou até o 094. Das 24 habilidades base do
+>   GDD §10, **19 estão no registro** (28 ações): Intelectual 4/4 (092, 094),
+>   Agitador 4/4 (084, 086), Camponês 4/4 (088, 093, E passiva), Guerreiro 4/4
+>   (087, 090), Artesão 3/4 (089; falta W Oficina de Campo), **Aliança Mercantil
+>   0/4**. Faltam também elites semeadas de fábrica (o campo `elite` existe, mas
+>   as seeds são comuns), editor de conteúdo e governança de comunidade. Runtime
+>   de Módulos em andamento no worktree `ciclo-095` (não mesclado).
+>
+> **Falta para estar completa e definitivamente implementada:** (a) rede
+> autoritativa multi-cliente + aceite §16.4 em duas partidas; (b) habilidades/
+> elites/editor restantes da Fase 5; (c) runtime de Módulos externos mesclado e
+> federação forte **[NV]**; (d) reconciliação `main→dev` antes da próxima
+> promoção; (e) deploy/publicação e primeira release SemVer (exclusivos do SWE;
+> 0 tags); (f) R6 executável (BF-007: não simular issue, escalar ao SWE).
+> **[NV]**: resize/HiDPI em GUI real, custo de frame sem profiling, federação em
+> sentido forte.
+
+> **Nota datada (2026-12-16T04:19Z) — histórica** (superada pela nota de 2026-12-18). Pós-ciclo 087 (Carga de Piquete).
 > Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-16):
 > `origin/dev=a108c44` (merge #133 do ciclo 087), `origin/main=af18128` (merge #132
 > `dev→main` pelo SWE, contém até o 086); `dev` 4 à frente / `main` 13 à frente de
@@ -78,86 +159,26 @@
 > (verificar ancestralidade; hoje `main` não é ancestral de `dev`); (f) R6
 > executável (hoje BF-007: não simular issue, escalar ao SWE). **[NV]** restantes:
 > resize/HiDPI em GUI real, custo de frame sem profiling, barra 3D de canalização.
+>
+> **Nota datada (2026-12-12) — histórica** (superada pela nota de 2026-12-14). Atualização de percurso no checkout principal
+> (`feature/067-critico-ilha-meio`, HEAD `f3f8e5e`, `.specify/feature.json → specs/066-hud-hash`).
+> - **Caminho percorrido desde o ciclo 057 ([EV])**: migração para Rust/Bevy consolidada em 6 crates
+>   (`contratos`, `sim`, `metricas`, `exportacao`, `servidor`, `cliente`); núcleo determinístico `sim`
+>   (30 Hz, SHA-256 canônico, coleta, barricada, ponte, propaganda, ataque forte, 3 alavancas da Ilha
+>   Topo, sincronia/gás lacrimogêneo da Ilha Meio, crítico da Ilha Industrial); servidor CLI headless
+>   (`insurgencia-servidor`); cliente Bevy low-poly com HUD/hash (`insurgencia-cliente --minimizado`);
+>   **66 specs**, **66 validations**, **66 releases**, **5/5 gates Python PASS**.
+> - **Bloqueio imediato observado ([EV])**: `cargo test --locked --workspace` falhou em
+>   `crates/sim/examples/demo_deterministica.rs` (`E0432`), e o working tree tem `M Cargo.lock` + 4
+>   conflitos `AA` em `specs/067-critico-ilha-meio/`.
+> - **O que falta nas 3 camadas**: (1) **Núcleo/Rede**: rede real (Lightyear 0.31 ausente do `Cargo.toml`),
+>   lobby/matchmaking, 5v5 e carregamento real de Módulos externos; (2) **MVP (GDD §16.4)**: 18 critérios
+>   de aceitação em duas partidas consecutivas com cliente modificado; (3) **Pós-MVP (Fase 5)**:
+>   governança de comunidade, editor e funções restantes, além de deploy/publicação (SWE) e R6.
+> - **[NV]**: CI remoto ao vivo, captura visual da HUD, deploy/publicação. Percentual numérico não é
+>   declarado por regra de governança.
 
-> **Nota datada (2026-12-13T01:00Z) — histórica** (superada pelas notas de 2026-12-14/16). Ciclos 083–084, sessões
-> `insurgencia - ciclo 083` (docs) e `insurgencia - ciclo 084`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-13T01:00Z): ALVO `origin/dev=f70fc34`,
-> `origin/main=21ee033` (contém até o 084 via merges do SWE dos PRs #126/#128);
-> **1 PR aberto antes desta nota** (este PR de docs); runs `deterministic-gates` recentes `success` nos heads mergeados;
-> 81 specs / 109 assessments / 80 validations / 80 releases / 14 arquivos em docs/research/ (incl. índice) versionados
-> (`git ls-tree` na árvore de `origin/dev`). As notas de 2026-12-12T22:36Z e 2026-11-24T12:15Z e as seções
-> seguintes são **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
->
-> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
-> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** com equivalentes presentes na stack Rust vigente
->   (ADR-004): contratos versionados, `sim` determinístico, servidor headless CLI,
->   manifesto+gate de compatibilidade e evidência auditável (PRs + CI verdes contínuos);
->   as provas originais CE-2/CE-5 (UDP/`make check`) eram da era Godot e não foram
->   reexecutadas nesta stack.
-> - **Camada 2 (MVP GDD §16.4):** as mecânicas do MVP estão implementadas e testadas
->   no `sim` solo — Ilha Meio (sincronia+gás), Ilha Topo (3 alavancas), Ilha Inferior
->   (coleta), Artesão/Guerreiro (barricada/ataque/escudo) e vitória por Autogestão
->   (3 Nós + pulso) — mais HUD completa, bots locais determinísticos com patrulha
->   (077/080), penalidade de grupo ×2 (081), guardas extras renderizados (082) e
->   **Espalhar Rumores do Agitador (084)**: PNJs confusos atacam entre si, nunca jogadores.
->   **Não está fechado** no sentido do GDD: faltam os critérios de rede aceitos em
->   duas partidas consecutivas (uma com cliente modificado) — na stack Rust não há
->   rede alguma (Lightyear só na ADR-004); os critérios 1514/1515 foram provados na
->   stack Godot aposentada (ciclo 017) e **não** reexecutados na stack Rust.
-> - **Camada 3 (pós-MVP/Fase 5):** começada pela penalidade de grupo (081) e pelo
->   Agitador E (084). Restam as habilidades restantes do elenco (Intelectual Q/R,
->   Artesão R/W, Agitador R, Guerreiro E/R, Camponês W/R, Aliança Mercantil inteira),
->   defensores de elite semeados (hoje só o campo `elite` do 084), o editor de conteúdo
->   (capacidade/UI nova) e a governança de comunidade.
->
-> **Falta para a implementação completa:** (a) rede autoritativa real (assess 076 = `needs-clarification`:
-> NC-3 autorização do SWE + spike A1×B1 pendentes; Lightyear ausente do Cargo);
-> (b) habilidades restantes da Fase 5 acima; (c) editor; (d) deploy/publicação
-> (exclusivos do SWE; nenhum job de deploy no workflow) e federação forte **[NV]**;
-> (e) R6/`taskstoissues` não executável (BF-007). **[NV]** restantes: resize em GUI
-> real, HiDPI `target_scaling≠1`, custo de frame sem profiling, barra 3D de
-> canalização (só texto/log provados em 074) e cena 3D composta nas capturas do 084.
-
-> **Nota datada (2026-12-12T22:36Z) — histórica** (superada pela nota vigente de 2026-12-13T01:00Z). Ciclos 076–082, sessões
-> `insurgencia - rede real` … `insurgencia - ciclo 082`. Fatos **[EV]** verificados
-> ao vivo nesta sessão (`gh`/`git fetch`, 2026-12-12T22:36Z): ALVO `origin/dev=80ec211`,
-> `origin/main=d88c654` (contém 076–082 via merges do SWE #116/#118/#120/#122/#124);
-> **0 PRs abertos antes desta nota**; runs `deterministic-gates` recentes `success` nos heads mergeados;
-> 80 specs / 108 assessments / 79 validations / 79 releases / 14 arquivos em docs/research/ (incl. índice) versionados
-> (`git ls-tree` na árvore de `origin/dev`). A nota de 2026-11-24T12:15Z e as seções
-> seguintes são **histórico**. "80/20" ordena a fila, nunca percentual de conclusão.
->
-> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe):
-> - **Camada 1 (ciclo 80/20 CE-1..CE-5):** com equivalentes presentes na stack Rust vigente
->   (ADR-004): contratos versionados, `sim` determinístico, servidor headless CLI,
->   manifesto+gate de compatibilidade e evidência auditável (PRs + CI verdes contínuos);
->   as provas originais CE-2/CE-5 (UDP/`make check`) eram da era Godot e não foram
->   reexecutadas nesta stack.
->   A Fatia GDScript original foi aposentada como registro histórico.
-> - **Camada 2 (MVP GDD §16.4):** as mecânicas do MVP estão implementadas e testadas
->   no `sim` solo — Ilha Meio (sincronia+gás), Ilha Topo (3 alavancas), Ilha Inferior
->   (coleta), Artesão/Guerreiro (barricada/ataque/escudo) e vitória por Autogestão
->   (3 Nós + pulso) — mais HUD completa, bots locais determinísticos com patrulha
->   (077/080), penalidade de grupo ×2 (081) e guardas extras renderizados (082).
->   **Não está fechado** no sentido do GDD: faltam os critérios de rede aceitos em
->   duas partidas consecutivas (uma com cliente modificado) — na stack Rust não há
->   rede alguma (Lightyear só na ADR-004); os critérios 1514/1515 foram provados na
->   stack Godot aposentada (ciclo 017) e **não** reprovados em Rust.
-> - **Camada 3 (pós-MVP/Fase 5):** começada pela penalidade de grupo (081). Restam as
->   habilidades restantes do elenco (Intelectual Q/R, Artesão R/W, Agitador E/R,
->   Guerreiro E/R, Camponês W/R, Aliança Mercantil inteira), o editor de conteúdo
->   (capacidade/UI nova) e a governança de comunidade.
->
-> **Falta para a implementação completa:** (a) rede autoritativa real (assess 076 = `needs-clarification`:
-> NC-3 autorização do SWE + spike A1×B1 pendentes; Lightyear ausente do Cargo);
-> (b) habilidades restantes da Fase 5 acima; (c) editor; (d) deploy/publicação
-> (exclusivos do SWE; nenhum job de deploy no workflow) e federação forte **[NV]**;
-> (e) R6/`taskstoissues` não executável (BF-007). **[NV]** restantes: resize em GUI
-> real, HiDPI `target_scaling≠1`, custo de frame sem profiling, barra 3D de
-> canalização (só texto/log provados em 074).
-
-> **Nota datada (2026-11-24T12:15Z) — histórica** (superada pela nota vigente de
-> 2026-12-12T22:36Z). Ciclo 057, worktree
+> **Nota datada (2026-11-24T12:15Z) — histórica** (superada pela nota vigente de 2026-12-12). Ciclo 057, worktree
 > `feature/057-armadilha-improvisada` (base `661890f`), sessão
 > `20261124T121311Z-armadilha-improvisada`. Fatos **[EV]** do baseline: ALVO `origin/dev=661890f`
 > (`origin/main=2acf9e5`), FONTE `b1deab1` (fonte, não autoridade); fila 0.0: apenas PR #72

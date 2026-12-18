@@ -1,0 +1,32 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Herança do checkout compartilhado — documentos",
+  "subtitle": "notas de estado até 2026-12-18T11:14Z · INBOX de CI/CD preservado · correção do 067",
+  "sections": [
+    {
+      "heading": "O que foi herdado e consolidado",
+      "items": [
+        {"title": "AGENTS / OBJETIVO / ROADMAP", "text": "notas datadas da sessão anterior + as minhas, preservando as históricas"},
+        {"title": ".specify/memory/INBOX", "text": "instrução de repaginação de CI/CD (fonte: assess do hub) guardada para o próximo ciclo"},
+        {"title": "specs/067", "text": "a versão local era o rascunho antigo; mantive a de dev (emendada) e apliquei só o typo 'initial -> inicial'"}
+      ]
+    },
+    {
+      "heading": "Estado verificado (2026-12-18)",
+      "items": [
+        {"title": "refs", "text": "origin/dev=c275589 · origin/main=da00de8 · main é ancestral de dev"},
+        {"title": "pendências", "text": "1 PR aberto (#158, promoção dev->main, CI verde, fila do SWE); 0 tags/releases"},
+        {"title": "artefatos", "text": "90 specs versionadas; nenhuma regra de jogo alterada por este PR"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "só documentação", "text": "nenhum crate, gate ou workflow alterado"},
+        {"title": "INBOX não executado", "text": "a repaginação de CI/CD é ciclo próprio; partes de proteção/contextos são Tier 4 (SWE)"},
+        {"title": "sem arquivamento", "text": "Cargo.lock do checkout (bumps sem intenção comprovada) ficou preservado, fora deste PR"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · herança 2026-12-18 · specs/*.json é a fonte; out/ é gerado"
+}
