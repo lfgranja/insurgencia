@@ -19,8 +19,8 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
 <h1>Reconciliação main → dev (pré-promoção 099)</h1>
 <p class="sub">main volta a ser ancestral de dev · merge sem mudança de conteúdo</p>
 <section><h2>Topologia</h2><ul><li><strong>antes</strong> main = df3fd96 (merge #164) não é ancestral de dev</li>
-<li><strong>merge</strong> origin/main trazido para dev; árvore de main já era idêntica à de dev antes do 099</li>
-<li><strong>depois</strong> main é ancestral de dev; a promoção dev → main do 099 fica desbloqueada</li></ul></section><section><h2>Evidência</h2><ul><li><strong>diff de conteúdo</strong> git diff origin/dev origin/main → vazio antes do merge</li>
+<li><strong>merge</strong> origin/main trazido para dev; a árvore do merge é idêntica à de dev (sem mudança de conteúdo)</li>
+<li><strong>depois</strong> main é ancestral de dev; a promoção dev → main do 099 fica desbloqueada</li></ul></section><section><h2>Evidência</h2><ul><li><strong>diff de conteúdo</strong> git diff 43c6302 origin/main → vazio: main não carrega conteúdo além da base do 099</li>
 <li><strong>CI</strong> job gates (6 gates Python); o job Rust é pulado pelo classificador (só docs/media muda)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia</li>
 <li><strong>rollback</strong> reverter o merge commit; nenhum arquivo de produto muda</li></ul></section>
 <footer>lfgranja/insurgencia · reconciliação 099 · specs/*.json é a fonte; out/ é gerado</footer>
