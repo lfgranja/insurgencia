@@ -1,0 +1,2169 @@
+{
+  "fragmento": "013-024",
+  "data": "2026-12-12",
+  "licenca_originais": "MIT (projeto Insurgencia)",
+  "licenca_kenney": "CC0-1.0 (pack Kenney Input Prompts 1.5A; LICENSE-kenney-input-prompts.txt arquivada)",
+  "pendencias_NOK": [
+    "PENDENTE-001: assets/art-direction-brief.md ausente; tokens derivados de GDD SS13.3 + cores do cliente.",
+    "Okabe-Ito: pagina primaria [EV] https://jfly.uni-koeln.de/color/ ; hex exatos [NV] (paleta publicada como imagem Fig.17).",
+    "Testes cegos de leitura 16/24px (019/020/021) e simulacao de daltonismo (024) nao executados: [NV].",
+    "Modo 9-slice/shader conico (014/015) e inset de safe-area: [NV] spike do cliente (nao editado nesta tarefa).",
+    "hab-cmp-w-alt (pegadas): variante de postura; leitura esperada em contexto (tooltip), teste cego [NV]."
+  ],
+  "validacao": {
+    "svg_mestres_parseados": 63,
+    "icones_png": 63,
+    "icones_256": 30,
+    "icones_128": 25,
+    "icones_64": 8,
+    "paineis_png": 28,
+    "tokens": 40,
+    "prompts_kenney": 41,
+    "erros": [],
+    "resultado": "OK"
+  },
+  "arquivos": [
+    {
+      "caminho": "assets/core/ui/tokens.json",
+      "sha256": "437c3f43c55ab65b39a89ef658d8711a55f5d5b7dbb1c936d01c1c0a4664e9d8",
+      "bytes": 18655,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "024"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/chip-dano.png",
+      "sha256": "483d767dfa5ab44d88e770def96ee193dd0ceaa123a9cf4418e1d2568494fb22",
+      "bytes": 3989,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/chip-distancia.png",
+      "sha256": "43399e619ea45118d359bdc9ca1d5a0f56b396a0333ebda80b31bd54ad662a72",
+      "bytes": 1244,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/chip-soltura.png",
+      "sha256": "1d311427e35bad7a5c1dd08fab427bb3877e0485511941afb7b95f48089b0359",
+      "bytes": 2033,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/efeito-escudo.png",
+      "sha256": "93d5ce6c47740ad3d794cef803fd833dd2a8b499ddbecd3d032456be32434dd6",
+      "bytes": 1593,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/efeito-gas.png",
+      "sha256": "b16042588eefaa2ca9148872725051c85b06c0f030c3800585f87d04086b7b8d",
+      "bytes": 2353,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/efeito-silencio.png",
+      "sha256": "d2718ee3000edf6d04e45e253f9ae096b438909f014b87c1808a33f2fca5dc71",
+      "bytes": 2498,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-agi-e.png",
+      "sha256": "ba2b961844d24516ed2a546406b98c1c69f28e18657dac621b0260591de2cf1b",
+      "bytes": 4982,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-agi-q.png",
+      "sha256": "f9c576ad275d565072df4eba5f9bc49fc52dbf1bd1861532f7f15caf4f9c5d1d",
+      "bytes": 4750,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-agi-r.png",
+      "sha256": "5d1db85d728c5b2c8ac5e62c4d348fb3869f646efcfb09709fa30f678f8ac17e",
+      "bytes": 4438,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-agi-w.png",
+      "sha256": "8b2d5858e9933a2d8a3e832c017b947239fe5b430d296ebee0efba198675c9ca",
+      "bytes": 6559,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-art-e.png",
+      "sha256": "023c19f80daa2b8961e222488a97a241ba20cf2f0b6ea177feb8e3df043183d9",
+      "bytes": 6719,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-art-q.png",
+      "sha256": "a4664b8ff27eb167edcb6c5396429b0772e9348f1c3ecfe56df3ae524a5b5c2f",
+      "bytes": 5311,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-art-r.png",
+      "sha256": "201ddd125e3abcefe18da9929f4375579e00f792f745f458d10dfe3df667cf11",
+      "bytes": 9917,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-art-w.png",
+      "sha256": "e723f85d296903284c88091f5c1261c24c71f7dde41406aa2509824dbea02f54",
+      "bytes": 5995,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-cmp-e.png",
+      "sha256": "7a7bc7a7bc2ad04b12dad57235deff3afe45355f2778e9137e3c78a436757af9",
+      "bytes": 5529,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-cmp-q.png",
+      "sha256": "9d0c526d615bb06da5fd601dae674e4eceb1d2fdeba39e2b05d7a9b82758c167",
+      "bytes": 5650,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-cmp-r.png",
+      "sha256": "91248730c30f9d99d492d6c5771df9c8a55e284e606a94446e3dd9dafef53be8",
+      "bytes": 5264,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-cmp-w-alt.png",
+      "sha256": "b218f831bd8d170c6aa52d10f3b1a33daab63c9d00fc1f8149cd58d41875e28c",
+      "bytes": 8417,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-cmp-w.png",
+      "sha256": "4da10e2e33b8cd9b70da1774fcef650ba7b4bb8587edcabe05cd16d08ad3b1bd",
+      "bytes": 6755,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-gue-e.png",
+      "sha256": "702c0ded4e8eb8088a289db02510f962e7f8e27fe5c809f86f9d6c5cc1d8fe8e",
+      "bytes": 5812,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-gue-q.png",
+      "sha256": "1b5f45ace65dae94321fc4b22eb509728835cff341ae215f4d13172556c2ab4a",
+      "bytes": 7058,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-gue-r.png",
+      "sha256": "211b8a0d46a08e5c0556dfe691ab72b4a2f297a15459fc4e2ffd8c5bf31c11df",
+      "bytes": 3235,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-gue-w.png",
+      "sha256": "f1e94303b8c1cd9602e2c451fa5200e5de518fc7eaf2c0ef238ac57ccf8053ab",
+      "bytes": 2483,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-int-e.png",
+      "sha256": "8a55dd5cf0b43fc5154eb44765352b6b9bcfd7d4dd28c8224785bbc812619d59",
+      "bytes": 9754,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-int-q.png",
+      "sha256": "e4c60d9c0c88ea8f290447841a29338d1603bc8f797e4b0fdd2d02ae6ce7adec",
+      "bytes": 7607,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-int-r.png",
+      "sha256": "e028c717d382eda63164ae10be1254f947f9aecc347e27d02fbaa3dae3f8ca47",
+      "bytes": 7220,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-int-w.png",
+      "sha256": "c1772e11d95720f3dc1853bdd9e7faa1d83b4d768e3a398c83d67c49cdec2c5a",
+      "bytes": 4933,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-mer-e.png",
+      "sha256": "3802c9a0b236bf0905c5a942c80e7f3c9d16b84407b19da56281f42eef34bffa",
+      "bytes": 3677,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-mer-q.png",
+      "sha256": "0cc9ef3f312b6091a90a172cb21de1876672e919f4725f8f18c13936ee730a45",
+      "bytes": 7059,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-mer-r.png",
+      "sha256": "494136f585521f604ab2ee04e32789d9ee42cbd007cb2175e73071a76171435b",
+      "bytes": 6526,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/hab-mer-w.png",
+      "sha256": "97a720d37ffba80f712be17edc514416031785dbf8ed38cb765bc46f50c9f944",
+      "bytes": 6473,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-ativo.png",
+      "sha256": "87a831b35ee7c5ccabfbf32603a921d7b73d18efcbc04c64d01632226b39b44a",
+      "bytes": 1576,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-bloqueada.png",
+      "sha256": "ed67b819c0ab927ed67b11f2a1d915d2be6aedfb68744b46f6bd037d90e9b7a9",
+      "bytes": 1540,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-central.png",
+      "sha256": "bb6cfc7dc98448cf3134cb3b3db32f2b6b6c5dcbd63d3db634424223c276fe12",
+      "bytes": 3279,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-contestado.png",
+      "sha256": "4801c0d04fcc016db6a76292cb5909b6c44b2ff08bb134f7c0057b146ee8f17f",
+      "bytes": 2238,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-convertido.png",
+      "sha256": "8b62035817edfeee51b71b393f52541afd5a4745b43946c721673dbb1ff3e864",
+      "bytes": 1382,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-latente.png",
+      "sha256": "96ba1ccb47c834ad6d5c0d7d2477682dec36829a26ce1852f60fd1b87c93a64f",
+      "bytes": 2892,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-preparado.png",
+      "sha256": "08f99f6d980459f3f9eebb6755fb47ed6bbc15f09c77ccc91ba839c352d9f4c5",
+      "bytes": 3290,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/ilha-reconvertido.png",
+      "sha256": "85684bd2dc8ad78826e0d2bfb80fe671c081f9dd8e1d733d8815de6d671d366c",
+      "bytes": 1938,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/item-alavanca.png",
+      "sha256": "8f514bc932ac13cb1d0e534b19d9e64884c21fa5336969462d211f822c7fad03",
+      "bytes": 4792,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/item-bandagem.png",
+      "sha256": "350dda658fd2b705470cd9b6d1cfca41844d8c977b7eb7a4bd81384de08ee3ef",
+      "bytes": 6889,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/item-bigorna.png",
+      "sha256": "24fb73f6e1cc0fbdb6bbbb5605354253d3d41ef7a4367fb3bab2d0346a7fc41f",
+      "bytes": 2764,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/item-capacete.png",
+      "sha256": "bf0e0baebcb1021a8a176bd9a25e03fe862502df83cf4a2c32cb9dff3e9db2b1",
+      "bytes": 4425,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/item-racao.png",
+      "sha256": "f2ccd48ecbbf3b70b3ec47fd195d3d96773bcb3e37043d6055cbd5ccb78286f1",
+      "bytes": 3485,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-alavanca.png",
+      "sha256": "232b027005f4674b341b8ed2a8c67b41df1e0f9be0dc0a2c6932a0d5934464ab",
+      "bytes": 1269,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-aliado.png",
+      "sha256": "6c29c379914d5363732a204e60ebc3cfefa0379131d59e3580b357021088dc68",
+      "bytes": 1557,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-coleta.png",
+      "sha256": "1d9730daf02cc335d07957768107f98e2097a41a140bed70269c82d4a192cfe1",
+      "bytes": 1229,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-inimigo.png",
+      "sha256": "77b579366e1985082d5d79f5bb764c66e586ab08ef1c52a94ca4545fc0118b0c",
+      "bytes": 1647,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-objetivo.png",
+      "sha256": "38413dea47281f6f1681a352044694fb290da67f1c64df8c8f98bee58bc379e4",
+      "bytes": 1168,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-oficina.png",
+      "sha256": "4c31c5148b4cd5b5f412b4a200ac29dde965726887da51d33051c3277ff07e2e",
+      "bytes": 1250,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-placa.png",
+      "sha256": "047734b23590cbebb8a035c4535c42ac4bbd33f05cfdd55ff200720a0a2ad070",
+      "bytes": 1306,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/marc-ponte.png",
+      "sha256": "652e697f246512675052ea2111b0658ea1a87cbaab7120158e785d2c0c797737",
+      "bytes": 2451,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-equipe.png",
+      "sha256": "c202067749189a8e16409290b914d337a25e8a115aa8aebbcbfc09c5a4e4a757",
+      "bytes": 2870,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-folego.png",
+      "sha256": "a47694a92bbe264f6270ae96f9d771bf936c336f86a5457bda2d1ff3367b5eea",
+      "bytes": 2082,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-materiais.png",
+      "sha256": "f34aaf64a2d5a92b7209dcf6b8cf29104972b505bd8ddab509be9b896d6caea2",
+      "bytes": 1893,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-ouro.png",
+      "sha256": "c7f0408bf51e962027872d17ce81f37d31f6e766baf43b4304a4f3f7984d031f",
+      "bytes": 5021,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-suprimentos.png",
+      "sha256": "de488c7ebc21c3c64a4ca5385e3ea2bc98b03d541b4760d7064db08615a99d5e",
+      "bytes": 1949,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-tempo.png",
+      "sha256": "cfbe670d52c4b6d08b0b8e4376dfc28badd0b824c7394d64e95d0f2f116d922a",
+      "bytes": 4970,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-vida.png",
+      "sha256": "0707dd84bbc44bb3472fe8e86e39a3f73428512483cb7ee81ec6de1a407a93be",
+      "bytes": 2610,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/rec-xp.png",
+      "sha256": "e0c9b4db20e0b37e0405b96045c0bd54df3bbf25a0a096fb1b4e7ac976c83924",
+      "bytes": 3426,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/sinc-falha.png",
+      "sha256": "62c8f0c6cc6b16f12268738dd694a8aeae53f185ff7f0bd576036525c468cec7",
+      "bytes": 4791,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/sinc-pendente.png",
+      "sha256": "0c681c64563e7d8acbc10b477402a60500d614a22cce93abf8575120e20e9c84",
+      "bytes": 4214,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/icones/sinc-pronta.png",
+      "sha256": "aef1cc026a0bdecd3382a505f535beb85977682988bb7fa479a861a26b4c864e",
+      "bytes": 4314,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/chip-dano.svg",
+      "sha256": "190e38bb9f06378c9b27eff8fadbb50f32bc97f3587e42c699a4e8bb5218da53",
+      "bytes": 443,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/chip-distancia.svg",
+      "sha256": "bb113be1844af948302c0b853039ccf6f12965e0140f75961b5de628ff09c148",
+      "bytes": 354,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/chip-soltura.svg",
+      "sha256": "82d69d80fd06ae052eb858a56b49f683b1b2d5c2535d99cf6266fbdba77cf3ed",
+      "bytes": 647,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/efeito-escudo.svg",
+      "sha256": "6f7d1e8ed16d0ac8ce6347dfc3349ac3c40b4fcc39f7a4fd503e8837181b6ad3",
+      "bytes": 309,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/efeito-gas.svg",
+      "sha256": "cb4457e85ba1a09868b7e2cce049d4008bdc3d46a06eb0b8ea0a8ad47ad0c183",
+      "bytes": 576,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/efeito-silencio.svg",
+      "sha256": "8b23d853d76212a57195bd97f5dd1653aa21291e118a4836b3ba2b7362c1f36a",
+      "bytes": 417,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-agi-e.svg",
+      "sha256": "fae681db2fe447a534a7312ef6103c8a53ca2700b1e90ddfa2cda0df91c19bbf",
+      "bytes": 715,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-agi-q.svg",
+      "sha256": "71290276bd66a2a83ec8802b89829394bdfc060376040349c9d202aa70cc7892",
+      "bytes": 782,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-agi-r.svg",
+      "sha256": "140dea3188b230ea7c09a078d0dc93237f9d7c57a90675e909988bb82bcf8d34",
+      "bytes": 694,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-agi-w.svg",
+      "sha256": "d5782bf56c0672b2d92d61e7ae6a1276ed5e0823513b433b6d3557363424255a",
+      "bytes": 711,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-art-e.svg",
+      "sha256": "7cbcbe4bade2e6d29e29fe6a5cde27adb92f56b729d46bbece32571d5be7626f",
+      "bytes": 731,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-art-q.svg",
+      "sha256": "d46550ddf9b58eb617aeeeedacb640bc4b198a3a4c9d1c27e7d0508ca4ce2af2",
+      "bytes": 644,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-art-r.svg",
+      "sha256": "ec6a0110485704e3e7c7e04359c887dfd9e78950af476c02bc948b064c2fa50f",
+      "bytes": 667,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-art-w.svg",
+      "sha256": "ffa731b98058b440406a3558009b6f04b2f6687caeea4e820dd5a8c64e205d5b",
+      "bytes": 883,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-cmp-e.svg",
+      "sha256": "495dbece0b05b20609fda77ec00d424ca6bc70173cf071a35e73838aa0d79957",
+      "bytes": 529,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-cmp-q.svg",
+      "sha256": "3e06752fa8577d61ac29aac774d9ee46be20266ecb6575bd63e965258d6b0c78",
+      "bytes": 691,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-cmp-r.svg",
+      "sha256": "c3af983da10b3cc180bdac24c42a2066d518ed678bbb26bbd5c17b5502f2bf0a",
+      "bytes": 619,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-cmp-w-alt.svg",
+      "sha256": "950d1553567f48c477b74fd76ed5ae9eea93fd232c397e367bc7f000b4d7503b",
+      "bytes": 713,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-cmp-w.svg",
+      "sha256": "268e4dfb0aa9ca3b5d68d788a571b7516b49a87ea3a6a1e73e1167e8132f4fe3",
+      "bytes": 373,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-gue-e.svg",
+      "sha256": "7d6d13f00da1955dda5060f7582c118e98594713079a11dfee26059a7b0bb118",
+      "bytes": 408,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-gue-q.svg",
+      "sha256": "a0716c6d02664d6e801d2f6699e36942883d134453ff40ae3edf4dbd51a94cd7",
+      "bytes": 885,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-gue-r.svg",
+      "sha256": "2dcc290ef294c5c1f7b040571489e47df56ec85b502d016aaf798b6e46009884",
+      "bytes": 533,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-gue-w.svg",
+      "sha256": "e3e0443859c67c2ef3eb5e3af99d25a0d8cd69092157bdf23f4b1b36c1b9ef54",
+      "bytes": 409,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-int-e.svg",
+      "sha256": "5795361d2b34208280a653ca213b63bc80932bad430e1f9ba74baec2243056bc",
+      "bytes": 611,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-int-q.svg",
+      "sha256": "619e779bc5a4c9e79e85a92218047a102903b14631342ce05cf9ee1ebdc7ddb6",
+      "bytes": 914,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-int-r.svg",
+      "sha256": "0a2376884a34d051cf3ed3722ae022ff0c58570af6e7d02abb5a9a128be41dc6",
+      "bytes": 651,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-int-w.svg",
+      "sha256": "877838ea923297b498d858a90edf185a10c8654c0db96aa55087b862d78d4a19",
+      "bytes": 543,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-mer-e.svg",
+      "sha256": "28dbb08eeb7345bca531ddc82558def71ab83d3203fe92bde7e6a1d825001262",
+      "bytes": 839,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-mer-q.svg",
+      "sha256": "a16667cff6e9e5253b32fe8d7d8aeb8c0e426293fbfe3704c074873e1b90c04d",
+      "bytes": 767,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-mer-r.svg",
+      "sha256": "79f792c0852516b9b445ec2e293f8eb0c840c5f4c0c6e381d9c6ced3f76506ec",
+      "bytes": 586,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/hab-mer-w.svg",
+      "sha256": "4b11364928e8034e47c5f0a2502a60ed295c03d866938790f72995e3d9bb1066",
+      "bytes": 742,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-ativo.svg",
+      "sha256": "c54f80b5b83be3a8df0ceae5d142d95d9a01493cc5e6b197aaf42cc7055bc224",
+      "bytes": 314,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-bloqueada.svg",
+      "sha256": "2519635ba61d1bab7845ce25621b3c97619b911f2eaeb80b82c08940a130a5a7",
+      "bytes": 493,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-central.svg",
+      "sha256": "4d60bc9d46e25c6dc393785acdc07939de8014c50f262e4f4652c75982d3a31d",
+      "bytes": 570,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-contestado.svg",
+      "sha256": "81674516e86bf42906eadc68ed36e1372d584dfc6c7231045b0a56e914f0a4c6",
+      "bytes": 327,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-convertido.svg",
+      "sha256": "d49c134e253b6946546b54d188923efae2073733e460690104ad8ffd0107e648",
+      "bytes": 359,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-latente.svg",
+      "sha256": "f181934957a382dc1b14564a73f8b841b137effbf9264e7eef9105fd348be3bb",
+      "bytes": 339,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-preparado.svg",
+      "sha256": "992ace3c12d9f92ff7efc0ba49656a1e37c52ac7f52ca15c1cb55f72fbd518d1",
+      "bytes": 390,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/ilha-reconvertido.svg",
+      "sha256": "3e3a22a081babd08f43baa68f3b499637690823d62132c31f0df4df8f6aec5b5",
+      "bytes": 451,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/item-alavanca.svg",
+      "sha256": "b462ccf044ea2f0d6bd68e978335816eaafcb56874f8445ddfe7b2a679dfbace",
+      "bytes": 428,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/item-bandagem.svg",
+      "sha256": "8bbd9d4891b607b6dc514c528e5c2ab48baa8ac68ab7ffecf899c316800d271e",
+      "bytes": 465,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/item-bigorna.svg",
+      "sha256": "e2f5f82342804b64dbf7b6f02f819f4627a36fe79ebe85f6fdaa807c80a04b7a",
+      "bytes": 444,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/item-capacete.svg",
+      "sha256": "f4c42c00d3175f7364f50b314c1adde185b56fee66a380d662bc5a922ea015a2",
+      "bytes": 416,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/item-racao.svg",
+      "sha256": "05a1cd31bd8786c2acea3a6fcd8101a2115507fb234a7ec76fe0d2b37dc49c1c",
+      "bytes": 504,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-alavanca.svg",
+      "sha256": "210ae3eec25b43366b50e1f53f102748233ac9dcce75bfc878e574b15052acdd",
+      "bytes": 430,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-aliado.svg",
+      "sha256": "a2625b8380a9062eac53d1510cac1a39fec4e8ec2c3ed6b7e70fa54ece3b6d24",
+      "bytes": 278,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-coleta.svg",
+      "sha256": "c02b6fa52f1b09bc5097528a16eddd5fb7ea5f15c056207079eb461ec439cf42",
+      "bytes": 346,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-inimigo.svg",
+      "sha256": "71a75f39d2274cf3ee9023a1e31ad952e51f6e5a0734e04b34fe47ddd705030a",
+      "bytes": 287,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-objetivo.svg",
+      "sha256": "878462ecada6006d2b7860f3fadb1ea431fbbaf8aa80540a63313563ca068ddb",
+      "bytes": 334,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-oficina.svg",
+      "sha256": "5fbea364099c7ff2dca45a52cf3a898f0ff22fbf545a386a23611ac4b3cfafbd",
+      "bytes": 464,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-placa.svg",
+      "sha256": "43cb21c87e7f79e07dc193f77f2db0cd676ebb50dff399f01dc0439e5789cf85",
+      "bytes": 414,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/marc-ponte.svg",
+      "sha256": "52e2a8b819bb1d6cd12ac65e938917f266a1d6dbcf02bd5a46230a1c1e8f96ed",
+      "bytes": 552,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-equipe.svg",
+      "sha256": "1512c5c43185e612b56c76d3fcbd6a7937909ab107961e6d2c83e4f713fb4a66",
+      "bytes": 497,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-folego.svg",
+      "sha256": "c4ad19b33787e7aa062dfb4e47ecf18339d53a3e73a799488c3db17dbb821183",
+      "bytes": 295,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-materiais.svg",
+      "sha256": "0af69df8144bb66a3febc30124178ae456c70f439bbfe50b2af7780ef09ca4e9",
+      "bytes": 511,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-ouro.svg",
+      "sha256": "c9145cc3037ce6c241851f7e798857073e5542528aa26c6debeb595db3089126",
+      "bytes": 333,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-suprimentos.svg",
+      "sha256": "e1e15aae9835ce4548f93ffac278665a6209dc0032cfb1907ac7f5696be3536f",
+      "bytes": 449,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-tempo.svg",
+      "sha256": "720fcd3c82acb6f0a654c14abdba395d49ce16d7022433819785eb856ebbef32",
+      "bytes": 438,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-vida.svg",
+      "sha256": "d11627af507b21fd134d0f43090652ed46c6c1a28a2810431b7c8c4b435c4a8b",
+      "bytes": 342,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/rec-xp.svg",
+      "sha256": "f9299baa1b69b7343821009e6a5bc2d023c9c1e8b232e53e7a9e1bcaa1bdd139",
+      "bytes": 311,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/sinc-falha.svg",
+      "sha256": "026daf06ac0cca04553c4f6a04f5ef520c3b87086ad1f2fb0ff353644d6d0a1c",
+      "bytes": 847,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/sinc-pendente.svg",
+      "sha256": "ab310b3a940813e1c7eb199caafac805b2fd8b42039cf424a3f34e0f1d12c9a4",
+      "bytes": 710,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/icones/sinc-pronta.svg",
+      "sha256": "8f9b8296ff9a5cb9e8774e9a20151c40eaaa3449dfe2711fc8f6cf28fef71901",
+      "bytes": 304,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "020"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/README.md",
+      "sha256": "72b8821b6b48884f226ac5c5d66995c926e662140d46693c973a5f19505e72d3",
+      "bytes": 1827,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/barra-canalizacao-cheia.png",
+      "sha256": "6f79514d9ab9918e13be74e55f2c7bb1ab4dc17e363defa9ba62a1dd7061c264",
+      "bytes": 1241,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "016"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/barra-canalizacao-vazia.png",
+      "sha256": "9c743cd20dc789353c4d2c21178a6bcd88ad16e83b34384c653626905da99178",
+      "bytes": 1243,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "016"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/barra-canalizacao.png",
+      "sha256": "010729b469fe975b8b2072b03292eda6d7c1506d0413db9b61ef4ab8f82304c8",
+      "bytes": 1303,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "016"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/barra-rachadura.png",
+      "sha256": "591ed12d9eb6c04edbe65d74b9e809cd2c69443a9ea8b8854dd8ca3bc5c94436",
+      "bytes": 1832,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "016"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-destrutivo-desabilitado.png",
+      "sha256": "e7a40b65ff94d5031cb10a1e60d4549ddd6fc4450da7efd1cae0e7155b2e0d53",
+      "bytes": 883,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-destrutivo-foco.png",
+      "sha256": "82cde918cf5e4a3ffe5f0cbd0c2af78863975fc3140da82d45da4331227d759b",
+      "bytes": 893,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-destrutivo-hover.png",
+      "sha256": "5d01ccb635822d2c7631ff5547c9e337a6874ddd167b4a82b2dba5c56f3350ef",
+      "bytes": 675,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-destrutivo-normal.png",
+      "sha256": "0bd795fccfb59cdab4e93e794e5725853d689ab360e265e6fb56c1a95a36072c",
+      "bytes": 676,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-destrutivo-pressionado.png",
+      "sha256": "52d1c08dd98969d0c379b0d347786a5c38e7d4dac628fac5360c81f3c4e128d2",
+      "bytes": 670,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-primario-desabilitado.png",
+      "sha256": "e7a40b65ff94d5031cb10a1e60d4549ddd6fc4450da7efd1cae0e7155b2e0d53",
+      "bytes": 883,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-primario-foco.png",
+      "sha256": "3d3cf47f03bb46e12435d96ff6bd8ac3e9e7e54490f99442c924418f50c635de",
+      "bytes": 893,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-primario-hover.png",
+      "sha256": "6d19b2ee69638d0f07508f9eabba49e7b237f407a37a074dd6836ba5a6d4655a",
+      "bytes": 676,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-primario-normal.png",
+      "sha256": "d52fd80331263af8d81d81df58fcad52cf3f794e29d72e24f3d7d56f2f0a8459",
+      "bytes": 674,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-primario-pressionado.png",
+      "sha256": "6984a54a3cc095b84e76cb2126f8315b0f4fb61794a0c36f1606ac9add1eb3e4",
+      "bytes": 672,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-secundario-desabilitado.png",
+      "sha256": "e7a40b65ff94d5031cb10a1e60d4549ddd6fc4450da7efd1cae0e7155b2e0d53",
+      "bytes": 883,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-secundario-foco.png",
+      "sha256": "14adca32f429a0dce26e391bc59db1f978646e6430bd67ed520be03111ce7776",
+      "bytes": 894,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-secundario-hover.png",
+      "sha256": "845f83d1bfb02ffab4f8c56e8681139020051fa47bcdaad2ad13275c9e36cb62",
+      "bytes": 678,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-secundario-normal.png",
+      "sha256": "a8a0e80bd763b1fe5df21870ede36535a4c98ec0728b6aaea9f920fbb9487158",
+      "bytes": 677,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/botao-secundario-pressionado.png",
+      "sha256": "07e835726b58c7524d1690aa497b245f532d77abf6a094c703b51ea7f209ee4b",
+      "bytes": 677,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/fundo-modal.png",
+      "sha256": "dbe5a332b719c235ec64557323df419f93ecb92f2a1721e027cab79c3ba88958",
+      "bytes": 859,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/legenda-60.png",
+      "sha256": "ef16f2ca10b30437b9bd8e6d3cd5a39a03f13472b3b7d88c49451d69bfc35877",
+      "bytes": 837,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "022"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/legenda-opaco.png",
+      "sha256": "a3054f257a21171ee1b14623d83a6d47f8292ee333bcd0e389b784cc7cbe52d8",
+      "bytes": 831,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "022"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/legenda-transparente.png",
+      "sha256": "5653c0e104bbc39875814bea50702ebe9a90def29cc647ef10257a8c50c73c13",
+      "bytes": 837,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "022"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/painel-alerta.png",
+      "sha256": "e5fb5072eeea611de1c5ca4700b5eb7539446682ea401404ed866c2f947da29e",
+      "bytes": 1356,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/painel-recursos.png",
+      "sha256": "082a0a4cef2a00af2e95502249a996e2c0322d01a3c697bfdd9670fbcf5ce80b",
+      "bytes": 2213,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "017"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/painel.png",
+      "sha256": "839067cb6e675866ccd11c220ba3d62c2d230296b9180e0f9b081f4ba12bacb1",
+      "bytes": 1338,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/slot-qwer.png",
+      "sha256": "cd5708f2482ba6d952a73cd8efd5fbb2b27469cc6875f276cc48aee23ed24d70",
+      "bytes": 1510,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "014"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/paineis/slot-ult.png",
+      "sha256": "586a0962a6d83ba9d3bd2b28632e888527347973f6aeba29e4f031aaccac6100",
+      "bytes": 1688,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "014"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/LICENSE-kenney-input-prompts.txt",
+      "sha256": "ca2f58f80f903512119da5828868199478119818cd7ecffb303d625cb74cbb5a",
+      "bytes": 708,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_circle_fill.png",
+      "sha256": "6c2df3123efe793c475b31aa82840f91ba9db01f5785082bfc08713493175b42",
+      "bytes": 1133,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_circle_outline.png",
+      "sha256": "946654e5fccb6ea814c173534952aae25e65ab9c66f9e741fc24448685abdeac",
+      "bytes": 986,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_finger.png",
+      "sha256": "d16d2c3919f2e97cf6990f4209f6e6646c4d2f94c16efc1a592aca863e8c9152",
+      "bytes": 1249,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_finger_pressed.png",
+      "sha256": "462de8fa889dc0f98c963b5e4faca9a8fbd14529b0b2ab7ffa29092ac3872d5a",
+      "bytes": 1185,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_trigger_a.png",
+      "sha256": "79a605ef6e6b03088476e70b54ca52eda22e7f58a7f21edc1bcc643ad89eed4b",
+      "bytes": 532,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/generico/kenney-generic_button_trigger_b.png",
+      "sha256": "8bfeb3af654c3050d20aae2882d98c95b994cf8c21e87676aceb46e832dbd0dd",
+      "bytes": 551,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/inventario.csv",
+      "sha256": "131949d1c6d1f9e856fa852389952c62ce10419fcf2b8059060d835a6761b53f",
+      "bytes": 11407,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_button_circle.png",
+      "sha256": "3aa79c518531b0e59b6789db07ca24b8659470bae7a644b99cb565802d88ff47",
+      "bytes": 1014,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_button_cross.png",
+      "sha256": "6f580d38d01f57d266ebe7db946ede0903c5075f667b82068cfb7eb3d73e65ea",
+      "bytes": 910,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_button_square.png",
+      "sha256": "566b6d746f618aef515996b479951cc4a10ba1123ae8becb0ed37b3b0f2bcdf8",
+      "bytes": 734,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_button_triangle.png",
+      "sha256": "fe45e4e53124b25f7e3f485feff437dc4bf67f1a2dcb7697fd44b5731321ffc1",
+      "bytes": 957,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_dpad_down.png",
+      "sha256": "ac93babcfe1b716e282aa490ec74f96e766d352a3ce3e0988c1ef66725d02ce5",
+      "bytes": 674,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_dpad_left.png",
+      "sha256": "95f4b5626a19ffb870d45078fa2fc1623d795b9c9dba3a20132f1f2b5b35e88a",
+      "bytes": 684,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_dpad_right.png",
+      "sha256": "f968fc6291b6ec81e9a342beb2fdef7c144622c2a57248535d9493c3bf6db592",
+      "bytes": 687,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_dpad_up.png",
+      "sha256": "93099f3d8d8b1c869696bb2ada5556253f8f3a22cd94ee61152081278536163a",
+      "bytes": 679,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_trigger_l1.png",
+      "sha256": "d06b9a6ad1d04ff467ea7445d2f4e590492fb47e14de47819ddb4c85024f2820",
+      "bytes": 629,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_trigger_l2.png",
+      "sha256": "9bba652a9ad852a8aeb5c638756157e49158d0b28324dcc89a2b1131bbc89328",
+      "bytes": 748,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_trigger_r1.png",
+      "sha256": "3a0ed562695721a2488151f0bc9b26f9078266402bc627a054bf36f99c400ebe",
+      "bytes": 742,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/playstation/kenney-playstation_trigger_r2.png",
+      "sha256": "6ffbc00bf27062a9f07cc3bba05d6e8b534ac4e0bc752c2602a9565b15353c61",
+      "bytes": 843,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_arrow_down.png",
+      "sha256": "4f2b7aa35dbb0ea28206e65ead831ce0dc181c4fbf0b8fb1a4e4a12eca7b0b4a",
+      "bytes": 496,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_arrow_left.png",
+      "sha256": "13d279cbde857de2e4ee47e4f10f39fd0e72aeed51101a14fd4229e758b26583",
+      "bytes": 517,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_arrow_right.png",
+      "sha256": "3f17fa32bb593c4c502d34e3ccf1102b028a00af0d5923f556b089f744cd5e7b",
+      "bytes": 504,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_arrow_up.png",
+      "sha256": "e79f3546d5e37c208f4ea6626935b4c05b46bf04b8f1a37bf637353d3dd8b825",
+      "bytes": 497,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_enter.png",
+      "sha256": "089d93152e43fcbdec50104169d6efeafbb8efa440db2fa98e56007574017b22",
+      "bytes": 703,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_escape.png",
+      "sha256": "d2184805027c173d472d15e705c1629e08fc3afc58fcaac76e482b1796e7dced",
+      "bytes": 702,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_outline.png",
+      "sha256": "1a5bf6feba93b5ab275ede4d60a1fb7171646cd3e9ac0a3f44c210e48c9cb653",
+      "bytes": 833,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-keyboard_space.png",
+      "sha256": "d056bd980d969f86c567c07e85ecb8d4f0fb498545228452e4791f81d9b0a5f7",
+      "bytes": 725,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-mouse.png",
+      "sha256": "20d36ac229d6144ca99ff8555382e2985ad89fb644ac6c905e0a0244e64f5e9d",
+      "bytes": 718,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-mouse_left.png",
+      "sha256": "81e09b0c0f80bf4e4ec79301cdad50b0afdefbd6ea346a531dd5be348c490d69",
+      "bytes": 780,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/teclado/kenney-mouse_right.png",
+      "sha256": "eaf7a72332694a2432d77e7657d56e02846309b87d9effb095bca7a4653df545",
+      "bytes": 774,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_button_a.png",
+      "sha256": "19ec3fa4e6456a60839b07dfa8d8667483a17d87248e8a351f0e2c74f0ced7a5",
+      "bytes": 895,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_button_b.png",
+      "sha256": "9d6510133116165583c8e5dfcfac6b89eded2f0d31595881f415cdcb8ac6b0d9",
+      "bytes": 869,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_button_x.png",
+      "sha256": "72e4b32e8e4b7302e7274094aea0ec497d134706c264672aea62b5cafa683d3d",
+      "bytes": 975,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_button_y.png",
+      "sha256": "fc2768e0a5f1c07f2aed704c0d02c3b1195ff700854842a0b3af1e642fb6f7c4",
+      "bytes": 858,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_dpad_down.png",
+      "sha256": "66321a590a1d8f32fa5ff1c92fb4c6ef78dcbf2d0cc459d47b1cb8e70195ad81",
+      "bytes": 414,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_dpad_left.png",
+      "sha256": "d137a6224cdf87f74e4df0c2dce0014d54494d7ba114d8f596413daa4a9053dc",
+      "bytes": 442,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_dpad_right.png",
+      "sha256": "cd6d67b9b51c11f73359303f3a28245377a73a34e1f73148bb18c27923d02642",
+      "bytes": 436,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_dpad_up.png",
+      "sha256": "338fe599b718482e2fdf8b87a26b1ee6fa4ed138f9125fd9044f41dd1ae82777",
+      "bytes": 446,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_lb.png",
+      "sha256": "6ed1e8cdf942e3494b910c89040b0a3f000717dd74f92e615d4be595f2f11235",
+      "bytes": 582,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_lt.png",
+      "sha256": "3a7f48c77ac39f5af73b9054a17c99a375e3100059fe01c68b477e1459e95335",
+      "bytes": 549,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_rb.png",
+      "sha256": "1757a967fe0afcbb144aab07f74680425601cc573491b5019bff91c1618de009",
+      "bytes": 684,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/prompts/kenney/xbox/kenney-xbox_rt.png",
+      "sha256": "f0a8da57f0eae961afed0ca54cfd74817ce09caaae486559a2bca36042a397b7",
+      "bytes": 715,
+      "licenca_spdx": "CC0-1.0",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "cc0-curadoria"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/icones-atlas.json",
+      "sha256": "8a7f180444c9e7d4fa11c2e4cf773f1140ce686f4da6ec2cf4aca589347da04c",
+      "bytes": 11332,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/icones-atlas.png",
+      "sha256": "10197a2a0f36b266e9cc6f329a209670dcfcbf118bffa85724967867bdd7eb43",
+      "bytes": 307181,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-128.json",
+      "sha256": "f5c64068449f5b2aa697b43b59dec5056560074e926eb51c4b16c2af9c914771",
+      "bytes": 4710,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-128.png",
+      "sha256": "93758bd6ba12cef9fde6650bebb03c2b322851a36dcfa6cd1d3593c499fc9531",
+      "bytes": 78799,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-256.json",
+      "sha256": "e92ba056ea3acb9d1e30878c99c7d0618d3f045f85a39c79f3ed0ac4543f291e",
+      "bytes": 5485,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-256.png",
+      "sha256": "c6a61ed4f71d8b4689464e111dcdb8be3e9c7ff66c84df565f03a6eba857c614",
+      "bytes": 202166,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-64.json",
+      "sha256": "65a45ba1acb2e89da13ad47ecd0f1274cddf77a884ea9c658105c7cd094e5584",
+      "bytes": 1689,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "assets/core/ui/atlas/ui-atlas-64.png",
+      "sha256": "0ac69fd2df6f2455174b3fc1e41c9151a7a76d5ca2672bedd363946cb2bbcbaf",
+      "bytes": 11885,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_atlas.py",
+      "sha256": "5604c293ef7438ee4c74fea169eebba93e4d9fb6ae005cf654d75215d77bf24d",
+      "bytes": 2987,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "023"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_icones.py",
+      "sha256": "9ece5324b959fe35bc99ba081d18956c27e5c1b3dbc30ba697e25e8a75441c1c",
+      "bytes": 26810,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "019",
+        "020",
+        "021"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_manifest.py",
+      "sha256": "13a6e34267c4de4485d569238ac3e202be18cb01f8cc2ee8a38a4aa085fe19ae",
+      "bytes": 7336,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_paineis.py",
+      "sha256": "addaa4883409a7eecda01c0bebf0538f944d5d6acbd5ae82a925ba0e4e4a1cd7",
+      "bytes": 6521,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_prompts.py",
+      "sha256": "e1e4fa7545baedcf5a3914578824a524fcaa67fbaa96bddcbbe7a679c724c86f",
+      "bytes": 6918,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "018"
+      ],
+      "estado": "original"
+    },
+    {
+      "caminho": "tools/originals/ui/gen_tokens.py",
+      "sha256": "37d8ee11179010b78d250f5b3e3b4e89dfa06f866c7d77cac7f0cfc862325def",
+      "bytes": 13030,
+      "licenca_spdx": "MIT",
+      "briefing_ids": [
+        "013",
+        "024"
+      ],
+      "estado": "original"
+    }
+  ]
+}

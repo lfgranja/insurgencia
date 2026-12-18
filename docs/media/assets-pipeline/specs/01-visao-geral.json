@@ -1,0 +1,33 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Pipeline de assets do Insurgência",
+  "subtitle": "manifesto fail-closed (267 entradas) · licenças REUSE · fontes e marca · gate na CI",
+  "sections": [
+    {
+      "heading": "O que entra no pacote",
+      "items": [
+        {"title": "manifesto", "text": "assets/manifest.json schema 1: proveniência, sha256, bytes e dados técnicos por asset"},
+        {"title": "licenças", "text": "LICENSES/<SPDX>.txt + REUSE.toml; OFL exige OFL.txt ao lado do binário"},
+        {"title": "módulo piloto", "text": "assets/modulos/insurgencia-vanilla/{personagens,mapas,texturas,audio,ui,fontes,regras}"},
+        {"title": "fontes e marca", "text": "Noto Sans/Mono, Anton, Oswald, Atkinson; marca, ícones e painéis em core/ui"}
+      ]
+    },
+    {
+      "heading": "QA e gate",
+      "items": [
+        {"title": "check_asset_manifest", "text": "PASS: 267 entradas, 0 erros; --release reprova estado planejado"},
+        {"title": "CI", "text": "passo novo no job gates; contextos obrigatórios gates/rust inalterados"},
+        {"title": "pesquisa", "text": "nota mestra + 205 briefings + 7 spikes + folha de marca"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "sem regra de jogo", "text": "nenhum crate ou comportamento do sim tocado"},
+        {"title": "binários", "text": "só runtime em assets/; editáveis em tools/originals/"},
+        {"title": "não entra", "text": "Cargo.lock do checkout (bumps sem intenção) e __pycache__"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · herança 2026-12-18 · specs/*.json é a fonte; out/ é gerado"
+}
