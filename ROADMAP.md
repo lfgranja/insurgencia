@@ -1,7 +1,7 @@
 # ROADMAP.md — Insurgência
 
 > **Nota datada (2026-12-18T18:45Z) — vigente.** Pós-ciclo 099 (Rotas Comerciais) e reconciliação `main→dev`.
-> `origin/dev=20a1ec8`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto** (#169, promoção `dev→main`, CI 8/8 verde em `20a1ec8`, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
+> `origin/dev=20a1ec8`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, CI 8/8 verde em `20a1ec8`, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
 > - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
 > - **Camada 2 (MVP §16.4)**: mecânicas locais e cliente solo; rede real não fechada.
 > - **Camada 3 (Fase 5)**: **22/24 habilidades base** (32 ações) após o 099 (Aliança W); faltam Aliança R (Boicote Geral), Artesão W (Oficina de Campo), elites, editor e governança.

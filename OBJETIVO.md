@@ -1,7 +1,7 @@
 # OBJETIVO.md — Insurgência
 
 > **Nota datada (2026-12-18T18:45Z) — vigente.** Estado após o ciclo 099 (Rotas Comerciais) e a reconciliação `main→dev`:
-> - **Âncoras [EV]**: `origin/dev=20a1ec8` (merge #168), `origin/main=df3fd96`; `main` é ancestral de `dev`; **1 PR aberto** (#169, promoção `dev→main`, CI 8/8 verde no head `20a1ec8`, na fila do SWE); **0 tags/releases**; workflow sem job de deploy; 94 specs versionadas, 121 assessments, 93 validations, 92 releases, 0 bugs, 15 research.
+> - **Âncoras [EV]**: `origin/dev=20a1ec8` (merge #168), `origin/main=df3fd96`; `main` é ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, CI 8/8 verde no head `20a1ec8`, na fila do SWE); **0 tags/releases**; workflow sem job de deploy; 94 specs versionadas, 122 assessments, 94 validations, 93 releases, 0 bugs, 15 research.
 > - **Ciclo 099 [EV]**: `rotas_comerciais` (32ª ação; 25 com destino), canalização de 2 s, rota de 20 s, 10 de Ouro por travessia aliada (máx. 8), cancelamento por dano/movimento; 14 testes; `./verify.sh` ALL STAGES OK (343/343) no worktree; PR #167 mergeado (`6f9d712`) com ACR APPROVE em duas rodadas.
 > - **Pendente**: merge de #169 em `main` e deploy (exclusivos do SWE).
 > - A nota de 17:04Z e anteriores são **histórico**.
