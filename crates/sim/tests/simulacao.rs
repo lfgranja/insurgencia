@@ -6,30 +6,31 @@ use insurgencia_sim::{
     ErroCompatibilidade, ErroModulo, Funcao, Mundo, Ponte, PosturaAgricola, ResultadoPartida,
     ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M, ALCANCE_DELTA_M,
-    ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
-    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT,
-    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
-    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO,
-    CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
-    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO,
-    CUSTO_PONTE_MATERIAIS, CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES,
-    CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
-    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
+    ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
+    ALCANCE_MONOPOLIO_M, ALCANCE_PLANO_M, ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M,
+    ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO,
+    CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS,
+    CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO,
+    CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO,
+    CUSTO_FUGA_FOLEGO, CUSTO_GREVE, CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS,
+    CUSTO_MONOPOLIO_FOLEGO, CUSTO_MONOPOLIO_OURO, CUSTO_PLANO_FOLEGO, CUSTO_PONTE_MATERIAIS,
+    CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
+    CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
+    DANO_MAXIMO_NOS, DANO_VANDALISMO, DURACAO_MONOPOLIO_TICKS, EMPURRAO_CARGA_M,
     FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
     LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
     MAX_BARREIRAS_POR_JOGADOR, MAX_ENFRAQUECIMENTO_NO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
-    PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PARAMILITAR, PV_PNJ,
-    PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
-    RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS,
-    RECARGA_GREVE_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, REDUCAO_PNJ_POR_ENFRAQUECIMENTO,
-    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
-    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
-    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
-    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
+    OURO_MONOPOLIO_POR_SEGUNDO, PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA,
+    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
+    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_MONOPOLIO_TICKS,
+    RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
+    RECARGA_VANDALISMO_TICKS, REDUCAO_PNJ_POR_ENFRAQUECIMENTO, RESISTENCIA_CONTINUA_ESCUDO_PERCENT,
+    RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA,
+    TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE,
+    TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
     TICKS_DURACAO_LINHA_DEFESA, TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA,
     TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
     TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
@@ -5598,8 +5599,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 30 tokens desde `escambo_materiais`/`escambo_suprimentos` (Aliança Mercantil Q, ciclo 096).
-    assert_eq!(ACOES_PERMITIDAS.len(), 30);
+    // 31 tokens desde `monopolio_local` (Aliança Mercantil E, ciclo 097).
+    assert_eq!(ACOES_PERMITIDAS.len(), 31);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5607,7 +5608,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        23,
+        24,
     );
 }
 
@@ -8885,5 +8886,189 @@ fn hash_estado_cobre_o_ouro_do_time() {
     segundo.adicionar_jogador(1);
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     primeiro.ouro = 1;
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com jogador, ponto de coleta na origem e Ouro de sobra.
+fn mundo_para_monopolio() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+    mundo.ouro = 100;
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        // Slot E exige nível 3 (`nivel_minimo_para_acao`).
+        jogador.nivel = 3;
+    }
+    mundo
+}
+
+#[test]
+fn monopolio_local_compra_ponto_e_rende_ouro() {
+    let mut mundo = mundo_para_monopolio();
+    let folego_inicial = mundo.jogadores[&1].folego;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Ok(())
+    );
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "monopolio_local".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 100 - CUSTO_MONOPOLIO_OURO);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        folego_inicial - CUSTO_MONOPOLIO_FOLEGO
+    );
+    assert_eq!(
+        mundo.jogadores[&1].monopolio_recarga_ticks,
+        RECARGA_MONOPOLIO_TICKS
+    );
+    // `avancar_pontos_coleta` roda depois de `fase_skills`: o tick da compra
+    // já desconta um tick do monopólio.
+    assert_eq!(
+        mundo.pontos_coleta[&1].monopolio_ticks,
+        DURACAO_MONOPOLIO_TICKS - 1
+    );
+    assert_eq!(mundo.pontos_coleta[&1].monopolio_dono, Some(1));
+    for _ in 0..DURACAO_MONOPOLIO_TICKS {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.ouro, 70 + 8 * OURO_MONOPOLIO_POR_SEGUNDO);
+    assert_eq!(mundo.pontos_coleta[&1].monopolio_ticks, 0);
+    assert_eq!(mundo.pontos_coleta[&1].monopolio_dono, None);
+}
+
+#[test]
+fn monopolio_local_recusa_sem_ouro_folego_e_fora_de_alcance() {
+    let mut mundo = mundo_para_monopolio();
+    mundo.ouro = CUSTO_MONOPOLIO_OURO - 1;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    mundo.ouro = 100;
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_MONOPOLIO_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.posicao = (ALCANCE_MONOPOLIO_M + 1.0, 0.0);
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((50.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn monopolio_local_recusa_recarga_e_ponto_ja_monopolizado() {
+    let mut mundo = mundo_para_monopolio();
+    if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = DURACAO_MONOPOLIO_TICKS;
+        ponto.monopolio_dono = Some(1);
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.monopolio_recarga_ticks = 1;
+    }
+    // Ordem da validação: recarga antes de ponto ocupado.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::MonopolioEmRecarga)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.monopolio_recarga_ticks = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "monopolio_local", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::MonopolioAtivo)
+    );
+}
+
+#[test]
+fn monopolio_bloqueia_coleta_de_outro_jogador() {
+    let mut mundo = mundo_para_monopolio();
+    mundo.adicionar_jogador(2);
+    if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = DURACAO_MONOPOLIO_TICKS;
+        ponto.monopolio_dono = Some(1);
+    }
+    mundo.agendar_comando(Comando {
+        peer_id: 2,
+        acao: "coletar_ponto".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.pontos_coleta[&1].coletor, None);
+    mundo.agendar_comando(Comando {
+        peer_id: 1,
+        acao: "coletar_ponto".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.pontos_coleta[&1].coletor, Some(1));
+}
+
+#[test]
+fn monopolio_local_uma_ativacao_por_jogador_por_tick() {
+    let mut mundo = mundo_para_monopolio();
+    mundo.adicionar_ponto_coleta(2, (5.0, 0.0));
+    for (seq, destino) in [(1, (0.0, 0.0)), (2, (5.0, 0.0))] {
+        mundo.agendar_comando(Comando {
+            peer_id: 1,
+            acao: "monopolio_local".to_string(),
+            seq,
+            request_id: seq,
+            destino: Some(destino),
+        });
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 100 - CUSTO_MONOPOLIO_OURO);
+    // `avancar_pontos_coleta` roda depois de `fase_skills`: o tick da compra
+    // já desconta um tick do monopólio.
+    assert_eq!(
+        mundo.pontos_coleta[&1].monopolio_ticks,
+        DURACAO_MONOPOLIO_TICKS - 1
+    );
+    assert_eq!(mundo.pontos_coleta[&2].monopolio_ticks, 0);
+}
+
+#[test]
+fn hash_estado_cobre_o_monopolio() {
+    let mut primeiro = mundo_para_monopolio();
+    let segundo = mundo_para_monopolio();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(ponto) = primeiro.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = 1;
+        ponto.monopolio_dono = Some(1);
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(ponto) = primeiro.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = 0;
+        ponto.monopolio_dono = None;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = primeiro.jogadores.get_mut(&1) {
+        jogador.monopolio_recarga_ticks = 1;
+    }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }

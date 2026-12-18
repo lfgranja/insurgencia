@@ -280,6 +280,10 @@
     "specs/096-ouro-escambo/converge.md": {
       "bytes": 846,
       "sha256": "b58551c03d6e5fc7a9d4dbae38221b76a162e15cbd94856610bf92a372fa63b9"
+    },
+    "specs/097-monopolio-local/converge.md": {
+      "bytes": 984,
+      "sha256": "a170babb53c7c74ffcba0555909d295c6b369815c63f0f0520ec487cd3c677fd"
     }
   },
   "schema_version": "087.1.0"

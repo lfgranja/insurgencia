@@ -1,0 +1,31 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Monopólio Local — Aliança Mercantil E (097)",
+  "subtitle": "compra um ponto de coleta por 8 s: 5 Ouro/s ao time e coleta restrita ao conjurador",
+  "sections": [
+    {
+      "heading": "Regra (GDD §10.7)",
+      "items": [
+        {"title": "custo", "text": "30 Ouro do time + 30 Fôlego; alcance 10 m; recarga 18 s"},
+        {"title": "efeito", "text": "8 s de monopólio no ponto: renda de 5 Ouro/s e só o dono coleta"},
+        {"title": "recusas", "text": "sem saldo, sem fôlego, fora de alcance, em recarga, ponto já monopolizado"}
+      ]
+    },
+    {
+      "heading": "No protótipo",
+      "items": [
+        {"title": "estado no ponto", "text": "monopolio_ticks e monopolio_dono; recarga por jogador; tudo no hash"},
+        {"title": "adaptação", "text": "funções/classes por jogador não existem: 'Aliança' = conjurador"},
+        {"title": "fases determinísticas", "text": "compra em fase_skills; avanço após pontos de coleta"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "testes", "text": "6 novos: compra/renda, recusas, recarga/ativo, coleta restrita, 1/tick, hash"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK (329/329) + 5 gates Python PASS"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 097 · specs/*.json é a fonte; out/ é gerado"
+}
