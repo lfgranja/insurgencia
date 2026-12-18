@@ -6,7 +6,7 @@
     {
       "heading": "O que muda",
       "items": [
-        {"title": "OBJETIVO/ROADMAP", "text": "nova nota 23:25Z (dev 8a451e2, 1 PR aberto, 94/122/94/93), nota de 18:45Z rebaixada a histórica"},
+        {"title": "OBJETIVO/ROADMAP", "text": "nova nota 23:17Z (dev 8a451e2, 1 PR aberto, 94/122/94/93), nota de 18:45Z rebaixada a histórica"},
         {"title": "STATE", "text": "bloco do assess rede-real: autorização, evidência do spike, decisão condicional, ACR em duas rodadas e merges"},
         {"title": "spike rede-real", "text": "correções de redação (porta efêmera, envio único, features usadas)"}
       ]

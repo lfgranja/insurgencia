@@ -2,11 +2,11 @@
 
 ## Assess rede-real — spike A1 e decisão condicional (2026-12-18) — sessão `Insurgência - assess rede-real (spike loopback)`
 
-- **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV`.
+- **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV` (a mesma do bloco 099 abaixo: unidades distintas na mesma sessão).
 - **Autorização do SWE**: só loopback; spike A1×B1 antes da via; ADR de transporte só com evidência.
-- **Evidência [EV]**: `tools/spike-rede` (crate standalone): B1 com 64 snapshots UDP; A1 com servidor Lightyear + 2 clientes em loopback trocando `Mundo::new().hash_estado()` (`4a791a69…`), ambos `confere=true` (64 bytes/cliente; servidor com 2 mensagens/128 bytes); build incremental ~2 min; 0 warnings; clippy pedantic limpo.
+- **Evidência [EV]**: `tools/spike-rede` (crate standalone): B1 com 64 snapshots UDP; A1 com servidor Lightyear + 2 clientes em loopback trocando `Mundo::new().hash_estado()` (`4a791a69…`), ambos `confere=true` (64 bytes/cliente; servidor com 2 mensagens/128 bytes); build incremental ~2 min; `cargo check` sem warnings e clippy pedantic limpo (saídas da sessão, não versionadas).
 - **Decisão**: `decision.md` convertido para `go` condicional (loopback, CL-7, ADR-004 mantida) e `concept.md` com `Recommended option: A` (reavaliação datada).
-- **ACR**: #171 APPROVE (1 médio corrigido); #172 BLOCK na rodada 1 (1 alto, 1 médio, baixos) → APPROVE na rodada 2 após correções.
+- **ACR**: #171 APPROVE (1 médio corrigido); #172 BLOCK na rodada 1 (1 alto, 1 médio, baixos) → APPROVE na rodada 2 após correções. (Registro da sessão: os PRs não têm reviews públicas; os commits `d28c29c`/`225cce8` corroboram as correções, as contagens de severidade são `[NV]`.)
 - **Merges**: #171 (`5c4c7d9`) e #172 (`8a451e2`) em `dev`; promoção #169 escalada ao SWE.
 - **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
 

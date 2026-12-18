@@ -1,12 +1,12 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-18T23:25Z) — vigente.** Pós-assess `rede-real` (spike A1 executável) e PRs #171/#172.
-> `origin/dev=8a451e2`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto** (#169, promoção `dev→main`, verde, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
+> **Nota datada (2026-12-18T23:17Z) — vigente.** Pós-assess `rede-real` (spike A1 executável) e PRs #171/#172.
+> `origin/dev=8a451e2`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, verde, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
 > - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
 > - **Camada 2 (MVP §16.4)**: decisão de rede desbloqueada no transporte (A1 executável em loopback, go condicional); os critérios de rede do MVP seguem não fechados até a replicação de snapshot.
 > - **Camada 3 (Fase 5)**: 22/24 habilidades base (32 ações); faltam Aliança R, Artesão W, elites, editor e governança.
 > - As notas de 18:45Z e anteriores são **histórico**.
-> **Nota datada (2026-12-18T18:45Z) — histórica (superada pela nota de 2026-12-18T23:25Z).** Pós-ciclo 099 (Rotas Comerciais) e reconciliação `main→dev`.
+> **Nota datada (2026-12-18T18:45Z) — histórica (superada pela nota de 2026-12-18T23:17Z).** Pós-ciclo 099 (Rotas Comerciais) e reconciliação `main→dev`.
 > `origin/dev=20a1ec8`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, CI 8/8 verde em `20a1ec8`, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
 > - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
 > - **Camada 2 (MVP §16.4)**: mecânicas locais e cliente solo; rede real não fechada.
