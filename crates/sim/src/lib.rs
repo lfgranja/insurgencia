@@ -631,7 +631,7 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
 /// Somente `sinalizar_sincronia`, `sinalizar_alavanca`,
 /// `intentar_critico_ilha_meio`, `fuga_pelas_sombras`,
 /// `ferramentas_agricolas`, `discurso_inspirador` e `a_revolta` dispensam
-/// destino; as outras 20 ações do contrato exigem coordenadas.
+/// destino; as outras 21 ações do contrato exigem coordenadas.
 #[must_use]
 pub fn acao_exige_destino(acao: &str) -> bool {
     !matches!(

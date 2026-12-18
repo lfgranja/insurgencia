@@ -4451,7 +4451,7 @@ fn responsivo_escala(
         }
         // Fileira de slots: encolhe slot e gap em janelas estreitas para
         // caber na janela mínima de aceite de 640px (ciclo 091).
-        let (slot_px, gap_px, _) = dimensoes_fileira_slots(largura, 12);
+        let (slot_px, gap_px, _) = dimensoes_fileira_slots(largura, TOTAL_SLOTS_HUD);
         for mut node in &mut transacoes.p3() {
             node.bottom = px(vertical.bottom_slots_px);
             node.column_gap = px(gap_px);
@@ -4663,7 +4663,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 15] = [
+    let dados: [(i64, i64); TOTAL_SLOTS_HUD] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
