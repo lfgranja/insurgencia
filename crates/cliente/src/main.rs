@@ -32,22 +32,24 @@ use insurgencia_cliente::{
     nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
     prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
     rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, VELOCIDADE,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
+    VELOCIDADE,
 };
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_RUMORES_M,
-    ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_DISCURSO_FOLEGO,
-    CUSTO_FERRAMENTAS_FOLEGO, CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS,
-    CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_SABOTAGEM_FOLEGO,
-    CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
-    POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
-    RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
-    RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS,
-    RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
+    ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA,
+    CUSTO_DISCURSO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_LINHA_DEFESA_FOLEGO,
+    CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO, CUSTO_REVOLTA_FOLEGO,
+    CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO,
+    MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
+    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
+    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
+    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS,
+    RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
+    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    VIDA_MAXIMA,
 };
 
 /// Identificador do jogador local no espelho da simulação.
@@ -417,6 +419,7 @@ fn main() {
         .add_systems(Update, fonte_slots_responsiva)
         .add_systems(Update, solicitar_discurso_inspirador)
         .add_systems(Update, solicitar_a_revolta)
+        .add_systems(Update, solicitar_plano_mestre)
         .run();
 }
 
@@ -1324,7 +1327,7 @@ fn criar_feed_eventos(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Ações do jogador local com recarga no sim: (tecla, nome curto).
-const SLOTS_ACAO: [(&str, &str); 14] = [
+const SLOTS_ACAO: [(&str, &str); TOTAL_SLOTS_HUD] = [
     ("V", "Escudo"),
     ("Y", "Análise"),
     ("H", "Vandal."),
@@ -1339,6 +1342,7 @@ const SLOTS_ACAO: [(&str, &str); 14] = [
     ("2", "Linha"),
     ("3", "Discurso"),
     ("4", "Revolta"),
+    ("5", "Plano"),
 ];
 
 /// Fileira de slots de ação com barra de recarga, centrada na base.
@@ -1351,7 +1355,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                 bottom: px(14.0),
                 max_width: Val::Percent(90.0),
                 flex_direction: FlexDirection::Row,
-                column_gap: px(dimensoes_fileira_slots(1280.0, 14).1),
+                column_gap: px(dimensoes_fileira_slots(1280.0, TOTAL_SLOTS_HUD).1),
                 padding: UiRect::all(px(8.0)),
                 ..default()
             },
@@ -1369,7 +1373,7 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
                     .spawn((
                         Node {
                             flex_direction: FlexDirection::Column,
-                            width: px(dimensoes_fileira_slots(1280.0, 14).0),
+                            width: px(dimensoes_fileira_slots(1280.0, TOTAL_SLOTS_HUD).0),
                             row_gap: px(4.0),
                             ..default()
                         },
@@ -2880,6 +2884,57 @@ fn atualizado_invalido_revolta(jogador: &insurgencia_sim::Jogador) -> bool {
         || jogador.folego < CUSTO_REVOLTA_FOLEGO
         || jogador.suprimentos < CUSTO_REVOLTA_SUPRIMENTOS
         || jogador.revolta_recarga_ticks > 0
+        || jogador.vida <= 0
+}
+
+/// Solicita o Plano Mestre (tecla `5`) no Nó mais próximo.
+///
+/// Destino obrigatório: o Nó mais próximo é proposto e o `sim` recusa além de
+/// 25 m. O espelho confere nível ≥6, Fôlego ≥40, recarga e vida antes de
+/// agendar (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_plano_mestre(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit5) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+        return;
+    };
+    if atualizado_invalido_plano(atual) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some(destino) = posicao_no_mais_proximo(&simulacao.0, origem) else {
+        return;
+    };
+    if (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_PLANO_M {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID,
+        acao: "plano_mestre".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Indica se o espelho local impede agendar o Plano Mestre
+/// (nível/Fôlego/recarga/vida).
+fn atualizado_invalido_plano(jogador: &insurgencia_sim::Jogador) -> bool {
+    jogador.nivel < 6
+        || jogador.folego < CUSTO_PLANO_FOLEGO
+        || jogador.plano_recarga_ticks > 0
         || jogador.vida <= 0
 }
 
@@ -4396,7 +4451,7 @@ fn responsivo_escala(
         }
         // Fileira de slots: encolhe slot e gap em janelas estreitas para
         // caber na janela mínima de aceite de 640px (ciclo 091).
-        let (slot_px, gap_px, _) = dimensoes_fileira_slots(largura, 12);
+        let (slot_px, gap_px, _) = dimensoes_fileira_slots(largura, TOTAL_SLOTS_HUD);
         for mut node in &mut transacoes.p3() {
             node.bottom = px(vertical.bottom_slots_px);
             node.column_gap = px(gap_px);
@@ -4439,9 +4494,9 @@ fn responsivo_escala(
     }
 }
 
-/// Ajusta a fonte dos rótulos dos slots ao modo: 12px no compacto, 18px no
-/// normal. No compacto o slot físico é ~41px (52 × 0,78): rótulos compostos
-/// ("Z Rumores" ~51px a 12px) ainda excedem o slot e quebram em linhas —
+/// Ajusta a fonte dos rótulos dos slots ao modo: 11px no compacto, 18px no
+/// normal. No compacto o slot físico é ~37px (48 × 0,78): rótulos compostos
+/// ("Z Rumores" ~47px a 11px) ainda excedem o slot e quebram em linhas —
 /// condição herdada do 091, não uma regressão deste ciclo.
 fn fonte_slots_responsiva(
     janelas: Query<&Window, With<PrimaryWindow>>,
@@ -4449,7 +4504,7 @@ fn fonte_slots_responsiva(
 ) {
     let largura = janelas.iter().next().map_or(1280.0, Window::width);
     let tamanho = if fator_escala_responsiva(largura) < 1.0 {
-        12.0
+        11.0
     } else {
         18.0
     };
@@ -4608,7 +4663,7 @@ fn sincronizar_slots_acao(
     let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
         return;
     };
-    let dados: [(i64, i64); 14] = [
+    let dados: [(i64, i64); TOTAL_SLOTS_HUD] = [
         (jogador.escudo_recarga_ticks, RECARGA_ESCUDO_TICKS),
         (
             jogador.analise_recarga_ticks,
@@ -4632,10 +4687,11 @@ fn sincronizar_slots_acao(
         ),
         (jogador.discurso_recarga_ticks, RECARGA_DISCURSO_TICKS),
         (jogador.revolta_recarga_ticks, RECARGA_REVOLTA_TICKS),
+        (jogador.plano_recarga_ticks, RECARGA_PLANO_TICKS),
     ];
     let morto = jogador.vida <= 0;
     for (slot, mut node) in &mut consultas.p0() {
-        let (restantes, total) = dados[usize::from(slot.0).min(13)];
+        let (restantes, total) = dados[usize::from(slot.0).min(TOTAL_SLOTS_HUD - 1)];
         let largura = Val::Percent(if morto {
             0.0
         } else {
@@ -4646,7 +4702,7 @@ fn sincronizar_slots_acao(
         }
     }
     for (slot, mut texto) in &mut consultas.p1() {
-        let indice = usize::from(slot.0).min(13);
+        let indice = usize::from(slot.0).min(TOTAL_SLOTS_HUD - 1);
         let (restantes, _) = dados[indice];
         let (tecla, nome_base) = SLOTS_ACAO[indice];
         // O slot das Ferramentas exibe a postura corrente no lugar do nome fixo.

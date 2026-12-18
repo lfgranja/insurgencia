@@ -6,23 +6,24 @@ use insurgencia_sim::{
     ResultadoPartida, ValidacaoComandos, ABSORCAO_ESCUDO, ACOES_PERMITIDAS,
     ALCANCE_ANALISE_MATERIALISTA_M, ALCANCE_ARMADILHA_M, ALCANCE_ATAQUE_PNJ_M, ALCANCE_CARGA_M,
     ALCANCE_DELTA_M, ALCANCE_DISCURSO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
-    ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, BONUS_DANO_ANALISE_PERCENT,
-    CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA, CUSTO_ARMADILHA_FOLEGO,
-    CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO, CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA,
-    CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO, CUSTO_DISCURSO_FOLEGO,
-    CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO, CUSTO_GREVE,
-    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PONTE_MATERIAIS,
-    CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES, CUSTO_SABOTAGEM_FOLEGO,
-    CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE, DANO_ATAQUE_PNJ,
-    DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M, FATOR_LENTIDAO_FAMILIARIDADE,
-    FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO, LARGURA_CORREDOR_CARGA_M,
-    MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR, MAX_BARREIRAS_POR_JOGADOR,
-    MAX_RECONQUISTAS, NIVEL_MAXIMO, PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
-    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
-    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_REVOLTA_TICKS,
-    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    ALCANCE_PLANO_M, ALCANCE_RECURSO_NATURAL_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M,
+    BONUS_DANO_ANALISE_PERCENT, CICLOS_ESTOQUE_PONTO, CONTRIBUICAO_NO, CUSTO_ANALISE_MATERIALISTA,
+    CUSTO_ARMADILHA_FOLEGO, CUSTO_ARMADILHA_MATERIAIS, CUSTO_ATAQUE_FOLEGO,
+    CUSTO_BARREIRA_MATERIAIS, CUSTO_CARGA, CUSTO_COLETA_EFICIENTE_FOLEGO, CUSTO_CRITICO_FOLEGO,
+    CUSTO_DISCURSO_FOLEGO, CUSTO_ESCUDO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_FUGA_FOLEGO,
+    CUSTO_GREVE, CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO,
+    CUSTO_PONTE_MATERIAIS, CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_RUMORES,
+    CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, CUSTO_VANDALISMO_FOLEGO, DANO_ATAQUE,
+    DANO_ATAQUE_PNJ, DANO_MAXIMO_NOS, DANO_VANDALISMO, EMPURRAO_CARGA_M,
+    FATOR_LENTIDAO_FAMILIARIDADE, FATOR_MOVIMENTO_FAMILIARIDADE, FOLEGO_MAXIMO,
+    LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
+    MAX_BARREIRAS_POR_JOGADOR, MAX_ENFRAQUECIMENTO_NO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
+    PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PARAMILITAR, PV_PNJ,
+    PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
+    RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS,
+    RECARGA_GREVE_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS,
+    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, REDUCAO_PNJ_POR_ENFRAQUECIMENTO,
     RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
     TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
     TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
@@ -32,8 +33,8 @@ use insurgencia_sim::{
     TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
     TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
     TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_POR_NIVEL, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
+    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_PLANO, TICKS_POR_NIVEL,
+    TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
     TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
     TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO, TICKS_RUMORES,
     TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
@@ -5592,8 +5593,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 27 tokens desde `a_revolta` (A Revolta, ciclo 093).
-    assert_eq!(ACOES_PERMITIDAS.len(), 27);
+    // 28 tokens desde `plano_mestre` (Plano Mestre, ciclo 094).
+    assert_eq!(ACOES_PERMITIDAS.len(), 28);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5601,7 +5602,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        20,
+        21,
     );
 }
 
@@ -8484,6 +8485,211 @@ fn hash_estado_cobre_revolta_e_paramilitares() {
     assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
     if let Some(jogador) = segundo.jogadores.get_mut(&1) {
         jogador.revolta_recarga_ticks -= 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+}
+
+/// Monta um `Mundo` com os peers 1–3 em nível 6 e um Nó em (5, 0).
+fn mundo_para_plano() -> Mundo {
+    let mut mundo = Mundo::new();
+    for peer in 1..=3 {
+        mundo.adicionar_jogador(peer);
+        garantir_nivel(&mut mundo, peer, 6);
+        if let Some(jogador) = mundo.jogadores.get_mut(&peer) {
+            jogador.posicao = (0.0, 0.0);
+        }
+    }
+    mundo.adicionar_no(1, (5.0, 0.0));
+    mundo
+}
+
+/// Monta um comando `plano_mestre` com os monotônicos preenchidos.
+#[must_use]
+fn comando_plano(peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) -> Comando {
+    Comando {
+        peer_id,
+        acao: "plano_mestre".to_string(),
+        seq,
+        request_id,
+        destino: Some(ponto),
+    }
+}
+
+/// Agenda o plano somente após validá-lo contra o estado corrente.
+fn agendar_plano(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, ponto: (f64, f64)) {
+    assert!(ValidacaoComandos::validar(
+        mundo,
+        peer_id,
+        "plano_mestre",
+        seq,
+        request_id,
+        Some(ponto)
+    )
+    .is_ok());
+    mundo.agendar_comando(comando_plano(peer_id, seq, request_id, ponto));
+}
+
+#[test]
+fn plano_canaliza_tres_segundos_e_enfraquece_o_no_ate_o_teto() {
+    let mut mundo = mundo_para_plano();
+    agendar_plano(&mut mundo, 1, 1, 1, (5.0, 0.0));
+    mundo.avancar_tick();
+    // Metade do custo no início.
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_PLANO_FOLEGO / 2
+    );
+    assert_eq!(mundo.jogadores[&1].plano_recarga_ticks, RECARGA_PLANO_TICKS);
+    assert_eq!(mundo.jogadores[&1].plano_no_alvo, Some(1));
+    for _ in 0..TICKS_PLANO - 1 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.nos[&1].enfraquecimento, 0);
+    // Força Fôlego na metade restante para provar o débito do completion.
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_PLANO_FOLEGO / 2;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.nos[&1].enfraquecimento, 1);
+    assert!(
+        mundo.jogadores[&1].folego <= 1,
+        "a segunda metade do custo deve ser debitada no completion"
+    );
+    assert!(mundo.sinais.iter().any(|sinal| sinal == "plano_mestre:1:1"));
+    // Acumula até o teto de 3 e a 4ª aplicação não passa disso.
+    for i in 0..4_i64 {
+        if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+            jogador.plano_recarga_ticks = 0;
+            jogador.folego = FOLEGO_MAXIMO;
+        }
+        agendar_plano(&mut mundo, 1, 10 + i, 10 + i, (5.0, 0.0));
+        for _ in 0..TICKS_PLANO {
+            mundo.avancar_tick();
+        }
+    }
+    assert_eq!(mundo.nos[&1].enfraquecimento, MAX_ENFRAQUECIMENTO_NO);
+}
+
+#[test]
+fn plano_interrompido_consome_apenas_metade() {
+    let mut mundo = mundo_para_plano();
+    agendar_plano(&mut mundo, 1, 1, 1, (5.0, 0.0));
+    mundo.avancar_tick();
+    mundo.agendar_comando(comando_mover(1, 2, 2, (1.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].plano_no_alvo, None);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_PLANO_FOLEGO / 2
+    );
+    assert_eq!(mundo.nos[&1].enfraquecimento, 0);
+}
+
+#[test]
+fn plano_reduz_o_dano_dos_pnj() {
+    let ataque_de_pnj = |enfraquecimento: u8| {
+        let mut mundo = mundo_para_plano();
+        if let Some(no) = mundo.nos.get_mut(&1) {
+            no.enfraquecimento = enfraquecimento;
+        }
+        mundo.adicionar_pnj(1, (1.0, 0.0));
+        let vida_antes = mundo.jogadores[&1].vida;
+        for _ in 0..TICKS_ATAQUE_PNJ {
+            mundo.avancar_tick();
+        }
+        vida_antes - mundo.jogadores[&1].vida
+    };
+    let sem = ataque_de_pnj(0);
+    let com = ataque_de_pnj(MAX_ENFRAQUECIMENTO_NO);
+    assert_eq!(sem, DANO_ATAQUE_PNJ);
+    assert_eq!(
+        com,
+        DANO_ATAQUE_PNJ
+            - DANO_ATAQUE_PNJ * REDUCAO_PNJ_POR_ENFRAQUECIMENTO * i64::from(MAX_ENFRAQUECIMENTO_NO)
+                / 100
+    );
+    assert!(com < sem);
+}
+
+/// Guardas: destino/alcance, Fôlego, recarga, nível e silêncio.
+#[test]
+fn plano_guards_e_recarga() {
+    let mut mundo = mundo_para_plano();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "plano_mestre", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    mundo.adicionar_no(2, (ALCANCE_PLANO_M + 1.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "plano_mestre",
+            1,
+            1,
+            Some((ALCANCE_PLANO_M + 1.0, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_PLANO_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "plano_mestre", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    agendar_plano(&mut mundo, 1, 1, 1, (5.0, 0.0));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "plano_mestre", 2, 2, Some((5.0, 0.0))),
+        Err(CodigoRecusa::PlanoEmRecarga)
+    );
+
+    let mut nivel_baixo = Mundo::new();
+    nivel_baixo.adicionar_jogador(1);
+    nivel_baixo.adicionar_no(1, (5.0, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&nivel_baixo, 1, "plano_mestre", 1, 1, Some((5.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+
+    let mut silenciado = mundo_para_plano();
+    if let Some(jogador) = silenciado.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 10;
+    }
+    silenciado.agendar_comando(comando_plano(1, 1, 1, (5.0, 0.0)));
+    silenciado.avancar_tick();
+    assert_eq!(silenciado.jogadores[&1].plano_recarga_ticks, 0);
+    assert_eq!(silenciado.jogadores[&1].plano_no_alvo, None);
+}
+
+#[test]
+fn hash_estado_cobre_plano_e_enfraquecimento() {
+    let mut primeiro = mundo_para_plano();
+    let mut segundo = mundo_para_plano();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_plano(&mut primeiro, 1, 1, 1, (5.0, 0.0));
+    primeiro.avancar_tick();
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    agendar_plano(&mut segundo, 1, 1, 1, (5.0, 0.0));
+    segundo.avancar_tick();
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.plano_ticks += 1;
+    }
+    assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(jogador) = segundo.jogadores.get_mut(&1) {
+        jogador.plano_ticks -= 1;
+    }
+    assert_eq!(primeiro.hash_estado(), segundo.hash_estado());
+    if let Some(no) = segundo.nos.get_mut(&1) {
+        no.enfraquecimento = 1;
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
