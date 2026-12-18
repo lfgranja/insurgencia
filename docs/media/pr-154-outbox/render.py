@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import pathlib
+import re
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -121,7 +122,7 @@ def render_png(spec: dict, destino: pathlib.Path) -> None:
     if y > ALTURA - 60:
         raise SystemExit("spec não cabe na mídia: reduza os textos")
     d.text((MARGEM, ALTURA - 40), spec.get("footer", ""), font=fonte(16), fill=SUAVE)
-    img.save(destino)
+    img.save(destino, format="PNG")
 
 
 def main() -> None:
@@ -129,10 +130,15 @@ def main() -> None:
     saida.mkdir(exist_ok=True)
     for caminho in sorted((AQUI / "specs").glob("*.json")):
         spec = json.loads(caminho.read_text(encoding="utf-8"))
+        if not re.fullmatch(r"[a-z0-9-]+", spec["slug"]):
+            raise SystemExit(f"slug inválido (use [a-z0-9-]): {spec['slug']!r}")
         html_destino = saida / f'{spec["slug"]}.html'
         png_destino = saida / f'{spec["slug"]}.png'
+        # O PNG é a etapa que pode falhar: só grava o HTML depois dela.
+        png_temporario = saida / f'.{spec["slug"]}.png.tmp'
+        render_png(spec, png_temporario)
         html_destino.write_text(render_html(spec), encoding="utf-8")
-        render_png(spec, png_destino)
+        png_temporario.replace(png_destino)
         print(
             f"render ok: {html_destino.relative_to(RAIZ)} "
             f"{png_destino.relative_to(RAIZ)}"

@@ -1,7 +1,7 @@
 {
   "slug": "01-visao-geral",
-  "title": "Promoção dev → main: ciclos 095–096",
-  "subtitle": "reconciliação main→dev #153 · promoção #154 · o merge em main é do SWE",
+  "title": "Promoção dev -> main: ciclos 095-096",
+  "subtitle": "reconciliação main->dev #153 · promoção #154 · o merge em main é do SWE",
   "sections": [
     {
       "heading": "O que chega em main",
@@ -14,7 +14,7 @@
     {
       "heading": "Topologia e evidência",
       "items": [
-        {"title": "invariante restaurado", "text": "merge-base --is-ancestor origin/main origin/dev → exit 0"},
+        {"title": "invariante restaurado", "text": "merge-base --is-ancestor origin/main origin/dev -> exit 0"},
         {"title": "CI no head exato", "text": "deterministic-gates: gates + rust (verify.sh verbatim) verdes em 0c44015"},
         {"title": "#152 com a tríade", "text": "roteiro executado com evidência + ACR independente (0 blockers, achados corrigidos)"}
       ]

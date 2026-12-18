@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Promoção dev → main: ciclos 095–096</title>
+<title>Promoção dev -&gt; main: ciclos 095-096</title>
 <style>
 :root { color-scheme: dark; }
 body { margin: 0; background: #0e1116; color: #e8ecf2;
@@ -16,11 +16,11 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
          padding-top: 12px; }
 </style></head>
 <body><main>
-<h1>Promoção dev → main: ciclos 095–096</h1>
-<p class="sub">reconciliação main→dev #153 · promoção #154 · o merge em main é do SWE</p>
+<h1>Promoção dev -&gt; main: ciclos 095-096</h1>
+<p class="sub">reconciliação main-&gt;dev #153 · promoção #154 · o merge em main é do SWE</p>
 <section><h2>O que chega em main</h2><ul><li><strong>095 · Módulos em runtime</strong> contrato tipado de module.json, carregar_modulo com I/O por closure, servidor --modulo DIR</li>
 <li><strong>096 · Ouro e Escambo</strong> Ouro de time coberto pelo hash e escambo em duas variantes; registro com 30 ações</li>
-<li><strong>#153 · reconciliação</strong> merge sem mudança de conteúdo: main volta a ser ancestral de dev</li></ul></section><section><h2>Topologia e evidência</h2><ul><li><strong>invariante restaurado</strong> merge-base --is-ancestor origin/main origin/dev → exit 0</li>
+<li><strong>#153 · reconciliação</strong> merge sem mudança de conteúdo: main volta a ser ancestral de dev</li></ul></section><section><h2>Topologia e evidência</h2><ul><li><strong>invariante restaurado</strong> merge-base --is-ancestor origin/main origin/dev -&gt; exit 0</li>
 <li><strong>CI no head exato</strong> deterministic-gates: gates + rust (verify.sh verbatim) verdes em 0c44015</li>
 <li><strong>#152 com a tríade</strong> roteiro executado com evidência + ACR independente (0 blockers, achados corrigidos)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE; o agente prepara, babystita e escala</li>
 <li><strong>sem deploy automático</strong> o workflow do repositório não tem job de deploy</li>
