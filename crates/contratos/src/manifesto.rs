@@ -179,7 +179,9 @@ pub struct ModuloExterno {
 /// # Errors
 ///
 /// Devolve [`ErroCompatibilidade::ManifestoInvalido`] quando o texto não é um
-/// objeto JSON, quando um campo obrigatório falta ou tem tipo incompatível.
+/// objeto JSON, quando um campo obrigatório falta ou tem tipo incompatível, ou
+/// quando `rules` não é um nome de arquivo simples (sem diretório, `..` ou
+/// string vazia).
 pub fn validar_modulo(json: &str) -> Result<ModuloExterno, ErroCompatibilidade> {
     let valor: serde_json::Value =
         serde_json::from_str(json).map_err(|_| ErroCompatibilidade::ManifestoInvalido)?;
@@ -209,6 +211,10 @@ pub fn validar_modulo(json: &str) -> Result<ModuloExterno, ErroCompatibilidade> 
                 .ok_or(ErroCompatibilidade::ManifestoInvalido)
         })
         .collect::<Result<Vec<_>, _>>()?;
+    let rules = texto("rules")?;
+    if !nome_de_arquivo_simples(&rules) {
+        return Err(ErroCompatibilidade::ManifestoInvalido);
+    }
     Ok(ModuloExterno {
         contract_version: texto("contract_version")?,
         module_id: texto("module_id")?,
@@ -216,8 +222,19 @@ pub fn validar_modulo(json: &str) -> Result<ModuloExterno, ErroCompatibilidade> 
         protocol_version,
         content_hash: texto("content_hash")?,
         content_files,
-        rules: texto("rules")?,
+        rules,
     })
+}
+
+/// Indica se `nome` é um nome de arquivo simples: exatamente um componente
+/// normal de caminho.
+///
+/// O arquivo de regras é lido com `diretório_do_módulo.join(rules)`: caminho
+/// absoluto, `..`, separador ou string vazia escapariam do diretório.
+fn nome_de_arquivo_simples(nome: &str) -> bool {
+    let mut componentes = std::path::Path::new(nome).components();
+    matches!(componentes.next(), Some(std::path::Component::Normal(_)))
+        && componentes.next().is_none()
 }
 
 /// Confere `module.json` contra a versão local e o hash das regras.

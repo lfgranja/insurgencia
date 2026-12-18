@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub use insurgencia_contratos::manifesto::{ErroCompatibilidade, ModuloExterno};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
@@ -597,9 +598,6 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "escambo_suprimentos",
 ];
 
-/// Módulo externo carregado em runtime (contrato `module.json`).
-pub use insurgencia_contratos::manifesto::{ErroCompatibilidade, ModuloExterno};
-
 /// Recusa ao carregar um Módulo externo.
 #[derive(Debug, Error)]
 pub enum ErroModulo {
@@ -618,11 +616,11 @@ pub enum ErroModulo {
 
 /// Carrega e confere um Módulo externo em memória (`[HIPÓTESE]`, ciclo 095).
 ///
-/// Valida o formato de `module.json`, confere a versão de protocolo contra o
-/// contrato local e compara o `content_hash` com o `SHA-256` do arquivo de
-/// regras, cujo conteúdo é obtido pela closure `ler_regras` (o chamador faz o
-/// I/O; o `sim` permanece puro). Ordem de recusa da spec 011: formato, versão,
-/// hash bem formado, regras presentes, igualdade do hash.
+/// Valida o formato de `module.json`, confere a versão de protocolo e o
+/// formato do hash contra o contrato local e só então lê o arquivo de regras
+/// pela closure `ler_regras` (o chamador faz o I/O; o `sim` permanece puro),
+/// comparando o `content_hash` com o `SHA-256` obtido. Ordem de recusa da spec
+/// 011: formato, versão, hash bem formado, regras presentes, igualdade do hash.
 ///
 /// # Errors
 ///
@@ -633,6 +631,13 @@ pub fn carregar_modulo(
     ler_regras: impl FnOnce(&str) -> std::io::Result<Vec<u8>>,
 ) -> Result<ModuloExterno, ErroModulo> {
     let modulo = insurgencia_contratos::manifesto::validar_modulo(module_json)?;
+    // Pré-checagem sem I/O, na ordem da spec 011: versão e formato do hash
+    // antes de tocar no arquivo (com o hash declarado, a igualdade é trivial).
+    insurgencia_contratos::manifesto::conferir_modulo(
+        module_json,
+        insurgencia_contratos::PROTOCOL_VERSION,
+        Some(&modulo.content_hash),
+    )?;
     let regras = ler_regras(&modulo.rules).map_err(|fonte| ErroModulo::Leitura {
         arquivo: modulo.rules.clone(),
         fonte,
@@ -648,10 +653,13 @@ pub fn carregar_modulo(
 }
 
 /// Código literal estável de um [`ErroModulo`] para a fronteira CLI.
+///
+/// A mensagem humana (com o erro de SO, quando houver) fica no `Display` de
+/// [`ErroModulo`]; aqui só saem tokens estáveis.
 #[must_use]
 pub fn codigo_erro_modulo(erro: &ErroModulo) -> String {
     match erro {
-        ErroModulo::Leitura { arquivo, fonte } => format!("falha ao ler {arquivo}: {fonte}"),
+        ErroModulo::Leitura { .. } => "MODULO_LEITURA".to_owned(),
         ErroModulo::Compatibilidade(erro) => erro.codigo().to_owned(),
     }
 }

@@ -590,11 +590,9 @@ fn modulo_externo_valido_imprime_relatorio_estavel() {
     let saida = executar_ou_falhar(&["--ticks", "1", "--modulo", &dir], "");
     assert_eq!(saida.status.code(), Some(0));
     assert_eq!(texto(&saida.stdout).lines().count(), 1);
-    let stderr = texto(&saida.stderr);
-    assert!(
-        stderr
-            .contains("modulo: insurgencia.exemplo contrato=1.0.0 protocolo=1 arquivos=4 hash=ok"),
-        "stderr inesperada: {stderr}"
+    assert_eq!(
+        texto(&saida.stderr),
+        "modulo: insurgencia.exemplo contrato=1.0.0 protocolo=1 arquivos=4 hash=ok\n"
     );
 }
 
@@ -603,10 +601,43 @@ fn modulo_externo_invalido_retorna_exit_2() {
     let saida = executar_ou_falhar(&["--ticks", "1", "--modulo", "/nao/existe"], "");
     assert_eq!(saida.status.code(), Some(2));
     assert_eq!(saida.stdout, Vec::<u8>::new());
-    assert!(texto(&saida.stderr).contains("modulo: falha ao ler module.json"));
+    assert!(texto(&saida.stderr).starts_with("modulo: falha ao ler module.json"));
 
     // Forma inválida: `--modulo` sem DIR.
     let saida = executar_ou_falhar(&["--ticks", "1", "--modulo"], "");
     assert_eq!(saida.status.code(), Some(2));
     assert_eq!(saida.stdout, Vec::<u8>::new());
+    assert_eq!(
+        texto(&saida.stderr),
+        "uso: insurgencia-servidor --ticks N (N > 0) [--modulo DIR]\n"
+    );
+
+    // DIR vazio é recusado: não cai no diretório corrente.
+    let saida = executar_ou_falhar(&["--ticks", "1", "--modulo", ""], "");
+    assert_eq!(saida.status.code(), Some(2));
+    assert_eq!(saida.stdout, Vec::<u8>::new());
+    assert_eq!(
+        texto(&saida.stderr),
+        "argumento --modulo inválido: DIR não pode ser vazio\n"
+    );
+}
+
+#[test]
+fn modulo_externo_com_hash_divergente_retorna_exit_2() {
+    // Cópia do Módulo de exemplo com o arquivo de regras adulterado.
+    let dir = std::env::temp_dir().join(format!("insurgencia-095-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("diretório temporário");
+    for arquivo in ["module.json", "regras.cfg"] {
+        std::fs::copy(format!("{}/{arquivo}", modulo_exemplo()), dir.join(arquivo))
+            .expect("copiar arquivo do Módulo");
+    }
+    std::fs::write(dir.join("regras.cfg"), b"regras adulteradas\n").expect("adulterar regras");
+    let saida = executar_ou_falhar(
+        &["--ticks", "1", "--modulo", dir.to_str().expect("utf-8")],
+        "",
+    );
+    assert_eq!(saida.status.code(), Some(2));
+    assert_eq!(saida.stdout, Vec::<u8>::new());
+    assert_eq!(texto(&saida.stderr), "modulo: HASH_MODULO_DIVERGENTE\n");
+    std::fs::remove_dir_all(&dir).expect("limpar temporário");
 }

@@ -54,6 +54,9 @@ fn analisar_argumentos(args: &[String]) -> Result<(usize, Option<String>), Strin
         return Err("argumento --ticks inválido: N deve ser maior que zero".to_string());
     }
     let modulo = if args.len() == 4 {
+        if args[3].is_empty() {
+            return Err("argumento --modulo inválido: DIR não pode ser vazio".to_string());
+        }
         Some(args[3].clone())
     } else {
         None
@@ -64,6 +67,9 @@ fn analisar_argumentos(args: &[String]) -> Result<(usize, Option<String>), Strin
 /// Carrega um Módulo externo do diretório `dir`, lendo `module.json` e o
 /// arquivo de regras declarado, e imprime o relatório estável em `stderr`.
 ///
+/// O arquivo de regras é resolvido dentro do diretório canônico do Módulo:
+/// symlink ou caminho que escape dele é recusado.
+///
 /// # Errors
 ///
 /// Retorna uma mensagem estável quando o `module.json` não pode ser lido ou
@@ -72,17 +78,29 @@ fn carregar_modulo_externo(dir: &str) -> Result<(), String> {
     let caminho = std::path::Path::new(dir);
     let json = std::fs::read_to_string(caminho.join("module.json"))
         .map_err(|erro| format!("modulo: falha ao ler module.json: {erro}"))?;
-    let modulo =
-        insurgencia_sim::carregar_modulo(&json, |regras| std::fs::read(caminho.join(regras)))
-            .map_err(|erro| format!("modulo: {}", insurgencia_sim::codigo_erro_modulo(&erro)))?;
+    let raiz = std::fs::canonicalize(caminho)
+        .map_err(|erro| format!("modulo: falha ao canonicalizar diretório: {erro}"))?;
+    let modulo = insurgencia_sim::carregar_modulo(&json, |regras| {
+        let alvo = std::fs::canonicalize(raiz.join(regras))?;
+        if !alvo.starts_with(&raiz) {
+            return Err(std::io::Error::other("regras fora do diretório do Módulo"));
+        }
+        std::fs::read(alvo)
+    })
+    .map_err(|erro| format!("modulo: {}", insurgencia_sim::codigo_erro_modulo(&erro)))?;
     eprintln!(
         "modulo: {} contrato={} protocolo={} arquivos={} hash=ok",
-        modulo.module_id,
-        modulo.contract_version,
+        escapar(&modulo.module_id),
+        escapar(&modulo.contract_version),
         modulo.protocol_version,
         modulo.content_files.len()
     );
     Ok(())
+}
+
+/// Escapa caracteres de controle de texto vindo do Módulo (não confiável).
+fn escapar(texto: &str) -> String {
+    texto.chars().flat_map(char::escape_default).collect()
 }
 
 /// Analisa uma coordenada `f64` finita.

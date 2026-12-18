@@ -8699,8 +8699,9 @@ fn hash_estado_cobre_plano_e_enfraquecimento() {
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
 
-/// `module.json` válido cujo `content_hash` é o SHA-256 de `REGRAS_MODULO`.
+/// Regras do Módulo de exemplo (o hash entra em `MODULO_JSON_TESTE`).
 const REGRAS_MODULO: &[u8] = b"regras do modulo de exemplo\n";
+/// `module.json` válido com `HASH_AQUI` substituído pelo SHA-256 de `REGRAS_MODULO`.
 const MODULO_JSON_TESTE: &str = r#"{
     "contract_version": "1.0.0",
     "module_id": "insurgencia.exemplo",
@@ -8735,7 +8736,7 @@ fn carregar_modulo_recusa_leitura_e_hash_divergente() {
     let erro = carregar_modulo(&json, |_| Err(std::io::Error::other("disco")))
         .expect_err("falha de leitura");
     assert!(matches!(erro, ErroModulo::Leitura { .. }));
-    assert!(codigo_erro_modulo(&erro).starts_with("falha ao ler regras.cfg:"));
+    assert_eq!(codigo_erro_modulo(&erro), "MODULO_LEITURA");
 
     let erro =
         carregar_modulo(&json, |_| Ok(b"outras regras".to_vec())).expect_err("hash divergente");
@@ -8746,6 +8747,19 @@ fn carregar_modulo_recusa_leitura_e_hash_divergente() {
     // Código literal estável do contrato (REJEICAO_HASH), não a mensagem legível.
     assert_eq!(codigo_erro_modulo(&erro), "HASH_MODULO_DIVERGENTE");
 }
+
+#[test]
+fn carregar_modulo_nao_le_regras_quando_contrato_recusa() {
+    let json = MODULO_JSON_TESTE.replace("HASH_AQUI", &hash_regras_modulo());
+    let divergente = json.replace("\"protocol_version\": 1", "\"protocol_version\": 2");
+    let erro = carregar_modulo(&divergente, |_| panic!("não deveria ler as regras"))
+        .expect_err("versão divergente");
+    assert!(matches!(
+        erro,
+        ErroModulo::Compatibilidade(ErroCompatibilidade::VersaoProtocoloDivergente)
+    ));
+}
+
 /// Monta um `Mundo` com Ouro de time e um posto neutro na origem.
 fn mundo_para_escambo() -> Mundo {
     let mut mundo = Mundo::new();

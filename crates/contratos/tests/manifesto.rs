@@ -214,6 +214,30 @@ fn modulo_externo_recusa_formato_e_campos_obrigatorios() {
 }
 
 #[test]
+fn modulo_externo_recusa_rules_que_nao_e_nome_de_arquivo() {
+    // O servidor lê as regras com `diretório.join(rules)`: qualquer caminho
+    // que escape do diretório do Módulo é recusado na validação.
+    for rules in [
+        "",
+        "/etc/hostname",
+        "../regras.cfg",
+        "sub/regras.cfg",
+        ".",
+        "..",
+    ] {
+        let json = MODULO_JSON.replace(
+            "\"rules\": \"regras.cfg\"",
+            &format!("\"rules\": \"{rules}\""),
+        );
+        assert_eq!(
+            validar_modulo(&json),
+            Err(ErroCompatibilidade::ManifestoInvalido),
+            "rules: {rules:?}"
+        );
+    }
+}
+
+#[test]
 fn modulo_externo_confere_versao_e_hash() {
     let hash = "b2c11e6d84ac9db0ff4698343a3d47132e34f5e54d2f5b7f54c0d6374d4cd746";
     assert_eq!(
@@ -228,10 +252,10 @@ fn modulo_externo_confere_versao_e_hash() {
         conferir_modulo(MODULO_JSON, PROTOCOL_VERSION, Some("outro")),
         Err(ErroCompatibilidade::HashModuloDivergente)
     );
-    // Hash malformado é recusado antes da presença das regras.
+    // Hash malformado é recusado antes da presença das regras (`None`).
     let malformado = MODULO_JSON.replace(hash, "abc");
     assert_eq!(
-        conferir_modulo(&malformado, PROTOCOL_VERSION, Some(hash)),
+        conferir_modulo(&malformado, PROTOCOL_VERSION, None),
         Err(ErroCompatibilidade::ManifestoInvalido)
     );
     assert!(conferir_modulo(MODULO_JSON, PROTOCOL_VERSION, Some(hash)).is_ok());
