@@ -13,15 +13,19 @@ b1 ok: 64 snapshots em loopback, ordem e conteúdo conferidos
 
 `[EV]`: dois sockets em `127.0.0.1` (efêmero), 64 snapshots `u32` numerados enviados e recebidos em ordem, com endereço de origem e conteúdo conferidos. Sem relógio e sem aleatoriedade. Custo: segundos, std-only.
 
-## A1 — `lightyear` 0.31 sob a toolchain do alvo
+## A1 — `lightyear` 0.31 executável em loopback
 
 ```text
-$ cargo run --features a1 -- a1     # lightyear =0.31.0, features padrão
-    Finished `dev` profile [unoptimized] target(s) in 2m 12s
-a1 ok: lightyear =0.31.0 compilado (dependência, features padrão)
+$ cargo run --quiet --features a1 -- a1
+servidor: mensagens=2 bytes=128
+cliente 1: hash_servidor=Some("4a791a69…") confere=true bytes_enviados=64
+cliente 0: hash_servidor=Some("4a791a69…") confere=true bytes_enviados=64
+a1 ok: 2 clientes Lightyear em loopback confirmaram o hash do servidor
 ```
 
-`[EV]`: `lightyear 0.31.0` (features padrão) resolve e compila com `bevy_ecs 0.20.1` e Rust 1.99.1. Custo: ~2 min de build após o cache.
+`[EV]`: um `App` servidor Lightyear (`ServerPlugins` + `UdpEndpoint` em `127.0.0.1:40001`) e dois `App`s clientes (`ClientPlugins` + `UdpIo`) trocam o hash canônico de `Mundo::new()` pela camada de link UDP em loopback. Cada cliente envia 64 bytes; o servidor recebe 2 mensagens (128 bytes), compara com o próprio `hash_estado()` e responde `ok:<hash>`; os dois clientes confirmam `confere=true`. Sem hosting e sem porta pública.
+
+Custo observado: build incremental ~2 min (Lightyear + Bevy); a troca efetiva leva ~1 s dentro do teto de 15 s. Banda: 64 bytes por cliente por envio (reenvio a cada 20 updates até a resposta); o servidor recebeu 128 bytes no total. `[EV]` também: `lightyear 0.31.0` (features padrão) resolve e compila com `bevy_ecs 0.20.1` e Rust 1.99.1.
 
 Tentativa anterior com `default-features = false` (reprodução: trocar a dependência em
 `tools/spike-rede/Cargo.toml` por `lightyear = { version = "=0.31.0", optional = true, default-features = false }`
@@ -34,17 +38,17 @@ error[E0432]: unresolved import `bevy_ecs::system::ParallelCommands`
 error: could not compile `lightyear_messages` (lib) due to 12 previous errors
 ```
 
-`[EV]`: as features padrão do Lightyear são **obrigatórias** com Bevy 0.20.1; desligá-las quebra `lightyear_messages`. Isso restringe a configuração de dependência de qualquer integração futura.
+`[EV]`: com `default-features = false` e **nenhuma** feature, `lightyear_messages` não compila; com `std,client,server,udp,raw_connection` explícitas (a configuração atual de `tools/spike-rede/Cargo.toml`) compila e roda. Ou seja: desligar os defaults exige reenumerar as features usadas; os defaults (replication/prediction/interpolation) não são obrigatórios.
 
 ## O que o spike NÃO provou `[NV]`
 
-- Exemplo headless executável de servidor + 2 clientes Lightyear em loopback (só a dependência compilou).
-- Integração com o `sim`: replicação de snapshot, conferência de hash entre peers, sessão/token, revalidação.
+- Camada de mensagens/replicação do Lightyear: o spike usou o link cru (`Link.send`/`Link.recv`); o `MessageSender` não drenou no protótipo (bloqueio registrado, não investigado até o fim).
+- Integração com o `sim` além do hash inicial: replicação de snapshot por tick, sessão/token, revalidação autoritativa.
 - Custo de quadro e banda de qualquer uma das vias em partida real.
 - LAN, NAT, hosting público, contas ou deploy (fora da autorização).
 
 ## Leitura para o decide
 
 - B1 está provado no nível mais fino (troca de datagramas ordenada em loopback).
-- A1 está provado no nível de dependência (compila), não no nível de exemplo executável.
-- A escolha A×B segue sem evidência decisiva de custo/banda; o próximo experimento é o exemplo headless A1 com 2 peers.
+- A1 está provado no nível de link: servidor + 2 clientes sobre UDP real em loopback, com o hash do `sim` conferido nos dois sentidos.
+- A camada de mensagens/replicação do Lightyear permanece `[NV]`; a escolha A×B tem agora evidência de transporte, não de replicação.
