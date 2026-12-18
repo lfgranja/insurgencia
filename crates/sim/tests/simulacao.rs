@@ -9072,3 +9072,9 @@ fn hash_estado_cobre_o_monopolio() {
     }
     assert_ne!(primeiro.hash_estado(), segundo.hash_estado());
 }
+
+#[test]
+fn canario_vermelho_098_falha_de_proposito() {
+    let soma = 1 + 1;
+    assert_eq!(soma, 3, "canário de vermelho plantado (098): o agregador rust deve falhar");
+}
