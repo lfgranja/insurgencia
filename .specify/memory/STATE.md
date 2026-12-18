@@ -1,5 +1,16 @@
 # STATE.md — Insurgência
 
+## Ciclo 098 — Repaginação path-aware do CI/CD (2026-12-18) — sessão `Insurgência - ciclo 098 repaginação CI`
+
+- **Sessão**: `ses_d772d7da2ffezFlaAYgoJ7C3EK`. Branch `feature/098-ci-repaginacao`, worktree `ciclo-098`, base `origin/dev = c0339c6`.
+- **DoD (Anexo F)**: workflow path-aware com agregador único preservando `gates`/`rust`; consumidor = todo PR; prova = canários; backlog fechado = repaginação CI/CD (INBOX obrigatório do SWE de 2026-12-08).
+- **Decisão 80/20**: GOVERNANÇA (1 a cada 5; último foi IMPLEMENTAÇÃO no 097). Baseline medida: p50 5,1 min/PR (40 runs verdes).
+- **Implementação**: job `changes` + `scripts/ci/classificar_dominios.py` (self-test 18 casos; shared⇒full, desconhecido⇒full), `rust-gate` condicional, `rust` agregador `if: always()` com o nome protegido, cache de cargo por pool de confiança (save só em push, sem `target/`), `schedule` nightly.
+- **Prova ([EV])**: self-test 18 PASS; fixtures docs-only=false/shared=true/desconhecido=true; YAML parseado (jobs e condições); (gate completo: preencher).
+- **R4/R7**: `validate.md` aprovado com ressalvas (canários docs-only e vermelho plantado pós-merge, T009); `release.md` MINOR local.
+- **Merge**: PR para `dev` com a tríade; após o merge, canários e PR `dev → main` escalado ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 095 — Módulos externos em runtime (2026-12-18) — sessão `Insurgência - ciclo 095 Módulos em runtime (herança)`
 
 - **Sessão**: `ses_d772d7da2ffezFlaAYgoJ7C3EK`. Branch `feature/095-modulo-runtime`, worktree `ciclo-095`; unidade herdada de `20261218T020000Z-heranca-095` (heartbeat expirado > 60 min, sem processo dono revalidado). Base `origin/dev = 2078c60` (094) mesclada com `origin/dev = 7cff146` (096).

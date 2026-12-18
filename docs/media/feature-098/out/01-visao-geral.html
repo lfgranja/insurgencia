@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Repaginação path-aware do CI/CD (098)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Repaginação path-aware do CI/CD (098)</h1>
+<p class="sub">workflow sempre dispara · agregador único preserva o contexto protegido · canários provam</p>
+<section><h2>Fluxo novo</h2><ul><li><strong>changes</strong> classifica os arquivos do evento; shared⇒full, desconhecido⇒full, push/schedule⇒full</li>
+<li><strong>rust-gate</strong> job pesado (./verify.sh) só quando há domínio Rust/shared afetado</li>
+<li><strong>rust</strong> agregador if: always() com o nome protegido: verde se o pesado rodou ok ou foi pulado legitimamente</li>
+<li><strong>gates</strong> inalterado: 6 scripts Python (incl. manifesto de assets) sempre</li></ul></section><section><h2>Garantias</h2><ul><li><strong>sem falso-verde</strong> vermelho plantado faz o agregador falhar (canário)</li>
+<li><strong>sem paths: no trigger</strong> o check obrigatório nunca fica &#x27;skipping&#x27;</li>
+<li><strong>cache por confiança</strong> restore em PR; save só em push; nunca target/</li>
+<li><strong>Tier 4 intocado</strong> nomes de contexto, proteção, secrets e deploy inalterados</li></ul></section><section><h2>Baseline e provas</h2><ul><li><strong>baseline</strong> p50 5,1 min/PR (40 runs verdes, 2026-12-18)</li>
+<li><strong>shared</strong> este PR toca .github/ e scripts/ci/: run completo</li>
+<li><strong>docs-only / vermelho</strong> canários pós-merge registrados com run IDs</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 098 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

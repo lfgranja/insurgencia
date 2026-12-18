@@ -284,6 +284,10 @@
     "specs/097-monopolio-local/converge.md": {
       "bytes": 984,
       "sha256": "a170babb53c7c74ffcba0555909d295c6b369815c63f0f0520ec487cd3c677fd"
+    },
+    "specs/098-ci-repaginacao/converge.md": {
+      "bytes": 965,
+      "sha256": "f575b81f00ac03a08133ae8d2b24cfa25cd684bb7962a916cc296bc3ce0ff75c"
     }
   },
   "schema_version": "087.1.0"
