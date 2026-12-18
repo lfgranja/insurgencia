@@ -1,0 +1,35 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Rotas Comerciais: a Aliança abre passagem (099)",
+  "subtitle": "canalização de 2 s · rota de 20 s · 10 de Ouro por travessia aliada (máx. 8)",
+  "sections": [
+    {
+      "heading": "O que o ciclo entrega",
+      "items": [
+        {"title": "rotas_comerciais", "text": "32ª ação do registro; destino a até 12 m; nível 2 (slot W); bloqueada por silêncio"},
+        {"title": "canalização", "text": "60 ticks; 35 de Fôlego e recarga de 750 ticks debitados no início"},
+        {"title": "rota", "text": "segmento entre a posição do conjurador e o destino, ativo por 600 ticks"},
+        {"title": "travessia", "text": "mover aliado que cruza o segmento credita 10 de Ouro ao time, até 8 por rota"},
+        {"title": "cancelamento", "text": "dano ou movimento durante a canalização cancelam sem devolver o custo"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK, 341/341 testes no worktree ciclo-099"},
+        {"title": "gates Python", "text": "6/6 PASS: SDD 94/0, DAG 94/910/341/0, IDs 0, converge 73/73, hub-docs 0/0, assets 267/0"},
+        {"title": "testes novos", "text": "12 cenários: canalização, recusas, dano, movimento, travessia, limite, inimigo, expiração e hash"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "cliente", "text": "sem tecla/HUD neste ciclo (declarado), como em 096/097"},
+        {"title": "rede", "text": "sem sockets; a passagem é estado do sim, não multiplayer"},
+        {"title": "restante da Aliança", "text": "W feito; R (Boicote Geral) segue pendente"},
+        {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 099 · specs/*.json é a fonte; out/ é gerado"
+}

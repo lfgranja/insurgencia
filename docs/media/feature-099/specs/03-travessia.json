@@ -1,0 +1,34 @@
+{
+  "slug": "03-travessia",
+  "title": "Como uma travessia credita Ouro",
+  "subtitle": "o segmento do mover cruza o segmento da rota · só aliados · 1 por rota por movimento",
+  "sections": [
+    {
+      "heading": "Regra",
+      "items": [
+        {"title": "geometria", "text": "segmentos_se_cruzam(origem, destino, rota.inicio, rota.fim): cruzamento próprio, como na Linha de Defesa"},
+        {"title": "aliado", "text": "jogador.equipe == rota.equipe; inimigo não credita nem consome o limite"},
+        {"title": "crédito", "text": "rota.travessias += 1 e Mundo::ouro += 10, enquanto travessias < 8"},
+        {"title": "determinismo", "text": "rotas em BTreeMap: ordem por id; nenhum relógio, rede ou aleatoriedade"}
+      ]
+    },
+    {
+      "heading": "Exemplo do teste",
+      "items": [
+        {"title": "rota", "text": "(0,0) → (10,0), equipe 0"},
+        {"title": "aliado", "text": "move (5,−1) → (5,1): cruza em (5,0), Ouro 0 → 10, travessias 0 → 1"},
+        {"title": "limite", "text": "com travessias = 8, o mesmo movimento não altera Ouro nem contador"},
+        {"title": "inimigo", "text": "equipe 1 cruzando: Ouro e contador intactos"}
+      ]
+    },
+    {
+      "heading": "Recusas",
+      "items": [
+        {"title": "DestinoInvalido", "text": "sem destino, mesmo ponto ou além de 12 m"},
+        {"title": "FolegoInsuficiente", "text": "menos de 35 de Fôlego"},
+        {"title": "AcaoBloqueada", "text": "recarga ativa, silêncio ou nível abaixo de 2"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 099 · interpretação de protótipo: ilhas abstratas, rota = segmento"
+}
