@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Spike de rede: loopback autorizado (rede-real)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Spike de rede: loopback autorizado (rede-real)</h1>
+<p class="sub">B1 troca UDP provada · A1 lightyear 0.31 compila · escolha A×B ainda sem veredito</p>
+<section><h2>Decisões do operador (2026-12-18)</h2><ul><li><strong>NC-3a</strong> escopo autorizado = só loopback (processos locais); LAN, hosting público, contas e deploy seguem fora</li>
+<li><strong>NC-3b</strong> spike A1×B1 primeiro; ADR de transporte (Lightyear × UDP próprio) só depois da evidência</li></ul></section><section><h2>Evidência do spike (tools/spike-rede)</h2><ul><li><strong>B1 [EV]</strong> dois peers UdpSocket em loopback trocam 64 snapshots; ordem, origem e conteúdo conferidos</li>
+<li><strong>A1 [EV]</strong> lightyear =0.31.0 (features padrão) compila com bevy_ecs 0.20.1 e Rust 1.99.1 em 2m12s</li>
+<li><strong>A1 restrição [EV]</strong> default-features = false não compila (ParallelCommands em lightyear_messages)</li></ul></section><section><h2>Veredito e próximo passo</h2><ul><li><strong>needs-clarification (espera)</strong> Trigger: exemplo headless A1 executável em loopback (servidor + 2 clientes, hash conferido) com custo/banda comparado ao B1</li>
+<li><strong>Precondition</strong> loopback concedido; LAN/exposição exigem nova autorização</li>
+<li><strong>Revisit stage</strong> decide, para redecidir em go restrito à via vencedora, sem novo ciclo de pesquisa</li></ul></section><section><h2>O que não entrou</h2><ul><li><strong>[NV]</strong> exemplo executável de 2 peers, integração com o sim (snapshot/hash/sessão), custo de quadro e banda</li></ul></section>
+<footer>lfgranja/insurgencia · assess rede-real · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

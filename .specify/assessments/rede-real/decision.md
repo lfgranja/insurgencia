@@ -88,3 +88,19 @@ ciclo de pesquisa.
   explícito citando um `decision.md` futuro com `Verdict: go` (R1) **e**
   NC-3 decidida; este assess para aqui. R6 segue não executável (BF-007)
   em qualquer disparo futuro — nunca simular issue.
+## Rodada 2 — respostas do operador e conversão (2026-12-18)
+
+`needs-clarification` não é veredito terminal: esta rodada registra as respostas do SWE e converte.
+
+- **NC-3a (escopo)** respondida pelo SWE: **só loopback** (processos locais na mesma máquina, sem porta pública). LAN, hosting público, contas e deploy seguem fora.
+- **NC-3b (via)** respondida pelo SWE: **spike A1×B1 primeiro**; a escolha Lightyear × UDP próprio (novo ADR) fica para depois da evidência.
+- **Spike (item ADOPT 7)** autorizado e executado em `tools/spike-rede/`; detalhes em `spike-rede-2026-12-18.md`:
+  - B1 `[EV]`: 64 snapshots em `UdpSocket` loopback com ordem e conteúdo conferidos.
+  - A1 `[EV]`: `lightyear 0.31.0` (features padrão) compila com `bevy_ecs 0.20.1`/Rust 1.99.1 em 2m12s; `default-features = false` não compila (`ParallelCommands`; configuração de reprodução no relatório).
+  - `[NV]`: exemplo headless executável com 2 peers, integração com o `sim`, custo/banda.
+- **Veredito vigente (esta rodada): needs-clarification (estado de espera, não terminal)**
+  - O contrato do alvo aceita `go|needs-clarification|kill`; o `defer` do prompt da fábrica fica registrado como espera dentro de `needs-clarification`, com o trigger abaixo.
+  - **Trigger**: exemplo headless A1 executável em loopback (servidor + 2 clientes, hash conferido) com relatório de custo/banda comparado ao B1.
+  - **Precondition**: autorização de loopback (concedida em 2026-12-18); LAN e exposição pública exigem nova autorização.
+  - **Revisit stage**: decide (redecidir para `go` restrito à via vencedora, sem novo ciclo de pesquisa).
+- O `Verdict: needs-clarification` do topo permanece como histórico; a trava do `go` segue valendo até o trigger acima.
