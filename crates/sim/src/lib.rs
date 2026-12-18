@@ -439,6 +439,30 @@ pub const PV_PARAMILITAR: i64 = 200;
 /// (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
 pub const OFFSET_PARAMILITAR_M: f64 = 2.0;
 
+/// Custo total de Fôlego do `plano_mestre` (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+///
+/// Debitado em duas metades: metade no início da canalização e metade no
+/// completion; interromper consome só a primeira (critério do GDD §10.2).
+pub const CUSTO_PLANO_FOLEGO: i64 = 40;
+
+/// Alcance do `plano_mestre` até o Nó, em metros (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+pub const ALCANCE_PLANO_M: f64 = 25.0;
+
+/// Ticks de canalização do `plano_mestre` (3 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2, ciclo 094).
+pub const TICKS_PLANO: i64 = 90;
+
+/// Recarga de `plano_mestre` em ticks (90 s × 30 Hz; `[HIPÓTESE]`/GDD §10.2, ciclo 094).
+pub const RECARGA_PLANO_TICKS: i64 = 2700;
+
+/// Acúmulos máximos de enfraquecimento por Nó (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+pub const MAX_ENFRAQUECIMENTO_NO: u8 = 3;
+
+/// Redução percentual de dano de PNJ por acúmulo de enfraquecimento
+/// (`[HIPÓTESE]`/GDD §10.2, ciclo 094: o GDD escopa aos NPCs da ilha; o
+/// protótipo não associa PNJ↔ilha, então a redução é global pelo maior
+/// acúmulo entre os Nós — adaptação declarada).
+pub const REDUCAO_PNJ_POR_ENFRAQUECIMENTO: i64 = 10;
+
 /// Indica se os segmentos `a1→a2` e `b1→b2` se cruzam com interseção
 /// **própria** (um ponto de cada lado do outro segmento), por orientação com
 /// produto vetorial. Tocar extremos, terminar sobre o outro ou partir dele
@@ -547,6 +571,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "linha_defesa",
     "discurso_inspirador",
     "a_revolta",
+    "plano_mestre",
 ];
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
@@ -591,7 +616,12 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "armadilha"
         | "espalhar_rumores"
         | "carga_piquete" => 3,
-        "atacar_no" | "greve_geral" | "sabotagem_estrutural" | "linha_defesa" | "a_revolta" => 6,
+        "atacar_no"
+        | "greve_geral"
+        | "sabotagem_estrutural"
+        | "linha_defesa"
+        | "a_revolta"
+        | "plano_mestre" => 6,
         _ => 1,
     }
 }
@@ -632,6 +662,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "linha_defesa"
             | "discurso_inspirador"
             | "a_revolta"
+            | "plano_mestre"
     )
 }
 
@@ -807,6 +838,12 @@ pub struct Jogador {
     pub moral_ticks: i64,
     /// Ticks restantes de recarga de `a_revolta` (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
     pub revolta_recarga_ticks: i64,
+    /// Ticks restantes de recarga de `plano_mestre` (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+    pub plano_recarga_ticks: i64,
+    /// Ticks de canalização acumulados do `plano_mestre` em curso.
+    pub plano_ticks: i64,
+    /// Nó alvo da canalização do `plano_mestre`; `None` quando inativa.
+    pub plano_no_alvo: Option<u64>,
     /// Ticks de canalização acumulados da `sabotagem_estrutural` em curso.
     pub sabotagem_ticks: i64,
     /// Nó alvo da canalização de `sabotagem_estrutural`; `None` quando inativa.
@@ -1020,6 +1057,8 @@ pub struct NoControle {
     pub propaganda_ticks: i64,
     /// Ticks restantes de inatividade após dano (`[HIPÓTESE]`/protótipo).
     pub inativo_ticks: i64,
+    /// Acúmulos de enfraquecimento do `plano_mestre` (0..=3; `[HIPÓTESE]`/GDD §10.2, ciclo 094).
+    pub enfraquecimento: u8,
 }
 
 /// Defensor PNJ na simulação, com cadência de ataque própria.
@@ -1279,6 +1318,9 @@ impl Mundo {
                 discurso_recarga_ticks: 0,
                 moral_ticks: 0,
                 revolta_recarga_ticks: 0,
+                plano_recarga_ticks: 0,
+                plano_ticks: 0,
+                plano_no_alvo: None,
                 seq: 0,
                 request_id: 0,
                 funcao: Funcao::Artesao,
@@ -1374,9 +1416,12 @@ impl Mundo {
         };
         jogador.escudo_pv = jogador.escudo_pv.saturating_sub(absorvido).max(0);
         jogador.vida = jogador.vida.saturating_sub(dano - absorvido).max(0);
-        // Dano cancela a canalização da Sabotagem sem consumir Materiais (GDD §10.3).
+        // Dano cancela a canalização da Sabotagem sem consumir Materiais (GDD §10.3)
+        // e do Plano Mestre (a metade já consumida permanece, GDD §10.2).
         jogador.sabotagem_ticks = 0;
         jogador.sabotagem_no_alvo = None;
+        jogador.plano_ticks = 0;
+        jogador.plano_no_alvo = None;
         absorvido
     }
 
@@ -1444,6 +1489,7 @@ impl Mundo {
                 convertido: false,
                 propaganda_ticks: 0,
                 inativo_ticks: 0,
+                enfraquecimento: 0,
             },
         );
     }
@@ -1773,6 +1819,7 @@ impl Mundo {
         self.avancar_linhas_defesa();
         self.avancar_discurso();
         self.avancar_paramilitares();
+        self.avancar_planos();
         self.avancar_sincronias();
         self.avancar_gas();
         self.avancar_vandalismos();
@@ -1795,7 +1842,7 @@ impl Mundo {
     }
 
     /// Aplica os comandos selecionados ao estado dos jogadores.
-    #[expect(clippy::too_many_lines, reason = "27 ações em ordem fixa no tick")]
+    #[expect(clippy::too_many_lines, reason = "28 ações em ordem fixa no tick")]
     fn fase_skills(&mut self) {
         let mut coleta_avancada: BTreeSet<u64> = BTreeSet::new();
         let mut ativacoes_coleta: BTreeSet<u64> = BTreeSet::new();
@@ -1820,6 +1867,7 @@ impl Mundo {
         let mut linhas_defesa_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut discursos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut revoltas_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut planos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -1868,9 +1916,12 @@ impl Mundo {
                                 }
                             }
                             jogador.no_alvo = None;
-                            // Mover cancela a canalização da Sabotagem (GDD §10.3).
+                            // Mover cancela a canalização da Sabotagem (GDD §10.3)
+                            // e do Plano Mestre (GDD §10.2).
                             jogador.sabotagem_ticks = 0;
                             jogador.sabotagem_no_alvo = None;
+                            jogador.plano_ticks = 0;
+                            jogador.plano_no_alvo = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -1920,6 +1971,8 @@ impl Mundo {
                     self.aplicar_discurso_inspirador(comando, &mut discursos_realizados);
             } else if comando.acao == "a_revolta" {
                 atualizar_monotonicos = self.aplicar_a_revolta(comando, &mut revoltas_realizadas);
+            } else if comando.acao == "plano_mestre" {
+                atualizar_monotonicos = self.iniciar_plano(comando, &mut planos_realizados);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2890,6 +2943,8 @@ impl Mundo {
     /// próximo em alcance (desempate por distância e depois `id`); sem alvo
     /// assim, não causa dano.
     fn fase_ataque_pnjs(&mut self) {
+        // Enfraquecimento do Plano Mestre: dano de PNJ reduzido (10% por acúmulo).
+        let dano_pnj = self.dano_ataque_pnj_efetivo();
         let tick_corrente = u64::try_from(self.tick).unwrap_or(0);
         let ids: Vec<u64> = self
             .pnjs
@@ -2944,7 +2999,7 @@ impl Mundo {
                 if let Some((_, alvo_pnj)) = melhor {
                     // Via `aplicar_dano_a_pnj`: vítima marcada pela Análise
                     // sofre o bônus de 25% como em qualquer dano ([HIPÓTESE]).
-                    let _ = self.aplicar_dano_a_pnj(alvo_pnj, DANO_ATAQUE_PNJ);
+                    let _ = self.aplicar_dano_a_pnj(alvo_pnj, dano_pnj);
                 }
                 continue;
             }
@@ -2959,7 +3014,7 @@ impl Mundo {
                 .min();
             if let Some(peer_id) = alvo {
                 // O absorvido pelo escudo é descartado: a vida já foi debitada.
-                let _ = self.aplicar_dano_a_jogador(peer_id, DANO_ATAQUE_PNJ);
+                let _ = self.aplicar_dano_a_jogador(peer_id, dano_pnj);
             }
         }
     }
@@ -3945,6 +4000,123 @@ impl Mundo {
         }
     }
 
+    /// Inicia a canalização de `plano_mestre` no Nó do destino
+    /// (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+    ///
+    /// Exige Nó a ≤25 m, não convertido, Fôlego, recarga zerada e não
+    /// silenciado. Debita **metade** do custo agora; a outra metade sai no
+    /// completion (`avancar_planos`) — interromper consome só a primeira.
+    fn iniciar_plano(&mut self, comando: &Comando, planos: &mut BTreeSet<u64>) -> bool {
+        let Some(ponto) = comando.destino else {
+            return false;
+        };
+        let Some(id) = self.no_id_em_ponto(ponto) else {
+            return false;
+        };
+        let Some((origem, folego, recarga, silenciado, vida)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.plano_recarga_ticks,
+                    jogador.silenciado_ticks,
+                    jogador.vida,
+                )
+            })
+        else {
+            return false;
+        };
+        let alvo_invalido = self.nos.get(&id).is_none_or(|no| no.convertido);
+        if self.resultado.is_some()
+            || alvo_invalido
+            || vida <= 0
+            || (ponto.0 - origem.0).hypot(ponto.1 - origem.1) > ALCANCE_PLANO_M
+            || folego < CUSTO_PLANO_FOLEGO
+            || recarga > 0
+            || silenciado > 0
+        {
+            return false;
+        }
+        if !planos.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_PLANO_FOLEGO / 2;
+            jogador.plano_recarga_ticks = RECARGA_PLANO_TICKS;
+            jogador.plano_no_alvo = Some(id);
+            jogador.plano_ticks = 0;
+        }
+        true
+    }
+
+    /// Avança a recarga e as canalizações do `plano_mestre` em um tick.
+    ///
+    /// Cancela quando o alvo some/é convertido, ou o jogador morre, é
+    /// silenciado ou sai do alcance (a metade já debitada permanece). No
+    /// completion debita a outra metade, acrescenta 1 ao enfraquecimento do
+    /// Nó (máx. 3) e emite o sinal (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+    fn avancar_planos(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.plano_recarga_ticks = jogador.plano_recarga_ticks.saturating_sub(1).max(0);
+        }
+        let alvos: Vec<(u64, u64)> = self
+            .jogadores
+            .iter()
+            .filter_map(|(&peer_id, jogador)| jogador.plano_no_alvo.map(|id| (peer_id, id)))
+            .collect();
+        for (peer_id, id) in alvos {
+            let Some((vida, silenciado, posicao)) = self
+                .jogadores
+                .get(&peer_id)
+                .map(|jogador| (jogador.vida, jogador.silenciado_ticks, jogador.posicao))
+            else {
+                continue;
+            };
+            let alvo_invalido = self.nos.get(&id).is_none_or(|no| {
+                no.convertido
+                    || (no.posicao.0 - posicao.0).hypot(no.posicao.1 - posicao.1) > ALCANCE_PLANO_M
+            });
+            if self.resultado.is_some() || vida <= 0 || silenciado > 0 || alvo_invalido {
+                if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                    jogador.plano_no_alvo = None;
+                    jogador.plano_ticks = 0;
+                }
+                continue;
+            }
+            let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
+                continue;
+            };
+            jogador.plano_ticks += 1;
+            if jogador.plano_ticks < TICKS_PLANO {
+                continue;
+            }
+            jogador.plano_ticks = 0;
+            jogador.plano_no_alvo = None;
+            jogador.folego = jogador.folego.saturating_sub(CUSTO_PLANO_FOLEGO / 2).max(0);
+            if let Some(no) = self.nos.get_mut(&id) {
+                no.enfraquecimento = (no.enfraquecimento + 1).min(MAX_ENFRAQUECIMENTO_NO);
+            }
+            self.sinais
+                .push_back(format!("plano_mestre:{peer_id}:{id}"));
+        }
+    }
+
+    /// Dano de ataque de PNJ efetivo após o enfraquecimento dos Nós.
+    ///
+    /// O GDD escopa a -10% por acúmulo aos NPCs da ilha; o protótipo não
+    /// associa PNJ↔ilha, então vale o maior acúmulo entre os Nós
+    /// (adaptação declarada; ciclo 094).
+    fn dano_ataque_pnj_efetivo(&self) -> i64 {
+        let maximo = self
+            .nos
+            .values()
+            .map(|no| no.enfraquecimento)
+            .max()
+            .unwrap_or(0);
+        let reducao = i64::from(maximo) * REDUCAO_PNJ_POR_ENFRAQUECIMENTO;
+        DANO_ATAQUE_PNJ - DANO_ATAQUE_PNJ * reducao / 100
+    }
+
     /// Dano direto a um Nó respeitando o piso e o teto do GDD §6.2.
     ///
     /// Compartilhado por `atacar_no` e pelo completion da
@@ -4261,7 +4433,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4319,6 +4491,9 @@ impl Mundo {
                     discurso_recarga_ticks = jogador.discurso_recarga_ticks,
                     moral_ticks = jogador.moral_ticks,
                     revolta_recarga_ticks = jogador.revolta_recarga_ticks,
+                    plano_recarga_ticks = jogador.plano_recarga_ticks,
+                    plano_ticks = jogador.plano_ticks,
+                    plano_no_alvo = jogador.plano_no_alvo,
                 )
             })
             .collect::<Vec<_>>()
@@ -4563,7 +4738,8 @@ impl Mundo {
                 let convertido = no.convertido;
                 let propaganda = no.propaganda_ticks;
                 let inatividade = no.inativo_ticks;
-                format!("{id}:{x}:{y}:{convertido}:{propaganda}:{inatividade}")
+                let enfraquecido = no.enfraquecimento;
+                format!("{id}:{x}:{y}:{convertido}:{propaganda}:{inatividade}:{enfraquecido}")
             })
             .collect::<Vec<_>>()
             .join(";");
@@ -4701,6 +4877,9 @@ pub enum CodigoRecusa {
     /// `a_revolta` durante a recarga de 3300 ticks (`[HIPÓTESE]`/GDD §10.5, ciclo 093).
     #[error("a revolta em recarga")]
     RevoltaEmRecarga,
+    /// `plano_mestre` durante a recarga de 2700 ticks (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+    #[error("plano mestre em recarga")]
+    PlanoEmRecarga,
     /// `escudo` durante a recarga de 420 ticks (`[HIPÓTESE]`/protótipo, não cânone).
     #[error("escudo em recarga")]
     EscudoEmRecarga,
@@ -4931,6 +5110,36 @@ fn validar_linha_defesa(
     Ok(())
 }
 
+/// Valida `plano_mestre` quanto ao alvo (Nó ≤25 m, não convertido), Fôlego,
+/// recarga e vida (`[HIPÓTESE]`/GDD §10.2, ciclo 094).
+fn validar_plano_mestre(
+    mundo: &Mundo,
+    jogador: &Jogador,
+    destino: Option<(f64, f64)>,
+) -> Result<(), CodigoRecusa> {
+    if jogador.vida <= 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
+    let ponto = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+    let Some(id) = mundo.no_id_em_ponto(ponto) else {
+        return Err(CodigoRecusa::DestinoInvalido);
+    };
+    let distancia = (ponto.0 - jogador.posicao.0).hypot(ponto.1 - jogador.posicao.1);
+    if !distancia.is_finite() || distancia > ALCANCE_PLANO_M {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if mundo.nos.get(&id).is_some_and(|no| no.convertido) {
+        return Err(CodigoRecusa::DestinoInvalido);
+    }
+    if jogador.folego < CUSTO_PLANO_FOLEGO {
+        return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.plano_recarga_ticks > 0 {
+        return Err(CodigoRecusa::PlanoEmRecarga);
+    }
+    Ok(())
+}
+
 /// Valida `discurso_inspirador` quanto ao Fôlego e à recarga (ação pessoal,
 /// sem destino; `[HIPÓTESE]`/GDD §10.2, ciclo 092).
 fn validar_discurso_inspirador(jogador: &Jogador) -> Result<(), CodigoRecusa> {
@@ -5138,7 +5347,7 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 27 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 28 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -5334,6 +5543,10 @@ impl ValidacaoComandos {
 
         if acao == "a_revolta" {
             validar_a_revolta(jogador)?;
+        }
+
+        if acao == "plano_mestre" {
+            validar_plano_mestre(mundo, jogador, destino)?;
         }
 
         if acao == "atacar_pnj" {

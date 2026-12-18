@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 094 — Intelectual R: Plano Mestre (2026-12-17) — sessão `insurgencia - ciclo 094 plano mestre`
+
+- **Sessão**: `20261217T233823Z-ciclo-094-plano-mestre`. Branch `feature/094-plano-mestre`, base `origin/dev = 1b1b3b0` (093; promoção #148 mergeada pelo SWE). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
+- **Diagnóstico 80/20**: Plano Mestre do GDD §10.2 (288 no placar: canalização e estado por Nó existentes; confiança 2 por revelação sem névoa e debuff por ilha sem associação PNJ↔ilha). Anti-loop: ciclo anterior IMPLEMENTAÇÃO (093); este também. Filtrados: Intelectual W (sem visão), Artesão W e Aliança Mercantil (sem Ouro), rede real (`needs-clarification`).
+- **Implementação ([EV])**: `sim` — token `plano_mestre` (28), destino no Nó ≤25 m, 40 de Fôlego em duas metades, recarga 2700t, nível 6, silêncio bloqueia; canalização de 90 ticks com cancelamentos (sem devolver a metade); completion satura `enfraquecimento` em 3 e reduz o dano de PNJ em 10% por acúmulo (maior entre Nós). Cliente — `Digit5`, 15º slot, `TOTAL_SLOTS_HUD` como fonte única de contagem (fecha a classe de deriva apontada nas ACRs anteriores), fileira 48/4/792 compacta e 76/8/1268 normal, fonte 11px, rótulo do feed. Servidor diff zero (28 ações / 21 com destino).
+- **Prova ([EV])**: 5 testes novos no `sim` + suíte 218; lib 39; servidor 20; `./verify.sh` ALL STAGES OK (**305 testes**); 5/5 gates Python PASS (baseline de converge +1); capturas headless 14→15 slots. Nenhuma janela aberta no display do operador.
+- **R4/R7**: `validate.md` aprovado com ressalvas antes de `release.md` (MINOR local); `converge.md` 1 entrada + baseline +1.
+- **Merge**: PR para `dev` com tríade completa; após o merge, promoção `dev → main` e escalonamento ao SWE. Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 093 — Camponês R: A Revolta (2026-12-17) — sessão `insurgencia - ciclo 093 a revolta`
 
 - **Sessão**: `20261217T220232Z-ciclo-093-revolta`. Branch `feature/093-a-revolta`, base `origin/dev = 76da230` (092; promoção #146 mergeada pelo SWE). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.
