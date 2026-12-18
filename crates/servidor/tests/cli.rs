@@ -578,3 +578,35 @@ fn fuga_pelas_sombras_e_recusada_por_nivel_no_cli_e_rejeita_destino() {
         "linha 1: ação não aceita coordenadas\n"
     );
 }
+
+/// Caminho absoluto do Módulo de exemplo versionado no repositório.
+fn modulo_exemplo() -> String {
+    format!("{}/../../modulos/exemplo", env!("CARGO_MANIFEST_DIR"))
+}
+
+#[test]
+fn modulo_externo_valido_imprime_relatorio_estavel() {
+    let dir = modulo_exemplo();
+    let saida = executar_ou_falhar(&["--ticks", "1", "--modulo", &dir], "");
+    assert_eq!(saida.status.code(), Some(0));
+    assert_eq!(texto(&saida.stdout).lines().count(), 1);
+    let stderr = texto(&saida.stderr);
+    assert!(
+        stderr
+            .contains("modulo: insurgencia.exemplo contrato=1.0.0 protocolo=1 arquivos=4 hash=ok"),
+        "stderr inesperada: {stderr}"
+    );
+}
+
+#[test]
+fn modulo_externo_invalido_retorna_exit_2() {
+    let saida = executar_ou_falhar(&["--ticks", "1", "--modulo", "/nao/existe"], "");
+    assert_eq!(saida.status.code(), Some(2));
+    assert_eq!(saida.stdout, Vec::<u8>::new());
+    assert!(texto(&saida.stderr).contains("modulo: falha ao ler module.json"));
+
+    // Forma inválida: `--modulo` sem DIR.
+    let saida = executar_ou_falhar(&["--ticks", "1", "--modulo"], "");
+    assert_eq!(saida.status.code(), Some(2));
+    assert_eq!(saida.stdout, Vec::<u8>::new());
+}
