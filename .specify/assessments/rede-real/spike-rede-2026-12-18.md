@@ -38,7 +38,7 @@ error[E0432]: unresolved import `bevy_ecs::system::ParallelCommands`
 error: could not compile `lightyear_messages` (lib) due to 12 previous errors
 ```
 
-`[EV]`: as features padrão do Lightyear são **obrigatórias** com Bevy 0.20.1; desligá-las quebra `lightyear_messages`. Isso restringe a configuração de dependência de qualquer integração futura.
+`[EV]`: com `default-features = false` e **nenhuma** feature, `lightyear_messages` não compila; com `std,client,server,udp,raw_connection` explícitas (a configuração atual de `tools/spike-rede/Cargo.toml`) compila e roda. Ou seja: desligar os defaults exige reenumerar as features usadas; os defaults (replication/prediction/interpolation) não são obrigatórios.
 
 ## O que o spike NÃO provou `[NV]`
 

@@ -5,6 +5,7 @@
 //! do `sim` por cima do transporte UDP (camada link, sem replicação).
 
 #![forbid(unsafe_code)]
+#![deny(clippy::pedantic)]
 
 fn main() {
     let modo = std::env::args().nth(1).unwrap_or_default();
@@ -36,7 +37,10 @@ fn b1() {
         let (n, origem) = receptor.recv_from(&mut buf).expect("recebe snapshot");
         assert_eq!(origem, emissor.local_addr().expect("addr emissor"));
         assert_eq!(n, 4);
-        assert_eq!(u32::from_le_bytes(buf[..4].try_into().expect("4 bytes")), tick);
+        assert_eq!(
+            u32::from_le_bytes(buf[..4].try_into().expect("4 bytes")),
+            tick
+        );
     }
     println!("b1 ok: 64 snapshots em loopback, ordem e conteúdo conferidos");
 }
@@ -45,6 +49,10 @@ fn b1() {
 /// hash do `sim` pela camada de transporte e o servidor responde com o hash
 /// dele após comparar.
 #[cfg(feature = "a1")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "spike: servidor + 2 clientes num único exemplo executável"
+)]
 fn a1() {
     use bevy::prelude::*;
     use insurgencia_sim::Mundo;
@@ -66,7 +74,7 @@ fn a1() {
     struct Estado {
         hash_local: String,
         hash_servidor: Option<String>,
-        contador: u64,
+        enviado: bool,
         bytes_enviados: u64,
     }
 
@@ -79,12 +87,12 @@ fn a1() {
 
     /// Cliente: envia o hash local periodicamente e lê a resposta do servidor.
     fn cliente_hash(mut links: Query<&mut Link, With<Linked>>, mut estado: ResMut<Estado>) {
-        estado.contador += 1;
-        if estado.hash_servidor.is_none() && estado.contador % 20 == 0 {
+        if !estado.enviado {
             for mut link in links.iter_mut() {
                 let bytes = estado.hash_local.clone().into_bytes();
                 estado.bytes_enviados += bytes.len() as u64;
                 link.send.push(bytes.into());
+                estado.enviado = true;
             }
         }
         for mut link in links.iter_mut() {
@@ -126,20 +134,32 @@ fn a1() {
         app
     }
 
-    let endereco: SocketAddr = "127.0.0.1:40001".parse().expect("endereco do servidor");
     let parar = Arc::new(AtomicBool::new(false));
     let (tx, rx) = mpsc::channel::<String>();
+    let (endereco_tx, endereco_rx) = mpsc::channel::<SocketAddr>();
 
     // Servidor.
     let parar_srv = Arc::clone(&parar);
     let servidor = thread::spawn(move || {
         let mut app = app_base();
-        app.add_plugins(ServerPlugins { tick_duration: TICK });
+        app.add_plugins(ServerPlugins {
+            tick_duration: TICK,
+        });
         let entidade = app
             .world_mut()
-            .spawn((RawServer, UdpEndpoint::default(), LocalAddr(endereco)))
+            .spawn((
+                RawServer,
+                UdpEndpoint::default(),
+                LocalAddr("127.0.0.1:0".parse().expect("addr do servidor")),
+            ))
             .id();
         app.world_mut().trigger(LinkStart { entity: entidade });
+        let endereco = app
+            .world()
+            .get::<LocalAddr>(entidade)
+            .map(|addr| addr.0)
+            .expect("endereço ligado do servidor");
+        let _ = endereco_tx.send(endereco);
         app.init_resource::<Recebido>();
         app.add_systems(Update, servidor_hash);
         let inicio = Instant::now();
@@ -154,6 +174,10 @@ fn a1() {
         );
     });
 
+    let endereco = endereco_rx
+        .recv_timeout(Duration::from_secs(5))
+        .expect("servidor ligado");
+
     // Dois clientes.
     let hash_local = Mundo::new().hash_estado();
     let mut clientes = Vec::new();
@@ -163,7 +187,9 @@ fn a1() {
         let hash_local = hash_local.clone();
         clientes.push(thread::spawn(move || {
             let mut app = app_base();
-            app.add_plugins(ClientPlugins { tick_duration: TICK });
+            app.add_plugins(ClientPlugins {
+                tick_duration: TICK,
+            });
             app.insert_resource(Estado {
                 hash_local,
                 ..Estado::default()
@@ -222,7 +248,10 @@ fn a1() {
     for linha in &resultados {
         println!("{linha}");
     }
-    let ok = resultados.iter().filter(|l| l.contains("confere=true")).count();
+    let ok = resultados
+        .iter()
+        .filter(|l| l.contains("confere=true"))
+        .count();
     assert_eq!(ok, 2, "os dois clientes devem confirmar o hash do servidor");
     println!("a1 ok: 2 clientes Lightyear em loopback confirmaram o hash do servidor");
 }

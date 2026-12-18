@@ -2,7 +2,7 @@
 
 - **Slug**: rede-real
 - **Created**: 2026-12-12
-- **Recommended option**: none
+- **Recommended option**: A (Lightyear) para a fatia mínima de loopback [reavaliado 2026-12-18]
 
 ## Options
 
