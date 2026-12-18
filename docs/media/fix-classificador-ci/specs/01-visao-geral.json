@@ -1,0 +1,24 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Correção do classificador de CI (pós-098)",
+  "subtitle": "canário de vermelho plantado achou falso-verde: script lido do stdin zerava a lista de arquivos",
+  "sections": [
+    {
+      "heading": "O bug",
+      "items": [
+        {"title": "sintoma", "text": "PR tocando crates/** teve rust-gate pulado e agregador rust verde (falso-verde)"},
+        {"title": "causa", "text": "git show ... | python3 - : o programa consome o stdin e sys.stdin chega vazio"},
+        {"title": "prova", "text": "mesma entrada: script em arquivo => true; pipe do script => false"}
+      ]
+    },
+    {
+      "heading": "A correção",
+      "items": [
+        {"title": "script em arquivo", "text": "git show base:... > $RUNNER_TEMP/classificar_dominios.py; executa com a lista no stdin"},
+        {"title": "re-prova", "text": "canário de vermelho no mesmo PR de correção: rust-gate deve FALHAR e o agregador rust também"},
+        {"title": "sem mudança de escopo", "text": "só o workflow; contextos gates/rust, proteção e secrets inalterados"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · correção do ciclo 098 · specs/*.json é a fonte; out/ é gerado"
+}

@@ -1,0 +1,259 @@
+{
+  "titulo": "Atlas UI familia 256px (briefing 023)",
+  "formato": "RGBA8",
+  "grade": {
+    "colunas": 6,
+    "linhas": 5,
+    "celula_px": 264,
+    "padding_px": 4
+  },
+  "dimensoes_atlas": [
+    1584,
+    1320
+  ],
+  "celulas_total": 30,
+  "ordem_celulas_estavel": true,
+  "coordenadas_por_slug": {
+    "hab-agi-e": {
+      "x": 4,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 0,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-e.png"
+    },
+    "hab-agi-q": {
+      "x": 268,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 1,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-q.png"
+    },
+    "hab-agi-r": {
+      "x": 532,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 2,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-r.png"
+    },
+    "hab-agi-w": {
+      "x": 796,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 3,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-w.png"
+    },
+    "hab-art-e": {
+      "x": 1060,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 4,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-e.png"
+    },
+    "hab-art-q": {
+      "x": 1324,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 5,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-q.png"
+    },
+    "hab-art-r": {
+      "x": 4,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 6,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-r.png"
+    },
+    "hab-art-w": {
+      "x": 268,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 7,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-w.png"
+    },
+    "hab-cmp-e": {
+      "x": 532,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 8,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-e.png"
+    },
+    "hab-cmp-q": {
+      "x": 796,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 9,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-q.png"
+    },
+    "hab-cmp-r": {
+      "x": 1060,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 10,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-r.png"
+    },
+    "hab-cmp-w-alt": {
+      "x": 1324,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 11,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-w-alt.png"
+    },
+    "hab-cmp-w": {
+      "x": 4,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 12,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-w.png"
+    },
+    "hab-gue-e": {
+      "x": 268,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 13,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-e.png"
+    },
+    "hab-gue-q": {
+      "x": 532,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 14,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-q.png"
+    },
+    "hab-gue-r": {
+      "x": 796,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 15,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-r.png"
+    },
+    "hab-gue-w": {
+      "x": 1060,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 16,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-w.png"
+    },
+    "hab-int-e": {
+      "x": 1324,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 17,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-e.png"
+    },
+    "hab-int-q": {
+      "x": 4,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 18,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-q.png"
+    },
+    "hab-int-r": {
+      "x": 268,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 19,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-r.png"
+    },
+    "hab-int-w": {
+      "x": 532,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 20,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-w.png"
+    },
+    "hab-mer-e": {
+      "x": 796,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 21,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-e.png"
+    },
+    "hab-mer-q": {
+      "x": 1060,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 22,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-q.png"
+    },
+    "hab-mer-r": {
+      "x": 1324,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 23,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-r.png"
+    },
+    "hab-mer-w": {
+      "x": 4,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 24,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-w.png"
+    },
+    "item-alavanca": {
+      "x": 268,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 25,
+      "arquivo_fonte": "assets/core/ui/icones/item-alavanca.png"
+    },
+    "item-bandagem": {
+      "x": 532,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 26,
+      "arquivo_fonte": "assets/core/ui/icones/item-bandagem.png"
+    },
+    "item-bigorna": {
+      "x": 796,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 27,
+      "arquivo_fonte": "assets/core/ui/icones/item-bigorna.png"
+    },
+    "item-capacete": {
+      "x": 1060,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 28,
+      "arquivo_fonte": "assets/core/ui/icones/item-capacete.png"
+    },
+    "item-racao": {
+      "x": 1324,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 29,
+      "arquivo_fonte": "assets/core/ui/icones/item-racao.png"
+    }
+  },
+  "bytes_png": 202166
+}

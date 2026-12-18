@@ -1,0 +1,14 @@
+[package]
+name = "spike-hanabi"
+version = "0.1.0"
+edition = "2021"
+
+# Spike 005 standalone: FORA do workspace do jogo. bevy_hanabi NAO e
+# dependencia do cliente; vive so neste projeto descartavel de verificacao.
+[workspace]
+
+[dependencies]
+bevy = { version = "=0.20.1", features = ["3d"] }
+# Pin exato da versao verificada no briefing 005 (2026-11-01, MIT OR Apache-2.0).
+# hanabi 0.20.0 declara bevy ^0.20; o teste do spike e compilar contra =0.20.1.
+bevy_hanabi = { version = "=0.20.0", features = ["3d"] }

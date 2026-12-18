@@ -1,0 +1,1136 @@
+{
+  "assets": [
+    {
+      "id": "001",
+      "caminho": "assets/art-direction-brief.md",
+      "tipo": "documento",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "44cafedebb5b318a4d9eecde5115cce12dac13ddeaac20120866a15398fee79f",
+      "bytes": 13321,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "Markdown UTF-8; tokens §3 com razoes WCAG do contraste.py"
+      },
+      "verificacao": {
+        "metodo": "contraste.py 38 pares 0 falhas"
+      }
+    },
+    {
+      "id": "001",
+      "caminho": "tools/originals/arte-001/contraste.py",
+      "tipo": "script",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "c9ed1565910492740a28b0a325f482c695f532c12068d1bd1ab79dc7ae93957f",
+      "bytes": 5805,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "Python stdlib apenas"
+      },
+      "verificacao": {
+        "metodo": "executado: pares=38 falhas=0, exit 0"
+      }
+    },
+    {
+      "id": "001",
+      "caminho": "tools/originals/arte-001/moodboard-referencias.md",
+      "tipo": "documento-referencia",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "e8f26b5d42da687612a65565af71b595711e77a45a006f8668fe7e64d7fef112",
+      "bytes": 3188,
+      "restricoes": [
+        "nao distribuir; nenhuma imagem copiada"
+      ],
+      "tecnico": {
+        "nota": "so URLs de licenca (CC0 Poly Haven/ambientCG) ou descricao textual"
+      },
+      "verificacao": {
+        "metodo": "licencas verificadas nas paginas dos detentores em 12/12/2026"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/candidata-a.svg",
+      "tipo": "svg-candidata",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "72047079b05afe483588cd9f7ae04a023e2b165ab6fc2251db18dda3ac00fb92",
+      "bytes": 954,
+      "restricoes": [
+        "nao distribuido"
+      ],
+      "tecnico": {
+        "nota": "512x512; 3 ilhas + 3 pontes + losango central"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK; teste-16px.png"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/candidata-b.svg",
+      "tipo": "svg-candidata",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "a1407a7cbef017db6d43d6b9b7ea4dbc531008be2bacad3327d5c614731ddcd4",
+      "bytes": 626,
+      "restricoes": [
+        "nao distribuido"
+      ],
+      "tecnico": {
+        "nota": "512x512; losango + 3 barras radiais"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK; eliminada no teste"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/candidata-c.svg",
+      "tipo": "svg-candidata",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "c67b74290ea502d07cc20a556c20757f07245b8fa5f8f43b5d56992cf8a18532",
+      "bytes": 689,
+      "restricoes": [
+        "nao distribuido"
+      ],
+      "tecnico": {
+        "nota": "512x512; tabuleiro + 3 pilares + onda"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK; eliminada no teste"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/teste-16px.png",
+      "tipo": "png-folha-teste",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "852b5201e2ced9d450d3136fb6a44c2e2301bd6a1fa49018c59d1367f2d354fd",
+      "bytes": 115581,
+      "restricoes": [
+        "nao distribuido"
+      ],
+      "tecnico": {
+        "nota": "16/24/32/48 px reais cor+mono; x8 so inspecao",
+        "largura": 880,
+        "altura": 2566,
+        "modo": "RGB"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; veredito-002.md"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/veredito-002.md",
+      "tipo": "documento",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "e3e69594ce92867f19feae0cf5ccad9f2e24a7b1b14fd1c550d4cccfab47e0d0",
+      "bytes": 1742,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "vencedora A; revisores independentes pendentes [NV]"
+      },
+      "verificacao": {
+        "metodo": "inspeção visual única registrada"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo.svg",
+      "tipo": "svg-mestre",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "4fd3e8f235e83757187a9b777241ee5e185355ddc63b4bea3c3d66cb99aca09a",
+      "bytes": 2126,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "camadas fundo/ilhas-ou-barras/pontes-ou-radiais/centro/variante-16px (oculta)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-pequeno.svg",
+      "tipo": "svg-mestre",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "a1a539b82717b6a9fba1fad903b2234268017aa18bee56c53ecdcc7b5874dde4",
+      "bytes": 962,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "variante pequena: pontes 68/512 (>=1/8 a 16px)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-cor-escuro.svg",
+      "tipo": "svg-mestre",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "268c6b7f2e146be3e14210963e79cdf916f3b769c9087f3bb645229c6544ea46",
+      "bytes": 938,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "reverso p/ fundo grafite (tokens *-reverso do 001)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-pequeno-escuro.svg",
+      "tipo": "svg-mestre",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "fb437fdac6086ab80665540683eb9d413bcab4e0fc3b37398ba6ae87112b187e",
+      "bytes": 883,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "variante pequena sobre grafite cheio"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-cor-escuro.png",
+      "tipo": "png-derivado",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "862b4048343856d46196f752ddf7c37b66b6e7086c43cb72e0bd3f2855a0effd",
+      "bytes": 729594,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "2048x2048 via convert do SVG cor-escuro",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-pequeno.png",
+      "tipo": "png-derivado",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "d2fac756f2c9ddcf9bdd91606a352e0344c502c406669134bd363b72a05d48c7",
+      "bytes": 22894,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "512x512 via convert",
+        "largura": 512,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/marca-simbolo-pequeno-escuro.png",
+      "tipo": "png-derivado",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "b2fb048f2440f1fce403e965576ff2437c564986a35fb5fbfa73ba96212c4750",
+      "bytes": 13899,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "512x512 opaco via convert",
+        "largura": 512,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/gerar_marcas.py",
+      "tipo": "script",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "ede828a71430fea447740aaadf3c5e4b7d80de07901e9cba8c4c14415c0ca1f7",
+      "bytes": 9546,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "geometria autoral em coordenadas; sem IA; Inkscape ausente"
+      },
+      "verificacao": {
+        "metodo": "executado; XML de todos os SVG OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "tools/originals/marca/produzir_pngs_marca.py",
+      "tipo": "script",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "b8220c65451f0023938dea1332e6d11c5bb2d7c2b38c6791c4d37ee4ec18d908",
+      "bytes": 9836,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "convert + PIL; Noto Sans Bold provisorio nos PNG de lockup"
+      },
+      "verificacao": {
+        "metodo": "executado; folha inspecionada"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-cor.svg",
+      "tipo": "svg",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "c5a3e84433b272345ac3410fe2759c85d03826d4f0c86fabae1f8673b3314027",
+      "bytes": 892,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "export do mestre vencedor (A)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-cor.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "89dc14e99a081fa068399a190de3f5d16ec0734cd1506317395ed2bdf13ee341",
+      "bytes": 723743,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "2048x2048 transparente via convert",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-mono-preto.svg",
+      "tipo": "svg",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "357299476a87baee2f69b0d6e208b7c0cdf83eb9add4bf893859cbb12c0b92fc",
+      "bytes": 924,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "monocromatico #111111"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-mono-preto.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "0ab6ceda4652da32752a9a4d2a81f8de03ad4a3d84bcf7276118a53e96897d31",
+      "bytes": 346577,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "2048x2048 transparente via convert",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-mono-branco.svg",
+      "tipo": "svg",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "f502869d5282b32b91de438e966b7ad51d04c233d8c07d07b30cf5698f451caf",
+      "bytes": 926,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "monocromatico #FFFFFF (reverso)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/marca-simbolo-mono-branco.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "9ae91d7c00724d24e9bc7f73ecc21a6bd85056186deff7bb6cdfee5c06dc5afe",
+      "bytes": 84191,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "2048x2048 transparente via convert",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "LA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-cor.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "68a1da3d120a227000f79239d2bea1b9436eafb1564dc7d578ced4bfde73500b",
+      "bytes": 1166,
+      "restricoes": [
+        "provisorio: <text> Oswald/Noto fallback, sem contornos [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x256; simbolo + INSURGÊNCIA em texto vivo"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-cor.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "a0f976bc49c16ac41572188300e19b5d3f9ed429f285ebfb1c75a0a6db05d2c6",
+      "bytes": 50500,
+      "restricoes": [
+        "provisorio: fonte do sistema Noto Sans Bold [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x512 via PIL",
+        "largura": 2048,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-mono-preto.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "76dc5eeb91d1fcab596866c7c52d9a5792755b22f648fd59a27b62d6bbf39c8b",
+      "bytes": 1214,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x256"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-mono-preto.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "e8e65f68909953e86db1a915aff72b5dc222d03c4ee40bd177d1c7c1b943b49a",
+      "bytes": 43709,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x512 via PIL",
+        "largura": 2048,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-mono-branco.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "b5f929ce2f4a2d9d94fdb653e56bd860b3fd0477445930faa9d78904e600c730",
+      "bytes": 1214,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x256"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-horizontal-mono-branco.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "a253362c8e36e8464a766b8944363a20e9302a99bd50a6dc5b2fcbc2aaa80b94",
+      "bytes": 38199,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x512 via PIL",
+        "largura": 2048,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-cor.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "70dfd19b7a548c8b09a8dad14089b320d787b72c5c7418a51f58d6dc3bc336ff",
+      "bytes": 1106,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x1024"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-cor.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "81caea5a8c796ce04376449a230c03805ed06fe8d0d4033f2588895c03535229",
+      "bytes": 102615,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x2048 via PIL",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-mono-preto.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "2a7a26a6a68794ed9307d8233e2502ead6caf22af7a631537d5d0e993067f0ca",
+      "bytes": 1154,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x1024"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-mono-preto.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "b4f86211ad82a43daf741d02e972cd682fbed7489366cdb405bbb6876d0ee477",
+      "bytes": 90860,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x2048 via PIL",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-mono-branco.svg",
+      "tipo": "svg-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "efa1787edd9f2c04478f7abb62e5127cfe1d9777845b8e9d199dbafb309dce24",
+      "bytes": 1154,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "1024x1024"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "assets/core/ui/marca/lockup-empilhado-mono-branco.png",
+      "tipo": "png-lockup",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "7224e7dee882060aca88841dd4bcd93e6f49963d08bf347c1397aa63b02d75fd",
+      "bytes": 76464,
+      "restricoes": [
+        "provisorio [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2048x2048 via PIL",
+        "largura": 2048,
+        "altura": 2048,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "docs/brand/folha-de-marca.png",
+      "tipo": "png-folha",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "13225f5664eb004a597e9aad08817b24f6c1e1ff21681457b5f827908cfc3c89",
+      "bytes": 293368,
+      "restricoes": [
+        "contem lockups provisorios [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "2400x1950; areas/proibicoes/tokens",
+        "largura": 2400,
+        "altura": 1950,
+        "modo": "RGB"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; inspecion visual"
+      }
+    },
+    {
+      "id": "002",
+      "caminho": "docs/brand/folha-de-marca.pdf",
+      "tipo": "pdf-folha",
+      "estado": "planejado",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "c9348804ceba9d9409a36395092f32ec0786be8c7ddda40bfda78cce6a43a520",
+      "bytes": 247813,
+      "restricoes": [
+        "contem lockups provisorios [NV ate 011]"
+      ],
+      "tecnico": {
+        "nota": "mesma pagina em PDF via PIL"
+      },
+      "verificacao": {
+        "metodo": "gerado via PIL save PDF"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/favicon.ico",
+      "tipo": "ico",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "dba0387ff80f4a231e24d7a75204dd807f6516aa655da73d862588436a06b660",
+      "bytes": 4413,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "entradas 16/32/48 (variante pequena)",
+        "entradas": [
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            48,
+            48
+          ]
+        ]
+      },
+      "verificacao": {
+        "metodo": "PIL: entries conferidas"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/favicon-32x32.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "cd6580d45e2babc1cb7c9b19c06abede655f45327f96e90e43dda2f07a22a435",
+      "bytes": 1458,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "32x32 variante pequena opaca",
+        "largura": 32,
+        "altura": 32,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/favicon.svg",
+      "tipo": "svg",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "fb437fdac6086ab80665540683eb9d413bcab4e0fc3b37398ba6ae87112b187e",
+      "bytes": 883,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "variante pequena sobre grafite (sizes=any por ser vetor)"
+      },
+      "verificacao": {
+        "metodo": "XML parse OK"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/apple-touch-icon.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "a366f3a3962143f77c911cc2f999dea9febfe6585f646d95aa4a2e8720316b4e",
+      "bytes": 7141,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "180x180 opaco, simbolo reverso centrado",
+        "largura": 180,
+        "altura": 180,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; cantos alpha=255"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/icon-192.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "63a744da208f0486b68c278f426a1e976de4a057dc2b7932992f617af5301271",
+      "bytes": 7808,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "192x192 purpose any",
+        "largura": 192,
+        "altura": 192,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/icon-512.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "76068e1a6ad3f01cca9734dc456f35f8373787882d5f40822fb75c69c3ea502f",
+      "bytes": 22413,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "512x512 purpose any",
+        "largura": 512,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/icon-maskable-512.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "76068e1a6ad3f01cca9734dc456f35f8373787882d5f40822fb75c69c3ea502f",
+      "bytes": 22413,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "512x512 purpose maskable; arte 64,6%x59,2% (medido, <=80%)",
+        "largura": 512,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; bbox medido"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "assets/core/ui/favicon/site.webmanifest",
+      "tipo": "webmanifest",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "939bb94a91b89cf9359b3db94b1d4777014d5d189ebd34f40b4c40c1bf9dfd9a",
+      "bytes": 507,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "icons 192/512/maskable; nome/cores (start_url/display = site 240-254)",
+        "json_valido": true
+      },
+      "verificacao": {
+        "metodo": "JSON valido (json.load)"
+      }
+    },
+    {
+      "id": "008",
+      "caminho": "tools/originals/marca/produzir_favicon_app.py",
+      "tipo": "script",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "98ebde30137fd42e98659b132c193143b3e4db5f4e213de27dc9586f86ad4b27",
+      "bytes": 3394,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "produz 008 e 009"
+      },
+      "verificacao": {
+        "metodo": "executado"
+      }
+    },
+    {
+      "id": "009",
+      "caminho": "assets/core/ui/app/icon-app-512.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "76068e1a6ad3f01cca9734dc456f35f8373787882d5f40822fb75c69c3ea502f",
+      "bytes": 22413,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "512x512 opaco grafite; quadrado sem mascara previa (009 §2)",
+        "largura": 512,
+        "altura": 512,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; cantos alpha=255"
+      }
+    },
+    {
+      "id": "009",
+      "caminho": "assets/core/ui/app/icon-app-1024.png",
+      "tipo": "png",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "536eb409148d62cab1c564178b0af35ba8b72e5043ee889159c84ba006dc3c39",
+      "bytes": 54354,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "1024x1024 opaco grafite",
+        "largura": 1024,
+        "altura": 1024,
+        "modo": "RGBA"
+      },
+      "verificacao": {
+        "metodo": "PIL abre; dimensoes conferidas"
+      }
+    },
+    {
+      "id": "009",
+      "caminho": "assets/core/ui/app/icon-app.ico",
+      "tipo": "ico",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "3527341207d4872be1b15ecf58405b67177d05bac54bbb82ebc53a9e839ca07b",
+      "bytes": 22132,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "entradas 16/32/48/64/128/256",
+        "entradas": [
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            48,
+            48
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "verificacao": {
+        "metodo": "PIL: entries conferidas"
+      }
+    },
+    {
+      "id": "009",
+      "caminho": "assets/core/ui/app/icon-app.icns",
+      "tipo": "icns",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "1d0df8a525d534438f93a54cd662cf46f23ace692d3a0eb647fd8033e03d38bd",
+      "bytes": 121143,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "gerado via PIL (entradas retina reportadas); validade macOS real [NV]",
+        "formato_leitura_pil": "ICNS",
+        "entradas_pil": "[(512, 512, 2), (512, 512, 1), (256, 256, 2), (256, 256, 1), (128, 128, 2), (128, 128, 1), (32, 32, 2), (16, 16, 2)]"
+      },
+      "verificacao": {
+        "metodo": "PIL abre formato ICNS"
+      }
+    },
+    {
+      "id": "001",
+      "caminho": "tools/originals/gerar-manifesto-001-002-008-009.py",
+      "tipo": "script",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "4c6cfb32e4861e60d0fde79ade760efde5955812a51a9f1303f5a4f920393b6e",
+      "bytes": 11525,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "gerador deste fragmento (o JSON nao se auto-hasheia)"
+      },
+      "verificacao": {
+        "metodo": "executado; JSON valido"
+      }
+    },
+    {
+      "id": "009",
+      "caminho": "tools/originals/marca/009-icone-janela-relatorio.md",
+      "tipo": "documento",
+      "estado": "final",
+      "licenca_spdx": "MIT",
+      "fonte_url": "original (SVG autoral)",
+      "autor": "projeto Insurgencia",
+      "data_aquisicao": "2026-12-12",
+      "sha256": "972aac2a2403812cdfe930089eaa5e068284449f00c256a8a571b2f4aa6bbe62",
+      "bytes": 4117,
+      "restricoes": [],
+      "tecnico": {
+        "nota": "bevy_window sem campo (EV docs.rs); winit 0.30.13 com API Windows/X11; integracao Bevy [NV]"
+      },
+      "verificacao": {
+        "metodo": "fontes primarias citadas com URL"
+      }
+    }
+  ]
+}

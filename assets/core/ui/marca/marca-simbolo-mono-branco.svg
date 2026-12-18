@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Insurgencia - simbolo monocromatico branco">
+<!-- Insurgencia - simbolo monocromatico branco. Export do mestre marca-simbolo.svg (candidata A). -->
+<line x1="256" y1="160" x2="256" y2="256" stroke="#FFFFFF" stroke-width="34" stroke-linecap="butt"/>
+<line x1="140" y1="336" x2="256" y2="256" stroke="#FFFFFF" stroke-width="34" stroke-linecap="butt"/>
+<line x1="372" y1="336" x2="256" y2="256" stroke="#FFFFFF" stroke-width="34" stroke-linecap="butt"/>
+<polygon points="256,44 318,72 348,122 320,172 250,184 192,158 168,106 198,58" fill="#FFFFFF"/>
+<polygon points="110,288 164,306 182,350 156,402 104,418 58,388 52,332 78,296" fill="#FFFFFF"/>
+<polygon points="402,288 434,296 460,332 454,388 408,418 352,402 330,350 348,306" fill="#FFFFFF"/>
+<polygon points="256,214 300,256 256,298 212,256" fill="#FFFFFF"/>
+</svg>

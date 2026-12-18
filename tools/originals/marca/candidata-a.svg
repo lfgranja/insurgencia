@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Candidata A - Arquipelago convergente">
+<!-- Candidata A (briefing 002 §2.1): 3 ilhas poligonais em triangulo, 3 pontes grossas ao losango central. Traço manual, sem IA. -->
+<line x1="256" y1="160" x2="256" y2="256" stroke="#23272B" stroke-width="34" stroke-linecap="butt"/>
+<line x1="140" y1="336" x2="256" y2="256" stroke="#23272B" stroke-width="34" stroke-linecap="butt"/>
+<line x1="372" y1="336" x2="256" y2="256" stroke="#23272B" stroke-width="34" stroke-linecap="butt"/>
+<polygon points="256,44 318,72 348,122 320,172 250,184 192,158 168,106 198,58" fill="#1F6B5A"/>
+<polygon points="110,288 164,306 182,350 156,402 104,418 58,388 52,332 78,296" fill="#8A5A12"/>
+<polygon points="402,288 434,296 460,332 454,388 408,418 352,402 330,350 348,306" fill="#2B6B8A"/>
+<polygon points="256,214 300,256 256,298 212,256" fill="#B34A28"/>
+</svg>

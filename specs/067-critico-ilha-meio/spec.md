@@ -3,7 +3,7 @@
 **ID do feature:** `067-critico-ilha-meio`
 **Backlog:** BF-009a — criticar ilhas e sutil a qualquer jogador (Ilha Industrial / Rota Central, GDD §8.3).
 **Âncora SDD:** marcar `067-critico-ilha-meio` em `.specify/feature.json`.
-**Estado initial:** não implementado; o artefato atual define o escopo e o comportamento esperado para entrada, validação e entrega.
+**Estado inicial:** não implementado; o artefato atual define o escopo e o comportamento esperado para entrada, validação e entrega.
 
 ## 1. Intentos (FR/T, rastreáveis em `tasks.md`)
 

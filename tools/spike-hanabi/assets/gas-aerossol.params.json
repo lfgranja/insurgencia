@@ -1,0 +1,17 @@
+{
+  "efeito": "gas-aerossol",
+  "spike": "005",
+  "nota": "Parametros legiveis do gas-aerossol. O asset executavel e gas-aerossol.effect (RON, formato confirmado na fonte hanabi 0.20.0: EffectAssetLoader extensao 'effect'); este JSON e a leitura humana dos mesmos parametros.",
+  "capacidade": 512,
+  "spawner": { "tipo": "rate", "por_segundo": 32.0 },
+  "vida_s": 3.0,
+  "nascimento": { "forma": "circulo horizontal", "centro": [0, 0.15, 0], "raio_m": 2.0, "dimensao": "Volume" },
+  "velocidade_inicial_ms": { "base": 0.25, "variacao": 0.15 },
+  "render": {
+    "billboard": "FaceCameraPosition com rotacao aleatoria por particula (F32_0)",
+    "textura": "radial.png 64x64 (slot 0, ModulateOpacityFromR)",
+    "tamanho_m": 0.2,
+    "alpha_mode": "Mask com cutoff animado sin(t*2)*0.3+0.4 (herdado do exemplo billboard)"
+  },
+  "cor": "branco-cinzento aleatorio por particula (pack4x8unorm de rand VEC4F)"
+}

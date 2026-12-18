@@ -1,0 +1,12 @@
+[package]
+name = "spike-captura"
+version = "0.1.0"
+edition = "2021"
+
+# Spike 006 standalone: FORA do workspace do jogo.
+[workspace]
+
+[dependencies]
+# Mesmo pin do cliente; features ["3d"], default-features ligado (como o cliente).
+# Sem "ui": captura headless nao precisa de HUD.
+bevy = { version = "=0.20.1", features = ["3d"] }

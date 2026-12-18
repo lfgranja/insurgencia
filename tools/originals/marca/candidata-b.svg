@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Candidata B - Losango central e barras radiais">
+<!-- Candidata B (briefing 002 §2.1): losango central + 3 barras radiais a 120 graus. -->
+<line x1="256" y1="48" x2="256" y2="132" stroke="#23272B" stroke-width="52" stroke-linecap="butt"/>
+<line x1="122" y1="390" x2="175" y2="337" stroke="#23272B" stroke-width="52" stroke-linecap="butt"/>
+<line x1="390" y1="390" x2="337" y2="337" stroke="#23272B" stroke-width="52" stroke-linecap="butt"/>
+<polygon points="256,150 362,256 256,362 150,256" fill="#B34A28"/>
+</svg>

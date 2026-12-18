@@ -598,3 +598,12 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Verificação local ([EV])**: `./verify.sh` → `ALL STAGES OK` (320/320); 5/5 gates Python PASS; ACR independente em contexto limpo.
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR postado no PR e promoção ao SWE.
+
+## 2026-12-18 — Ciclo 098: Repaginação path-aware do CI/CD
+
+- **Origem**: INBOX obrigatório do SWE (2026-12-08) preservado no #159: repaginar o CI antes de feature nova.
+- **Baseline ([EV])**: p50 **5,1 min/PR** (40 runs verdes, mín 3,8, máx 6,5; `gh run list --workflow deterministic-gates`, 2026-12-18).
+- **Escopo**: `changes` determinístico (shared⇒full, desconhecido⇒full), `rust-gate` condicional, `rust` agregador `if: always()` preservando o contexto protegido, `gates` inalterado, cache por pool de confiança, nightly. Sem tocar proteção/contextos/secrets (Tier 4).
+- **Provas**: shared = este PR; docs-only e vermelho plantado = canários pós-merge com run IDs.
+- **Governança**: R6 não executável (BF-007); merge em `main` exclusivo do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, canários pós-merge e promoção ao SWE.

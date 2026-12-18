@@ -1,0 +1,6 @@
+# Manifesto do pacote de módulo Insurgência (identidade do pacote).
+# Campos travados em docs/governance/asset-pipeline.md; id/versao/protocolo
+# são trocados no handshake cliente/servidor (GDD §14.2).
+id: insurgencia-vanilla
+versao: 0.1.0
+protocolo: 1

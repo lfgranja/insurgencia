@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Correção do classificador de CI (pós-098)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Correção do classificador de CI (pós-098)</h1>
+<p class="sub">canário de vermelho plantado achou falso-verde: script lido do stdin zerava a lista de arquivos</p>
+<section><h2>O bug</h2><ul><li><strong>sintoma</strong> PR tocando crates/** teve rust-gate pulado e agregador rust verde (falso-verde)</li>
+<li><strong>causa</strong> git show ... | python3 - : o programa consome o stdin e sys.stdin chega vazio</li>
+<li><strong>prova</strong> mesma entrada: script em arquivo =&gt; true; pipe do script =&gt; false</li></ul></section><section><h2>A correção</h2><ul><li><strong>script em arquivo</strong> git show base:... &gt; $RUNNER_TEMP/classificar_dominios.py; executa com a lista no stdin</li>
+<li><strong>re-prova</strong> canário de vermelho no mesmo PR de correção: rust-gate deve FALHAR e o agregador rust também</li>
+<li><strong>sem mudança de escopo</strong> só o workflow; contextos gates/rust, proteção e secrets inalterados</li></ul></section>
+<footer>lfgranja/insurgencia · correção do ciclo 098 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

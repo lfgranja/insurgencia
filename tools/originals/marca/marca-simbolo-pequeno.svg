@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Insurgencia - simbolo variante pequena">
+<!-- Variante de tamanho pequeno (briefing 002 §2.3): pontes 68/512 (2,125 px a 16 px, >= 1/8 do lado), ilhas simplificadas, centro maior. -->
+<line x1="256" y1="160" x2="256" y2="256" stroke="#23272B" stroke-width="68" stroke-linecap="butt"/>
+<line x1="140" y1="336" x2="256" y2="256" stroke="#23272B" stroke-width="68" stroke-linecap="butt"/>
+<line x1="372" y1="336" x2="256" y2="256" stroke="#23272B" stroke-width="68" stroke-linecap="butt"/>
+<polygon points="256,52 314,84 328,142 294,188 222,194 184,154 190,92 216,60" fill="#1F6B5A"/>
+<polygon points="116,286 172,306 188,352 160,402 104,410 60,376 62,322 86,292" fill="#8A5A12"/>
+<polygon points="396,286 452,306 466,352 440,402 384,410 340,376 342,322 366,292" fill="#2B6B8A"/>
+<polygon points="256,192 320,256 256,320 192,256" fill="#B34A28"/>
+</svg>
