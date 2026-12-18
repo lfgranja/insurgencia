@@ -1,0 +1,523 @@
+{
+  "titulo": "Atlas misto de icones de UI (019+020+021)",
+  "formato": "RGBA8",
+  "grade": {
+    "colunas": 8,
+    "linhas": 8,
+    "celula_px": 264,
+    "padding_px": 4
+  },
+  "dimensoes_atlas": [
+    2112,
+    2112
+  ],
+  "celulas_total": 63,
+  "ordem_celulas_estavel": true,
+  "coordenadas_por_slug": {
+    "chip-dano": {
+      "x": 4,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 0,
+      "arquivo_fonte": "assets/core/ui/icones/chip-dano.png"
+    },
+    "chip-distancia": {
+      "x": 268,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 1,
+      "arquivo_fonte": "assets/core/ui/icones/chip-distancia.png"
+    },
+    "chip-soltura": {
+      "x": 532,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 2,
+      "arquivo_fonte": "assets/core/ui/icones/chip-soltura.png"
+    },
+    "efeito-escudo": {
+      "x": 796,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 3,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-escudo.png"
+    },
+    "efeito-gas": {
+      "x": 1060,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 4,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-gas.png"
+    },
+    "efeito-silencio": {
+      "x": 1324,
+      "y": 4,
+      "w": 128,
+      "h": 128,
+      "celula": 5,
+      "arquivo_fonte": "assets/core/ui/icones/efeito-silencio.png"
+    },
+    "hab-agi-e": {
+      "x": 1588,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 6,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-e.png"
+    },
+    "hab-agi-q": {
+      "x": 1852,
+      "y": 4,
+      "w": 256,
+      "h": 256,
+      "celula": 7,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-q.png"
+    },
+    "hab-agi-r": {
+      "x": 4,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 8,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-r.png"
+    },
+    "hab-agi-w": {
+      "x": 268,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 9,
+      "arquivo_fonte": "assets/core/ui/icones/hab-agi-w.png"
+    },
+    "hab-art-e": {
+      "x": 532,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 10,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-e.png"
+    },
+    "hab-art-q": {
+      "x": 796,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 11,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-q.png"
+    },
+    "hab-art-r": {
+      "x": 1060,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 12,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-r.png"
+    },
+    "hab-art-w": {
+      "x": 1324,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 13,
+      "arquivo_fonte": "assets/core/ui/icones/hab-art-w.png"
+    },
+    "hab-cmp-e": {
+      "x": 1588,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 14,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-e.png"
+    },
+    "hab-cmp-q": {
+      "x": 1852,
+      "y": 268,
+      "w": 256,
+      "h": 256,
+      "celula": 15,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-q.png"
+    },
+    "hab-cmp-r": {
+      "x": 4,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 16,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-r.png"
+    },
+    "hab-cmp-w-alt": {
+      "x": 268,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 17,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-w-alt.png"
+    },
+    "hab-cmp-w": {
+      "x": 532,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 18,
+      "arquivo_fonte": "assets/core/ui/icones/hab-cmp-w.png"
+    },
+    "hab-gue-e": {
+      "x": 796,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 19,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-e.png"
+    },
+    "hab-gue-q": {
+      "x": 1060,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 20,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-q.png"
+    },
+    "hab-gue-r": {
+      "x": 1324,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 21,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-r.png"
+    },
+    "hab-gue-w": {
+      "x": 1588,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 22,
+      "arquivo_fonte": "assets/core/ui/icones/hab-gue-w.png"
+    },
+    "hab-int-e": {
+      "x": 1852,
+      "y": 532,
+      "w": 256,
+      "h": 256,
+      "celula": 23,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-e.png"
+    },
+    "hab-int-q": {
+      "x": 4,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 24,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-q.png"
+    },
+    "hab-int-r": {
+      "x": 268,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 25,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-r.png"
+    },
+    "hab-int-w": {
+      "x": 532,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 26,
+      "arquivo_fonte": "assets/core/ui/icones/hab-int-w.png"
+    },
+    "hab-mer-e": {
+      "x": 796,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 27,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-e.png"
+    },
+    "hab-mer-q": {
+      "x": 1060,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 28,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-q.png"
+    },
+    "hab-mer-r": {
+      "x": 1324,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 29,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-r.png"
+    },
+    "hab-mer-w": {
+      "x": 1588,
+      "y": 796,
+      "w": 256,
+      "h": 256,
+      "celula": 30,
+      "arquivo_fonte": "assets/core/ui/icones/hab-mer-w.png"
+    },
+    "ilha-ativo": {
+      "x": 1852,
+      "y": 796,
+      "w": 128,
+      "h": 128,
+      "celula": 31,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-ativo.png"
+    },
+    "ilha-bloqueada": {
+      "x": 4,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 32,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-bloqueada.png"
+    },
+    "ilha-central": {
+      "x": 268,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 33,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-central.png"
+    },
+    "ilha-contestado": {
+      "x": 532,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 34,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-contestado.png"
+    },
+    "ilha-convertido": {
+      "x": 796,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 35,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-convertido.png"
+    },
+    "ilha-latente": {
+      "x": 1060,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 36,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-latente.png"
+    },
+    "ilha-preparado": {
+      "x": 1324,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 37,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-preparado.png"
+    },
+    "ilha-reconvertido": {
+      "x": 1588,
+      "y": 1060,
+      "w": 128,
+      "h": 128,
+      "celula": 38,
+      "arquivo_fonte": "assets/core/ui/icones/ilha-reconvertido.png"
+    },
+    "item-alavanca": {
+      "x": 1852,
+      "y": 1060,
+      "w": 256,
+      "h": 256,
+      "celula": 39,
+      "arquivo_fonte": "assets/core/ui/icones/item-alavanca.png"
+    },
+    "item-bandagem": {
+      "x": 4,
+      "y": 1324,
+      "w": 256,
+      "h": 256,
+      "celula": 40,
+      "arquivo_fonte": "assets/core/ui/icones/item-bandagem.png"
+    },
+    "item-bigorna": {
+      "x": 268,
+      "y": 1324,
+      "w": 256,
+      "h": 256,
+      "celula": 41,
+      "arquivo_fonte": "assets/core/ui/icones/item-bigorna.png"
+    },
+    "item-capacete": {
+      "x": 532,
+      "y": 1324,
+      "w": 256,
+      "h": 256,
+      "celula": 42,
+      "arquivo_fonte": "assets/core/ui/icones/item-capacete.png"
+    },
+    "item-racao": {
+      "x": 796,
+      "y": 1324,
+      "w": 256,
+      "h": 256,
+      "celula": 43,
+      "arquivo_fonte": "assets/core/ui/icones/item-racao.png"
+    },
+    "marc-alavanca": {
+      "x": 1060,
+      "y": 1324,
+      "w": 64,
+      "h": 64,
+      "celula": 44,
+      "arquivo_fonte": "assets/core/ui/icones/marc-alavanca.png"
+    },
+    "marc-aliado": {
+      "x": 1324,
+      "y": 1324,
+      "w": 64,
+      "h": 64,
+      "celula": 45,
+      "arquivo_fonte": "assets/core/ui/icones/marc-aliado.png"
+    },
+    "marc-coleta": {
+      "x": 1588,
+      "y": 1324,
+      "w": 64,
+      "h": 64,
+      "celula": 46,
+      "arquivo_fonte": "assets/core/ui/icones/marc-coleta.png"
+    },
+    "marc-inimigo": {
+      "x": 1852,
+      "y": 1324,
+      "w": 64,
+      "h": 64,
+      "celula": 47,
+      "arquivo_fonte": "assets/core/ui/icones/marc-inimigo.png"
+    },
+    "marc-objetivo": {
+      "x": 4,
+      "y": 1588,
+      "w": 64,
+      "h": 64,
+      "celula": 48,
+      "arquivo_fonte": "assets/core/ui/icones/marc-objetivo.png"
+    },
+    "marc-oficina": {
+      "x": 268,
+      "y": 1588,
+      "w": 64,
+      "h": 64,
+      "celula": 49,
+      "arquivo_fonte": "assets/core/ui/icones/marc-oficina.png"
+    },
+    "marc-placa": {
+      "x": 532,
+      "y": 1588,
+      "w": 64,
+      "h": 64,
+      "celula": 50,
+      "arquivo_fonte": "assets/core/ui/icones/marc-placa.png"
+    },
+    "marc-ponte": {
+      "x": 796,
+      "y": 1588,
+      "w": 64,
+      "h": 64,
+      "celula": 51,
+      "arquivo_fonte": "assets/core/ui/icones/marc-ponte.png"
+    },
+    "rec-equipe": {
+      "x": 1060,
+      "y": 1588,
+      "w": 128,
+      "h": 128,
+      "celula": 52,
+      "arquivo_fonte": "assets/core/ui/icones/rec-equipe.png"
+    },
+    "rec-folego": {
+      "x": 1324,
+      "y": 1588,
+      "w": 128,
+      "h": 128,
+      "celula": 53,
+      "arquivo_fonte": "assets/core/ui/icones/rec-folego.png"
+    },
+    "rec-materiais": {
+      "x": 1588,
+      "y": 1588,
+      "w": 128,
+      "h": 128,
+      "celula": 54,
+      "arquivo_fonte": "assets/core/ui/icones/rec-materiais.png"
+    },
+    "rec-ouro": {
+      "x": 1852,
+      "y": 1588,
+      "w": 128,
+      "h": 128,
+      "celula": 55,
+      "arquivo_fonte": "assets/core/ui/icones/rec-ouro.png"
+    },
+    "rec-suprimentos": {
+      "x": 4,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 56,
+      "arquivo_fonte": "assets/core/ui/icones/rec-suprimentos.png"
+    },
+    "rec-tempo": {
+      "x": 268,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 57,
+      "arquivo_fonte": "assets/core/ui/icones/rec-tempo.png"
+    },
+    "rec-vida": {
+      "x": 532,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 58,
+      "arquivo_fonte": "assets/core/ui/icones/rec-vida.png"
+    },
+    "rec-xp": {
+      "x": 796,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 59,
+      "arquivo_fonte": "assets/core/ui/icones/rec-xp.png"
+    },
+    "sinc-falha": {
+      "x": 1060,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 60,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-falha.png"
+    },
+    "sinc-pendente": {
+      "x": 1324,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 61,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-pendente.png"
+    },
+    "sinc-pronta": {
+      "x": 1588,
+      "y": 1852,
+      "w": 128,
+      "h": 128,
+      "celula": 62,
+      "arquivo_fonte": "assets/core/ui/icones/sinc-pronta.png"
+    }
+  },
+  "bytes_png": 307181
+}

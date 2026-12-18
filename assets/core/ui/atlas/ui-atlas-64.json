@@ -1,0 +1,83 @@
+{
+  "titulo": "Atlas UI familia 64px (briefing 023)",
+  "formato": "RGBA8",
+  "grade": {
+    "colunas": 8,
+    "linhas": 1,
+    "celula_px": 72,
+    "padding_px": 4
+  },
+  "dimensoes_atlas": [
+    576,
+    72
+  ],
+  "celulas_total": 8,
+  "ordem_celulas_estavel": true,
+  "coordenadas_por_slug": {
+    "marc-alavanca": {
+      "x": 4,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 0,
+      "arquivo_fonte": "assets/core/ui/icones/marc-alavanca.png"
+    },
+    "marc-aliado": {
+      "x": 76,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 1,
+      "arquivo_fonte": "assets/core/ui/icones/marc-aliado.png"
+    },
+    "marc-coleta": {
+      "x": 148,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 2,
+      "arquivo_fonte": "assets/core/ui/icones/marc-coleta.png"
+    },
+    "marc-inimigo": {
+      "x": 220,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 3,
+      "arquivo_fonte": "assets/core/ui/icones/marc-inimigo.png"
+    },
+    "marc-objetivo": {
+      "x": 292,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 4,
+      "arquivo_fonte": "assets/core/ui/icones/marc-objetivo.png"
+    },
+    "marc-oficina": {
+      "x": 364,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 5,
+      "arquivo_fonte": "assets/core/ui/icones/marc-oficina.png"
+    },
+    "marc-placa": {
+      "x": 436,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 6,
+      "arquivo_fonte": "assets/core/ui/icones/marc-placa.png"
+    },
+    "marc-ponte": {
+      "x": 508,
+      "y": 4,
+      "w": 64,
+      "h": 64,
+      "celula": 7,
+      "arquivo_fonte": "assets/core/ui/icones/marc-ponte.png"
+    }
+  },
+  "bytes_png": 11885
+}

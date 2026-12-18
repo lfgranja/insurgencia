@@ -40,6 +40,9 @@ jobs:
       - name: Hub docs gate
         run: python3 scripts/ci/hub_docs_gate.py
 
+      - name: Check asset manifest
+        run: python3 scripts/ci/check_asset_manifest.py
+
   rust:
     runs-on: ubuntu-latest
     steps:

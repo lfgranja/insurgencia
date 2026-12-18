@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Candidata C - Ponte sobre o vao">
+<!-- Candidata C (briefing 002 §2.1): tabuleiro sobre 3 pilares, espaco negativo ondulado. -->
+<rect x="72" y="176" width="368" height="50" fill="#7A5230"/>
+<rect x="236" y="126" width="40" height="50" fill="#B34A28"/>
+<rect x="116" y="226" width="36" height="122" fill="#7A5230"/>
+<rect x="238" y="226" width="36" height="122" fill="#7A5230"/>
+<rect x="360" y="226" width="36" height="122" fill="#7A5230"/>
+<polygon points="56,372 104,348 152,372 200,348 248,372 296,348 344,372 392,348 440,372 456,392 456,440 56,440" fill="#2B6B8A"/>
+</svg>

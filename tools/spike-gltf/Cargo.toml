@@ -1,0 +1,15 @@
+[package]
+name = "spike-gltf"
+version = "0.1.0"
+edition = "2021"
+
+# Spike 004 standalone: FORA do workspace do jogo (nao entra em crates/*).
+# [workspace] vazio impede que o Cargo suba para o workspace raiz.
+[workspace]
+
+[dependencies]
+# Mesmo pin do cliente (crates/cliente/Cargo.toml: bevy = "=0.20.1", features 3d/ui).
+# Decisao spike 004: features ["3d"] e default-features LIGADO (padrao Bevy),
+# exatamente como o cliente; nao desligamos nada alem do necessario.
+# "ui" nao entra aqui porque o spike e headless (sem HUD/janela).
+bevy = { version = "=0.20.1", features = ["3d"] }
