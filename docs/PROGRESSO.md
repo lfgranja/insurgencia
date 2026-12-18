@@ -589,3 +589,12 @@ implementada. O item 13 é divergência de layout de diretórios, não um "gate 
 - **Verificação local ([EV])**: sim **218 testes**, lib do cliente **39**, servidor **20**; `./verify.sh` → `ALL STAGES OK` com **305 testes**; 5/5 gates Python PASS; capturas headless 14→15 slots.
 - **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
 - **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR e promoção ao SWE.
+
+## 2026-12-18 — Ciclo 095: Módulos externos em runtime
+
+- **Herança ([EV])**: unidade `20261218T020000Z-heranca-095` órfã (heartbeat 01:59Z, > 60 min, sem processo dono) assumida no ledger; trabalho consolidado em commits.
+- **Escopo**: contrato tipado de `module.json` (`ModuloExterno`, `validar_modulo`, `conferir_modulo`), `sim::carregar_modulo` com I/O por closure, `--modulo DIR` no servidor headless. As regras são validadas (contrato + hash), não executadas pelo motor (adaptação declarada).
+- **ACR**: 0 blockers; 1 major (path traversal em `rules`) e 9 minors corrigidos antes do PR.
+- **Verificação local ([EV])**: `./verify.sh` → `ALL STAGES OK` (320/320); 5/5 gates Python PASS; ACR independente em contexto limpo.
+- **Governança**: R6 não executável (BF-007); promoção e deploy exclusivos do SWE.
+- **[NV] no fechamento deste registro**: CI remoto do PR, merge em `dev`, ACR postado no PR e promoção ao SWE.

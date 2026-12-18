@@ -151,3 +151,124 @@ pub fn conferir(
 
     Ok(manifesto)
 }
+
+/// Módulo externo declarado em `module.json` (contrato do Módulo).
+///
+/// Subconjunto tipado dos campos do contrato usados na carga em runtime pelo
+/// servidor: identidade, versão de contrato/protocolo, hash e arquivos.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ModuloExterno {
+    /// Versão do contrato do Módulo (`contract_version`, `SemVer` textual).
+    pub contract_version: String,
+    /// Identificador do Módulo (`module_id`).
+    pub module_id: String,
+    /// Nome de exibição (`display_name`).
+    pub display_name: String,
+    /// Versão do protocolo de rede (`protocol_version`).
+    pub protocol_version: u8,
+    /// SHA-256 hexadecimal do arquivo de regras (`content_hash`).
+    pub content_hash: String,
+    /// Arquivos que compõem o conteúdo (`content_files`).
+    pub content_files: Vec<String>,
+    /// Nome do arquivo de regras dentro do diretório do Módulo (`rules`).
+    pub rules: String,
+}
+
+/// Valida o formato de `module.json`: exige os campos tipados do contrato.
+///
+/// # Errors
+///
+/// Devolve [`ErroCompatibilidade::ManifestoInvalido`] quando o texto não é um
+/// objeto JSON, quando um campo obrigatório falta ou tem tipo incompatível, ou
+/// quando `rules` não é um nome de arquivo simples (sem diretório, `..` ou
+/// string vazia).
+pub fn validar_modulo(json: &str) -> Result<ModuloExterno, ErroCompatibilidade> {
+    let valor: serde_json::Value =
+        serde_json::from_str(json).map_err(|_| ErroCompatibilidade::ManifestoInvalido)?;
+    let objeto = valor
+        .as_object()
+        .ok_or(ErroCompatibilidade::ManifestoInvalido)?;
+    let texto = |chave: &str| -> Result<String, ErroCompatibilidade> {
+        objeto
+            .get(chave)
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned)
+            .ok_or(ErroCompatibilidade::ManifestoInvalido)
+    };
+    let protocol_version = objeto
+        .get("protocol_version")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|numero| u8::try_from(numero).ok())
+        .ok_or(ErroCompatibilidade::ManifestoInvalido)?;
+    let content_files = objeto
+        .get("content_files")
+        .and_then(serde_json::Value::as_array)
+        .ok_or(ErroCompatibilidade::ManifestoInvalido)?
+        .iter()
+        .map(|item| {
+            item.as_str()
+                .map(str::to_owned)
+                .ok_or(ErroCompatibilidade::ManifestoInvalido)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let rules = texto("rules")?;
+    if !nome_de_arquivo_simples(&rules) {
+        return Err(ErroCompatibilidade::ManifestoInvalido);
+    }
+    Ok(ModuloExterno {
+        contract_version: texto("contract_version")?,
+        module_id: texto("module_id")?,
+        display_name: texto("display_name")?,
+        protocol_version,
+        content_hash: texto("content_hash")?,
+        content_files,
+        rules,
+    })
+}
+
+/// Indica se `nome` é um nome de arquivo simples: exatamente um componente
+/// normal de caminho.
+///
+/// O arquivo de regras é lido com `diretório_do_módulo.join(rules)`: caminho
+/// absoluto, `..`, separador ou string vazia escapariam do diretório.
+fn nome_de_arquivo_simples(nome: &str) -> bool {
+    let mut componentes = std::path::Path::new(nome).components();
+    matches!(componentes.next(), Some(std::path::Component::Normal(_)))
+        && componentes.next().is_none()
+}
+
+/// Confere `module.json` contra a versão local e o hash das regras.
+///
+/// Mesma ordem da spec 011: formato, versão, formato do hash, presença das
+/// regras e igualdade do hash. Sem I/O: o chamador informa `hash_regras`.
+///
+/// # Errors
+///
+/// Devolve, nesta ordem: [`ErroCompatibilidade::ManifestoInvalido`] se o
+/// formato for recusado ou o hash não tiver 64 caracteres hexadecimais;
+/// [`ErroCompatibilidade::VersaoProtocoloDivergente`] se a versão divergir;
+/// [`ErroCompatibilidade::RegrasAusentes`] se `hash_regras` for `None`; e
+/// [`ErroCompatibilidade::HashModuloDivergente`] se os hashes divergirem.
+pub fn conferir_modulo(
+    json: &str,
+    versao_local: u8,
+    hash_regras: Option<&str>,
+) -> Result<ModuloExterno, ErroCompatibilidade> {
+    let modulo = validar_modulo(json)?;
+    if modulo.protocol_version != versao_local {
+        return Err(ErroCompatibilidade::VersaoProtocoloDivergente);
+    }
+    let hash_bem_formado = modulo.content_hash.len() == 64
+        && modulo
+            .content_hash
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit());
+    if !hash_bem_formado {
+        return Err(ErroCompatibilidade::ManifestoInvalido);
+    }
+    let hash_regras = hash_regras.ok_or(ErroCompatibilidade::RegrasAusentes)?;
+    if !hash_regras.eq_ignore_ascii_case(&modulo.content_hash) {
+        return Err(ErroCompatibilidade::HashModuloDivergente);
+    }
+    Ok(modulo)
+}

@@ -1,5 +1,15 @@
 # STATE.md — Insurgência
 
+## Ciclo 095 — Módulos externos em runtime (2026-12-18) — sessão `Insurgência - ciclo 095 Módulos em runtime (herança)`
+
+- **Sessão**: `ses_d772d7da2ffezFlaAYgoJ7C3EK`. Branch `feature/095-modulo-runtime`, worktree `ciclo-095`; unidade herdada de `20261218T020000Z-heranca-095` (heartbeat expirado > 60 min, sem processo dono revalidado). Base `origin/dev = 2078c60` (094) mesclada com `origin/dev = 7cff146` (096).
+- **Implementação**: contrato tipado `ModuloExterno`/`validar_modulo`/`conferir_modulo` (`rules` restrito a nome de arquivo), `sim::carregar_modulo` (I/O por closure, ordem de recusa da spec 011), `ErroModulo` + código literal estável, servidor `--ticks N [--modulo DIR]` com contenção canônica do diretório.
+- **ACR independente**: 0 blockers; 1 major (path traversal em `rules`) e 9 minors (F1–F10) tratados antes do PR.
+- **Prova ([EV])**: `./verify.sh` ALL STAGES OK (320/320 testes); 5/5 gates Python PASS.
+- **R4/R7**: `validate.md` aprovado com ressalvas; `release.md` MINOR local; `converge.md` 1 entrada + baseline.
+- **Merge**: PR para `dev` com a tríade; após o merge, reconciliação `main→dev` e PR de promoção `dev → main` (escalonamento ao SWE). Promoção/deploy exclusivos do SWE.
+- **Histórico**: as notas abaixo permanecem imutáveis; esta é a vigente.
+
 ## Ciclo 094 — Intelectual R: Plano Mestre (2026-12-17) — sessão `insurgencia - ciclo 094 plano mestre`
 
 - **Sessão**: `20261217T233823Z-ciclo-094-plano-mestre`. Branch `feature/094-plano-mestre`, base `origin/dev = 1b1b3b0` (093; promoção #148 mergeada pelo SWE). Abertura `[EV]`: 0 PRs abertos; ledger sem unidade ativa; checkout compartilhado sujo de terceiros preservado intocável.

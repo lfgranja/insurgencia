@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub use insurgencia_contratos::manifesto::{ErroCompatibilidade, ModuloExterno};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
@@ -596,6 +597,72 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "escambo_materiais",
     "escambo_suprimentos",
 ];
+
+/// Recusa ao carregar um Módulo externo.
+#[derive(Debug, Error)]
+pub enum ErroModulo {
+    /// Falha de leitura informada pelo chamador (o `sim` não faz I/O).
+    #[error("falha ao ler {arquivo}: {fonte}")]
+    Leitura {
+        /// Arquivo que falhou.
+        arquivo: String,
+        /// Erro de entrada/saída original.
+        fonte: std::io::Error,
+    },
+    /// Recusa do contrato de compatibilidade.
+    #[error("{0}")]
+    Compatibilidade(#[from] ErroCompatibilidade),
+}
+
+/// Carrega e confere um Módulo externo em memória (`[HIPÓTESE]`, ciclo 095).
+///
+/// Valida o formato de `module.json`, confere a versão de protocolo e o
+/// formato do hash contra o contrato local e só então lê o arquivo de regras
+/// pela closure `ler_regras` (o chamador faz o I/O; o `sim` permanece puro),
+/// comparando o `content_hash` com o `SHA-256` obtido. Ordem de recusa da spec
+/// 011: formato, versão, hash bem formado, regras presentes, igualdade do hash.
+///
+/// # Errors
+///
+/// Devolve [`ErroModulo::Leitura`] quando a closure falha e
+/// [`ErroModulo::Compatibilidade`] quando o contrato recusa o Módulo.
+pub fn carregar_modulo(
+    module_json: &str,
+    ler_regras: impl FnOnce(&str) -> std::io::Result<Vec<u8>>,
+) -> Result<ModuloExterno, ErroModulo> {
+    let modulo = insurgencia_contratos::manifesto::validar_modulo(module_json)?;
+    // Pré-checagem sem I/O, na ordem da spec 011: versão e formato do hash
+    // antes de tocar no arquivo (com o hash declarado, a igualdade é trivial).
+    insurgencia_contratos::manifesto::conferir_modulo(
+        module_json,
+        insurgencia_contratos::PROTOCOL_VERSION,
+        Some(&modulo.content_hash),
+    )?;
+    let regras = ler_regras(&modulo.rules).map_err(|fonte| ErroModulo::Leitura {
+        arquivo: modulo.rules.clone(),
+        fonte,
+    })?;
+    let hash = Sha256::digest(&regras);
+    let hash_hex = format!("{hash:x}");
+    let modulo = insurgencia_contratos::manifesto::conferir_modulo(
+        module_json,
+        insurgencia_contratos::PROTOCOL_VERSION,
+        Some(&hash_hex),
+    )?;
+    Ok(modulo)
+}
+
+/// Código literal estável de um [`ErroModulo`] para a fronteira CLI.
+///
+/// A mensagem humana (com o erro de SO, quando houver) fica no `Display` de
+/// [`ErroModulo`]; aqui só saem tokens estáveis.
+#[must_use]
+pub fn codigo_erro_modulo(erro: &ErroModulo) -> String {
+    match erro {
+        ErroModulo::Leitura { .. } => "MODULO_LEITURA".to_owned(),
+        ErroModulo::Compatibilidade(erro) => erro.codigo().to_owned(),
+    }
+}
 
 /// Compara dois pontos sem depender de tolerância de arredondamento.
 fn ponto_igual(a: (f64, f64), b: (f64, f64)) -> bool {
