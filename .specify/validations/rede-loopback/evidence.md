@@ -117,3 +117,15 @@ test result: ok. 6 passed; 0 failed  (6.55s)
 $ ./verify.sh
 verify.sh: ALL STAGES OK
 ```
+
+## Duas máquinas de rede (2026-12-19)
+
+```text
+$ CARGO_TARGET_DIR=... ./scripts/testes/lan_duas_maquinas.sh
+lan: servidor em 10.200.0.1:56172 (namespace A)
+SERVIDOR 10.200.0.1:56172
+FIM 60
+CLIENTE id=2 ticks=60 divergiu=None convergiu=true
+CLIENTE id=1 ticks=60 divergiu=None convergiu=true
+lan ok: dois namespaces independentes convergiram via veth
+```

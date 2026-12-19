@@ -1,0 +1,31 @@
+{
+  "slug": "02-duas-maquinas",
+  "title": "Duas máquinas de rede sem VM",
+  "subtitle": "namespaces + veth · servidor num, dois clientes no outro · 60 ticks convergidos",
+  "sections": [
+    {
+      "heading": "Como",
+      "items": [
+        {"title": "namespaces", "text": "dois network namespaces independentes ligados por um veth (user namespaces: sem root, sem VM)"},
+        {"title": "execução", "text": "servidor liga 10.200.0.1:0 no namespace A; dois clientes em 10.200.0.2 conectam e aplicam 60 ticks"},
+        {"title": "resultado", "text": "ambos convergem no hash por tick, sem atalho de loopback"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "script", "text": "scripts/testes/lan_duas_maquinas.sh reproduzível; saída: lan ok, dois namespaces independentes convergiram via veth"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK; 6 gates Python PASS"}
+      ]
+    },
+    {
+      "heading": "Limites",
+      "items": [
+        {"title": "mesmo kernel", "text": "é uma prova de pilha de rede, não de dois hosts físicos; dois hosts seguem [NV]"},
+        {"title": "Firecracker", "text": "possível mas desnecessário: exigiria /dev/kvm, root para tap/bridge e imagens de guest"},
+        {"title": "exposição pública", "text": "segue Tier 4 (token, contas, deploy)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · duas máquinas de rede · specs/*.json é a fonte; out/ é gerado"
+}

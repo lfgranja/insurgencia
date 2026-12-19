@@ -29,3 +29,7 @@ Reverter o commit: a spec e os artefatos SDD somem; nenhum runtime, dependência
 ## Extensão LAN (2026-12-19)
 
 - Bind configurável no servidor de rede (`novo_em`), permitindo LAN (ex.: `0.0.0.0:0`) sem mudar o padrão loopback; teste de convergência por interface não-loopback. Rede confiável, sem token público; duas máquinas `[NV]`.
+
+## Duas máquinas de rede (2026-12-19)
+
+- Prova de LAN entre pilhas de rede independentes (dois network namespaces + veth) com script reproduzível; cliente com bind de origem adequado a servidores não-loopback. VMs (Firecracker) não são necessárias para a prova no mesmo kernel; dois hosts físicos seguem `[NV]`.
