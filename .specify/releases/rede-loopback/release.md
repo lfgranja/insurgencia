@@ -33,3 +33,7 @@ Reverter o commit: a spec e os artefatos SDD somem; nenhum runtime, dependência
 ## Duas máquinas de rede (2026-12-19)
 
 - Prova de LAN entre pilhas de rede independentes (dois network namespaces + veth) com script reproduzível; cliente com bind de origem adequado a servidores não-loopback. VMs (Firecracker) não são necessárias para a prova no mesmo kernel; dois hosts físicos seguem `[NV]`.
+
+## Token de peer (2026-12-19)
+
+- Autenticação opcional por token compartilhado na rede: desafio por nonce e prova SHA-256; identidade só após prova; recusa estável e link ignorado. Sem token, loopback segue aberto. Não substitui TLS nem identidade por jogador; é a base do CL-7 para exposição.

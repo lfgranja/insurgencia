@@ -73,3 +73,8 @@ Autorização do SWE para rede além de loopback (rodada 4 do assess `rede-real`
 - **FR-100-9**: o servidor aceita um endereço de bind configurável (`ServidorRede::novo_em`), mantendo `127.0.0.1:0` como padrão de `ServidorRede::novo`.
 - **FR-100-10**: com bind em `0.0.0.0`, dois clientes conectam pelo endereço IPv4 não-loopback da máquina e convergem no hash. O tráfego é endereçado ao IPv4 não-loopback (o roteamento local do kernel entrega via `lo`); duas máquinas `[NV]`.
 - **FR-100-11**: LAN é tratada como rede confiável nesta fatia: sem token, sem lobby; o servidor só aceita o número esperado de peers e valida comandos por peer. Exposição pública, contas e deploy continuam fora (Tier 4).
+
+### Extensão de autenticação (2026-12-19)
+
+- **FR-100-12**: com token configurado, o servidor envia `Desafio{nonce}` e só atribui identidade após `Autenticacao{prova}` válida (SHA-256 de `token:nonce`); prova inválida recebe recusa estável e o link é ignorado.
+- **FR-100-13**: sem token, o comportamento de loopback permanece inalterado.

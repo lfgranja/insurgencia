@@ -18,3 +18,7 @@
 - [x] T016 Documentar a autorização LAN, limites (rede confiável, duas máquinas `[NV]`) e evidência.
 - [x] T017 Prova "duas máquinas" via dois network namespaces independentes + veth, com script reproduzível.
 - [x] T018 Cliente liga `0.0.0.0:0` quando o servidor não é loopback (antes forçava 127.0.0.1).
+- [x] T019 Desafio/prova de token no protocolo (nonce por conexão, prova SHA-256(token:nonce)).
+- [x] T020 Servidor exige autenticação antes de atribuir identidade, recusa estável e ignora o link recusado.
+- [x] T021 Cliente responde ao desafio e encerra em recusa de autenticação.
+- [x] T022 Testes: token correto converge; token errado é recusado; gate.

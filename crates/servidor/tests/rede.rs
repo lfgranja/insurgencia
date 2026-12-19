@@ -177,3 +177,64 @@ fn servidor_recusa_endereco_ocupado() {
     let endereco = ocupado.local_addr().expect("endereco");
     assert!(ServidorRede::novo_em(endereco, 2, TICKS).is_err());
 }
+
+/// Sobe um cliente que apresenta `token` e devolve o resultado.
+fn cliente_token_em_thread(
+    servidor: std::net::SocketAddr,
+    token: &str,
+) -> thread::JoinHandle<ResultadoCliente> {
+    let token = token.to_string();
+    thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_token(servidor, TICKS, false, &token).expect("cliente com token");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    })
+}
+
+#[test]
+fn dois_clientes_com_token_convergem() {
+    let (mut servidor, endereco) = ServidorRede::novo_em_com_token(
+        "127.0.0.1:0".parse().expect("bind valido"),
+        2,
+        TICKS,
+        Some("segredo"),
+    )
+    .expect("servidor com token");
+    let clientes = [
+        cliente_token_em_thread(endereco, "segredo"),
+        cliente_token_em_thread(endereco, "segredo"),
+    ];
+    rodar_servidor(&mut servidor);
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert_eq!(resultado.autenticado, Some(true), "{resultado:?}");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+    }
+}
+
+#[test]
+fn cliente_com_token_errado_e_recusado() {
+    let (mut servidor, endereco) = ServidorRede::novo_em_com_token(
+        "127.0.0.1:0".parse().expect("bind valido"),
+        1,
+        TICKS,
+        Some("segredo"),
+    )
+    .expect("servidor com token");
+    let errado = cliente_token_em_thread(endereco, "errado");
+    // O servidor não ticka sem autenticação: roda passos limitados e descarta.
+    for _ in 0..500 {
+        let _ = servidor.passo();
+        thread::sleep(Duration::from_millis(1));
+    }
+    let resultado = errado.join().expect("thread do cliente");
+    assert_eq!(resultado.autenticado, Some(false), "{resultado:?}");
+    assert_eq!(resultado.id, 0, "{resultado:?}");
+    assert!(!resultado.convergiu(), "{resultado:?}");
+}

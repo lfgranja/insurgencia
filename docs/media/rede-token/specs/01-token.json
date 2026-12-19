@@ -1,0 +1,34 @@
+{
+  "slug": "01-token",
+  "title": "Token de peer: autenticar antes de dar identidade",
+  "subtitle": "desafio por nonce · prova SHA-256(token:nonce) · recusa estável · base do CL-7",
+  "sections": [
+    {
+      "heading": "Fluxo",
+      "items": [
+        {"title": "1 Ola", "text": "cliente anuncia a versão; servidor com token não atribui identidade ainda"},
+        {"title": "2 Desafio", "text": "servidor gera nonce por conexão (relógio misturado a contador) e envia ao link"},
+        {"title": "3 Prova", "text": "cliente responde Autenticacao{prova} com SHA-256(token:nonce)"},
+        {"title": "4 Identidade", "text": "só com prova válida o servidor atribui peer_id, cria o jogador e manda BemVindo"},
+        {"title": "5 Recusa", "text": "prova inválida recebe 'autenticacao invalida' e o link é ignorado"}
+      ]
+    },
+    {
+      "heading": "Garantias",
+      "items": [
+        {"title": "sem token, aberto", "text": "loopback/testes seguem sem autenticação (None preserva o comportamento)"},
+        {"title": "nonce por conexão", "text": "uma prova antiga não é reutilizável em outra conexão"},
+        {"title": "evidência", "text": "dois clientes com token convergem; cliente com token errado é recusado e encerra"}
+      ]
+    },
+    {
+      "heading": "Limites",
+      "items": [
+        {"title": "não é TLS", "text": "UDP em claro: o token protege o join, não confidencialidade"},
+        {"title": "token compartilhado", "text": "não identifica o jogador individualmente"},
+        {"title": "exposição pública", "text": "rate-limit e operação de token seguem Tier 4 (SWE)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · token de peer · specs/*.json é a fonte; out/ é gerado"
+}
