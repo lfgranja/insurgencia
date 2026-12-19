@@ -30,8 +30,9 @@ pub const DURACAO_TICK: Duration = Duration::from_nanos(33_333_333);
 /// Teto de comandos aceitos por peer em um tick (condição CL-7).
 pub const TETO_COMANDOS_POR_PEER: usize = 4;
 
-/// Ticks guardados para reenvio após perda (10 s a 30 Hz).
-pub const HISTORICO_TICKS: usize = 300;
+/// Ticks guardados para reenvio após perda e entrada tardia (20 min a 30 Hz,
+/// o limite de partida): memória cresce com a partida no protótipo.
+pub const HISTORICO_TICKS: usize = 36_000;
 
 /// Erros da fatia de rede em loopback.
 #[derive(Debug, thiserror::Error)]
@@ -48,6 +49,9 @@ pub enum ErroRede {
     /// O endereço pedido não pôde ser ligado (ocupado ou inválido).
     #[error("endereco de rede indisponivel")]
     EnderecoIndisponivel,
+    /// Limites de jogadores ou de ticks incoerentes com o histórico.
+    #[error("limites do servidor invalidos")]
+    LimitesInvalidos,
 }
 
 fn app_base() -> App {
@@ -76,6 +80,8 @@ fn endereco_loopback() -> Result<SocketAddr, ErroRede> {
 struct EstadoServidor {
     mundo: Mundo,
     jogadores_esperados: u64,
+    /// Teto de conexões aceitas (entrada tardia permitida até ele).
+    jogadores_maximos: u64,
     ticks_alvo: i64,
     ticks_enviados: i64,
     proximo_id: u64,
@@ -84,7 +90,8 @@ struct EstadoServidor {
     /// Últimos `(seq, request_id)` aceitos no intervalo entre ticks, por peer:
     /// fecha a janela de replay dentro do mesmo tick.
     lote: BTreeMap<u64, (i64, i64)>,
-    /// Ticks já replicados, para reenvio sob pedido (janela de 10 s).
+    /// Ticks já replicados, para reenvio sob pedido e entrada tardia
+    /// (janela de partida, ver [`HISTORICO_TICKS`]).
     historico: VecDeque<(Snapshot, Vec<ComandoWire>)>,
     ultimo_tick: Option<Instant>,
     encerrado: bool,
@@ -122,7 +129,7 @@ fn atribuir_peer(
     entidade: Entity,
 ) {
     let conectados = u64::try_from(estado.peers.len()).unwrap_or(u64::MAX);
-    if conectados >= estado.jogadores_esperados {
+    if conectados >= estado.jogadores_maximos {
         responder(
             links,
             entidade,
@@ -137,6 +144,20 @@ fn atribuir_peer(
     estado.mundo.adicionar_jogador(id);
     estado.peers.insert(entidade, id);
     responder(links, entidade, &MensagemServidor::BemVindo { id });
+    // Entrada tardia: o espelho novo recebe o histórico completo antes dos
+    // ticks ao vivo (o cliente aplica em ordem estrita e confere o hash).
+    if estado.mundo.tick > 0 {
+        if let Ok((_, mut link)) = links.get_mut(entidade) {
+            for (snapshot, comandos) in &estado.historico {
+                if let Ok(bytes) = codificar_servidor(&MensagemServidor::Tick {
+                    snapshot: snapshot.clone(),
+                    comandos: comandos.clone(),
+                }) {
+                    link.send.push(bytes.into());
+                }
+            }
+        }
+    }
 }
 
 /// Envia uma mensagem ao link `entidade`, se ele estiver conectado.
@@ -467,6 +488,37 @@ impl ServidorRede {
         ticks_alvo: i64,
         token: Option<&str>,
     ) -> Result<(Self, SocketAddr), ErroRede> {
+        Self::novo_em_com_limites(
+            endereco,
+            jogadores_esperados,
+            jogadores_esperados,
+            ticks_alvo,
+            token,
+        )
+    }
+
+    /// Sobe o servidor aceitando entrada tardia: começa a tickar com
+    /// `jogadores_para_iniciar` conexões e aceita até `jogadores_maximos`;
+    /// quem chega depois recebe o histórico completo.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço não estiver disponível após o bind.
+    pub fn novo_em_com_limites(
+        endereco: SocketAddr,
+        jogadores_para_iniciar: u64,
+        jogadores_maximos: u64,
+        ticks_alvo: i64,
+        token: Option<&str>,
+    ) -> Result<(Self, SocketAddr), ErroRede> {
+        // O histórico precisa cobrir a partida inteira para a entrada tardia.
+        if jogadores_para_iniciar == 0
+            || jogadores_para_iniciar > jogadores_maximos
+            || ticks_alvo <= 0
+            || ticks_alvo > i64::try_from(HISTORICO_TICKS).unwrap_or(i64::MAX)
+        {
+            return Err(ErroRede::LimitesInvalidos);
+        }
         // Sonda: um bind falho no transporte vira erro de observer (panic),
         // então falhamos cedo com um Err tipado. Corrida residual aceita.
         std::net::UdpSocket::bind(endereco).map_err(|_| ErroRede::EnderecoIndisponivel)?;
@@ -476,7 +528,8 @@ impl ServidorRede {
         });
         app.insert_resource(EstadoServidor {
             mundo: Mundo::new(),
-            jogadores_esperados,
+            jogadores_esperados: jogadores_para_iniciar,
+            jogadores_maximos,
             ticks_alvo,
             ticks_enviados: 0,
             proximo_id: 0,
@@ -582,7 +635,9 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         }
     }
     if let Some(id) = estado.id {
-        let acao = if estado.forjado && !estado.forjado_enviado {
+        let acao = if !estado.pendentes.is_empty() {
+            None
+        } else if estado.forjado && !estado.forjado_enviado {
             estado.forjado_enviado = true;
             estado.seq += 1;
             Some(("nao_existe".to_string(), estado.seq))

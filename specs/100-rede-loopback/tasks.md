@@ -22,3 +22,6 @@
 - [x] T020 Servidor exige autenticação antes de atribuir identidade, recusa estável e ignora o link recusado.
 - [x] T021 Cliente responde ao desafio e encerra em recusa de autenticação.
 - [x] T022 Testes: token correto converge; token errado é recusado; gate.
+- [x] T023 Histórico completo (teto de partida) e limites de início/teto de jogadores no servidor.
+- [x] T024 Entrada tardia: reenvio do histórico ao novo link; cliente aguarda o presente antes de enviar comandos.
+- [x] T025 Teste de entrada tardia com convergência dos três clientes e gate.

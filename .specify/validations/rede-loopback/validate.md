@@ -58,3 +58,9 @@
 - Com token no servidor, a identidade só é atribuída após prova válida; dois clientes com o token convergem `[EV]`.
 - Cliente com token errado recebe `autenticacao invalida` e encerra sem convergir `[EV]`.
 - Sem token, o comportamento de loopback permanece (suíte existente verde) `[EV]`.
+
+## Entrada tardia (2026-12-19) — aprovado
+
+- FR-100-14: terceiro cliente entra com a partida em curso e recebe o histórico antes dos ticks ao vivo `[EV]`.
+- FR-100-15: o espelho novo reconstrói em ordem estrita e converge no hash `[EV]` (teste com três clientes).
+- Gate: `./verify.sh` ALL STAGES OK e 6 gates Python PASS `[EV]`.
