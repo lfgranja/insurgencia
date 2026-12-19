@@ -296,6 +296,10 @@
     "specs/100-rede-loopback/converge.md": {
       "bytes": 242,
       "sha256": "2e376849f02a270736f6827169911888392533ac5bc09365deb5947aaceff472"
+    },
+    "specs/101-boicote-geral/converge.md": {
+      "bytes": 33,
+      "sha256": "2b7c51452fc35b17d32aaaab44c48e7abd1c641ef8c417041fd4b89f92eaca8d"
     }
   },
   "schema_version": "087.1.0"

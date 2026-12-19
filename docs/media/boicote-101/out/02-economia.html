@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>O que a janela suspende (e o que restaura)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>O que a janela suspende (e o que restaura)</h1>
+<p class="sub">três fontes de renda inimiga congeladas por 10 s, sem perda de progresso</p>
+<section><h2>Fontes suspensas para a equipe inimiga</h2><ul><li><strong>monopólio</strong> crédito de 5 Ouro/s de um ponto cujo dono do monopólio é de equipe diferente do conjurador</li>
+<li><strong>rota comercial</strong> travessia de Rota de equipe diferente: rota fechada durante a janela, sem apagar a estrutura</li>
+<li><strong>coleta</strong> ciclo do ponto não avança quando o coletor é de equipe diferente (inclusive Camponeses)</li></ul></section><section><h2>O que NÃO é afetado</h2><ul><li><strong>aliados</strong> monopólio, rotas e coleta da equipe do conjurador seguem rendendo normalmente</li>
+<li><strong>estado</strong> a janela expira sozinha; nenhum ponto, rota ou coletor é destruído e o progresso é retomado</li></ul></section><section><h2>Modelo do protótipo</h2><ul><li><strong>reserva única</strong> Mundo::ouro não separa equipes; a suspensão é aplicada na fonte de renda, documentada como [HIPÓTESE]</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 101 · GDD §10.7 (R) e §11</footer>
+</main></body></html>

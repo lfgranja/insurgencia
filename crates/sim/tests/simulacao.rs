@@ -5599,8 +5599,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 32 tokens desde `rotas_comerciais` (Aliança Mercantil W, ciclo 099).
-    assert_eq!(ACOES_PERMITIDAS.len(), 32);
+    // 33 tokens desde `boicote_geral` (Aliança Mercantil R, ciclo 101).
+    assert_eq!(ACOES_PERMITIDAS.len(), 33);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5608,7 +5608,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        25,
+        26,
     );
 }
 
@@ -9415,4 +9415,335 @@ fn rotas_exige_nivel_2() {
         ValidacaoComandos::validar(&mundo, 1, "rotas_comerciais", 1, 1, Some((5.0, 0.0))),
         Err(CodigoRecusa::AcaoBloqueada)
     );
+}
+
+use insurgencia_sim::{
+    CUSTO_BOICOTE_FOLEGO, DURACAO_BOICOTE_TICKS, RECARGA_BOICOTE_TICKS, TICKS_CANALIZACAO_BOICOTE,
+    TICKS_REVELADO_BOICOTE,
+};
+
+/// Mundo para o Boicote Geral: dois jogadores (equipes 0 e 1) e um ponto de
+/// coleta no Delta.
+fn mundo_para_boicote() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        // Slot R exige nível 6 (`nivel_minimo_para_acao`).
+        jogador.nivel = 6;
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.equipe = 1;
+    }
+    mundo
+}
+
+/// Monta um comando `boicote_geral` com os monotônicos preenchidos.
+fn comando_boicote(peer_id: u64, seq: i64, destino: Option<(f64, f64)>) -> Comando {
+    Comando {
+        peer_id,
+        acao: "boicote_geral".to_string(),
+        seq,
+        request_id: seq,
+        destino,
+    }
+}
+
+/// Abre a janela de boicote diretamente, sem canalização.
+fn abrir_boicote(mundo: &mut Mundo, equipe: u8) {
+    mundo.boicote_ticks = DURACAO_BOICOTE_TICKS;
+    mundo.boicote_equipe = equipe;
+}
+
+#[test]
+fn boicote_esta_na_whitelist_e_exige_destino() {
+    assert!(ACOES_PERMITIDAS.contains(&"boicote_geral"));
+    assert!(acao_exige_destino("boicote_geral"));
+    let mundo = mundo_para_boicote();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn boicote_canaliza_45_ticks_e_abre_janela_de_300() {
+    let mut mundo = mundo_para_boicote();
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_BOICOTE_FOLEGO
+    );
+    assert_eq!(
+        mundo.jogadores[&1].boicote_recarga_ticks,
+        RECARGA_BOICOTE_TICKS - 1
+    );
+    assert_eq!(mundo.boicote_ticks, 0);
+    for _ in 1..TICKS_CANALIZACAO_BOICOTE {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.boicote_ticks, DURACAO_BOICOTE_TICKS);
+    assert_eq!(mundo.boicote_equipe, 0);
+    assert_eq!(mundo.jogadores[&1].revelado_ticks, TICKS_REVELADO_BOICOTE);
+    for _ in 0..DURACAO_BOICOTE_TICKS {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.boicote_ticks, 0);
+}
+
+#[test]
+fn boicote_recusas() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_BOICOTE_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+    }
+    // Fora do Delta (nenhum ponto por perto).
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((50.0, 50.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.boicote_recarga_ticks = 2;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    mundo.avancar_tick();
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_recarga_ticks, 0);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 0;
+        jogador.nivel = 5;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 6;
+    }
+    mundo.resultado = Some(ResultadoPartida::Vitoria);
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "boicote_geral", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+}
+
+#[test]
+fn boicote_cancela_por_dano_e_por_mover() {
+    let mut mundo = mundo_para_boicote();
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&1].boicote_destino.is_some());
+    mundo.aplicar_dano_a_jogador(1, 5);
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_BOICOTE_FOLEGO
+    );
+    let mut mundo = mundo_para_boicote();
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    mundo.agendar_comando(comando_mover(1, 2, 2, (1.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+}
+
+#[test]
+fn boicote_suspende_renda_de_monopolio_inimigo() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = 60;
+        ponto.monopolio_dono = Some(2);
+    }
+    abrir_boicote(&mut mundo, 0);
+    let ouro_inicial = mundo.ouro;
+    for _ in 0..30 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.ouro, ouro_inicial);
+    // Aliado do conjurador continua rendendo.
+    if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = 60;
+        ponto.monopolio_dono = Some(1);
+    }
+    let ouro_aliado = mundo.ouro;
+    for _ in 0..30 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.ouro, ouro_aliado + OURO_MONOPOLIO_POR_SEGUNDO);
+}
+
+#[test]
+fn boicote_fecha_rota_inimiga_durante_a_janela() {
+    let mut mundo = mundo_para_boicote();
+    inserir_rota(&mut mundo, (0.0, 0.0), (10.0, 0.0), 1);
+    abrir_boicote(&mut mundo, 0);
+    mundo.ouro = 0;
+    mover_de(&mut mundo, 2, 1, (5.0, -1.0), (5.0, 1.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 0);
+    assert_eq!(mundo.rotas[&1].travessias, 0);
+    // Rota aliada do conjurador continua creditando durante a janela.
+    inserir_rota(&mut mundo, (0.0, 10.0), (10.0, 10.0), 0);
+    let ouro_aliado = mundo.ouro;
+    mover_de(&mut mundo, 1, 1, (5.0, 9.0), (5.0, 11.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, ouro_aliado + OURO_POR_TRAVESSIA_ROTA);
+    // Sem boicote, a travessia inimiga volta a creditar.
+    mundo.boicote_ticks = 0;
+    mover_de(&mut mundo, 2, 2, (5.0, 1.0), (5.0, -1.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, ouro_aliado + 2 * OURO_POR_TRAVESSIA_ROTA);
+    assert_eq!(mundo.rotas[&1].travessias, 1);
+}
+
+#[test]
+fn boicote_congela_coleta_de_coletor_inimigo() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.posicao = (0.0, 0.0);
+    }
+    mundo.agendar_comando(Comando {
+        peer_id: 2,
+        acao: "coletar_ponto".to_string(),
+        seq: 1,
+        request_id: 1,
+        destino: Some((0.0, 0.0)),
+    });
+    mundo.avancar_tick();
+    assert_eq!(mundo.pontos_coleta[&1].coletor, Some(2));
+    abrir_boicote(&mut mundo, 0);
+    let ciclo = mundo.pontos_coleta[&1].ciclo_ticks;
+    mundo.avancar_tick();
+    assert_eq!(mundo.pontos_coleta[&1].ciclo_ticks, ciclo);
+    mundo.boicote_ticks = 0;
+    mundo.avancar_tick();
+    assert_eq!(mundo.pontos_coleta[&1].ciclo_ticks, ciclo + 1);
+}
+
+#[test]
+fn hash_estado_cobre_o_boicote() {
+    let base = mundo_para_boicote();
+    let igual = mundo_para_boicote();
+    assert_eq!(base.hash_estado(), igual.hash_estado());
+    let mut com_janela = mundo_para_boicote();
+    abrir_boicote(&mut com_janela, 1);
+    assert_ne!(base.hash_estado(), com_janela.hash_estado());
+    for campo in 0..3 {
+        let mut mundo = mundo_para_boicote();
+        if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+            match campo {
+                0 => jogador.boicote_ticks = 1,
+                1 => jogador.boicote_destino = Some((0.0, 0.0)),
+                _ => jogador.boicote_recarga_ticks = 1,
+            }
+        }
+        assert_ne!(base.hash_estado(), mundo.hash_estado(), "campo {campo}");
+    }
+}
+
+#[test]
+fn boicote_uma_ativacao_por_jogador_por_tick() {
+    let mut mundo = mundo_para_boicote();
+    for seq in 1..=2 {
+        mundo.agendar_comando(comando_boicote(1, seq, Some((0.0, 0.0))));
+    }
+    mundo.avancar_tick();
+    assert_eq!(
+        mundo.jogadores[&1].folego,
+        FOLEGO_MAXIMO - CUSTO_BOICOTE_FOLEGO
+    );
+}
+
+#[test]
+fn boicote_retoma_renda_apos_a_janela() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+        ponto.monopolio_ticks = 90;
+        ponto.monopolio_dono = Some(2);
+    }
+    abrir_boicote(&mut mundo, 0);
+    mundo.boicote_ticks = 1;
+    mundo.avancar_tick();
+    assert_eq!(mundo.boicote_ticks, 0);
+    let ouro_retomada = mundo.ouro;
+    for _ in 0..30 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.ouro, ouro_retomada + OURO_MONOPOLIO_POR_SEGUNDO);
+}
+
+#[test]
+fn boicote_novo_cast_substitui_a_janela() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.nivel = 6;
+    }
+    abrir_boicote(&mut mundo, 0);
+    mundo.boicote_ticks = 100;
+    mundo.agendar_comando(comando_boicote(2, 1, Some((0.0, 0.0))));
+    for _ in 0..TICKS_CANALIZACAO_BOICOTE {
+        mundo.avancar_tick();
+    }
+    // Decisão de protótipo: a última conjuração substitui a janela anterior.
+    assert_eq!(mundo.boicote_equipe, 1);
+    assert_eq!(mundo.boicote_ticks, DURACAO_BOICOTE_TICKS);
+}
+
+#[test]
+fn boicote_canalizacao_cancela_por_silencio_ou_morte() {
+    let mut mundo = mundo_para_boicote();
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 2;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+    let mut mundo = mundo_para_boicote();
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+}
+
+#[test]
+fn hash_estado_isola_a_equipe_do_boicote() {
+    let base = mundo_para_boicote();
+    let mut equipe = mundo_para_boicote();
+    equipe.boicote_equipe = 1;
+    assert_ne!(base.hash_estado(), equipe.hash_estado());
+}
+
+#[test]
+fn boicote_jogador_morto_nao_inicia() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO);
 }
