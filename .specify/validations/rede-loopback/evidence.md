@@ -61,3 +61,26 @@ test result: ok. 2 passed; 0 failed  (2.38s, cadência real de 30 Hz)
 $ ./verify.sh
 verify.sh: ALL STAGES OK
 ```
+
+## Resync (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+test dois_clientes_convergem_em_loopback ... ok
+test comando_forjado_nao_e_replicado ... ok
+test cliente_recupera_tick_perdido_por_replay ... ok
+test result: ok. 3 passed; 0 failed  (2.37s)
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```
+
+## Correções da ACR do #183 (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+3 passed; 0 failed  (2.36s)
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```
