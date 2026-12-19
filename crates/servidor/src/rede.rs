@@ -98,8 +98,10 @@ struct EstadoServidor {
     contador_desafios: u64,
 }
 
-/// Nonce imprevisível sem o token: mistura do relógio do servidor com um
-/// contador (`[HIPÓTESE]`, protótipo).
+/// Nonce único por desafio (contador) misturado ao relógio do servidor.
+///
+/// Não é aleatório nem secreto: a segurança vem do token, não do nonce; a
+/// unicidade por conexão impede reutilizar uma prova antiga (`[HIPÓTESE]`).
 fn nonce_desafio(contador: u64) -> u64 {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -182,6 +184,9 @@ fn passo_servidor(
             continue;
         }
         for payload in bytes {
+            if estado.recusados.contains(&entidade) {
+                break;
+            }
             let Ok(mensagem) = decodificar_cliente(&payload) else {
                 continue;
             };
@@ -550,8 +555,10 @@ struct EstadoCliente {
     descartar_tick: Option<i64>,
     /// Token apresentado ao servidor, quando exigido.
     token: Option<String>,
-    /// Resultado da autenticação: `None` pendente, `Some(true)` aceito.
+    /// Resultado da autenticação: `None` pendente/sem desafio, `Some(true)` aceito.
     autenticado: Option<bool>,
+    /// Chegou um desafio de autenticação.
+    desafiado: bool,
     replay_pedido_em: u64,
     replay_pedidos: usize,
 }
@@ -623,6 +630,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         };
         match mensagem {
             MensagemServidor::Desafio { nonce } => {
+                estado.desafiado = true;
                 let prova = estado
                     .token
                     .as_deref()
@@ -636,7 +644,9 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             }
             MensagemServidor::BemVindo { id } => {
                 estado.id = Some(id);
-                estado.autenticado = Some(true);
+                if estado.desafiado {
+                    estado.autenticado = Some(true);
+                }
             }
             MensagemServidor::Recusa { codigo } => {
                 if codigo == RECUSA_AUTENTICACAO && estado.autenticado.is_none() {
@@ -830,6 +840,7 @@ impl ClienteRede {
             descartar_tick,
             token,
             autenticado: None,
+            desafiado: false,
             replay_pedido_em: 0,
             replay_pedidos: 0,
         });

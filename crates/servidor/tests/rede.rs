@@ -235,5 +235,6 @@ fn cliente_com_token_errado_e_recusado() {
     }
     let resultado = errado.join().expect("thread do cliente");
     assert_eq!(resultado.autenticado, Some(false), "{resultado:?}");
+    assert_eq!(resultado.id, 0, "{resultado:?}");
     assert!(!resultado.convergiu(), "{resultado:?}");
 }
