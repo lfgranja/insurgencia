@@ -1,0 +1,30 @@
+{
+  "slug": "02-itens",
+  "title": "Os três itens tier 1 (GDD §11.5)",
+  "subtitle": "preços canônicos e o que cada compra faz no protótipo",
+  "sections": [
+    {
+      "heading": "Catálogo da Oficina",
+      "items": [
+        {"title": "Bandagem de Lona", "text": "50 Ouro + 10 Materiais -> restaura 150 de vida (cap em VIDA_MAXIMA = 100 no protótipo)"},
+        {"title": "Alavanca", "text": "60 Ouro + 15 Materiais -> +10% de dano a estruturas de desafio por 60 s (aplicado ao dano de atacar_no no Nó)"},
+        {"title": "Ração", "text": "40 Ouro + 10 Suprimentos -> +20% de regeneração de vida por 60 s (limiar efetivo 5/6)"}
+      ]
+    },
+    {
+      "heading": "Regras",
+      "items": [
+        {"title": "só tier 1", "text": "a Oficina oferece exatamente estes três e nenhum item superior"},
+        {"title": "aliados", "text": "só quem é da equipe do dono da banca compra, a até 5 m dela"},
+        {"title": "débito", "text": "Ouro sai da reserva do time; Materiais e Suprimentos saem do jogador"}
+      ]
+    },
+    {
+      "heading": "Comuna",
+      "items": [
+        {"title": "tier 2/3", "text": "fora desta fatia: exigem a loja da Comuna, ainda não modelada"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 102 · GDD §11.5"
+}

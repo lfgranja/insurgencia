@@ -5599,8 +5599,8 @@ fn agendar_coleta_eficiente(
 
 #[test]
 fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
-    // 33 tokens desde `boicote_geral` (Aliança Mercantil R, ciclo 101).
-    assert_eq!(ACOES_PERMITIDAS.len(), 33);
+    // 37 tokens desde a Oficina de Campo (Artesão W, ciclo 102).
+    assert_eq!(ACOES_PERMITIDAS.len(), 37);
     assert!(ACOES_PERMITIDAS.contains(&"coleta_eficiente"));
     assert!(acao_exige_destino("coleta_eficiente"));
     assert_eq!(
@@ -5608,7 +5608,7 @@ fn coleta_eficiente_esta_na_whitelist_e_exige_destino() {
             .iter()
             .filter(|acao| acao_exige_destino(acao))
             .count(),
-        26,
+        30,
     );
 }
 
@@ -9746,4 +9746,381 @@ fn boicote_jogador_morto_nao_inicia() {
     mundo.avancar_tick();
     assert_eq!(mundo.jogadores[&1].boicote_destino, None);
     assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO);
+}
+
+use insurgencia_sim::{
+    Oficina, ALCANCE_OFICINA_M, CURA_BANDAGEM, CUSTO_OFICINA_FOLEGO, CUSTO_OFICINA_MATERIAIS,
+    DURACAO_ALAVANCA_TICKS, DURACAO_OFICINA_TICKS, PRECO_ALAVANCA_MATERIAIS, PRECO_ALAVANCA_OURO,
+    PRECO_BANDAGEM_MATERIAIS, PRECO_BANDAGEM_OURO, PRECO_RACAO_OURO, PRECO_RACAO_SUPRIMENTOS,
+    RAIO_OFICINA_M, RECARGA_OFICINA_TICKS, TICKS_CANALIZACAO_OFICINA,
+};
+
+/// Mundo para a Oficina: dois jogadores (equipes 0 e 1) com saldo.
+fn mundo_para_oficina() -> Mundo {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    mundo.ouro = 500;
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 2;
+        jogador.materiais = 200;
+        jogador.suprimentos = 200;
+    }
+    if let Some(jogador) = mundo.jogadores.get_mut(&2) {
+        jogador.equipe = 1;
+        jogador.materiais = 200;
+    }
+    mundo
+}
+
+/// Insere uma banca ativa direto no mundo.
+fn abrir_oficina(mundo: &mut Mundo, equipe: u8) {
+    mundo.oficinas.insert(
+        1,
+        Oficina {
+            id: 1,
+            dono: 1,
+            equipe,
+            posicao: (0.0, 0.0),
+            ticks_restantes: DURACAO_OFICINA_TICKS,
+        },
+    );
+    mundo.proxima_oficina_id = 2;
+}
+
+/// Monta um comando com destino.
+fn comando_com_destino(peer_id: u64, acao: &str, seq: i64, destino: Option<(f64, f64)>) -> Comando {
+    Comando {
+        peer_id,
+        acao: acao.to_string(),
+        seq,
+        request_id: seq,
+        destino,
+    }
+}
+
+#[test]
+fn oficina_skills_estao_na_whitelist_e_exigem_destino() {
+    for acao in [
+        "oficina_de_campo",
+        "comprar_bandagem",
+        "comprar_alavanca",
+        "comprar_racao",
+    ] {
+        assert!(ACOES_PERMITIDAS.contains(&acao), "{acao}");
+        assert!(acao_exige_destino(acao), "{acao}");
+    }
+    let mundo = mundo_para_oficina();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, None),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn oficina_canaliza_60_ticks_e_cria_banca_de_1350() {
+    let mut mundo = mundo_para_oficina();
+    let folego = mundo.jogadores[&1].folego;
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "oficina_de_campo",
+        1,
+        Some((1.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].folego, folego - CUSTO_OFICINA_FOLEGO);
+    assert_eq!(mundo.jogadores[&1].materiais, 200 - CUSTO_OFICINA_MATERIAIS);
+    assert_eq!(
+        mundo.jogadores[&1].oficina_recarga_ticks,
+        RECARGA_OFICINA_TICKS - 1
+    );
+    assert!(mundo.oficinas.is_empty());
+    for _ in 1..TICKS_CANALIZACAO_OFICINA {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.oficinas.len(), 1);
+    let banca = &mundo.oficinas[&1];
+    assert_eq!(banca.posicao, (1.0, 0.0));
+    assert_eq!(banca.ticks_restantes, DURACAO_OFICINA_TICKS);
+    for _ in 0..DURACAO_OFICINA_TICKS {
+        mundo.avancar_tick();
+    }
+    assert!(mundo.oficinas.is_empty());
+}
+
+#[test]
+fn oficina_recusas() {
+    let mut mundo = mundo_para_oficina();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = CUSTO_OFICINA_FOLEGO - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::FolegoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.folego = FOLEGO_MAXIMO;
+        jogador.materiais = CUSTO_OFICINA_MATERIAIS - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.materiais = 200;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "oficina_de_campo",
+            1,
+            1,
+            Some((ALCANCE_OFICINA_M + 1.0, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.oficina_recarga_ticks = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.oficina_recarga_ticks = 0;
+        jogador.silenciado_ticks = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.silenciado_ticks = 0;
+        jogador.nivel = 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 2;
+    }
+    mundo.resultado = Some(ResultadoPartida::Vitoria);
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "oficina_de_campo", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+}
+
+#[test]
+fn oficina_canalizacao_cancela_por_dano_e_mover() {
+    let mut mundo = mundo_para_oficina();
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "oficina_de_campo",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert!(mundo.jogadores[&1].oficina_destino.is_some());
+    mundo.aplicar_dano_a_jogador(1, 5);
+    assert_eq!(mundo.jogadores[&1].oficina_destino, None);
+    let mut mundo = mundo_para_oficina();
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "oficina_de_campo",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    mundo.agendar_comando(comando_mover(1, 2, 2, (1.0, 0.0)));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].oficina_destino, None);
+}
+
+#[test]
+fn bandagem_debita_e_cura_com_cap() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 20;
+    }
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "comprar_bandagem",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 500 - PRECO_BANDAGEM_OURO);
+    assert_eq!(
+        mundo.jogadores[&1].materiais,
+        200 - PRECO_BANDAGEM_MATERIAIS
+    );
+    assert_eq!(
+        mundo.jogadores[&1].vida,
+        (20 + CURA_BANDAGEM).min(VIDA_MAXIMA)
+    );
+    // Cap em VIDA_MAXIMA.
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = VIDA_MAXIMA - 1;
+    }
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "comprar_bandagem",
+        2,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].vida, VIDA_MAXIMA);
+}
+
+#[test]
+fn alavanca_debita_e_aumenta_o_dano_ao_no() {
+    // Sem o buff.
+    let mut sem = Mundo::new();
+    sem.adicionar_jogador(1);
+    sem.adicionar_no(1, (0.5, 0.0));
+    posicionar_jogador(&mut sem, 1, 1, (0.5, 0.0));
+    agendar_no(&mut sem, 1, "atacar_no", 10, 10, (0.5, 0.0));
+    sem.avancar_tick();
+    let delta_sem = RESISTENCIA_INICIAL - sem.resistencia_ideologica;
+    // Com o buff, comprado na banca.
+    let mut com = mundo_para_oficina();
+    abrir_oficina(&mut com, 0);
+    com.adicionar_no(1, (0.5, 0.0));
+    posicionar_jogador(&mut com, 1, 6, (0.5, 0.0));
+    com.agendar_comando(comando_com_destino(
+        1,
+        "comprar_alavanca",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    com.avancar_tick();
+    assert_eq!(com.jogadores[&1].alavanca_ticks, DURACAO_ALAVANCA_TICKS - 1);
+    assert_eq!(com.ouro, 500 - PRECO_ALAVANCA_OURO);
+    assert_eq!(com.jogadores[&1].materiais, 200 - PRECO_ALAVANCA_MATERIAIS);
+    agendar_no(&mut com, 1, "atacar_no", 10, 10, (0.5, 0.0));
+    com.avancar_tick();
+    let delta_com = RESISTENCIA_INICIAL - com.resistencia_ideologica;
+    assert_eq!(delta_com, delta_sem + delta_sem / 10);
+}
+
+#[test]
+fn racao_debita_e_acelera_a_resiliencia() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.nivel = 3;
+        jogador.vida = 50;
+    }
+    mundo.agendar_comando(comando_com_destino(1, "comprar_racao", 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 500 - PRECO_RACAO_OURO);
+    assert_eq!(
+        mundo.jogadores[&1].suprimentos,
+        200 - PRECO_RACAO_SUPRIMENTOS
+    );
+    let vida = mundo.jogadores[&1].vida;
+    // Limiar base 15 reduzido a 12 (5/6): 12 ticks bastam para +1 de vida.
+    for _ in 0..12 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&1].vida, vida + 1);
+}
+
+#[test]
+fn compras_exigem_banca_aliada_e_alcance() {
+    let mut mundo = mundo_para_oficina();
+    // Sem banca.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    // Banca inimiga.
+    abrir_oficina(&mut mundo, 1);
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    // Banca aliada, mas destino fora do raio.
+    if let Some(banca) = mundo.oficinas.get_mut(&1) {
+        banca.equipe = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(
+            &mundo,
+            1,
+            "comprar_bandagem",
+            1,
+            1,
+            Some((RAIO_OFICINA_M + 1.0, 0.0))
+        ),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+    // Banca expirada (removida).
+    mundo.oficinas.clear();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn compras_recusam_saldo_insuficiente() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    mundo.ouro = PRECO_BANDAGEM_OURO - 1;
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+    mundo.ouro = 500;
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.suprimentos = PRECO_RACAO_SUPRIMENTOS - 1;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_racao", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::SaldoInsuficiente)
+    );
+}
+
+#[test]
+fn oficina_uma_compra_por_jogador_por_tick() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "comprar_bandagem",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.agendar_comando(comando_com_destino(1, "comprar_racao", 2, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 500 - PRECO_BANDAGEM_OURO);
+    assert_eq!(mundo.jogadores[&1].racao_ticks, 0);
+}
+
+#[test]
+fn hash_estado_cobre_a_oficina() {
+    let base = mundo_para_oficina();
+    let igual = mundo_para_oficina();
+    assert_eq!(base.hash_estado(), igual.hash_estado());
+    let mut com_banca = mundo_para_oficina();
+    abrir_oficina(&mut com_banca, 0);
+    assert_ne!(base.hash_estado(), com_banca.hash_estado());
+    for campo in 0..5 {
+        let mut mundo = mundo_para_oficina();
+        if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+            match campo {
+                0 => jogador.oficina_ticks = 1,
+                1 => jogador.oficina_destino = Some((0.0, 0.0)),
+                2 => jogador.oficina_recarga_ticks = 1,
+                3 => jogador.alavanca_ticks = 1,
+                _ => jogador.racao_ticks = 1,
+            }
+        }
+        assert_ne!(base.hash_estado(), mundo.hash_estado(), "campo {campo}");
+    }
 }

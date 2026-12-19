@@ -1,0 +1,34 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Oficina de Campo: a 24ª habilidade base (102)",
+  "subtitle": "banca de 45 s · raio de 5 m · três itens tier 1 · completa o elenco do GDD §10",
+  "sections": [
+    {
+      "heading": "O que o ciclo entrega",
+      "items": [
+        {"title": "oficina_de_campo", "text": "34ª ação; W do Artesão, nível 2, 35 Fôlego + 20 Materiais, canalização de 2 s, alcance 3 m, recarga 20 s"},
+        {"title": "banca", "text": "estrutura de 1350 ticks (45 s) com dono e equipe; expira sozinha"},
+        {"title": "compras", "text": "comprar_bandagem, comprar_alavanca e comprar_racao (35ª-37ª) exigem banca aliada a até 5 m"},
+        {"title": "itens", "text": "Bandagem cura 150; Alavanca +10% de dano ao Nó por 60 s; Ração +20% de regeneração por 60 s"},
+        {"title": "marco", "text": "24/24 habilidades base do GDD §10 implementadas no sim"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "testes", "text": "11 cenários novos; 274 testes na suíte do sim, todos verdes"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK no worktree oficina-102"},
+        {"title": "gates Python", "text": "6/6 PASS: SDD 97/0, DAG 97/938/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "adaptações [HIPÓTESE]", "text": "sem inventário (compras repetidas renovam buffs); Alavanca no dano de atacar_no; Ração por limiar 5/6"},
+        {"title": "fora de escopo", "text": "itens tier 2/3 e loja da Comuna; cliente (tecla/HUD); rede"},
+        {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 102 · specs/*.json é a fonte; out/ é gerado"
+}
