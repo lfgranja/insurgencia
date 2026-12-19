@@ -37,3 +37,7 @@ Reverter o commit: a spec e os artefatos SDD somem; nenhum runtime, dependência
 ## Token de peer (2026-12-19)
 
 - Autenticação opcional por token compartilhado na rede: desafio por nonce e prova SHA-256; identidade só após prova; recusa estável e link ignorado. Sem token, loopback segue aberto. Não substitui TLS nem identidade por jogador; é a base do CL-7 para exposição.
+
+## Entrada tardia (2026-12-19)
+
+- Servidor com limites de início/teto de jogadores e reenvio do histórico completo ao entrar no meio da partida; cliente reconstrói o espelho antes de enviar comandos. O resync é por replay determinístico de comandos (não há serialização integral do estado); o histórico é limitado ao teto de partida.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Entrada no meio da partida (resync por histórico)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Entrada no meio da partida (resync por histórico)</h1>
+<p class="sub">servidor com início e teto de jogadores · histórico reenviado ao novo link · espelho reconstrói em ordem estrita</p>
+<section><h2>Como funciona</h2><ul><li><strong>limites</strong> novo_em_com_limites(iniciar, maximos): começa com N e aceita até M jogadores</li>
+<li><strong>entrada tardia</strong> ao atribuir identidade com tick &gt; 0, o servidor reenvia todos os ticks do histórico ao link novo</li>
+<li><strong>reconstrução</strong> o cliente aplica o histórico em ordem estrita, confere o hash por tick e só envia comandos ao alcançar o presente</li>
+<li><strong>resync</strong> é replay determinístico de comandos, não serialização integral do estado</li></ul></section><section><h2>Evidência</h2><ul><li><strong>teste</strong> cliente_entra_no_meio_da_partida_e_converge: três clientes terminam com o mesmo hash do servidor</li>
+<li><strong>suíte</strong> 9 testes de integração da rede verdes (8,66 s)</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK; 6 gates Python PASS</li></ul></section><section><h2>Limites</h2><ul><li><strong>memória</strong> o histórico guarda até 36.000 ticks (limite de partida) e cresce com a partida no protótipo</li>
+<li><strong>confiança</strong> rede confiável; token opcional; LAN provada, dois hosts [NV]</li>
+<li><strong>promoção</strong> merge em main e deploy são do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · entrada tardia · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

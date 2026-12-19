@@ -238,3 +238,53 @@ fn cliente_com_token_errado_e_recusado() {
     assert_eq!(resultado.id, 0, "{resultado:?}");
     assert!(!resultado.convergiu(), "{resultado:?}");
 }
+
+#[test]
+fn cliente_entra_no_meio_da_partida_e_converge() {
+    let (mut servidor, endereco) = ServidorRede::novo_em_com_limites(
+        "127.0.0.1:0".parse().expect("bind valido"),
+        2,
+        3,
+        TICKS,
+        None,
+    )
+    .expect("servidor com entrada tardia");
+    let primeiro = cliente_em_thread(endereco, false);
+    let segundo = cliente_em_thread(endereco, false);
+    // Deixa a partida começar antes do terceiro entrar (tolerante a carga).
+    let mut passos = 0;
+    while servidor.ticks_enviados() < 2 && passos < 1000 {
+        let _ = servidor.passo();
+        passos += 1;
+        thread::sleep(Duration::from_millis(1));
+    }
+    // A partida já está em curso quando o terceiro entra.
+    assert!(
+        servidor.ticks_enviados() >= 2,
+        "a partida deve estar em curso"
+    );
+    let tardio = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    for cliente in [primeiro, segundo, tardio] {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+    }
+}
+
+#[test]
+fn servidor_recusa_limites_invalidos() {
+    let endereco = "127.0.0.1:0".parse().expect("endereco");
+    assert!(ServidorRede::novo_em_com_limites(endereco, 0, 2, TICKS, None).is_err());
+    assert!(ServidorRede::novo_em_com_limites(endereco, 3, 2, TICKS, None).is_err());
+    assert!(ServidorRede::novo_em_com_limites(endereco, 2, 2, 0, None).is_err());
+    assert!(ServidorRede::novo_em_com_limites(endereco, 2, 2, 100_000, None).is_err());
+}
+
+#[test]
+fn historico_cobre_o_limite_de_partida() {
+    assert_eq!(
+        i64::try_from(insurgencia_servidor::rede::HISTORICO_TICKS).expect("cabe em i64"),
+        insurgencia_sim::TICKS_LIMITE_PARTIDA
+    );
+}

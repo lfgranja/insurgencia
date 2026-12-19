@@ -78,3 +78,8 @@ Autorização do SWE para rede além de loopback (rodada 4 do assess `rede-real`
 
 - **FR-100-12**: com token configurado, o servidor envia `Desafio{nonce}` e só atribui identidade após `Autenticacao{prova}` válida (SHA-256 de `token:nonce`); prova inválida recebe recusa estável e o link é ignorado.
 - **FR-100-13**: sem token, o comportamento de loopback permanece inalterado.
+
+### Entrada tardia e resync por histórico (2026-12-19)
+
+- **FR-100-14**: o servidor pode iniciar com `jogadores_para_iniciar` e aceitar entrada tardia até `jogadores_maximos`; ao atribuir identidade a um link com a partida já iniciada, reenvia o histórico completo de ticks antes dos ticks ao vivo.
+- **FR-100-15**: o cliente novo reconstrói o espelho aplicando o histórico em ordem estrita (buffer), confere o hash por tick e só envia comandos quando alcança o presente.
