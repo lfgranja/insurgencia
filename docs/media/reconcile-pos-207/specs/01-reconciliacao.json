@@ -1,0 +1,37 @@
+{
+  "slug": "01-reconciliacao",
+  "title": "Reconciliação main -> dev (pós-promoção 207)",
+  "subtitle": "dev volta a conter main · merge sem mudança de conteúdo · notas datadas de estado",
+  "sections": [
+    {
+      "heading": "Topologia",
+      "items": [
+        {"title": "antes", "text": "origin/main=1b0ce9a (promoção #207) contém dev, mas dev não contém main"},
+        {"title": "merge", "text": "origin/main trazido para dev (fast-forward 5cbabae..1b0ce9a); a árvore não muda"},
+        {"title": "depois", "text": "main é ancestral de dev; o próximo PR dev -> main volta a ter base limpa"}
+      ]
+    },
+    {
+      "heading": "Documentação (mesmo PR)",
+      "items": [
+        {"title": "AGENTS.md", "text": "reconciliado com o head: fatia de rede no servidor, --modulo, 37 ações, contagens atuais"},
+        {"title": "ROADMAP.md / OBJETIVO.md", "text": "nota datada 2026-12-19 no topo; nota anterior marcada como histórica; corpo preservado"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "diff de conteúdo", "text": "git diff origin/main..dev -> vazio: main não carrega conteúdo além do já presente em dev"},
+        {"title": "CI", "text": "gate completo do ALVO no head exato; a classificação de domínios decide o job Rust"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia"},
+        {"title": "rollback", "text": "reverter os commits deste PR; nenhum arquivo de produto muda"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · reconciliação pós-207 · specs/*.json é a fonte; out/ é gerado"
+}
