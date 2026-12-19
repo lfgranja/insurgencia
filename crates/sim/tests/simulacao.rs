@@ -9601,11 +9601,17 @@ fn boicote_fecha_rota_inimiga_durante_a_janela() {
     mundo.avancar_tick();
     assert_eq!(mundo.ouro, 0);
     assert_eq!(mundo.rotas[&1].travessias, 0);
-    // Sem boicote, a mesma travessia credita.
+    // Rota aliada do conjurador continua creditando durante a janela.
+    inserir_rota(&mut mundo, (0.0, 10.0), (10.0, 10.0), 0);
+    let ouro_aliado = mundo.ouro;
+    mover_de(&mut mundo, 1, 1, (5.0, 9.0), (5.0, 11.0));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, ouro_aliado + OURO_POR_TRAVESSIA_ROTA);
+    // Sem boicote, a travessia inimiga volta a creditar.
     mundo.boicote_ticks = 0;
     mover_de(&mut mundo, 2, 2, (5.0, 1.0), (5.0, -1.0));
     mundo.avancar_tick();
-    assert_eq!(mundo.ouro, OURO_POR_TRAVESSIA_ROTA);
+    assert_eq!(mundo.ouro, ouro_aliado + 2 * OURO_POR_TRAVESSIA_ROTA);
     assert_eq!(mundo.rotas[&1].travessias, 1);
 }
 
@@ -9728,4 +9734,16 @@ fn hash_estado_isola_a_equipe_do_boicote() {
     let mut equipe = mundo_para_boicote();
     equipe.boicote_equipe = 1;
     assert_ne!(base.hash_estado(), equipe.hash_estado());
+}
+
+#[test]
+fn boicote_jogador_morto_nao_inicia() {
+    let mut mundo = mundo_para_boicote();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    mundo.agendar_comando(comando_boicote(1, 1, Some((0.0, 0.0))));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].boicote_destino, None);
+    assert_eq!(mundo.jogadores[&1].folego, FOLEGO_MAXIMO);
 }

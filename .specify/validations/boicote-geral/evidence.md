@@ -46,3 +46,10 @@ $ cargo test -p insurgencia-sim --test simulacao boicote
 $ ./verify.sh
 verify.sh: ALL STAGES OK
 ```
+
+## ACR rodada 2 (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-sim --test simulacao boicote
+14 passed; 0 failed
+```

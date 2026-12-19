@@ -3110,7 +3110,7 @@ impl Mundo {
     /// Cancela a canalização (sem devolver Fôlego) quando o jogador morre,
     /// fica silenciado ou a partida acaba. No completion (45 ticks) abre a
     /// janela de 300 ticks para a equipe do conjurador e revela o conjurador
-    /// por `TICKS_REVELADO` (`[HIPÓTESE]`/GDD §10.7, ciclo 101).
+    /// por `TICKS_REVELADO_BOICOTE` (`[HIPÓTESE]`/GDD §10.7, ciclo 101).
     fn avancar_boicotes(&mut self) {
         for jogador in self.jogadores.values_mut() {
             jogador.boicote_recarga_ticks = jogador.boicote_recarga_ticks.saturating_sub(1).max(0);
