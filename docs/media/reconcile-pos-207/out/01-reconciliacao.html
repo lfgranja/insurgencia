@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Reconciliação main -&gt; dev (pós-promoção 207)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Reconciliação main -&gt; dev (pós-promoção 207)</h1>
+<p class="sub">dev volta a conter main · merge sem mudança de conteúdo · notas datadas de estado</p>
+<section><h2>Topologia</h2><ul><li><strong>antes</strong> origin/main=1b0ce9a (promoção #207) contém dev, mas dev não contém main</li>
+<li><strong>merge</strong> origin/main trazido para dev (fast-forward 5cbabae..1b0ce9a); a árvore não muda</li>
+<li><strong>depois</strong> main é ancestral de dev; o próximo PR dev -&gt; main volta a ter base limpa</li></ul></section><section><h2>Documentação (mesmo PR)</h2><ul><li><strong>AGENTS.md</strong> reconciliado com o head: fatia de rede no servidor, --modulo, 37 ações, contagens atuais</li>
+<li><strong>ROADMAP.md / OBJETIVO.md</strong> nota datada 2026-12-19 no topo; nota anterior marcada como histórica; corpo preservado</li></ul></section><section><h2>Evidência</h2><ul><li><strong>diff de conteúdo</strong> git diff origin/main..dev -&gt; vazio: main não carrega conteúdo além do já presente em dev</li>
+<li><strong>CI</strong> gate completo do ALVO no head exato; a classificação de domínios decide o job Rust</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia</li>
+<li><strong>rollback</strong> reverter o merge commit; nenhum arquivo de produto muda</li></ul></section>
+<footer>lfgranja/insurgencia · reconciliação pós-207 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

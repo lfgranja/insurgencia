@@ -1,6 +1,33 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-18T23:17Z) — vigente.** Pós-assess `rede-real` (spike A1 executável) e PRs #171/#172.
+> **Nota datada (2026-12-19) — vigente.** Pós-ciclos 101 (Boicote Geral) e 102 (Oficina de Campo) e promoção #207.
+> Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-19): `origin/dev=5cbabae`
+> (merge #206), `origin/main=1b0ce9a` (merge #207, promoção `dev→main` às 17:25Z); agora `dev` é ancestral
+> de `main` e `main` **não** é ancestral de `dev` (main = dev + merge commit) → reconciliar `main→dev` antes
+> da próxima promoção; **0 PRs abertos**; runs `deterministic-gates` **success** nos heads `5cbabae`
+> (run 50515702085, push) e `1b0ce9a` (run 50517075754, push); **0 tags/releases** (`gh release list` vazio);
+> workflow sem job de deploy; 97 specs versionadas.
+> - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
+> - **Camada 2 (MVP §16.4)**: a fatia de rede (spec 100) está mesclada — servidor autoritativo + cliente de
+>   teste em UDP loopback, protocolo v2 com token, replay, entrada tardia e teste de duas partidas com
+>   cliente modificado em loopback. O aceite normativo dos 18 critérios em duas partidas consecutivas
+>   sobre o jogo completo segue **não registrado como fechado**.
+> - **Camada 3 (Fase 5)**: as lacunas de habilidade da nota anterior (Aliança R, Artesão W) foram fechadas
+>   nos ciclos 101 (`boicote_geral`) e 102 (`oficina_de_campo`); o registro tem **37 ações**. Faltam elites
+>   semeadas de fábrica, editor de conteúdo e governança de comunidade; federação forte **[NV]**.
+> - As notas de 2026-12-18T23:17Z e anteriores são **histórico**.
+>
+> **Quanto do caminho já foi percorrido** (sem percentual — governança proíbe): a estrutura das três camadas
+> não mudou; a camada 2 avançou na rede (loopback mesclado) e a camada 3 fechou as duas últimas habilidades
+> base nomeadas. O aceite de duas partidas do §16.4 é o marco pendente da camada 2.
+>
+> **Falta para estar completa e definitivamente implementada:** (a) aceite §16.4 em duas partidas
+> consecutivas (uma com cliente modificado) sobre o jogo completo; (b) elites, editor e governança da Fase 5;
+> (c) federação forte em sentido amplo **[NV]**; (d) reconciliação `main→dev` antes da próxima promoção;
+> (e) deploy/publicação e primeira release SemVer (exclusivos do SWE; 0 tags); (f) R6 executável (BF-007).
+> **[NV]**: resize/HiDPI em GUI real, custo de frame sem profiling.
+
+> **Nota datada (2026-12-18T23:17Z) — histórica (superada pela nota de 2026-12-19).** Pós-assess `rede-real` (spike A1 executável) e PRs #171/#172.
 > `origin/dev=8a451e2`, `origin/main=df3fd96`, `main` ancestral de `dev`; **1 PR aberto além deste** (#169, promoção `dev→main`, verde, fila do SWE); 94 specs versionadas; 0 tags/releases; sem job de deploy.
 > - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
 > - **Camada 2 (MVP §16.4)**: decisão de rede desbloqueada no transporte (A1 executável em loopback, go condicional); os critérios de rede do MVP seguem não fechados até a replicação de snapshot.
