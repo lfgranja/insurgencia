@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Token de peer: autenticar antes de dar identidade</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Token de peer: autenticar antes de dar identidade</h1>
+<p class="sub">desafio por nonce · prova SHA-256(token:nonce) · recusa estável · base do CL-7</p>
+<section><h2>Fluxo</h2><ul><li><strong>1 Ola</strong> cliente anuncia a versão; servidor com token não atribui identidade ainda</li>
+<li><strong>2 Desafio</strong> servidor gera nonce por conexão (relógio misturado a contador) e envia ao link</li>
+<li><strong>3 Prova</strong> cliente responde Autenticacao{prova} com SHA-256(token:nonce)</li>
+<li><strong>4 Identidade</strong> só com prova válida o servidor atribui peer_id, cria o jogador e manda BemVindo</li>
+<li><strong>5 Recusa</strong> prova inválida recebe &#x27;autenticacao invalida&#x27; e o link é ignorado</li></ul></section><section><h2>Garantias</h2><ul><li><strong>sem token, aberto</strong> loopback/testes seguem sem autenticação (None preserva o comportamento)</li>
+<li><strong>nonce por conexão</strong> uma prova antiga não é reutilizável em outra conexão</li>
+<li><strong>evidência</strong> dois clientes com token convergem; cliente com token errado é recusado e encerra</li></ul></section><section><h2>Limites</h2><ul><li><strong>não é TLS</strong> UDP em claro: o token protege o join, não confidencialidade</li>
+<li><strong>token compartilhado</strong> não identifica o jogador individualmente</li>
+<li><strong>exposição pública</strong> rate-limit e operação de token seguem Tier 4 (SWE)</li></ul></section>
+<footer>lfgranja/insurgencia · token de peer · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
