@@ -49,6 +49,9 @@ pub enum ErroRede {
     /// O endereço pedido não pôde ser ligado (ocupado ou inválido).
     #[error("endereco de rede indisponivel")]
     EnderecoIndisponivel,
+    /// Limites de jogadores ou de ticks incoerentes com o histórico.
+    #[error("limites do servidor invalidos")]
+    LimitesInvalidos,
 }
 
 fn app_base() -> App {
@@ -87,7 +90,8 @@ struct EstadoServidor {
     /// Últimos `(seq, request_id)` aceitos no intervalo entre ticks, por peer:
     /// fecha a janela de replay dentro do mesmo tick.
     lote: BTreeMap<u64, (i64, i64)>,
-    /// Ticks já replicados, para reenvio sob pedido (janela de 10 s).
+    /// Ticks já replicados, para reenvio sob pedido e entrada tardia
+    /// (janela de partida, ver [`HISTORICO_TICKS`]).
     historico: VecDeque<(Snapshot, Vec<ComandoWire>)>,
     ultimo_tick: Option<Instant>,
     encerrado: bool,
@@ -507,6 +511,14 @@ impl ServidorRede {
         ticks_alvo: i64,
         token: Option<&str>,
     ) -> Result<(Self, SocketAddr), ErroRede> {
+        // O histórico precisa cobrir a partida inteira para a entrada tardia.
+        if jogadores_para_iniciar == 0
+            || jogadores_para_iniciar > jogadores_maximos
+            || ticks_alvo <= 0
+            || ticks_alvo > i64::try_from(HISTORICO_TICKS).unwrap_or(i64::MAX)
+        {
+            return Err(ErroRede::LimitesInvalidos);
+        }
         // Sonda: um bind falho no transporte vira erro de observer (panic),
         // então falhamos cedo com um Err tipado. Corrida residual aceita.
         std::net::UdpSocket::bind(endereco).map_err(|_| ErroRede::EnderecoIndisponivel)?;
