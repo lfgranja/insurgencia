@@ -425,7 +425,7 @@ struct EstadoCliente {
     forjado_enviado: bool,
     forjados_replicados: usize,
     comandos_aplicados: usize,
-    recusas: usize,
+    recusas: Vec<String>,
     deslocamento_maximo: f64,
     ola_enviada: bool,
     pendentes: BTreeMap<i64, (Snapshot, Vec<ComandoWire>)>,
@@ -501,7 +501,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         };
         match mensagem {
             MensagemServidor::BemVindo { id } => estado.id = Some(id),
-            MensagemServidor::Recusa { .. } => estado.recusas += 1,
+            MensagemServidor::Recusa { codigo } => estado.recusas.push(codigo),
             MensagemServidor::Tick { snapshot, comandos } => {
                 if snapshot.tick <= estado.ultimo_tick {
                     continue;
@@ -579,8 +579,8 @@ pub struct ResultadoCliente {
     pub forjados_replicados: usize,
     /// Comandos replicados aplicados no espelho.
     pub comandos_aplicados: usize,
-    /// Recusas estáveis recebidas do servidor.
-    pub recusas: usize,
+    /// Recusas estáveis recebidas do servidor, na ordem de chegada.
+    pub recusas: Vec<String>,
     /// Comando forjado chegou a ser enviado.
     pub forjado_enviado: bool,
     /// Posição final do próprio jogador no espelho.
@@ -662,7 +662,7 @@ impl ClienteRede {
             forjado_enviado: false,
             forjados_replicados: 0,
             comandos_aplicados: 0,
-            recusas: 0,
+            recusas: Vec::new(),
             deslocamento_maximo: 0.0,
             ola_enviada: false,
             pendentes: BTreeMap::new(),
@@ -706,7 +706,7 @@ impl ClienteRede {
             divergiu: estado.divergiu,
             forjados_replicados: estado.forjados_replicados,
             comandos_aplicados: estado.comandos_aplicados,
-            recusas: estado.recusas,
+            recusas: estado.recusas.clone(),
             forjado_enviado: estado.forjado_enviado,
             posicao_final,
             deslocamento_maximo: estado.deslocamento_maximo,

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Aceite MVP 16.4 em loopback (unidade herdada)</title>
+<title>Parcela de rede do aceite MVP 16.4 (unidade herdada)</title>
 <style>
 :root { color-scheme: dark; }
 body { margin: 0; background: #0e1116; color: #e8ecf2;
@@ -16,11 +16,12 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
          padding-top: 12px; }
 </style></head>
 <body><main>
-<h1>Aceite MVP 16.4 em loopback (unidade herdada)</h1>
+<h1>Parcela de rede do aceite MVP 16.4 (unidade herdada)</h1>
 <p class="sub">duas partidas consecutivas · uma com cliente modificado · recusa estável e zero replicação</p>
 <section><h2>O que o teste prova</h2><ul><li><strong>partida 1</strong> dois clientes normais convergem com o servidor por 60 ticks</li>
 <li><strong>partida 2</strong> um cliente modificado envia ação inexistente: o servidor recusa com código estável e nunca a replica</li>
-<li><strong>convergência</strong> mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo</li></ul></section><section><h2>Evidência</h2><ul><li><strong>testes</strong> 4 testes de integração da rede verdes; 383 no workspace</li>
+<li><strong>convergência</strong> mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo</li>
+<li><strong>recusa</strong> o código estável AcaoDesconhecida é identificado, não apenas contado</li></ul></section><section><h2>Evidência</h2><ul><li><strong>testes</strong> 4 testes de integração da rede verdes; 383 no workspace</li>
 <li><strong>gate</strong> ./verify.sh ALL STAGES OK no worktree mvp-100</li>
 <li><strong>gates Python</strong> 6/6 PASS: SDD 97/0, DAG 97/939/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0</li></ul></section><section><h2>Herança e fronteiras</h2><ul><li><strong>origem</strong> worktree sem dono no ledger, branch só local, teste não commitado; herdada a pedido do operador e registrada com inherited_from</li>
 <li><strong>loopback</strong> o aceite em rede real (LAN/NAT/público) segue [NV] e depende de autorização do SWE</li>

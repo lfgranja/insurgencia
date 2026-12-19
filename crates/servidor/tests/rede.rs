@@ -72,7 +72,7 @@ fn comando_forjado_nao_e_replicado() {
     let normal = normal.join().expect("thread do cliente normal");
     // O comando forjado foi mesmo enviado e recusado pelo servidor.
     assert!(forjado.forjado_enviado, "{forjado:?}");
-    assert!(forjado.recusas >= 1, "{forjado:?}");
+    assert!(!forjado.recusas.is_empty(), "{forjado:?}");
     assert_eq!(forjado.forjados_replicados, 0, "{forjado:?}");
     assert!(forjado.convergiu(), "{forjado:?}");
     assert_eq!(forjado.ticks, TICKS, "{forjado:?}");
@@ -105,6 +105,9 @@ fn cliente_recupera_tick_perdido_por_replay() {
 
 #[test]
 fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
+    // Parcela de rede do aceite MVP GDD §16.4: duas partidas consecutivas,
+    // a segunda com um cliente modificado. O critério completo do §16.4
+    // (ex.: captura de ilha sem pré-condição) segue fora desta fatia.
     // Partida 1: dois clientes normais.
     let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
     let clientes = [
@@ -116,8 +119,9 @@ fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
         let resultado = cliente.join().expect("thread do cliente");
         assert!(resultado.convergiu(), "{resultado:?}");
         assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+        assert!(resultado.comandos_aplicados > 0, "{resultado:?}");
     }
-    // Partida 2: um cliente modificado envia comando sem pré-condição.
+    // Partida 2: um cliente modificado envia uma ação inexistente.
     let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
     let modificado = cliente_em_thread(endereco, true);
     let normal = cliente_em_thread(endereco, false);
@@ -125,7 +129,8 @@ fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
     let modificado = modificado.join().expect("thread do cliente modificado");
     let normal = normal.join().expect("thread do cliente normal");
     assert!(modificado.forjado_enviado, "{modificado:?}");
-    assert!(modificado.recusas >= 1, "{modificado:?}");
+    let esperada = insurgencia_sim::CodigoRecusa::AcaoDesconhecida.to_string();
+    assert!(modificado.recusas.contains(&esperada), "{modificado:?}");
     assert_eq!(modificado.forjados_replicados, 0, "{modificado:?}");
     assert!(modificado.convergiu(), "{modificado:?}");
     assert!(normal.convergiu(), "{normal:?}");

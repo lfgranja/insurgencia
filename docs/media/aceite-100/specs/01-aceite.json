@@ -1,6 +1,6 @@
 {
   "slug": "01-aceite",
-  "title": "Aceite MVP 16.4 em loopback (unidade herdada)",
+  "title": "Parcela de rede do aceite MVP 16.4 (unidade herdada)",
   "subtitle": "duas partidas consecutivas · uma com cliente modificado · recusa estável e zero replicação",
   "sections": [
     {
@@ -8,7 +8,7 @@
       "items": [
         {"title": "partida 1", "text": "dois clientes normais convergem com o servidor por 60 ticks"},
         {"title": "partida 2", "text": "um cliente modificado envia ação inexistente: o servidor recusa com código estável e nunca a replica"},
-        {"title": "convergência", "text": "mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo"}
+        {"title": "convergência", "text": "mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo"}, {"title": "recusa", "text": "o código estável AcaoDesconhecida é identificado, não apenas contado"}
       ]
     },
     {
