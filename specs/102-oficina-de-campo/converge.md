@@ -3,3 +3,4 @@
 - Itens tier 1 do GDD §11.5: Bandagem cura 150 com cap em `VIDA_MAXIMA` (100 no protótipo), Alavanca dá +10% de dano ao Nó por 1800 ticks, Ração reduz o limiar de resiliência a 5/6 por 1800 ticks.
 - Hash cobre bancas, canalização/recarga e buffs; 11 testes novos (274 no total da suíte do sim).
 - Gate: `./verify.sh` ALL STAGES OK; 6 gates Python PASS.
+- ACR rodada 1 (PR #191): BLOCK por HIGH real — o raio de 5 m era checado só na coordenada do destino, não na posição do comprador; corrigido em `oficina_em_alcance` com teste de comprador distante. Também: comprador morto não compra (validação e execução), Alavanca também no completion da sabotagem, `saturating_add` no id e spec alinhada (recarga fixada no início). Aceitos: bônus da Alavanca após o teto de 20 do §6.2; `proxima_oficina_id` fora do hash (padrão dos ids irmãos); Ração com truncamento; reserva de Materiais/Ouro por equipe inexistente no modelo.

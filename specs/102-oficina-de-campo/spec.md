@@ -36,7 +36,7 @@ Um Artesão com 35 de Fôlego e 20 Materiais canaliza por 2 s até um ponto a �
 
 - **FR-102-1**: token `oficina_de_campo` no registro; exige destino; nível 2 (slot W); bloqueada por silêncio.
 - **FR-102-2**: validação da Oficina: destino a ≤3 m, Fôlego ≥35, Materiais ≥20, recarga zerada. Recusas: `DestinoInvalido`, `FolegoInsuficiente`, `SaldoInsuficiente`, `AcaoBloqueada`.
-- **FR-102-3**: canalização de 60 ticks; cancelada por dano ou `mover`; conclusão cria `Oficina` no ponto do jogador (ou destino) com 1350 ticks e dono/equipe.
+- **FR-102-3**: canalização de 60 ticks; cancelada por dano ou `mover`; Fôlego/Materiais debitados e recarga de 600 ticks fixada no início; conclusão cria `Oficina` no destino com 1350 ticks, dono e equipe.
 - **FR-102-4**: tokens `comprar_bandagem`, `comprar_alavanca` e `comprar_racao`; destino na banca (≤5 m de uma Oficina ativa aliada); sem nível próprio (nível 1); sem custo de Fôlego.
 - **FR-102-5**: Bandagem: 50 Ouro + 10 Materiais → +150 vida (cap `VIDA_MAXIMA`).
 - **FR-102-6**: Alavanca: 60 Ouro + 15 Materiais → `alavanca_ticks = 1800`; enquanto ativo, +10% de dano em `atacar_no` (estrutura de desafio = Nó).

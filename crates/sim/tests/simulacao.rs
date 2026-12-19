@@ -10124,3 +10124,109 @@ fn hash_estado_cobre_a_oficina() {
         assert_ne!(base.hash_estado(), mundo.hash_estado(), "campo {campo}");
     }
 }
+
+#[test]
+fn compras_exigem_jogador_junto_da_banca() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.posicao = (RAIO_OFICINA_M + 1.0, 0.0);
+    }
+    // Destino na banca, mas o comprador está longe dela.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::DestinoInvalido)
+    );
+}
+
+#[test]
+fn comprador_morto_nao_compra() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_bandagem", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "comprar_bandagem",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert_eq!(mundo.ouro, 500);
+    assert_eq!(mundo.jogadores[&1].vida, 0);
+}
+
+#[test]
+fn buffs_da_oficina_expiram() {
+    let mut mundo = mundo_para_oficina();
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.alavanca_ticks = 1;
+        jogador.racao_ticks = 1;
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].alavanca_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].racao_ticks, 0);
+}
+
+#[test]
+fn comprar_item_sem_destino_recusa() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    for acao in ["comprar_bandagem", "comprar_alavanca", "comprar_racao"] {
+        assert_eq!(
+            ValidacaoComandos::validar(&mundo, 1, acao, 1, 1, None),
+            Err(CodigoRecusa::DestinoInvalido),
+            "{acao}"
+        );
+    }
+}
+
+#[test]
+fn item_tier_2_e_desconhecido() {
+    assert!(!ACOES_PERMITIDAS.contains(&"comprar_capacete"));
+    let mundo = mundo_para_oficina();
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "comprar_capacete", 1, 1, Some((0.0, 0.0))),
+        Err(CodigoRecusa::AcaoDesconhecida)
+    );
+}
+
+#[test]
+fn compras_nao_gastam_folego() {
+    let mut mundo = mundo_para_oficina();
+    abrir_oficina(&mut mundo, 0);
+    let folego = mundo.jogadores[&1].folego;
+    mundo.agendar_comando(comando_com_destino(
+        1,
+        "comprar_bandagem",
+        1,
+        Some((0.0, 0.0)),
+    ));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].folego, folego);
+}
+
+#[test]
+fn hash_estado_cobre_cada_campo_da_banca() {
+    let mut base = mundo_para_oficina();
+    abrir_oficina(&mut base, 0);
+    let hash = base.hash_estado();
+    for campo in 0..4 {
+        let mut mundo = mundo_para_oficina();
+        abrir_oficina(&mut mundo, 0);
+        if let Some(banca) = mundo.oficinas.get_mut(&1) {
+            match campo {
+                0 => banca.posicao = (1.0, 0.0),
+                1 => banca.ticks_restantes -= 1,
+                2 => banca.dono = 2,
+                _ => banca.equipe = 1,
+            }
+        }
+        assert_ne!(hash, mundo.hash_estado(), "campo {campo}");
+    }
+}

@@ -26,3 +26,13 @@ converge-append-only: PASS (files=76 baselined=76)
 hub-docs-gate: PASS (0 errors, 0 warnings)
 check_asset_manifest: PASS (entradas=267 erros=0)
 ```
+
+## Correções da ACR (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-sim --test simulacao
+test result: ok. 281 passed; 0 failed
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```

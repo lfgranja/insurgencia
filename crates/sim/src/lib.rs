@@ -3383,7 +3383,7 @@ impl Mundo {
                     .get(&peer_id)
                     .map_or(0, |jogador| jogador.equipe);
                 let id = self.proxima_oficina_id;
-                self.proxima_oficina_id += 1;
+                self.proxima_oficina_id = self.proxima_oficina_id.saturating_add(1);
                 self.oficinas.insert(
                     id,
                     Oficina {
@@ -3429,7 +3429,8 @@ impl Mundo {
         let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
             return false;
         };
-        if self.ouro < preco_ouro
+        if jogador.vida <= 0
+            || self.ouro < preco_ouro
             || jogador.materiais < preco_materiais
             || jogador.suprimentos < preco_suprimentos
         {
@@ -3453,14 +3454,16 @@ impl Mundo {
         }
         true
     }
-    /// Primeira banca ativa da equipe de `peer_id` a até 5 m de `ponto`.
+    /// Primeira banca ativa da equipe de `peer_id` a até 5 m de `ponto` e do
+    /// próprio jogador (GDD §10.3: aliados a até 5 m da banca compram).
     fn oficina_em_alcance(&self, ponto: (f64, f64), peer_id: u64) -> Option<u64> {
-        let equipe = self.jogadores.get(&peer_id)?.equipe;
+        let jogador = self.jogadores.get(&peer_id)?;
         self.oficinas
             .values()
             .find(|oficina| {
-                oficina.equipe == equipe
+                oficina.equipe == jogador.equipe
                     && dentro_do_alcance(oficina.posicao, ponto, RAIO_OFICINA_M)
+                    && dentro_do_alcance(jogador.posicao, oficina.posicao, RAIO_OFICINA_M)
             })
             .map(|oficina| oficina.id)
     }
@@ -5192,7 +5195,16 @@ impl Mundo {
             jogador.sabotagem_ticks = 0;
             jogador.sabotagem_no_alvo = None;
             jogador.materiais = jogador.materiais.saturating_sub(CUSTO_SABOTAGEM_MATERIAIS);
+            let alavanca = self
+                .jogadores
+                .get(&peer_id)
+                .is_some_and(|jogador| jogador.alavanca_ticks > 0);
             let dano = self.dano_direto_ao_no();
+            let dano = if alavanca {
+                dano + dano.saturating_mul(BONUS_ALAVANCA_PERCENT) / 100
+            } else {
+                dano
+            };
             if dano > 0 {
                 self.resistencia_ideologica = self.resistencia_ideologica.saturating_sub(dano);
             }
@@ -6530,7 +6542,7 @@ impl ValidacaoComandos {
             }
         }
         if acao == "oficina_de_campo" {
-            if mundo.resultado.is_some() {
+            if mundo.resultado.is_some() || jogador.vida <= 0 {
                 return Err(CodigoRecusa::AcaoBloqueada);
             }
             let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
@@ -6550,7 +6562,7 @@ impl ValidacaoComandos {
             }
         }
         if let Some(item) = ItemOficina::do_token(acao) {
-            if mundo.resultado.is_some() {
+            if mundo.resultado.is_some() || jogador.vida <= 0 {
                 return Err(CodigoRecusa::AcaoBloqueada);
             }
             let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
