@@ -1,13 +1,13 @@
 {
   "slug": "01-lan",
   "title": "Rede além do loopback: extensão LAN (100)",
-  "subtitle": "bind configurável · prova pela interface não-loopback · rede confiável",
+  "subtitle": "bind configurável · endereçado ao IPv4 não-loopback · rede confiável",
   "sections": [
     {
       "heading": "O que muda",
       "items": [
         {"title": "bind configurável", "text": "ServidorRede::novo_em(endereco, ...) aceita 0.0.0.0:0; novo() segue em 127.0.0.1:0"},
-        {"title": "prova LAN", "text": "dois clientes conectam ao IPv4 não-loopback da máquina (192.168.100.113) e convergem no hash por 60 ticks"},
+        {"title": "prova LAN", "text": "dois clientes conectam ao IPv4 não-loopback da máquina e convergem no hash por 60 ticks; a rota local do kernel usa lo, então a interface física não é exercitada"},
         {"title": "fronteira", "text": "LAN é rede confiável nesta fatia: sem token público, sem lobby; servidor aceita só o número esperado de peers"}
       ]
     },
@@ -22,7 +22,7 @@
     {
       "heading": "Limites",
       "items": [
-        {"title": "duas máquinas", "text": "[NV]: o teste usa a interface LAN da mesma máquina, não dois hosts"},
+        {"title": "duas máquinas", "text": "[NV]: o teste roda na mesma máquina, não entre dois hosts"},
         {"title": "exposição pública", "text": "fora: contas, token de produção, hosting e deploy são Tier 4 (SWE)"},
         {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
       ]

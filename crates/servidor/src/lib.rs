@@ -5,7 +5,8 @@
 //! loopback (spec 100).
 //!
 //! O `sim` continua dono das regras: este crate apenas transporta comandos
-//! validados e snapshots determinísticos por Lightyear UDP em `127.0.0.1`.
+//! validados e snapshots determinísticos por Lightyear UDP. O servidor escuta
+//! em `127.0.0.1` por padrão e aceita LAN confiável via `ServidorRede::novo_em`.
 
 pub mod protocolo;
 pub mod rede;
