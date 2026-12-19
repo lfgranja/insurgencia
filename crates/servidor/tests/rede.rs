@@ -102,3 +102,33 @@ fn cliente_recupera_tick_perdido_por_replay() {
     assert!(normal.convergiu(), "{normal:?}");
     assert_eq!(normal.ticks, TICKS, "{normal:?}");
 }
+
+#[test]
+fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
+    // Partida 1: dois clientes normais.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let clientes = [
+        cliente_em_thread(endereco, false),
+        cliente_em_thread(endereco, false),
+    ];
+    rodar_servidor(&mut servidor);
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+    }
+    // Partida 2: um cliente modificado envia comando sem pré-condição.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let modificado = cliente_em_thread(endereco, true);
+    let normal = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    let modificado = modificado.join().expect("thread do cliente modificado");
+    let normal = normal.join().expect("thread do cliente normal");
+    assert!(modificado.forjado_enviado, "{modificado:?}");
+    assert!(modificado.recusas >= 1, "{modificado:?}");
+    assert_eq!(modificado.forjados_replicados, 0, "{modificado:?}");
+    assert!(modificado.convergiu(), "{modificado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    assert_eq!(normal.ticks, TICKS, "{normal:?}");
+    assert!(normal.comandos_aplicados > 0, "{normal:?}");
+}

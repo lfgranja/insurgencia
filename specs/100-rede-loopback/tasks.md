@@ -12,3 +12,4 @@
 - [x] T010 `PedirReplay` no protocolo e reenvio do histórico ao cliente.
 - [x] T011 Buffer fora de ordem no cliente + pedido de replay com folga.
 - [x] T012 Teste de perda simulada com recuperação e gate.
+- [x] T013 Aceite MVP §16.4 em loopback: duas partidas consecutivas, uma com cliente modificado (teste de integração herdado e completado).
