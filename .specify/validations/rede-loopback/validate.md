@@ -46,3 +46,9 @@
 - FR-100-10: dois clientes convergem conectando ao IP não-loopback da máquina `[EV]`.
 - FR-100-11: rede confiável documentada; exposição pública fora `[EV]` (escopo do teste).
 - Gate: `./verify.sh` ALL STAGES OK e 6 gates Python PASS `[EV]`.
+
+## Duas máquinas de rede (2026-12-19) — aprovado
+
+- Dois namespaces independentes com veth: servidor em 10.200.0.1, dois clientes em 10.200.0.2, 60 ticks sem divergência `[EV]`.
+- Sem atalho de loopback (endereços e rotas distintos) `[EV]`.
+- Limite: mesmo kernel/host físico; dois hosts reais e Firecracker seguem `[NV]`.

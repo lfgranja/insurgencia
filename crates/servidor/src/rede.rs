@@ -697,7 +697,14 @@ impl ClienteRede {
             replay_pedido_em: 0,
             replay_pedidos: 0,
         });
-        let endereco = endereco_loopback()?;
+        // Loopback por padrão; fora dele, deixa o kernel escolher a origem.
+        let endereco = if servidor.ip().is_loopback() {
+            endereco_loopback()?
+        } else {
+            "0.0.0.0:0"
+                .parse()
+                .map_err(|_| ErroRede::EnderecoInvalido)?
+        };
         let entidade = app
             .world_mut()
             .spawn((
