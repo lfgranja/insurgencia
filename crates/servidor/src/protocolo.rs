@@ -140,6 +140,11 @@ pub enum MensagemCliente {
         /// Versão do protocolo do cliente.
         versao: u8,
     },
+    /// Pedido de reenvio dos ticks a partir de `de` (após perda detectada).
+    PedirReplay {
+        /// Primeiro tick ausente no espelho do cliente.
+        de: i64,
+    },
     /// Pedido de ação; o `peer_id` é o do transporte.
     Comando {
         /// Ação solicitada.

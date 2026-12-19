@@ -21,3 +21,7 @@ Reverter o commit: a spec e os artefatos SDD somem; nenhum runtime, dependência
 
 - `crates/servidor` ganhou a lib de rede em loopback (`protocolo` + `rede`) sobre Lightyear UDP: servidor autoritativo com snapshot por tick e cliente de teste com espelho e verificação de hash; comando forjado não é replicado. Sem LAN, hosting, contas ou deploy.
 - Dependências: `lightyear =0.31.0` (UDP, raw connection, sem features padrão), `bevy`, `bevy_state`, `serde`, `serde_json`, `thiserror` no crate `servidor`; `Cargo.lock` atualizado junto.
+
+## Resync (2026-12-19)
+
+- Recuperação de perda na fatia loopback: histórico de 300 ticks no servidor, pedido de replay pelo cliente, buffer fora de ordem e aplicação em ordem estrita; divergência de hash continua encerrando o cliente. Sem retransmissão do lado do servidor fora do pedido e sem resync de estado completo.

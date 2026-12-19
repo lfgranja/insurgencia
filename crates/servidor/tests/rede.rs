@@ -79,3 +79,25 @@ fn comando_forjado_nao_e_replicado() {
     assert!(normal.convergiu(), "{normal:?}");
     assert_eq!(normal.ticks, TICKS, "{normal:?}");
 }
+
+#[test]
+fn cliente_recupera_tick_perdido_por_replay() {
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let com_perda = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_descarte(endereco, TICKS, 5).expect("cliente");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let normal = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    let com_perda = com_perda.join().expect("thread do cliente com perda");
+    let normal = normal.join().expect("thread do cliente normal");
+    assert!(com_perda.replay_pedidos > 0, "{com_perda:?}");
+    assert!(com_perda.convergiu(), "{com_perda:?}");
+    assert_eq!(com_perda.ticks, TICKS, "{com_perda:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+}
