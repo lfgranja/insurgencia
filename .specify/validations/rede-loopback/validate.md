@@ -34,3 +34,8 @@
 
 - FR-100-3/4/5 com recuperação de perda: histórico de 300 ticks no servidor, `PedirReplay` no protocolo, buffer ordenado no cliente e encerramento em divergência `[EV]` (teste com perda simulada).
 - Gate: `./verify.sh` ALL STAGES OK; 6 gates Python PASS `[EV]`.
+
+## Parcela de rede do aceite MVP §16.4 em loopback (2026-12-19) — aprovado
+
+- Duas partidas consecutivas, uma com cliente modificado: o teste `duas_partidas_consecutivas_uma_com_cliente_modificado` roda a partida 1 com dois clientes normais e a partida 2 com um cliente modificado (ação inexistente), conferindo recusa estável, zero replicação da forja e convergência dos dois clientes `[EV]`.
+- Limite declarado: em loopback; o aceite em rede real (LAN/NAT/público) segue `[NV]` e depende de autorização do SWE.

@@ -1,0 +1,32 @@
+{
+  "slug": "01-aceite",
+  "title": "Parcela de rede do aceite MVP 16.4 (unidade herdada)",
+  "subtitle": "duas partidas consecutivas · uma com cliente modificado · recusa estável e zero replicação",
+  "sections": [
+    {
+      "heading": "O que o teste prova",
+      "items": [
+        {"title": "partida 1", "text": "dois clientes normais convergem com o servidor por 60 ticks"},
+        {"title": "partida 2", "text": "um cliente modificado envia ação inexistente: o servidor recusa com código estável e nunca a replica"},
+        {"title": "convergência", "text": "mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo"}, {"title": "recusa", "text": "o código estável AcaoDesconhecida é identificado, não apenas contado"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "testes", "text": "4 testes de integração da rede verdes; 383 no workspace"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK no worktree mvp-100"},
+        {"title": "gates Python", "text": "6/6 PASS: SDD 97/0, DAG 97/939/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0"}
+      ]
+    },
+    {
+      "heading": "Herança e fronteiras",
+      "items": [
+        {"title": "origem", "text": "worktree sem dono no ledger, branch só local, teste não commitado; herdada a pedido do operador e registrada com inherited_from"},
+        {"title": "loopback", "text": "o aceite em rede real (LAN/NAT/público) segue [NV] e depende de autorização do SWE"},
+        {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · aceite 100 · specs/*.json é a fonte; out/ é gerado"
+}
