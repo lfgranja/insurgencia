@@ -74,3 +74,13 @@ test result: ok. 3 passed; 0 failed  (2.37s)
 $ ./verify.sh
 verify.sh: ALL STAGES OK
 ```
+
+## Correções da ACR do #183 (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+3 passed; 0 failed  (2.36s)
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```

@@ -100,4 +100,5 @@ fn cliente_recupera_tick_perdido_por_replay() {
     assert!(com_perda.convergiu(), "{com_perda:?}");
     assert_eq!(com_perda.ticks, TICKS, "{com_perda:?}");
     assert!(normal.convergiu(), "{normal:?}");
+    assert_eq!(normal.ticks, TICKS, "{normal:?}");
 }

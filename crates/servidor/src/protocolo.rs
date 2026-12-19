@@ -10,7 +10,7 @@ use insurgencia_sim::{Comando, Jogador, Mundo};
 use serde::{Deserialize, Serialize};
 
 /// Versão do protocolo de rede desta fatia.
-pub const VERSAO_REDE: u8 = 1;
+pub const VERSAO_REDE: u8 = 2;
 
 /// Estado observável de um jogador no snapshot.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

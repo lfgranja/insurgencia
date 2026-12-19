@@ -49,6 +49,11 @@ fn app_base() -> App {
     app
 }
 
+/// `true` quando o histórico do servidor ainda cobre o tick `de` pedido.
+fn replay_cobre(de: i64, mais_antigo: Option<i64>) -> bool {
+    mais_antigo.is_some_and(|tick| de >= tick)
+}
+
 fn endereco_loopback() -> Result<SocketAddr, ErroRede> {
     "127.0.0.1:0"
         .parse()
@@ -163,6 +168,17 @@ fn passo_servidor(
                             entidade,
                             &MensagemServidor::Recusa {
                                 codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    let mais_antigo = estado.historico.front().map(|(snapshot, _)| snapshot.tick);
+                    if !replay_cobre(de, mais_antigo) {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: "historico indisponivel".to_string(),
                             },
                         );
                         continue;
@@ -301,7 +317,7 @@ fn passo_servidor(
     estado.mundo.avancar_tick();
     let snapshot = Snapshot::do_mundo(&estado.mundo);
     let Ok(bytes) = codificar_servidor(&MensagemServidor::Tick {
-        snapshot,
+        snapshot: snapshot.clone(),
         comandos: replicados.clone(),
     }) else {
         estado.encerrado = true;
@@ -312,8 +328,7 @@ fn passo_servidor(
             link.send.push(bytes.clone().into());
         }
     }
-    let snapshot_historico = Snapshot::do_mundo(&estado.mundo);
-    estado.historico.push_back((snapshot_historico, replicados));
+    estado.historico.push_back((snapshot, replicados));
     if estado.historico.len() > HISTORICO_TICKS {
         estado.historico.pop_front();
     }
@@ -498,8 +513,11 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                 }
                 estado.pendentes.insert(snapshot.tick, (snapshot, comandos));
                 // Aplica em ordem estrita: um buraco espera o replay.
-                let proximo = estado.ultimo_tick + 1;
-                while let Some((snapshot, comandos)) = estado.pendentes.remove(&proximo) {
+                loop {
+                    let proximo = estado.ultimo_tick + 1;
+                    let Some((snapshot, comandos)) = estado.pendentes.remove(&proximo) else {
+                        break;
+                    };
                     estado.ultimo_tick = snapshot.tick;
                     for &id in snapshot.jogadores.keys() {
                         if !estado.mundo.jogadores.contains_key(&id) {
@@ -541,8 +559,8 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         let de = estado.ultimo_tick + 1;
         let pedido = MensagemCliente::PedirReplay { de };
         if let Ok(bytes) = codificar_cliente(&pedido) {
-            for mut link in links.iter_mut() {
-                link.send.push(bytes.clone().into());
+            if let Some(mut link) = links.iter_mut().next() {
+                link.send.push(bytes.into());
             }
         }
     }
@@ -571,13 +589,15 @@ pub struct ResultadoCliente {
     pub deslocamento_maximo: f64,
     /// Pedidos de replay enviados ao servidor.
     pub replay_pedidos: usize,
+    /// `true` quando todos os ticks alvo foram aplicados.
+    pub completo: bool,
 }
 
 impl ResultadoCliente {
-    /// `true` quando aplicou ticks e nunca divergiu.
+    /// `true` quando aplicou todos os ticks alvo e nunca divergiu.
     #[must_use]
     pub fn convergiu(&self) -> bool {
-        self.divergiu.is_none() && self.ticks > 0
+        self.completo && self.divergiu.is_none()
     }
 }
 
@@ -691,6 +711,20 @@ impl ClienteRede {
             posicao_final,
             deslocamento_maximo: estado.deslocamento_maximo,
             replay_pedidos: estado.replay_pedidos,
+            completo: estado.ticks >= estado.ticks_alvo,
         })
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::replay_cobre;
+
+    #[test]
+    fn replay_so_cobre_ticks_dentro_do_historico() {
+        assert!(replay_cobre(10, Some(10)));
+        assert!(replay_cobre(11, Some(10)));
+        assert!(!replay_cobre(9, Some(10)));
+        assert!(!replay_cobre(1, None));
     }
 }
