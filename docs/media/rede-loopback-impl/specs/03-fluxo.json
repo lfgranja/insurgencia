@@ -1,0 +1,28 @@
+{
+  "slug": "03-fluxo",
+  "title": "O caminho de um comando",
+  "subtitle": "do teclado do teste ao hash conferido nos dois espelhos",
+  "sections": [
+    {
+      "heading": "Sequência",
+      "items": [
+        {"title": "1 ligação", "text": "cliente envia Ola ao endpoint; o servidor cria o LinkOf para o endereço dele"},
+        {"title": "2 identidade", "text": "servidor atribui peer_id 1..N ao link, adiciona o jogador ao Mundo e responde BemVindo{id}"},
+        {"title": "3 comando", "text": "cliente envia Comando{acao, seq, request_id, destino} sem peer_id"},
+        {"title": "4 validação", "text": "servidor valida com ValidacaoComandos contra o estado autoritativo e aplica o teto por peer"},
+        {"title": "5 tick", "text": "comandos ordenados por (peer_id, seq), agendados no Mundo, avancar_tick e Snapshot{tick, hash, ouro, jogadores}"},
+        {"title": "6 réplica", "text": "Tick{snapshot, comandos} vai a todos os links conectados"},
+        {"title": "7 espelho", "text": "cliente aplica os comandos na mesma ordem, avança o próprio Mundo e compara hash_estado() com o snapshot"}
+      ]
+    },
+    {
+      "heading": "Garantias e limites",
+      "items": [
+        {"title": "determinismo", "text": "mesma ordem de comandos e mesmo estado inicial → mesmo hash nos três processos"},
+        {"title": "divergência", "text": "registrada no primeiro tick em que o hash local difere do autoritativo"},
+        {"title": "limite conhecido", "text": "sem retransmissão: pacote perdido gera divergência reportada, não recuperação"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 100 · loopback apenas"
+}

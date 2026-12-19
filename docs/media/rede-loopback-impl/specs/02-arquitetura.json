@@ -1,0 +1,32 @@
+{
+  "slug": "02-arquitetura",
+  "title": "Onde a mudança vive",
+  "subtitle": "crates/servidor vira lib + bin · sim intocado · cliente do jogo intocado",
+  "sections": [
+    {
+      "heading": "crates/servidor/src",
+      "items": [
+        {"title": "lib.rs", "text": "expõe protocolo e rede; o bin main.rs continua o CLI headless por stdin"},
+        {"title": "protocolo.rs", "text": "Snapshot, JogadorSnapshot, ComandoWire, MensagemServidor/Cliente, codificação JSON e ErroProtocolo"},
+        {"title": "rede.rs", "text": "ServidorRede (plugins Lightyear, passo determinístico) e ClienteRede (espelho, hash, forja)"}
+      ]
+    },
+    {
+      "heading": "Dependências",
+      "items": [
+        {"title": "Lightyear", "text": "=0.31.0, default-features = false, std/client/server/udp/raw_connection (configuração provada no spike)"},
+        {"title": "Bevy", "text": "=0.20.1 sem features padrão + bevy_state (StatesPlugin exigido pelos plugins)"},
+        {"title": "serde/serde_json/thiserror", "text": "protocolo versionado e erros tipados"}
+      ]
+    },
+    {
+      "heading": "Intocados",
+      "items": [
+        {"title": "crates/sim", "text": "nenhuma linha alterada: a rede consome o núcleo determinístico"},
+        {"title": "crates/cliente", "text": "cliente gráfico sem mudança"},
+        {"title": "GDD", "text": "nenhuma regra canônica alterada"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 100 · a identidade do peer vem do transporte, nunca do payload"
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Onde a mudança vive</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Onde a mudança vive</h1>
+<p class="sub">crates/servidor vira lib + bin · sim intocado · cliente do jogo intocado</p>
+<section><h2>crates/servidor/src</h2><ul><li><strong>lib.rs</strong> expõe protocolo e rede; o bin main.rs continua o CLI headless por stdin</li>
+<li><strong>protocolo.rs</strong> Snapshot, JogadorSnapshot, ComandoWire, MensagemServidor/Cliente, codificação JSON e ErroProtocolo</li>
+<li><strong>rede.rs</strong> ServidorRede (plugins Lightyear, passo determinístico) e ClienteRede (espelho, hash, forja)</li></ul></section><section><h2>Dependências</h2><ul><li><strong>Lightyear</strong> =0.31.0, default-features = false, std/client/server/udp/raw_connection (configuração provada no spike)</li>
+<li><strong>Bevy</strong> =0.20.1 sem features padrão + bevy_state (StatesPlugin exigido pelos plugins)</li>
+<li><strong>serde/serde_json/thiserror</strong> protocolo versionado e erros tipados</li></ul></section><section><h2>Intocados</h2><ul><li><strong>crates/sim</strong> nenhuma linha alterada: a rede consome o núcleo determinístico</li>
+<li><strong>crates/cliente</strong> cliente gráfico sem mudança</li>
+<li><strong>GDD</strong> nenhuma regra canônica alterada</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 100 · a identidade do peer vem do transporte, nunca do payload</footer>
+</main></body></html>
