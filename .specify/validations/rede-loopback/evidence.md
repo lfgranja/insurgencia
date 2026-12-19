@@ -143,3 +143,10 @@ test cliente_com_token_errado_e_recusado ... ok
 $ ./verify.sh
 verify.sh: ALL STAGES OK
 ```
+
+## Entrada tardia (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+... 9 passed; 0 failed  (8.66s)
+```

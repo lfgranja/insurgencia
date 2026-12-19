@@ -1,0 +1,33 @@
+{
+  "slug": "01-entrada-tardia",
+  "title": "Entrada no meio da partida (resync por histórico)",
+  "subtitle": "servidor com início e teto de jogadores · histórico reenviado ao novo link · espelho reconstrói em ordem estrita",
+  "sections": [
+    {
+      "heading": "Como funciona",
+      "items": [
+        {"title": "limites", "text": "novo_em_com_limites(iniciar, maximos): começa com N e aceita até M jogadores"},
+        {"title": "entrada tardia", "text": "ao atribuir identidade com tick > 0, o servidor reenvia todos os ticks do histórico ao link novo"},
+        {"title": "reconstrução", "text": "o cliente aplica o histórico em ordem estrita, confere o hash por tick e só envia comandos ao alcançar o presente"},
+        {"title": "resync", "text": "é replay determinístico de comandos, não serialização integral do estado"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "teste", "text": "cliente_entra_no_meio_da_partida_e_converge: três clientes terminam com o mesmo hash do servidor"},
+        {"title": "suíte", "text": "9 testes de integração da rede verdes (8,66 s)"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK; 6 gates Python PASS"}
+      ]
+    },
+    {
+      "heading": "Limites",
+      "items": [
+        {"title": "memória", "text": "o histórico guarda até 36.000 ticks (limite de partida) e cresce com a partida no protótipo"},
+        {"title": "confiança", "text": "rede confiável; token opcional; LAN provada, dois hosts [NV]"},
+        {"title": "promoção", "text": "merge em main e deploy são do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · entrada tardia · specs/*.json é a fonte; out/ é gerado"
+}

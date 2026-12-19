@@ -238,3 +238,29 @@ fn cliente_com_token_errado_e_recusado() {
     assert_eq!(resultado.id, 0, "{resultado:?}");
     assert!(!resultado.convergiu(), "{resultado:?}");
 }
+
+#[test]
+fn cliente_entra_no_meio_da_partida_e_converge() {
+    let (mut servidor, endereco) = ServidorRede::novo_em_com_limites(
+        "127.0.0.1:0".parse().expect("bind valido"),
+        2,
+        3,
+        TICKS,
+        None,
+    )
+    .expect("servidor com entrada tardia");
+    let primeiro = cliente_em_thread(endereco, false);
+    let segundo = cliente_em_thread(endereco, false);
+    // Deixa a partida começar antes do terceiro entrar.
+    for _ in 0..120 {
+        let _ = servidor.passo();
+        thread::sleep(Duration::from_millis(1));
+    }
+    let tardio = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    for cliente in [primeiro, segundo, tardio] {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+    }
+}
