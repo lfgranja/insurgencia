@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Reconciliação main -&gt; dev (pós-186)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Reconciliação main -&gt; dev (pós-186)</h1>
+<p class="sub">main volta a ser ancestral de dev antes da próxima promoção</p>
+<section><h2>Por que</h2><ul><li><strong>Histórico</strong> a promoção #182 mesclou dev em main; o merge commit ficou só em main</li>
+<li><strong>Regra</strong> antes de promover dev -&gt; main, verificar main ancestral de dev</li></ul></section><section><h2>O que mudou</h2><ul><li><strong>Só história</strong> merge de origin/main na branch; árvore idêntica exceto esta mídia</li>
+<li><strong>Sem conflito</strong> merge ort sem conflitos; nenhum arquivo do assess 186 tocado</li></ul></section><section><h2>Evidência</h2><ul><li><strong>[EV]</strong> merge-base --is-ancestor origin/main origin/dev volta a 0 após o merge</li>
+<li><strong>CI</strong> gates + rust no head exato (docs-only: rust-gate skipping)</li></ul></section>
+<footer>lfgranja/insurgencia · reconcile-pos-186 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
