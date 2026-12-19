@@ -300,6 +300,10 @@
     "specs/101-boicote-geral/converge.md": {
       "bytes": 33,
       "sha256": "2b7c51452fc35b17d32aaaab44c48e7abd1c641ef8c417041fd4b89f92eaca8d"
+    },
+    "specs/102-oficina-de-campo/converge.md": {
+      "bytes": 36,
+      "sha256": "aa342c6cf9bea874aa912427b8e27df585b8df9c57ac293ca5b0029c6ba67b0c"
     }
   },
   "schema_version": "087.1.0"

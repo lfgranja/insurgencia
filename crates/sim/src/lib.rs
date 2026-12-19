@@ -382,6 +382,40 @@ pub const RECARGA_BOICOTE_TICKS: i64 = 3600;
 pub const DURACAO_BOICOTE_TICKS: i64 = 300;
 /// Revelação do conjurador do boicote em ticks (5 s × 30 Hz; canônico, GDD §10.7).
 pub const TICKS_REVELADO_BOICOTE: i64 = 150;
+/// Custo de Fôlego da `oficina_de_campo` (canônico, GDD §10.3: 35).
+pub const CUSTO_OFICINA_FOLEGO: i64 = 35;
+/// Materiais da `oficina_de_campo` (canônico, GDD §10.3: 20).
+pub const CUSTO_OFICINA_MATERIAIS: i64 = 20;
+/// Ticks de canalização da `oficina_de_campo` (2 s × 30 Hz; canônico, GDD §10.3).
+pub const TICKS_CANALIZACAO_OFICINA: i64 = 60;
+/// Alcance da `oficina_de_campo` em metros (canônico, GDD §10.3: 3 m).
+pub const ALCANCE_OFICINA_M: f64 = 3.0;
+/// Recarga da `oficina_de_campo` em ticks (20 s × 30 Hz; canônico, GDD §10.3).
+pub const RECARGA_OFICINA_TICKS: i64 = 600;
+/// Duração da banca em ticks (45 s × 30 Hz; canônico, GDD §10.3).
+pub const DURACAO_OFICINA_TICKS: i64 = 1350;
+/// Raio de atendimento da banca em metros (canônico, GDD §10.3: 5 m).
+pub const RAIO_OFICINA_M: f64 = 5.0;
+/// Ouro da Bandagem de Lona (canônico, GDD §11.5).
+pub const PRECO_BANDAGEM_OURO: i64 = 50;
+/// Materiais da Bandagem de Lona (canônico, GDD §11.5).
+pub const PRECO_BANDAGEM_MATERIAIS: i64 = 10;
+/// Vida restaurada pela Bandagem de Lona (canônico, GDD §11.5).
+pub const CURA_BANDAGEM: i64 = 150;
+/// Ouro da Alavanca (canônico, GDD §11.5).
+pub const PRECO_ALAVANCA_OURO: i64 = 60;
+/// Materiais da Alavanca (canônico, GDD §11.5).
+pub const PRECO_ALAVANCA_MATERIAIS: i64 = 15;
+/// Duração do buff da Alavanca (60 s × 30 Hz; canônico, GDD §11.5).
+pub const DURACAO_ALAVANCA_TICKS: i64 = 1800;
+/// Bônus de dano a estruturas de desafio da Alavanca (canônico, GDD §11.5: 10%).
+pub const BONUS_ALAVANCA_PERCENT: i64 = 10;
+/// Ouro da Ração (canônico, GDD §11.5).
+pub const PRECO_RACAO_OURO: i64 = 40;
+/// Suprimentos da Ração (canônico, GDD §11.5).
+pub const PRECO_RACAO_SUPRIMENTOS: i64 = 10;
+/// Duração do buff da Ração (60 s × 30 Hz; canônico, GDD §11.5).
+pub const DURACAO_RACAO_TICKS: i64 = 1800;
 
 /// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
 pub const ESCAMBO_MATERIAIS: i64 = 15;
@@ -644,6 +678,10 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "monopolio_local",
     "rotas_comerciais",
     "boicote_geral",
+    "oficina_de_campo",
+    "comprar_bandagem",
+    "comprar_alavanca",
+    "comprar_racao",
 ];
 
 /// Recusa ao carregar um Módulo externo.
@@ -748,7 +786,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "escudo"
         | "fuga_pelas_sombras"
         | "ferramentas_agricolas"
-        | "rotas_comerciais" => 2,
+        | "rotas_comerciais"
+        | "oficina_de_campo" => 2,
         "propaganda"
         | "propaganda_no"
         | "analise_materialista"
@@ -809,6 +848,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "monopolio_local"
             | "rotas_comerciais"
             | "boicote_geral"
+            | "oficina_de_campo"
     )
 }
 
@@ -819,6 +859,38 @@ enum RecursoEscambo {
     Materiais,
     /// 15 Suprimentos por 20 Ouro.
     Suprimentos,
+}
+
+/// Item tier 1 vendido pela Oficina de Campo (GDD §11.5).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ItemOficina {
+    /// Bandagem de Lona: cura imediata.
+    Bandagem,
+    /// Alavanca: bônus de dano a estruturas de desafio.
+    Alavanca,
+    /// Ração: acelera a regeneração de vida.
+    Racao,
+}
+
+impl ItemOficina {
+    /// Item correspondente ao token de compra.
+    fn do_token(acao: &str) -> Option<Self> {
+        match acao {
+            "comprar_bandagem" => Some(Self::Bandagem),
+            "comprar_alavanca" => Some(Self::Alavanca),
+            "comprar_racao" => Some(Self::Racao),
+            _ => None,
+        }
+    }
+
+    /// `(Ouro, Materiais, Suprimentos)` do item (GDD §11.5).
+    fn precos(self) -> (i64, i64, i64) {
+        match self {
+            Self::Bandagem => (PRECO_BANDAGEM_OURO, PRECO_BANDAGEM_MATERIAIS, 0),
+            Self::Alavanca => (PRECO_ALAVANCA_OURO, PRECO_ALAVANCA_MATERIAIS, 0),
+            Self::Racao => (PRECO_RACAO_OURO, 0, PRECO_RACAO_SUPRIMENTOS),
+        }
+    }
 }
 
 /// Origem do alvo de Nó fixado no jogador.
@@ -999,6 +1071,16 @@ pub struct Jogador {
     pub boicote_destino: Option<(f64, f64)>,
     /// Ticks restantes de recarga do `boicote_geral`; zero quando disponível.
     pub boicote_recarga_ticks: i64,
+    /// Ticks de canalização acumulados da `oficina_de_campo` em curso.
+    pub oficina_ticks: i64,
+    /// Destino da Oficina em canalização; `None` quando inativa.
+    pub oficina_destino: Option<(f64, f64)>,
+    /// Ticks restantes de recarga da `oficina_de_campo`; zero quando disponível.
+    pub oficina_recarga_ticks: i64,
+    /// Ticks restantes do buff da Alavanca; zero quando inativo.
+    pub alavanca_ticks: i64,
+    /// Ticks restantes do buff da Ração; zero quando inativo.
+    pub racao_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
@@ -1071,6 +1153,22 @@ pub struct Rota {
     pub ticks_restantes: i64,
     /// Travessias aliadas já creditadas, saturando em [`MAX_TRAVESSIAS_ROTA`].
     pub travessias: u8,
+}
+
+/// Banca de campo do Artesão, identificada por `id`
+/// (`[HIPÓTESE]`/GDD §10.3 e §11.5, ciclo 102).
+#[derive(Clone, Debug)]
+pub struct Oficina {
+    /// Identificador monotônico da banca.
+    pub id: u64,
+    /// `peer_id` de quem ergueu a banca.
+    pub dono: u64,
+    /// Equipe do dono; só aliados compram.
+    pub equipe: u8,
+    /// Posição no plano `(x, y)`.
+    pub posicao: (f64, f64),
+    /// Ticks restantes de duração; zero remove a banca.
+    pub ticks_restantes: i64,
 }
 
 /// Linha de Defesa ativa do Guerreiro, identificada por `id`
@@ -1342,6 +1440,10 @@ pub struct Mundo {
     pub boicote_ticks: i64,
     /// Equipe que abriu o boicote ativo.
     pub boicote_equipe: u8,
+    /// Bancas de campo ativas indexadas por `id`.
+    pub oficinas: BTreeMap<u64, Oficina>,
+    /// Próximo identificador de banca, começando em um.
+    pub proxima_oficina_id: u64,
     /// Armadilhas ativas indexadas por `id`, em ordem determinística.
     pub armadilhas: BTreeMap<u64, Armadilha>,
     /// Próximo identificador de armadilha, começando em um.
@@ -1458,6 +1560,8 @@ impl Mundo {
             proxima_rota_id: 1,
             boicote_ticks: 0,
             boicote_equipe: 0,
+            oficinas: BTreeMap::new(),
+            proxima_oficina_id: 1,
             armadilhas: BTreeMap::new(),
             proxima_armadilha_id: 1,
             linhas_defesa: BTreeMap::new(),
@@ -1529,6 +1633,11 @@ impl Mundo {
                 boicote_ticks: 0,
                 boicote_destino: None,
                 boicote_recarga_ticks: 0,
+                oficina_ticks: 0,
+                oficina_destino: None,
+                oficina_recarga_ticks: 0,
+                alavanca_ticks: 0,
+                racao_ticks: 0,
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
@@ -1644,6 +1753,8 @@ impl Mundo {
         jogador.rota_destino = None;
         jogador.boicote_ticks = 0;
         jogador.boicote_destino = None;
+        jogador.oficina_ticks = 0;
+        jogador.oficina_destino = None;
         absorvido
     }
 
@@ -2096,6 +2207,8 @@ impl Mundo {
         let mut monopolios_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut rotas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut boicotes_realizados: BTreeSet<u64> = BTreeSet::new();
+        let mut oficinas_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut compras_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -2164,6 +2277,8 @@ impl Mundo {
                             jogador.rota_destino = None;
                             jogador.boicote_ticks = 0;
                             jogador.boicote_destino = None;
+                            jogador.oficina_ticks = 0;
+                            jogador.oficina_destino = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -2233,6 +2348,10 @@ impl Mundo {
                 atualizar_monotonicos = self.iniciar_rota(comando, &mut rotas_realizadas);
             } else if comando.acao == "boicote_geral" {
                 atualizar_monotonicos = self.iniciar_boicote(comando, &mut boicotes_realizados);
+            } else if comando.acao == "oficina_de_campo" {
+                atualizar_monotonicos = self.iniciar_oficina(comando, &mut oficinas_realizadas);
+            } else if let Some(item) = ItemOficina::do_token(&comando.acao) {
+                atualizar_monotonicos = self.comprar_item(comando, item, &mut compras_realizadas);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2280,6 +2399,7 @@ impl Mundo {
         self.avancar_monopolios();
         self.avancar_rotas();
         self.avancar_boicotes();
+        self.avancar_oficinas();
         self.comandos_do_tick = comandos;
     }
 
@@ -3164,6 +3284,188 @@ impl Mundo {
                 jogador.revelado_ticks = TICKS_REVELADO_BOICOTE;
             }
         }
+    }
+    /// Inicia a canalização da `oficina_de_campo` (Artesão W).
+    ///
+    /// Exige destino a até 3 m, Fôlego, Materiais, recarga zerada e não
+    /// silenciado. Debita Fôlego e Materiais e fixa a recarga; a banca só
+    /// nasce no completion (`avancar_oficinas`) (`[HIPÓTESE]`/GDD §10.3,
+    /// ciclo 102).
+    fn iniciar_oficina(&mut self, comando: &Comando, oficinas: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((origem, folego, materiais, recarga, silenciado, vida)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.materiais,
+                    jogador.oficina_recarga_ticks,
+                    jogador.silenciado_ticks,
+                    jogador.vida,
+                )
+            })
+        else {
+            return false;
+        };
+        if self.resultado.is_some()
+            || (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_OFICINA_M
+            || folego < CUSTO_OFICINA_FOLEGO
+            || materiais < CUSTO_OFICINA_MATERIAIS
+            || recarga > 0
+            || silenciado > 0
+            || vida <= 0
+        {
+            return false;
+        }
+        if !oficinas.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_OFICINA_FOLEGO;
+            jogador.materiais -= CUSTO_OFICINA_MATERIAIS;
+            jogador.oficina_recarga_ticks = RECARGA_OFICINA_TICKS;
+            jogador.oficina_destino = Some(destino);
+            jogador.oficina_ticks = 0;
+        }
+        true
+    }
+    /// Avança a recarga, os buffs, a canalização e a duração das bancas.
+    ///
+    /// No completion (60 ticks) cria a `Oficina` no destino com 1350 ticks.
+    /// Cancela a canalização sem devolver custo quando o jogador morre, fica
+    /// silenciado, se afasta além de 3 m ou a partida acaba
+    /// (`[HIPÓTESE]`/GDD §10.3, ciclo 102).
+    fn avancar_oficinas(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.oficina_recarga_ticks = jogador.oficina_recarga_ticks.saturating_sub(1).max(0);
+            jogador.alavanca_ticks = jogador.alavanca_ticks.saturating_sub(1).max(0);
+            jogador.racao_ticks = jogador.racao_ticks.saturating_sub(1).max(0);
+        }
+        if self.resultado.is_some() {
+            for jogador in self.jogadores.values_mut() {
+                jogador.oficina_ticks = 0;
+                jogador.oficina_destino = None;
+            }
+        } else {
+            let alvos: Vec<(u64, (f64, f64))> = self
+                .jogadores
+                .iter()
+                .filter_map(|(&peer_id, jogador)| {
+                    jogador.oficina_destino.map(|destino| (peer_id, destino))
+                })
+                .collect();
+            let mut concluidas: Vec<(u64, (f64, f64))> = Vec::new();
+            for (peer_id, destino) in alvos {
+                let valido = self.jogadores.get(&peer_id).is_some_and(|jogador| {
+                    (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1)
+                        <= ALCANCE_OFICINA_M
+                });
+                let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
+                    continue;
+                };
+                if jogador.vida <= 0 || jogador.silenciado_ticks > 0 || !valido {
+                    jogador.oficina_ticks = 0;
+                    jogador.oficina_destino = None;
+                    continue;
+                }
+                jogador.oficina_ticks += 1;
+                if jogador.oficina_ticks >= TICKS_CANALIZACAO_OFICINA {
+                    jogador.oficina_ticks = 0;
+                    jogador.oficina_destino = None;
+                    concluidas.push((peer_id, destino));
+                }
+            }
+            for (peer_id, posicao) in concluidas {
+                let equipe = self
+                    .jogadores
+                    .get(&peer_id)
+                    .map_or(0, |jogador| jogador.equipe);
+                let id = self.proxima_oficina_id;
+                self.proxima_oficina_id = self.proxima_oficina_id.saturating_add(1);
+                self.oficinas.insert(
+                    id,
+                    Oficina {
+                        id,
+                        dono: peer_id,
+                        equipe,
+                        posicao,
+                        // O tick de criação consome a unidade extra.
+                        ticks_restantes: DURACAO_OFICINA_TICKS + 1,
+                    },
+                );
+            }
+        }
+        let ids: Vec<u64> = self.oficinas.keys().copied().collect();
+        for id in ids {
+            let expirar = self.oficinas.get_mut(&id).is_some_and(|oficina| {
+                oficina.ticks_restantes -= 1;
+                oficina.ticks_restantes <= 0
+            });
+            if expirar {
+                self.oficinas.remove(&id);
+            }
+        }
+    }
+    /// Compra um item tier 1 numa banca aliada.
+    ///
+    /// O destino identifica a banca (a até 5 m dela) e o jogador precisa
+    /// estar no mesmo raio. Debita a reserva do time e os saldos do jogador,
+    /// aplicando o efeito do item (`[HIPÓTESE]`/GDD §11.5, ciclo 102).
+    fn comprar_item(
+        &mut self,
+        comando: &Comando,
+        item: ItemOficina,
+        compras: &mut BTreeSet<u64>,
+    ) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        if self.oficina_em_alcance(destino, comando.peer_id).is_none() {
+            return false;
+        }
+        let (preco_ouro, preco_materiais, preco_suprimentos) = item.precos();
+        let Some(jogador) = self.jogadores.get(&comando.peer_id) else {
+            return false;
+        };
+        if jogador.vida <= 0
+            || self.ouro < preco_ouro
+            || jogador.materiais < preco_materiais
+            || jogador.suprimentos < preco_suprimentos
+        {
+            return false;
+        }
+        // A cota só é consumida por uma compra válida.
+        if !compras.insert(comando.peer_id) {
+            return false;
+        }
+        self.ouro -= preco_ouro;
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.materiais -= preco_materiais;
+            jogador.suprimentos -= preco_suprimentos;
+            match item {
+                ItemOficina::Bandagem => {
+                    jogador.vida = (jogador.vida + CURA_BANDAGEM).min(VIDA_MAXIMA);
+                }
+                ItemOficina::Alavanca => jogador.alavanca_ticks = DURACAO_ALAVANCA_TICKS,
+                ItemOficina::Racao => jogador.racao_ticks = DURACAO_RACAO_TICKS,
+            }
+        }
+        true
+    }
+    /// Primeira banca ativa da equipe de `peer_id` a até 5 m de `ponto` e do
+    /// próprio jogador (GDD §10.3: aliados a até 5 m da banca compram).
+    fn oficina_em_alcance(&self, ponto: (f64, f64), peer_id: u64) -> Option<u64> {
+        let jogador = self.jogadores.get(&peer_id)?;
+        self.oficinas
+            .values()
+            .find(|oficina| {
+                oficina.equipe == jogador.equipe
+                    && dentro_do_alcance(oficina.posicao, ponto, RAIO_OFICINA_M)
+                    && dentro_do_alcance(jogador.posicao, oficina.posicao, RAIO_OFICINA_M)
+            })
+            .map(|oficina| oficina.id)
     }
     fn aplicar_ferramentas_agricolas(
         &mut self,
@@ -4353,7 +4655,16 @@ impl Mundo {
         if no.convertido || no.inativo_ticks > 0 {
             return;
         }
+        let alavanca = self
+            .jogadores
+            .get(&comando.peer_id)
+            .is_some_and(|jogador| jogador.alavanca_ticks > 0);
         let dano = self.dano_direto_ao_no();
+        let dano = if alavanca {
+            dano + dano.saturating_mul(BONUS_ALAVANCA_PERCENT) / 100
+        } else {
+            dano
+        };
         if dano == 0 {
             return;
         }
@@ -4884,7 +5195,16 @@ impl Mundo {
             jogador.sabotagem_ticks = 0;
             jogador.sabotagem_no_alvo = None;
             jogador.materiais = jogador.materiais.saturating_sub(CUSTO_SABOTAGEM_MATERIAIS);
+            let alavanca = self
+                .jogadores
+                .get(&peer_id)
+                .is_some_and(|jogador| jogador.alavanca_ticks > 0);
             let dano = self.dano_direto_ao_no();
+            let dano = if alavanca {
+                dano + dano.saturating_mul(BONUS_ALAVANCA_PERCENT) / 100
+            } else {
+                dano
+            };
             if dano > 0 {
                 self.resistencia_ideologica = self.resistencia_ideologica.saturating_sub(dano);
             }
@@ -5036,6 +5356,13 @@ impl Mundo {
             } else {
                 TICKS_RESILIENCIA_BASE
             };
+            // Ração (Oficina de Campo): +20% de velocidade de regeneração,
+            // modelada como limiar efetivo de 5/6 (`[HIPÓTESE]`, GDD §11.5).
+            let limiar = if jogador.racao_ticks > 0 {
+                limiar * 5 / 6
+            } else {
+                limiar
+            };
             jogador.resiliencia_ticks += 1;
             if jogador.resiliencia_ticks >= limiar {
                 // Sem carryover (como `regenerar_folego`): entrar na aura com
@@ -5065,7 +5392,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}:{boicote_ticks}:{boicote_destino:?}:{boicote_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}:{boicote_ticks}:{boicote_destino:?}:{boicote_recarga_ticks}:{oficina_ticks}:{oficina_destino:?}:{oficina_recarga_ticks}:{alavanca_ticks}:{racao_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -5123,6 +5450,11 @@ impl Mundo {
                     boicote_ticks = jogador.boicote_ticks,
                     boicote_destino = jogador.boicote_destino,
                     boicote_recarga_ticks = jogador.boicote_recarga_ticks,
+                    oficina_ticks = jogador.oficina_ticks,
+                    oficina_destino = jogador.oficina_destino,
+                    oficina_recarga_ticks = jogador.oficina_recarga_ticks,
+                    alavanca_ticks = jogador.alavanca_ticks,
+                    racao_ticks = jogador.racao_ticks,
                     postura = jogador.postura,
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
@@ -5324,12 +5656,13 @@ impl Mundo {
         let desafios_alavanca = self.serializar_desafios_alavanca();
         let pontos_coleta = self.serializar_pontos_coleta();
         let rotas = self.serializar_rotas();
+        let oficinas = self.serializar_oficinas();
 
         format!(
             concat!(
                 "{barreiras}|{pontes}|{armadilhas}|{suditos}|{pnjs}|",
                 "{ilhas}|{ilhas_reconquistadas}|{sinais}|{alavancas}|{desafios_alavanca}|",
-                "{pontos_coleta}|{rotas}"
+                "{pontos_coleta}|{rotas}|{oficinas}"
             ),
             barreiras = barreiras,
             pontes = pontes,
@@ -5343,7 +5676,24 @@ impl Mundo {
             desafios_alavanca = desafios_alavanca,
             pontos_coleta = pontos_coleta,
             rotas = rotas,
+            oficinas = oficinas,
         )
+    }
+
+    /// Serializa as bancas para o hash canônico.
+    #[must_use]
+    fn serializar_oficinas(&self) -> String {
+        self.oficinas
+            .values()
+            .map(|oficina| {
+                let (x, y) = oficina.posicao;
+                format!(
+                    "{}:{}:{}:{x}:{y}:{}",
+                    oficina.id, oficina.dono, oficina.equipe, oficina.ticks_restantes
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(";")
     }
 
     /// Serializa as rotas para o hash canônico.
@@ -6189,6 +6539,42 @@ impl ValidacaoComandos {
             }
             if jogador.boicote_recarga_ticks > 0 {
                 return Err(CodigoRecusa::AcaoBloqueada);
+            }
+        }
+        if acao == "oficina_de_campo" {
+            if mundo.resultado.is_some() || jogador.vida <= 0 {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+            let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+            if (destino.0 - jogador.posicao.0).hypot(destino.1 - jogador.posicao.1)
+                > ALCANCE_OFICINA_M
+            {
+                return Err(CodigoRecusa::DestinoInvalido);
+            }
+            if jogador.folego < CUSTO_OFICINA_FOLEGO {
+                return Err(CodigoRecusa::FolegoInsuficiente);
+            }
+            if jogador.materiais < CUSTO_OFICINA_MATERIAIS {
+                return Err(CodigoRecusa::SaldoInsuficiente);
+            }
+            if jogador.oficina_recarga_ticks > 0 {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+        }
+        if let Some(item) = ItemOficina::do_token(acao) {
+            if mundo.resultado.is_some() || jogador.vida <= 0 {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+            let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+            if mundo.oficina_em_alcance(destino, peer_id).is_none() {
+                return Err(CodigoRecusa::DestinoInvalido);
+            }
+            let (preco_ouro, preco_materiais, preco_suprimentos) = item.precos();
+            if mundo.ouro < preco_ouro
+                || jogador.materiais < preco_materiais
+                || jogador.suprimentos < preco_suprimentos
+            {
+                return Err(CodigoRecusa::SaldoInsuficiente);
             }
         }
         if acao == "atacar_forte" {

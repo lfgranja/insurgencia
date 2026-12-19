@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Convenções de desenvolvimento agêntico</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Convenções de desenvolvimento agêntico</h1>
+<p class="sub">Assess 186 aplicado: 8 convenções adotadas -&gt; 4 itens DEFER com gatilho -&gt; governança em docs/governance</p>
+<section><h2>Adotadas (go condicional)</h2><ul><li><strong>Contexto</strong> sessão curta + notas estruturadas; retomada relida do disco (context rot medido [EV])</li>
+<li><strong>Verificação</strong> concluir só com sinal executável (teste/compilador/hash); prova do fluxo de UI quando houver UI</li>
+<li><strong>Escopo</strong> subagente com paths permitidos/proibidos e fan-out curto; commit antes do fan-out</li>
+<li><strong>Prompt</strong> informação não inferível (I/O, bordas, domínio), não jargão inflado tipo &#x27;10x&#x27;</li>
+<li><strong>Handover</strong> ao 2º loop: nota curta + sessão limpa; PILOTO com métrica (evidência direta [NV])</li>
+<li><strong>Instruções</strong> AGENTS.md curto e aditivo; regra determinística vira hook/script</li></ul></section><section><h2>DEFER (não são regra)</h2><ul><li><strong>10x</strong> só com A/B controlado mostrando ganho sem reward hacking</li>
+<li><strong>Tradutor de jargão</strong> só com avaliação held-out cru vs traduzido</li>
+<li><strong>Multimodal por vídeo/voz</strong> só com necessidade demonstrada</li>
+<li><strong>Assinatura fixa</strong> decisão do operador; breakeven não publicado</li></ul></section><section><h2>Onde vive</h2><ul><li><strong>Fonte da verdade</strong> docs/governance/convencoes-desenvolvimento-agentico.md</li>
+<li><strong>Ponteiro</strong> AGENTS.md, seção Governance</li>
+<li><strong>Origem</strong> .specify/assessments/praticas-agenticas-video/decision.md (PR 186)</li></ul></section>
+<footer>lfgranja/insurgencia · convencoes-assess · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
