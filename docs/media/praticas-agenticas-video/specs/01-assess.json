@@ -7,7 +7,7 @@
       "heading": "O que foi avaliado",
       "items": [
         {"title": "Fonte", "text": "vídeo de Samin Yasar (2026-12-16, 24:55); resumo do operador + ASR oficial conferida"},
-        {"title": "Interesse do autor", "text": "funil vídeo -> pacote grátis -> comunidade Claude Club (Skool, US$ 97/mês); o título sobrevende"}
+        {"title": "Interesse do autor", "text": "funil vídeo -> pacote grátis -> comunidade Claude Club (Skool, US$ 97/mês [MT]); o título sobrevende"}
       ]
     },
     {
@@ -15,7 +15,7 @@
       "items": [
         {"title": "Medido [EV]", "text": "context rot; verificação por teste/compilador; git como checkpoint; subagente com escopo de arquivos"},
         {"title": "Não medido [NV]", "text": "'10x'; tradutor de jargão como receita; exit handover; '2-4 subagentes' como ótimo; US$ 8.500"},
-        {"title": "Contra", "text": "metas impossíveis aumentam trapaça; especificação excessiva pode piorar; assinatura tem limites; multi-agente ~15x tokens"}
+        {"title": "Contra", "text": "metas impossíveis aumentam trapaça; especificação excessiva pode piorar; assinatura tem limites; multi-agente ~15x tokens [MT]"}
       ]
     },
     {

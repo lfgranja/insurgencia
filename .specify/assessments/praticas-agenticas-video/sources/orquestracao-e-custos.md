@@ -21,7 +21,7 @@
 | OC-08 | Assinatura de preço fixo é "sem teto" (*uncapped*) | `[EV]` **contrário**: limites de 5 horas e semanais se aplicam | S9, S10, S5 | alta | define |
 | OC-09 | Assinatura sai mais barata que API "enquanto aprende" | `[NV]` como universal; `[INF]` depende do volume vs. cap | S9, S10 | baixa | research |
 | OC-10 | Reservar API para produção paga pelo cliente | `[INF]` normativo, não testável | S7, S8 | baixa | shape |
-| OC-11 | US$ 8.500 de excedente na live | `[NV]` — motivo: fonte é resumo do operador, sem VOD/transcrição e sem config de preço | — | baixa | fidelidade-transcricao |
+| OC-11 | US$ 8.500 de excedente na live | `[NV]` — motivo: fonte é resumo do operador, sem VOD/transcrição e sem config de preço | — | baixa | adversarial-vendor |
 
 ## Achados
 

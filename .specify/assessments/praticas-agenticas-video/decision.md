@@ -1,5 +1,6 @@
 # Decision: práticas de desenvolvimento agêntico do vídeo
 
+- **Slug**: `praticas-agenticas-video` · **Decided**: 2026-12-18
 - **Assessment**: `praticas-agenticas-video` · estágio `decide`
 - **Fonte**: S-1 YouTube `JzKqbkJtmaU` (Samin Yasar, 2026-12-16, 24:55)
 - **Concept**: `.specify/assessments/praticas-agenticas-video/concept.md@2026-12-18`
@@ -24,7 +25,7 @@
 |---|---|---|
 | Problem validity | adequate | O operador pediu o assess e a decisão afeta convenções de trabalho; não há dor medida além da própria pergunta. |
 | Evidence strength | adequate | Context rot e verificação têm `[EV]` forte; 10x, tradutor e handover são `[NV]`; overall medium no research. |
-| Value vs cost of inaction | adequate | `[EV]` o ALVO aceita PR docs-only (gate path-aware, `.github/workflows/ci-gates.yml`); a análise já está escrita, falta só revisão ACR. |
+| Value vs cost of inaction | adequate | `[EV]` observado no PR #186: `rust-gate` skipping e `gates`/`rust` pass (run 50440272409); workflow path-aware em `.github/workflows/ci-gates.yml`. |
 | Feasibility/appetite fit | strong | Tudo é documental e reversível; nenhum Tier 4 exigido para os itens selecionados. |
 | Strategic fit | adequate | `[EV]` AGENTS.md do ALVO manda o fluxo por worktrees/gates; a adoção é aditiva e não toca regra do jogo nem stack. |
 | Risk posture | adequate | Baixo para 1–8; itens 9–12 ficam postergados justamente por risco/evidência. |
@@ -58,6 +59,10 @@ V = viabilidade operacional-local · P = possibilidade/feasibility · D = deseja
 | 12. Assinatura fixa como regra universal | DEFER | A | A | M | B | Limites existem `[EV]`; breakeven não publicado `[NV]`. Decisão do operador, não do repo. |
 
 **Selecionados neste ciclo**: itens 1–8 (ADOPT/ADAPT) ⇒ `go` condicional. Itens 9–12 (DEFER) **não** selecionados: ficam parqueados com gatilho. Contagem da matriz: **ADOPT=5 · ADAPT=3 · DEFER=4 · AVOID=0 · REJECT=0** (12 itens; regra ≥8 satisfeita).
+
+## Rationale
+
+A trava do `go` fecha item a item: problem validity `adequate` (pedido do operador e decisão com consumidor nomeado), evidence strength `adequate` (overall medium no research), e a opção recomendada é B (≠ `none`). O risco residual é conhecido e mitigável por condições verificáveis (handover sem medição direta vira piloto com métrica; números do vídeo ficam fora), e a mudança é local e reversível. Por isso `go` condicional, não `defer` nem `kill`.
 
 ## Handoff mínimo
 

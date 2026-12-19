@@ -1,6 +1,7 @@
 # Research: práticas de desenvolvimento agêntico do vídeo
 
-- **Assessment**: `praticas-agenticas-video` · camada ASSESS sobre as 5 lentes mínimas
+- **Slug**: `praticas-agenticas-video` · **Created**: 2026-12-18 · camada ASSESS sobre as 5 lentes mínimas
+- **Selos**: `[EV]` verificado na fonte acessada · `[EV-mirror]` republicação da mesma origem · `[MT]` resumo/tradução automática ou número de fornecedor sem medição independente · `[NV]` não verificado/inacessível · `[INF]` inferência-síntese. Mirror e `[MT]` nunca contam como 2ª fonte.
 - **Fonte**: S-1 YouTube `JzKqbkJtmaU` (Samin Yasar, 2026-12-16, 24:55) · `[V-ASR]` + `[V-RESUMO-OP]`
 - **Pergunta decisória**: que evidência separa `go` de `kill`/`defer`? → uma prática só entra se (a) houver ≥2 fontes primárias independentes mostrando benefício para desenvolvimento agêntico, (b) for adotável sem mudança Tier 4 (gate, proteção, stack), e (c) tiver consumidor nomeado fora dos artefatos do ciclo.
 - **Evidence confidence (overall)**: **medium** (há claims `[EV]` fortes e claims `[NV]` carregadas; ver registro)
@@ -34,7 +35,7 @@ NCs do intake: **NC-1** (consumidor da decisão) → evidência: as práticas s�
 
 ## Market & Context
 
-- A fonte é uma peça de funil comercial: vídeo → pacote grátis no Gumroad → comunidade "Claude Club" na Skool a US$ 97/mês (578 membros no snapshot), com CTA na descrição `[EV: AV-07, AV-08 em sources/adversarial-vendor.md]`.
+- A fonte é uma peça de funil comercial: vídeo → pacote grátis no Gumroad → comunidade "Claude Club" na Skool a US$ 97/mês (578 membros no snapshot), com CTA na descrição `[EV: AV-07; MT: AV-08 em sources/adversarial-vendor.md]`.
 - O título ("inventou um jeito genial") é contrariado pelo próprio vídeo, que diz "accidentally rediscovered core software engineering concepts" e chama o handover de "pro engineering habit" `[EV: AV-02]`.
 - Economia real: multi-agente usa ~15× tokens de chat `[MT: S1]`; assinaturas têm limites de 5 h e semanais compartilhados por subagentes `[EV: S5, S9, S10]`; API é metered por token `[EV: S7, S8]`; breakeven assinatura×API não é publicado `[NV: G3]`.
 

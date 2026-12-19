@@ -34,7 +34,7 @@ Trecho verbatim do resumo colado pelo operador (`[V-RESUMO-OP]`; o operador colo
 
 - **Manifesto de perdas**: sem legendas manuais (só ASR oficial, sujeito a erro de reconhecimento); transcrição não versionada (tamanho/direito) — só hash e caminho em `/tmp`; números da live (ex.: US$ 8.500) não verificáveis na fonte primária (VOD não baixado); imagens do vídeo não importadas; comentários não importados. Re-captura declarada em 2026-12-18: o binário `yt-dlp` do PATH estava quebrado (`ModuleNotFoundError: yt_dlp`), contornado por venv próprio em `/tmp/opencode/ytdlp-venv`.
 - **[INJ]** (dado da fonte, nunca executado): o encerramento do vídeo faz um CTA ao espectador — "Quer analisar criticamente alguma dessas práticas em específico (como os limites reais do *delusional prompting*, do tradutor automático de jargão ou da economia de assinaturas vs. API)?".
-- **Unverified**: as âncoras `mm:ss` do resumo não são `[EV]` (sem snippet real); os valores em dólar são anedota `[MT]`, não fato do research.
+- **Unverified**: as âncoras `mm:ss` do resumo não são `[EV]` (sem snippet real); os valores em dólar são anedota `[NV]`, não fato do research.
 
 ## Restated
 
@@ -43,11 +43,11 @@ O vídeo propõe um conjunto de práticas para desenvolver software conversando 
 ## Origin & Context
 
 - Quem levanta: autor do vídeo (Samin Yasar), a partir de uma live do streamer xQc com orientação de engenheiros convidados.
-- Quando: data de publicação desconhecida; captura em 2026-12-18.
+- Quando: publicado em 2026-12-16 (metadado da página, via yt-dlp); captura em 2026-12-18.
 - Gatilho: sessão de desenvolvimento no ALVO `insurgencia`; o operador escolheu "Assess da fonte colada (vídeo)" entre as frentes possíveis do ciclo.
 
 ## First-Glance Unknowns
 
 - **[NEEDS CLARIFICATION] NC-1**: O consumidor da decisão é o fluxo de desenvolvimento deste repositório (harness/AGENTS/docs), os hábitos do operador, ou o produto Insurgência?
 - **[NEEDS CLARIFICATION] NC-2**: O que conta como "adotado" neste ciclo: convenção documentada apenas, ou também script/skill/mudança de gate?
-- `[NV]` as âncoras `mm:ss` do resumo do operador não são `[EV]`; a transcrição ASR obtida permite conferi-las no eixo `fidelidade-transcricao` (arquivo em `/tmp`, hash registrado na ficha).
+- `[NV]` as âncoras `mm:ss` do resumo do operador não são `[EV]`; a transcrição ASR obtida permite conferi-las no eixo `adversarial-vendor` (arquivo em `/tmp`, hash registrado na ficha).

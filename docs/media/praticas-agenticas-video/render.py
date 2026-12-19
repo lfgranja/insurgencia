@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do spike rede-real a partir dos specs declarativos.
+"""Renderiza a mídia do assess praticas-agenticas-video a partir dos specs declarativos.
 
-Uso: python3 docs/media/rede-real-spike/render.py
+Uso: python3 docs/media/praticas-agenticas-video/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """

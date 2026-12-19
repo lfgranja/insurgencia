@@ -4,7 +4,7 @@
 - **Pergunta decisória**: as técnicas atribuídas ao vídeo (pedir saltos "10x" em vez de ajustes incrementais; usar vocabulário técnico de domínio; um "tradutor de prompts" que converte pedido informal em jargão de engenharia antes de implementar) são sustentadas por evidência primária independente? O que derruba cada uma se falsa?
 - **Data**: 2026-12-18
 - **Responsável**: subagente de pesquisa do funil assess
-- **Fonte-base**: `[V-RESUMO-OP]` — resumo colado de vídeo do YouTube (`https://www.youtube.com/watch?v=JzKqbkJtmaU`), sem transcrição verificável. Não é fonte primária; nenhuma claim abaixo foi aceita por causa dele.
+- **Fonte-base**: `[V-RESUMO-OP]` — resumo colado de vídeo do YouTube (`https://www.youtube.com/watch?v=JzKqbkJtmaU`); a ASR oficial existe fora do repo (hash no intake) e o resumo do operador é mantido para a tese. Não é fonte primária; nenhuma claim abaixo foi aceita por causa dele.
 - **Regra aplicada**: ≥2 fontes primárias independentes por claim carregada; mirror/republicação e resumo automático nunca contam como segunda fonte.
 
 ## Registro de claims
