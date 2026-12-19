@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Oficina de Campo: a 24ª habilidade base (102)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Oficina de Campo: a 24ª habilidade base (102)</h1>
+<p class="sub">banca de 45 s · raio de 5 m · três itens tier 1 · completa o elenco do GDD §10</p>
+<section><h2>O que o ciclo entrega</h2><ul><li><strong>oficina_de_campo</strong> 34ª ação; W do Artesão, nível 2, 35 Fôlego + 20 Materiais, canalização de 2 s, alcance 3 m, recarga 20 s</li>
+<li><strong>banca</strong> estrutura de 1350 ticks (45 s) com dono e equipe; expira sozinha</li>
+<li><strong>compras</strong> comprar_bandagem, comprar_alavanca e comprar_racao (35ª-37ª) exigem banca aliada a até 5 m</li>
+<li><strong>itens</strong> Bandagem cura 150; Alavanca +10% de dano ao Nó por 60 s; Ração +20% de regeneração por 60 s</li>
+<li><strong>marco</strong> 24/24 habilidades base do GDD §10 implementadas no sim</li></ul></section><section><h2>Evidência</h2><ul><li><strong>testes</strong> 11 cenários novos; 274 testes na suíte do sim, todos verdes</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK no worktree oficina-102</li>
+<li><strong>gates Python</strong> 6/6 PASS: SDD 97/0, DAG 97/938/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>adaptações [HIPÓTESE]</strong> sem inventário (compras repetidas renovam buffs); Alavanca no dano de atacar_no; Ração por limiar 5/6</li>
+<li><strong>fora de escopo</strong> itens tier 2/3 e loja da Comuna; cliente (tecla/HUD); rede</li>
+<li><strong>R6</strong> N/A: taskstoissues não é executável neste alvo (BF-007)</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 102 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
