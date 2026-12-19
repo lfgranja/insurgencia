@@ -21,7 +21,7 @@
 |---|---|
 | "Delusional prompting" (10x) como regra | A/B controlado mostrando ganho sem aumento de reward hacking |
 | Tradutor de jargão como skill permanente | Avaliação held-out comparando pedido cru vs traduzido |
-| Prompting multimodal por vídeo/voz | Necessidade demonstrada e ferramenta de captura disponível |
+| Prompting multimodal por vídeo/voz | Necessidade demonstrada |
 | Assinatura fixa como regra universal | Breakeven assinatura×API medido (decisão do operador, não do repo) |
 
 ## Reavaliação
