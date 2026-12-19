@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Rede além do loopback: extensão LAN (100)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Rede além do loopback: extensão LAN (100)</h1>
+<p class="sub">bind configurável · prova pela interface não-loopback · rede confiável</p>
+<section><h2>O que muda</h2><ul><li><strong>bind configurável</strong> ServidorRede::novo_em(endereco, ...) aceita 0.0.0.0:0; novo() segue em 127.0.0.1:0</li>
+<li><strong>prova LAN</strong> dois clientes conectam ao IPv4 não-loopback da máquina (192.168.100.113) e convergem no hash por 60 ticks</li>
+<li><strong>fronteira</strong> LAN é rede confiável nesta fatia: sem token público, sem lobby; servidor aceita só o número esperado de peers</li></ul></section><section><h2>Evidência</h2><ul><li><strong>testes</strong> 5 testes de integração da rede verdes, incluindo tráfego fora do loopback (6,63 s)</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK no worktree lan-100</li>
+<li><strong>gates Python</strong> 6/6 PASS: SDD 97/0, DAG 97/942/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0</li></ul></section><section><h2>Limites</h2><ul><li><strong>duas máquinas</strong> [NV]: o teste usa a interface LAN da mesma máquina, não dois hosts</li>
+<li><strong>exposição pública</strong> fora: contas, token de produção, hosting e deploy são Tier 4 (SWE)</li>
+<li><strong>R6</strong> N/A: taskstoissues não é executável neste alvo (BF-007)</li></ul></section>
+<footer>lfgranja/insurgencia · extensão LAN · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

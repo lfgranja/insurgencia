@@ -25,3 +25,7 @@ Reverter o commit: a spec e os artefatos SDD somem; nenhum runtime, dependência
 ## Resync (2026-12-19)
 
 - Recuperação de perda na fatia loopback: histórico de 300 ticks no servidor, pedido de replay pelo cliente, buffer fora de ordem e aplicação em ordem estrita; divergência de hash continua encerrando o cliente. Sem retransmissão do lado do servidor fora do pedido e sem resync de estado completo.
+
+## Extensão LAN (2026-12-19)
+
+- Bind configurável no servidor de rede (`novo_em`), permitindo LAN (ex.: `0.0.0.0:0`) sem mudar o padrão loopback; teste de convergência por interface não-loopback. Rede confiável, sem token público; duas máquinas `[NV]`.

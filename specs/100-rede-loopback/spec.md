@@ -65,3 +65,11 @@ O servidor valida todo comando pelo `sim` (autoridade), limita a taxa por peer e
 - Nenhuma porta fora de `127.0.0.1` é aberta durante o teste.
 - Comandos forjados são recusados com código estável (`PeerNaoAutorizado`, `SeqOuRequestReplay`, `AcaoDesconhecida`) e sem mudança de estado.
 - `./verify.sh` verde no head do PR.
+
+## Extensão LAN (2026-12-19)
+
+Autorização do SWE para rede além de loopback (rodada 4 do assess `rede-real`).
+
+- **FR-100-9**: o servidor aceita um endereço de bind configurável (`ServidorRede::novo_em`), mantendo `127.0.0.1:0` como padrão de `ServidorRede::novo`.
+- **FR-100-10**: com bind em `0.0.0.0`, dois clientes conectam pelo endereço IPv4 não-loopback da máquina e convergem no hash, provando tráfego fora do loopback (na mesma máquina; duas máquinas `[NV]`).
+- **FR-100-11**: LAN é tratada como rede confiável nesta fatia: sem token, sem lobby; o servidor só aceita o número esperado de peers e valida comandos por peer. Exposição pública, contas e deploy continuam fora (Tier 4).

@@ -95,3 +95,15 @@ test cliente_recupera_tick_perdido_por_replay ... ok
 test duas_partidas_consecutivas_uma_com_cliente_modificado ... ok
 test result: ok. 4 passed; 0 failed  (6.79s)
 ```
+
+## Extensão LAN (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+test dois_clientes_convergem_em_loopback ... ok
+test comando_forjado_nao_e_replicado ... ok
+test cliente_recupera_tick_perdido_por_replay ... ok
+test dois_clientes_convergem_fora_do_loopback ... ok
+test duas_partidas_consecutivas_uma_com_cliente_modificado ... ok
+test result: ok. 5 passed; 0 failed  (6.63s)
+```
