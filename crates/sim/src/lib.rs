@@ -372,6 +372,16 @@ pub const DURACAO_ROTAS_TICKS: i64 = 600;
 pub const OURO_POR_TRAVESSIA_ROTA: i64 = 10;
 /// Travessias aliadas que ainda creditam Ouro (canônico, GDD §10.7: 8).
 pub const MAX_TRAVESSIAS_ROTA: u8 = 8;
+/// Custo de Fôlego do `boicote_geral` (canônico, GDD §10.7: 45).
+pub const CUSTO_BOICOTE_FOLEGO: i64 = 45;
+/// Ticks de canalização do `boicote_geral` (1,5 s × 30 Hz; canônico, GDD §10.7).
+pub const TICKS_CANALIZACAO_BOICOTE: i64 = 45;
+/// Recarga do `boicote_geral` em ticks (120 s × 30 Hz; canônico, GDD §10.7).
+pub const RECARGA_BOICOTE_TICKS: i64 = 3600;
+/// Duração da janela de boicote em ticks (10 s × 30 Hz; canônico, GDD §10.7).
+pub const DURACAO_BOICOTE_TICKS: i64 = 300;
+/// Revelação do conjurador do boicote em ticks (5 s × 30 Hz; canônico, GDD §10.7).
+pub const TICKS_REVELADO_BOICOTE: i64 = 150;
 
 /// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
 pub const ESCAMBO_MATERIAIS: i64 = 15;
@@ -633,6 +643,7 @@ pub const ACOES_PERMITIDAS: &[&str] = &[
     "escambo_suprimentos",
     "monopolio_local",
     "rotas_comerciais",
+    "boicote_geral",
 ];
 
 /// Recusa ao carregar um Módulo externo.
@@ -750,7 +761,8 @@ fn nivel_minimo_para_acao(acao: &str) -> u8 {
         | "sabotagem_estrutural"
         | "linha_defesa"
         | "a_revolta"
-        | "plano_mestre" => 6,
+        | "plano_mestre"
+        | "boicote_geral" => 6,
         _ => 1,
     }
 }
@@ -796,6 +808,7 @@ fn acao_bloqueada_por_silencio(acao: &str) -> bool {
             | "escambo_suprimentos"
             | "monopolio_local"
             | "rotas_comerciais"
+            | "boicote_geral"
     )
 }
 
@@ -980,6 +993,12 @@ pub struct Jogador {
     pub rota_destino: Option<(f64, f64)>,
     /// Ticks restantes de recarga de `rotas_comerciais`; zero quando disponível.
     pub rota_recarga_ticks: i64,
+    /// Ticks de canalização acumulados do `boicote_geral` em curso.
+    pub boicote_ticks: i64,
+    /// Destino do boicote em canalização; `None` quando inativo.
+    pub boicote_destino: Option<(f64, f64)>,
+    /// Ticks restantes de recarga do `boicote_geral`; zero quando disponível.
+    pub boicote_recarga_ticks: i64,
     /// Ticks restantes de recarga de `sabotagem_estrutural` (`[HIPÓTESE]`/GDD §10.3, ciclo 089).
     pub sabotagem_recarga_ticks: i64,
     /// Ticks restantes de recarga de `linha_defesa` (`[HIPÓTESE]`/GDD §10.6, ciclo 090).
@@ -1319,6 +1338,10 @@ pub struct Mundo {
     pub rotas: BTreeMap<u64, Rota>,
     /// Próximo identificador de rota, começando em um.
     pub proxima_rota_id: u64,
+    /// Ticks restantes da janela de Boicote Geral; zero quando inativa.
+    pub boicote_ticks: i64,
+    /// Equipe que abriu o boicote ativo.
+    pub boicote_equipe: u8,
     /// Armadilhas ativas indexadas por `id`, em ordem determinística.
     pub armadilhas: BTreeMap<u64, Armadilha>,
     /// Próximo identificador de armadilha, começando em um.
@@ -1433,6 +1456,8 @@ impl Mundo {
             proxima_ponte_id: 1,
             rotas: BTreeMap::new(),
             proxima_rota_id: 1,
+            boicote_ticks: 0,
+            boicote_equipe: 0,
             armadilhas: BTreeMap::new(),
             proxima_armadilha_id: 1,
             linhas_defesa: BTreeMap::new(),
@@ -1501,6 +1526,9 @@ impl Mundo {
                 rota_ticks: 0,
                 rota_destino: None,
                 rota_recarga_ticks: 0,
+                boicote_ticks: 0,
+                boicote_destino: None,
+                boicote_recarga_ticks: 0,
                 sabotagem_recarga_ticks: 0,
                 sabotagem_ticks: 0,
                 sabotagem_no_alvo: None,
@@ -1614,6 +1642,8 @@ impl Mundo {
         jogador.plano_no_alvo = None;
         jogador.rota_ticks = 0;
         jogador.rota_destino = None;
+        jogador.boicote_ticks = 0;
+        jogador.boicote_destino = None;
         absorvido
     }
 
@@ -2065,6 +2095,7 @@ impl Mundo {
         let mut escambos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut monopolios_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut rotas_realizadas: BTreeSet<u64> = BTreeSet::new();
+        let mut boicotes_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut escudos_realizados: BTreeSet<u64> = BTreeSet::new();
         let mut armadilhas_realizadas: BTreeSet<u64> = BTreeSet::new();
         let mut vandalismos_realizados: BTreeSet<u64> = BTreeSet::new();
@@ -2131,6 +2162,8 @@ impl Mundo {
                             jogador.plano_no_alvo = None;
                             jogador.rota_ticks = 0;
                             jogador.rota_destino = None;
+                            jogador.boicote_ticks = 0;
+                            jogador.boicote_destino = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -2198,6 +2231,8 @@ impl Mundo {
                 atualizar_monotonicos = self.aplicar_monopolio(comando, &mut monopolios_realizados);
             } else if comando.acao == "rotas_comerciais" {
                 atualizar_monotonicos = self.iniciar_rota(comando, &mut rotas_realizadas);
+            } else if comando.acao == "boicote_geral" {
+                atualizar_monotonicos = self.iniciar_boicote(comando, &mut boicotes_realizados);
             } else if comando.acao == "escudo" {
                 atualizar_monotonicos = self.aplicar_escudo(comando, &mut escudos_realizados);
             } else if comando.acao == "armadilha" {
@@ -2244,6 +2279,7 @@ impl Mundo {
         self.avancar_pontos_coleta();
         self.avancar_monopolios();
         self.avancar_rotas();
+        self.avancar_boicotes();
         self.comandos_do_tick = comandos;
     }
 
@@ -3008,8 +3044,14 @@ impl Mundo {
     /// aliados da equipe do dono creditam (`[HIPÓTESE]`/GDD §10.7, ciclo 099).
     fn creditar_travessias(&mut self, equipe: u8, origem: (f64, f64), destino: (f64, f64)) {
         let mut creditos = 0;
+        let boicote_ticks = self.boicote_ticks;
+        let boicote_equipe = self.boicote_equipe;
         for rota in self.rotas.values_mut() {
             if rota.equipe != equipe || rota.travessias >= MAX_TRAVESSIAS_ROTA {
+                continue;
+            }
+            // Rota inimiga fica fechada durante a janela (GDD §10.7).
+            if boicote_ticks > 0 && rota.equipe != boicote_equipe {
                 continue;
             }
             if segmentos_se_cruzam(origem, destino, rota.inicio, rota.fim) {
@@ -3019,6 +3061,108 @@ impl Mundo {
         }
         if creditos > 0 {
             self.ouro = self.ouro.saturating_add(OURO_POR_TRAVESSIA_ROTA * creditos);
+        }
+    }
+    /// Inicia a canalização de `boicote_geral` (Aliança Mercantil R).
+    ///
+    /// Exige destino dentro do Delta, Fôlego, recarga zerada e não
+    /// silenciado. Debita o Fôlego e fixa a recarga; a janela só abre no
+    /// completion (`avancar_boicotes`). Retorna `true` só quando a
+    /// canalização começou (`[HIPÓTESE]`/GDD §10.7, ciclo 101).
+    fn iniciar_boicote(&mut self, comando: &Comando, boicotes: &mut BTreeSet<u64>) -> bool {
+        let Some(destino) = comando.destino else {
+            return false;
+        };
+        let Some((folego, recarga, silenciado, vida)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.folego,
+                    jogador.boicote_recarga_ticks,
+                    jogador.silenciado_ticks,
+                    jogador.vida,
+                )
+            })
+        else {
+            return false;
+        };
+        if self.resultado.is_some()
+            || !self.dentro_do_delta(destino)
+            || folego < CUSTO_BOICOTE_FOLEGO
+            || recarga > 0
+            || silenciado > 0
+            || vida <= 0
+        {
+            return false;
+        }
+        if !boicotes.insert(comando.peer_id) {
+            return false;
+        }
+        if let Some(jogador) = self.jogadores.get_mut(&comando.peer_id) {
+            jogador.folego -= CUSTO_BOICOTE_FOLEGO;
+            jogador.boicote_recarga_ticks = RECARGA_BOICOTE_TICKS;
+            jogador.boicote_destino = Some(destino);
+            jogador.boicote_ticks = 0;
+        }
+        true
+    }
+    /// Avança a recarga, a canalização e a janela do `boicote_geral`.
+    ///
+    /// Cancela a canalização (sem devolver Fôlego) quando o jogador morre,
+    /// fica silenciado ou a partida acaba. No completion (45 ticks) abre a
+    /// janela de 300 ticks para a equipe do conjurador e revela o conjurador
+    /// por `TICKS_REVELADO_BOICOTE` (`[HIPÓTESE]`/GDD §10.7, ciclo 101).
+    fn avancar_boicotes(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.boicote_recarga_ticks = jogador.boicote_recarga_ticks.saturating_sub(1).max(0);
+        }
+        if self.boicote_ticks > 0 {
+            self.boicote_ticks -= 1;
+            if self.boicote_ticks == 0 {
+                self.boicote_equipe = 0;
+            }
+        }
+        if self.resultado.is_some() {
+            for jogador in self.jogadores.values_mut() {
+                jogador.boicote_ticks = 0;
+                jogador.boicote_destino = None;
+            }
+            return;
+        }
+        let alvos: Vec<(u64, (f64, f64))> = self
+            .jogadores
+            .iter()
+            .filter_map(|(&peer_id, jogador)| {
+                jogador.boicote_destino.map(|destino| (peer_id, destino))
+            })
+            .collect();
+        let mut concluidos: Vec<u64> = Vec::new();
+        for (peer_id, destino) in alvos {
+            let valido = self.dentro_do_delta(destino);
+            let Some(jogador) = self.jogadores.get_mut(&peer_id) else {
+                continue;
+            };
+            if jogador.vida <= 0 || jogador.silenciado_ticks > 0 || !valido {
+                jogador.boicote_ticks = 0;
+                jogador.boicote_destino = None;
+                continue;
+            }
+            jogador.boicote_ticks += 1;
+            if jogador.boicote_ticks >= TICKS_CANALIZACAO_BOICOTE {
+                jogador.boicote_ticks = 0;
+                jogador.boicote_destino = None;
+                concluidos.push(peer_id);
+            }
+        }
+        for peer_id in concluidos {
+            let equipe = self
+                .jogadores
+                .get(&peer_id)
+                .map_or(0, |jogador| jogador.equipe);
+            self.boicote_ticks = DURACAO_BOICOTE_TICKS;
+            self.boicote_equipe = equipe;
+            if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                jogador.revelado_ticks = TICKS_REVELADO_BOICOTE;
+            }
         }
     }
     fn aplicar_ferramentas_agricolas(
@@ -3721,6 +3865,16 @@ impl Mundo {
                 estado.ciclo_ticks = 0;
                 continue;
             }
+            // Renda inimiga congelada pela janela (GDD §10.7, inclusive
+            // Camponeses): o ciclo não avança, mas não perde progresso.
+            if self.boicote_ticks > 0
+                && self
+                    .jogadores
+                    .get(&coletor)
+                    .is_some_and(|jogador| jogador.equipe != self.boicote_equipe)
+            {
+                continue;
+            }
             estado.ciclo_ticks += 1;
             if estado.ciclo_ticks < TICKS_CICLO_PONTO_COLETA {
                 continue;
@@ -3756,7 +3910,16 @@ impl Mundo {
             }
             ponto.monopolio_ticks -= 1;
             if ponto.monopolio_ticks % TICKS_MONOPOLIO_CREDITO == 0 {
-                renda += OURO_MONOPOLIO_POR_SEGUNDO;
+                let dono = ponto.monopolio_dono;
+                let boicotado = self.boicote_ticks > 0
+                    && dono.is_some_and(|dono| {
+                        self.jogadores
+                            .get(&dono)
+                            .is_some_and(|jogador| jogador.equipe != self.boicote_equipe)
+                    });
+                if !boicotado {
+                    renda += OURO_MONOPOLIO_POR_SEGUNDO;
+                }
             }
             if ponto.monopolio_ticks == 0 {
                 ponto.monopolio_dono = None;
@@ -4902,7 +5065,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}:{boicote_ticks}:{boicote_destino:?}:{boicote_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -4957,6 +5120,9 @@ impl Mundo {
                     rota_ticks = jogador.rota_ticks,
                     rota_destino = jogador.rota_destino,
                     rota_recarga_ticks = jogador.rota_recarga_ticks,
+                    boicote_ticks = jogador.boicote_ticks,
+                    boicote_destino = jogador.boicote_destino,
+                    boicote_recarga_ticks = jogador.boicote_recarga_ticks,
                     postura = jogador.postura,
                     sabotagem_recarga_ticks = jogador.sabotagem_recarga_ticks,
                     sabotagem_ticks = jogador.sabotagem_ticks,
@@ -5296,7 +5462,8 @@ impl Mundo {
                 "{tick}|{epoch}|{match_id}|{jogadores}|{estruturas}|",
                 "{nos}|{resistencia}|{resultado}|{ultima_recusa}|",
                 "{sincronias_iniciadas}|{sincronia_ticks_restantes}|{sinalizadores}|",
-                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}|{ouro}",
+                "{escalonada_ticks}|{escalonados}|{linhas_defesa}|{paramilitares}|{ouro}|",
+                "{boicote_ticks}:{boicote_equipe}",
             ),
             tick = self.tick,
             epoch = self.epoch,
@@ -5315,6 +5482,8 @@ impl Mundo {
             linhas_defesa = linhas_defesa,
             paramilitares = paramilitares,
             ouro = self.ouro,
+            boicote_ticks = self.boicote_ticks,
+            boicote_equipe = self.boicote_equipe,
         );
         let resumo = Sha256::digest(entrada.as_bytes());
         format!("{resumo:x}")
@@ -5913,9 +6082,10 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     /// `rotas_comerciais` exige partida em curso, destino a até 12 m e
-    /// distinto da posição, Fôlego e recarga zerada.
+    /// distinto da posição, Fôlego e recarga zerada. `boicote_geral` exige
+    /// partida em curso, destino dentro do Delta, Fôlego e recarga zerada.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 32 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 33 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
@@ -6003,6 +6173,21 @@ impl ValidacaoComandos {
                 return Err(CodigoRecusa::FolegoInsuficiente);
             }
             if jogador.rota_recarga_ticks > 0 {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+        }
+        if acao == "boicote_geral" {
+            if mundo.resultado.is_some() {
+                return Err(CodigoRecusa::AcaoBloqueada);
+            }
+            let destino = destino.ok_or(CodigoRecusa::DestinoInvalido)?;
+            if !mundo.dentro_do_delta(destino) {
+                return Err(CodigoRecusa::DestinoInvalido);
+            }
+            if jogador.folego < CUSTO_BOICOTE_FOLEGO {
+                return Err(CodigoRecusa::FolegoInsuficiente);
+            }
+            if jogador.boicote_recarga_ticks > 0 {
                 return Err(CodigoRecusa::AcaoBloqueada);
             }
         }

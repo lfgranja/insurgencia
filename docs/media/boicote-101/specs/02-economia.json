@@ -1,0 +1,29 @@
+{
+  "slug": "02-economia",
+  "title": "O que a janela suspende (e o que restaura)",
+  "subtitle": "três fontes de renda inimiga congeladas por 10 s, sem perda de progresso",
+  "sections": [
+    {
+      "heading": "Fontes suspensas para a equipe inimiga",
+      "items": [
+        {"title": "monopólio", "text": "crédito de 5 Ouro/s de um ponto cujo dono do monopólio é de equipe diferente do conjurador"},
+        {"title": "rota comercial", "text": "travessia de Rota de equipe diferente: rota fechada durante a janela, sem apagar a estrutura"},
+        {"title": "coleta", "text": "ciclo do ponto não avança quando o coletor é de equipe diferente (inclusive Camponeses)"}
+      ]
+    },
+    {
+      "heading": "O que NÃO é afetado",
+      "items": [
+        {"title": "aliados", "text": "monopólio, rotas e coleta da equipe do conjurador seguem rendendo normalmente"},
+        {"title": "estado", "text": "a janela expira sozinha; nenhum ponto, rota ou coletor é destruído e o progresso é retomado"}
+      ]
+    },
+    {
+      "heading": "Modelo do protótipo",
+      "items": [
+        {"title": "reserva única", "text": "Mundo::ouro não separa equipes; a suspensão é aplicada na fonte de renda, documentada como [HIPÓTESE]"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 101 · GDD §10.7 (R) e §11"
+}
