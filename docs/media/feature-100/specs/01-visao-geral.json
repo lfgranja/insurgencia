@@ -1,0 +1,34 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Rede autoritativa em loopback: especificação (100)",
+  "subtitle": "servidor contínuo · snapshot · 2 clientes · hash conferido · só 127.0.0.1",
+  "sections": [
+    {
+      "heading": "O que a spec define",
+      "items": [
+        {"title": "servidor", "text": "loop de ticks de 30 Hz com o Mundo autoritativo; valida cada comando por ValidacaoComandos"},
+        {"title": "snapshot", "text": "tick, hash, ouro e jogadores em ordem determinística, sem HashMap"},
+        {"title": "clientes", "text": "dois em loopback, com Mundo espelho; compara o hash local com o do servidor"},
+        {"title": "divergência", "text": "detectada, reporta o tick e encerra; nunca segue em silêncio"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "loopback", "text": "só 127.0.0.1; LAN, NAT, hosting, contas, lobby e deploy fora"},
+        {"title": "CL-7", "text": "identidade do transporte, validação autoritativa, teto por peer, replicação mínima"},
+        {"title": "ADR-004", "text": "Lightyear UDP; dependência entra no workspace só nesta fatia"},
+        {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "spike prévio [EV]", "text": "Lightyear UDP loopback com 2 clientes e hash do sim conferido (tools/spike-rede)"},
+        {"title": "6 gates Python", "text": "PASS: SDD 95/0, DAG 95/918/341/0, IDs 0, converge 74/74, hub-docs 0/0, assets 267/0"},
+        {"title": "implementação", "text": "próximo ciclo: código, testes de aceitação e evidência própria"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 100 (especificação) · specs/*.json é a fonte; out/ é gerado"
+}

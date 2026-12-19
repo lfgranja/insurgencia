@@ -292,6 +292,10 @@
     "specs/099-rotas-comerciais/converge.md": {
       "bytes": 994,
       "sha256": "b9aa6b5c811131b5c9898c7a0c3594b60344b1d22413cf4702a6fc4a59286974"
+    },
+    "specs/100-rede-loopback/converge.md": {
+      "bytes": 242,
+      "sha256": "2e376849f02a270736f6827169911888392533ac5bc09365deb5947aaceff472"
     }
   },
   "schema_version": "087.1.0"
