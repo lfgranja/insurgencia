@@ -117,3 +117,7 @@ O exemplo headless A1 executável foi construído em `tools/spike-rede/` (worktr
   3. ADR-004 mantida: Lightyear é a via; nenhuma dependência no workspace do produto sem spec aprovada.
   4. R6 N/A (BF-007); R4 antes de R7.
 - Trava conferida: `problem` strong, `evidence` adequate (spike executado), `Recommended option: A` no campo e na prosa de `concept.md` (reavaliação datada). A justificativa do scorecard de 12/12 ("nenhum spike compilado/executado") fica superada por esta rodada; a nota `adequate` permanece válida.
+
+## Rodada 4 — autorização ampliada (2026-12-19)
+
+O SWE autorizou **rede além de loopback** (operador, nesta data). Interpretação registrada: LAN confiável; hosting público, contas, token de produção e deploy continuam Tier 4. A fatia LAN é uma extensão da feature 100 (`specs/100-rede-loopback`), com bind configurável e prova de tráfego pela interface não-loopback; duas máquinas reais seguem `[NV]`.

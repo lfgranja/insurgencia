@@ -354,6 +354,23 @@ impl ServidorRede {
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido ou não
     /// estiver disponível após o bind.
     pub fn novo(jogadores_esperados: u64, ticks_alvo: i64) -> Result<(Self, SocketAddr), ErroRede> {
+        Self::novo_em(endereco_loopback()?, jogadores_esperados, ticks_alvo)
+    }
+
+    /// Sobe o servidor em `endereco` (por exemplo `0.0.0.0:0` para aceitar
+    /// tráfego da LAN) e devolve o endereço ligado.
+    ///
+    /// Espera `jogadores_esperados` conexões antes de começar a tickar e
+    /// encerra depois de `ticks_alvo` ticks replicados, a 30 Hz.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço não estiver disponível após o bind.
+    pub fn novo_em(
+        endereco: SocketAddr,
+        jogadores_esperados: u64,
+        ticks_alvo: i64,
+    ) -> Result<(Self, SocketAddr), ErroRede> {
         let mut app = app_base();
         app.add_plugins(ServerPlugins {
             tick_duration: DURACAO_TICK,
@@ -371,7 +388,6 @@ impl ServidorRede {
             ultimo_tick: None,
             encerrado: false,
         });
-        let endereco = endereco_loopback()?;
         let entidade = app
             .world_mut()
             .spawn((RawServer, UdpEndpoint::default(), LocalAddr(endereco)))
