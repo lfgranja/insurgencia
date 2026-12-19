@@ -1,1 +1,3 @@
 # Converge — 101 Boicote Geral
+- ACR rodada 1 (PR #187): BLOCK por revelação de 240 ticks (8 s) em vez dos 150 (5 s) canônicos; corrigido com `TICKS_REVELADO_BOICOTE` próprio e teste. Também: guarda de coleta depois do teste de alcance (sair do alcance ainda cancela), `iniciar_boicote` recusa jogador morto, e testes novos para janela substituída, rota aliada durante a janela, retomada do monopólio e isolamento de `boicote_equipe` no hash.
+- Decisões de protótipo registradas: a última conjuração substitui a janela (slot único, GDD silente); a guarda de rotas é global (o GDD fala das rotas do Delta, mas a rota não tem região associada).

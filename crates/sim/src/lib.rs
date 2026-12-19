@@ -380,6 +380,8 @@ pub const TICKS_CANALIZACAO_BOICOTE: i64 = 45;
 pub const RECARGA_BOICOTE_TICKS: i64 = 3600;
 /// Duração da janela de boicote em ticks (10 s × 30 Hz; canônico, GDD §10.7).
 pub const DURACAO_BOICOTE_TICKS: i64 = 300;
+/// Revelação do conjurador do boicote em ticks (5 s × 30 Hz; canônico, GDD §10.7).
+pub const TICKS_REVELADO_BOICOTE: i64 = 150;
 
 /// Materiais creditados por `escambo_materiais` (canônico, GDD §10.7).
 pub const ESCAMBO_MATERIAIS: i64 = 15;
@@ -3071,12 +3073,13 @@ impl Mundo {
         let Some(destino) = comando.destino else {
             return false;
         };
-        let Some((folego, recarga, silenciado)) =
+        let Some((folego, recarga, silenciado, vida)) =
             self.jogadores.get(&comando.peer_id).map(|jogador| {
                 (
                     jogador.folego,
                     jogador.boicote_recarga_ticks,
                     jogador.silenciado_ticks,
+                    jogador.vida,
                 )
             })
         else {
@@ -3087,6 +3090,7 @@ impl Mundo {
             || folego < CUSTO_BOICOTE_FOLEGO
             || recarga > 0
             || silenciado > 0
+            || vida <= 0
         {
             return false;
         }
@@ -3157,7 +3161,7 @@ impl Mundo {
             self.boicote_ticks = DURACAO_BOICOTE_TICKS;
             self.boicote_equipe = equipe;
             if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
-                jogador.revelado_ticks = TICKS_REVELADO;
+                jogador.revelado_ticks = TICKS_REVELADO_BOICOTE;
             }
         }
     }
@@ -3853,6 +3857,14 @@ impl Mundo {
                 estado.ciclo_ticks = 0;
                 continue;
             }
+            let fora_do_alcance = self.jogadores.get(&coletor).is_none_or(|jogador| {
+                !dentro_do_alcance(jogador.posicao, estado.posicao, ALCANCE_PONTO_COLETA_M)
+            });
+            if fora_do_alcance {
+                estado.coletor = None;
+                estado.ciclo_ticks = 0;
+                continue;
+            }
             // Renda inimiga congelada pela janela (GDD §10.7, inclusive
             // Camponeses): o ciclo não avança, mas não perde progresso.
             if self.boicote_ticks > 0
@@ -3861,14 +3873,6 @@ impl Mundo {
                     .get(&coletor)
                     .is_some_and(|jogador| jogador.equipe != self.boicote_equipe)
             {
-                continue;
-            }
-            let fora_do_alcance = self.jogadores.get(&coletor).is_none_or(|jogador| {
-                !dentro_do_alcance(jogador.posicao, estado.posicao, ALCANCE_PONTO_COLETA_M)
-            });
-            if fora_do_alcance {
-                estado.coletor = None;
-                estado.ciclo_ticks = 0;
                 continue;
             }
             estado.ciclo_ticks += 1;
@@ -6078,9 +6082,10 @@ impl ValidacaoComandos {
     /// e nenhum buff ativo (a ativação não acumula). `sinalizar_alavanca` exige
     /// uma alavanca a até `ALCANCE_ALAVANCA_M` do jogador, sem destino.
     /// `rotas_comerciais` exige partida em curso, destino a até 12 m e
-    /// distinto da posição, Fôlego e recarga zerada.
+    /// distinto da posição, Fôlego e recarga zerada. `boicote_geral` exige
+    /// partida em curso, destino dentro do Delta, Fôlego e recarga zerada.
     ///
-    #[expect(clippy::too_many_lines, reason = "validação das 32 ações permitidas")]
+    #[expect(clippy::too_many_lines, reason = "validação das 33 ações permitidas")]
     pub fn validar(
         mundo: &Mundo,
         peer_id: u64,
