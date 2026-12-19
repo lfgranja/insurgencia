@@ -35,7 +35,7 @@ Cada cliente aplica os comandos e snapshots no seu `Mundo` espelho e compara o h
 
 ### User Story 3 - Fronteira de segurança mínima (Priority: P1)
 
-O servidor valida todo comando pelo `sim` (autoridade), limita a taxa por peer e não aceita join anônimo fora de loopback.
+O servidor valida todo comando pelo `sim` (autoridade), limita a taxa por peer e não oferece join anônimo público (nada escuta fora de `127.0.0.1`).
 
 **Why this priority**: condições CL-7 do assess desde o desenho; loopback reduz, mas não anula a disciplina.
 
@@ -50,7 +50,7 @@ O servidor valida todo comando pelo `sim` (autoridade), limita a taxa por peer e
 - **FR-100-5**: o cliente compara o hash do snapshot com o seu após aplicar e, em divergência, reporta tick e encerra.
 - **FR-100-6**: condições CL-7 no desenho: identidade sempre do transporte (nunca do payload), validação autoritativa no servidor, teto de taxa por peer e replicação mínima; sem join anônimo público, token de produção, lobby ou contas.
 - **FR-100-7**: determinismo preservado: o `sim` não ganha relógio nem aleatoriedade.
-- **FR-100-8**: transporte = Lightyear UDP conforme ADR-004, com a configuração de features provada no spike (`default-features = false` + `std,client,server,udp,raw_connection`); a dependência entra no workspace só nesta fatia e é revista no plan.
+- **FR-100-8**: transporte = Lightyear UDP conforme ADR-004; a configuração de features e a entrada da dependência no workspace são detalhadas no plan e revistas no PR.
 
 ## Out of Scope
 
@@ -61,7 +61,7 @@ O servidor valida todo comando pelo `sim` (autoridade), limita a taxa por peer e
 
 ## Success Criteria
 
-- Dois clientes em loopback recebem snapshots por N ticks e terminam com o mesmo `hash_estado()` do servidor `[EV]`.
-- Nenhuma porta fora de `127.0.0.1` é aberta durante o teste `[EV]`.
-- Comandos forjados são recusados com código estável e sem mudança de estado `[EV]`.
+- Dois clientes em loopback recebem snapshots por N ticks e terminam com o mesmo `hash_estado()` do servidor (a provar no ciclo de implementação).
+- Nenhuma porta fora de `127.0.0.1` é aberta durante o teste.
+- Comandos forjados são recusados com código estável (`PeerNaoAutorizado`, `SeqOuRequestReplay`, `AcaoDesconhecida`) e sem mudança de estado.
 - `./verify.sh` verde no head do PR.

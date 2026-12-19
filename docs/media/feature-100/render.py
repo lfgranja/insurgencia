@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do ciclo 099 a partir dos specs declarativos.
+"""Renderiza a mídia do ciclo 100 a partir dos specs declarativos.
 
 Uso: python3 docs/media/feature-100/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).

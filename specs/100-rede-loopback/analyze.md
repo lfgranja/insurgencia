@@ -5,16 +5,16 @@
 
 ## Consistência spec → plan → tasks
 
-| FR | Plano | Task |
-|---|---|---|
-| FR-100-1 | Transporte/CL-7 | T002, T003 |
-| FR-100-2 | Snapshot | T001 |
-| FR-100-3 | Servidor | T002, T003 |
-| FR-100-4 | Cliente de teste | T004 |
-| FR-100-5 | Cliente de teste | T004, T005 |
-| FR-100-6 | CL-7 | T003 |
-| FR-100-7 | Determinismo | T001, T005 |
-| FR-100-8 | Transporte | T002, T006 |
+| FR | Plano | Task | Teste previsto (plan.md §Testes) |
+|---|---|---|---|
+| FR-100-1 | Transporte/CL-7 | T002, T003 | endereço loopback publicado; nenhuma interface externa |
+| FR-100-2 | Snapshot | T001 | snapshot com tick crescente e campos determinísticos |
+| FR-100-3 | Servidor | T002, T003 | dois clientes recebem N snapshots |
+| FR-100-4 | Cliente de teste | T004 | comandos aplicados no espelho |
+| FR-100-5 | Cliente de teste | T004, T005 | hash igual ao do servidor; divergência encerra com erro |
+| FR-100-6 | CL-7 (T002/T003/T004) | T002, T003, T004 | comandos forjados recusados com código estável |
+| FR-100-7 | Determinismo | T001, T005 | mesma sequência → mesmo hash |
+| FR-100-8 | Transporte | T002, T006 | build e gate com a dependência Lightyear |
 
 ## Constituição
 
