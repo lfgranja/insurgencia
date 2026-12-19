@@ -3,7 +3,7 @@
 //! Fronteira (spec 100): só `127.0.0.1`, sem porta pública, sem lobby, contas
 //! ou token de produção. A identidade do peer vem do link, nunca do payload.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
@@ -26,6 +26,9 @@ pub const DURACAO_TICK: Duration = Duration::from_nanos(33_333_333);
 /// Teto de comandos aceitos por peer em um tick (condição CL-7).
 pub const TETO_COMANDOS_POR_PEER: usize = 4;
 
+/// Ticks guardados para reenvio após perda (10 s a 30 Hz).
+pub const HISTORICO_TICKS: usize = 300;
+
 /// Erros da fatia de rede em loopback.
 #[derive(Debug, thiserror::Error)]
 pub enum ErroRede {
@@ -44,6 +47,11 @@ fn app_base() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, bevy_state::app::StatesPlugin));
     app
+}
+
+/// `true` quando o histórico do servidor ainda cobre o tick `de` pedido.
+fn replay_cobre(de: i64, mais_antigo: Option<i64>) -> bool {
+    mais_antigo.is_some_and(|tick| de >= tick)
 }
 
 fn endereco_loopback() -> Result<SocketAddr, ErroRede> {
@@ -69,6 +77,8 @@ struct EstadoServidor {
     /// Últimos `(seq, request_id)` aceitos no intervalo entre ticks, por peer:
     /// fecha a janela de replay dentro do mesmo tick.
     lote: BTreeMap<u64, (i64, i64)>,
+    /// Ticks já replicados, para reenvio sob pedido (janela de 10 s).
+    historico: VecDeque<(Snapshot, Vec<ComandoWire>)>,
     ultimo_tick: Option<Instant>,
     encerrado: bool,
 }
@@ -150,6 +160,56 @@ fn passo_servidor(
                     estado.mundo.adicionar_jogador(id);
                     estado.peers.insert(entidade, id);
                     responder(&mut links, entidade, &MensagemServidor::BemVindo { id });
+                }
+                MensagemCliente::PedirReplay { de } => {
+                    if peer.is_none() {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    let mais_antigo = estado.historico.front().map(|(snapshot, _)| snapshot.tick);
+                    if !replay_cobre(de, mais_antigo) {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: "historico indisponivel".to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    let mensagens: Vec<Vec<u8>> = estado
+                        .historico
+                        .iter()
+                        .filter(|(snapshot, _)| snapshot.tick >= de)
+                        .filter_map(|(snapshot, comandos)| {
+                            codificar_servidor(&MensagemServidor::Tick {
+                                snapshot: snapshot.clone(),
+                                comandos: comandos.clone(),
+                            })
+                            .ok()
+                        })
+                        .collect();
+                    if mensagens.is_empty() {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: "historico indisponivel".to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    if let Ok((_, mut link)) = links.get_mut(entidade) {
+                        for bytes in mensagens {
+                            link.send.push(bytes.into());
+                        }
+                    }
                 }
                 MensagemCliente::Comando {
                     acao,
@@ -257,8 +317,8 @@ fn passo_servidor(
     estado.mundo.avancar_tick();
     let snapshot = Snapshot::do_mundo(&estado.mundo);
     let Ok(bytes) = codificar_servidor(&MensagemServidor::Tick {
-        snapshot,
-        comandos: replicados,
+        snapshot: snapshot.clone(),
+        comandos: replicados.clone(),
     }) else {
         estado.encerrado = true;
         return;
@@ -267,6 +327,10 @@ fn passo_servidor(
         if estado.peers.contains_key(&entidade) {
             link.send.push(bytes.clone().into());
         }
+    }
+    estado.historico.push_back((snapshot, replicados));
+    if estado.historico.len() > HISTORICO_TICKS {
+        estado.historico.pop_front();
     }
     estado.ticks_enviados += 1;
     if estado.ticks_enviados >= estado.ticks_alvo {
@@ -303,6 +367,7 @@ impl ServidorRede {
             peers: BTreeMap::new(),
             pendentes: Vec::new(),
             lote: BTreeMap::new(),
+            historico: VecDeque::new(),
             ultimo_tick: None,
             encerrado: false,
         });
@@ -363,9 +428,17 @@ struct EstadoCliente {
     recusas: usize,
     deslocamento_maximo: f64,
     ola_enviada: bool,
+    pendentes: BTreeMap<i64, (Snapshot, Vec<ComandoWire>)>,
+    descartar_tick: Option<i64>,
+    replay_pedido_em: u64,
+    replay_pedidos: usize,
 }
 
 /// Envia comandos e aplica os ticks autoritativos no espelho.
+#[expect(
+    clippy::too_many_lines,
+    reason = "envio, buffer fora de ordem, drenagem e pedido de replay num passo unico"
+)]
 fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, With<Linked>>) {
     estado.passos += 1;
     if !estado.ola_enviada {
@@ -433,32 +506,61 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                 if snapshot.tick <= estado.ultimo_tick {
                     continue;
                 }
-                estado.ultimo_tick = snapshot.tick;
-                for &id in snapshot.jogadores.keys() {
-                    if !estado.mundo.jogadores.contains_key(&id) {
-                        estado.mundo.adicionar_jogador(id);
+                // Perda simulada, usada pelo teste de replay.
+                if estado.descartar_tick == Some(snapshot.tick) {
+                    estado.descartar_tick = None;
+                    continue;
+                }
+                estado.pendentes.insert(snapshot.tick, (snapshot, comandos));
+                // Aplica em ordem estrita: um buraco espera o replay.
+                loop {
+                    let proximo = estado.ultimo_tick + 1;
+                    let Some((snapshot, comandos)) = estado.pendentes.remove(&proximo) else {
+                        break;
+                    };
+                    estado.ultimo_tick = snapshot.tick;
+                    for &id in snapshot.jogadores.keys() {
+                        if !estado.mundo.jogadores.contains_key(&id) {
+                            estado.mundo.adicionar_jogador(id);
+                        }
+                    }
+                    estado.comandos_aplicados += comandos.len();
+                    for wire in &comandos {
+                        if wire.acao == "nao_existe" {
+                            estado.forjados_replicados += 1;
+                        }
+                        estado.mundo.agendar_comando(wire.para_comando());
+                    }
+                    estado.mundo.avancar_tick();
+                    estado.ticks += 1;
+                    if let Some(id) = estado.id {
+                        if let Some(jogador) = estado.mundo.jogadores.get(&id) {
+                            let distancia = jogador.posicao.0.hypot(jogador.posicao.1);
+                            estado.deslocamento_maximo = estado.deslocamento_maximo.max(distancia);
+                        }
+                    }
+                    if estado.mundo.hash_estado() != snapshot.hash {
+                        estado.divergiu = Some(snapshot.tick);
+                        // FR-100-5: reporta e encerra, nunca segue em silêncio.
+                        estado.terminou = true;
+                        break;
                     }
                 }
-                estado.comandos_aplicados += comandos.len();
-                for wire in &comandos {
-                    if wire.acao == "nao_existe" {
-                        estado.forjados_replicados += 1;
-                    }
-                    estado.mundo.agendar_comando(wire.para_comando());
-                }
-                estado.mundo.avancar_tick();
-                estado.ticks += 1;
-                if let Some(id) = estado.id {
-                    if let Some(jogador) = estado.mundo.jogadores.get(&id) {
-                        let distancia = jogador.posicao.0.hypot(jogador.posicao.1);
-                        estado.deslocamento_maximo = estado.deslocamento_maximo.max(distancia);
-                    }
-                }
-                if estado.mundo.hash_estado() != snapshot.hash {
-                    estado.divergiu = Some(snapshot.tick);
-                    // FR-100-5: reporta e encerra, nunca segue em silêncio.
-                    estado.terminou = true;
-                }
+            }
+        }
+    }
+    // Buraco na sequência: pede reenvio ao servidor (com folga para o replay).
+    if !estado.terminou
+        && !estado.pendentes.is_empty()
+        && estado.passos.saturating_sub(estado.replay_pedido_em) > 30
+    {
+        estado.replay_pedido_em = estado.passos;
+        estado.replay_pedidos += 1;
+        let de = estado.ultimo_tick + 1;
+        let pedido = MensagemCliente::PedirReplay { de };
+        if let Ok(bytes) = codificar_cliente(&pedido) {
+            if let Some(mut link) = links.iter_mut().next() {
+                link.send.push(bytes.into());
             }
         }
     }
@@ -485,13 +587,17 @@ pub struct ResultadoCliente {
     pub posicao_final: (f64, f64),
     /// Maior deslocamento observado do próprio jogador.
     pub deslocamento_maximo: f64,
+    /// Pedidos de replay enviados ao servidor.
+    pub replay_pedidos: usize,
+    /// `true` quando todos os ticks alvo foram aplicados.
+    pub completo: bool,
 }
 
 impl ResultadoCliente {
-    /// `true` quando aplicou ticks e nunca divergiu.
+    /// `true` quando aplicou todos os ticks alvo e nunca divergiu.
     #[must_use]
     pub fn convergiu(&self) -> bool {
-        self.divergiu.is_none() && self.ticks > 0
+        self.completo && self.divergiu.is_none()
     }
 }
 
@@ -509,6 +615,33 @@ impl ClienteRede {
     ///
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
+        Self::construir(servidor, ticks_alvo, forjado, None)
+    }
+
+    /// Cria um cliente que descarta o primeiro tick `descartar` (teste de replay).
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_com_descarte(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        descartar: i64,
+    ) -> Result<Self, ErroRede> {
+        Self::construir(servidor, ticks_alvo, false, Some(descartar))
+    }
+
+    /// Constrói o cliente com as opções do teste.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    fn construir(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        forjado: bool,
+        descartar_tick: Option<i64>,
+    ) -> Result<Self, ErroRede> {
         let mut app = app_base();
         app.add_plugins(ClientPlugins {
             tick_duration: DURACAO_TICK,
@@ -532,6 +665,10 @@ impl ClienteRede {
             recusas: 0,
             deslocamento_maximo: 0.0,
             ola_enviada: false,
+            pendentes: BTreeMap::new(),
+            descartar_tick,
+            replay_pedido_em: 0,
+            replay_pedidos: 0,
         });
         let endereco = endereco_loopback()?;
         let entidade = app
@@ -573,6 +710,21 @@ impl ClienteRede {
             forjado_enviado: estado.forjado_enviado,
             posicao_final,
             deslocamento_maximo: estado.deslocamento_maximo,
+            replay_pedidos: estado.replay_pedidos,
+            completo: estado.ticks >= estado.ticks_alvo,
         })
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::replay_cobre;
+
+    #[test]
+    fn replay_so_cobre_ticks_dentro_do_historico() {
+        assert!(replay_cobre(10, Some(10)));
+        assert!(replay_cobre(11, Some(10)));
+        assert!(!replay_cobre(9, Some(10)));
+        assert!(!replay_cobre(1, None));
     }
 }

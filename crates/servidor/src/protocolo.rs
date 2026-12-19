@@ -10,7 +10,7 @@ use insurgencia_sim::{Comando, Jogador, Mundo};
 use serde::{Deserialize, Serialize};
 
 /// Versão do protocolo de rede desta fatia.
-pub const VERSAO_REDE: u8 = 1;
+pub const VERSAO_REDE: u8 = 2;
 
 /// Estado observável de um jogador no snapshot.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -139,6 +139,11 @@ pub enum MensagemCliente {
     Ola {
         /// Versão do protocolo do cliente.
         versao: u8,
+    },
+    /// Pedido de reenvio dos ticks a partir de `de` (após perda detectada).
+    PedirReplay {
+        /// Primeiro tick ausente no espelho do cliente.
+        de: i64,
     },
     /// Pedido de ação; o `peer_id` é o do transporte.
     Comando {

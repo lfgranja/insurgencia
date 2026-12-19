@@ -8,3 +8,7 @@
 - [x] T006 Gate: `./verify.sh` verde com a nova dependência; `Cargo.lock` atualizado junto.
 - [x] T007 Artefatos SDD: assess, spec, plan, tasks, checklist, analyze, converge, validate, release + mídia do PR.
 - [ ] T008 PR EN para `dev`; ACR ≤2 rodadas; tríade; pós-merge promoção escalada ao SWE. (em execução)
+- [x] T009 Histórico de ticks no servidor (janela de 300) para reenvio.
+- [x] T010 `PedirReplay` no protocolo e reenvio do histórico ao cliente.
+- [x] T011 Buffer fora de ordem no cliente + pedido de replay com folga.
+- [x] T012 Teste de perda simulada com recuperação e gate.
