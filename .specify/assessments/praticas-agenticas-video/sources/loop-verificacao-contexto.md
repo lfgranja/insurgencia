@@ -4,7 +4,7 @@
 - **Alvo:** `/home/luis/development/MDMV/projetos/insurgencia/.specify/queue/worktrees/assess-video`
 - **Fonte avaliada:** [V-RESUMO-OP] resumo colado do vídeo "He Accidentally Invented a Genius Way to Prompt AI" (canal Samin Yasar, YouTube); a ASR oficial existe fora do repo (hash no intake) e o resumo é mantido para a tese; capturado em 2026-12-18.
 - **Método:** fetch HTTP direto de fontes primárias externas em 2026-12-18; cada URL citada foi aberta e o título conferido. O resumo do vídeo não é usado como fonte de nenhum achado.
-- **Selos:** `[EV]` verificado em fonte primária externa; `[EV-mirror]` cópia/espelho; `[MT]` tradução automática do material do vídeo; `[NV]` não verificado (razão tipada); `[INF]` inferência minha a partir de evidência adjacente.
+- **Selos:** `[EV]` verificado em fonte primária externa; `[EV-mirror]` cópia/espelho; `[MT]` resumo/tradução automática ou número de fornecedor sem medição independente (glossário único: `research.md`); `[NV]` não verificado (razão tipada); `[INF]` inferência minha a partir de evidência adjacente.
 - **Nota de contagem:** `[EV]` sustentado por uma única fonte não é consenso; a coluna Confiança explicita isso.
 
 ## Registro de claims

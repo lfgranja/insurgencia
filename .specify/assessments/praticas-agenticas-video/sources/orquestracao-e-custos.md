@@ -5,7 +5,7 @@
 - **Fonte avaliada**: `[V-RESUMO-OP]` — resumo colado do vídeo "He Accidentally Invented a Genius Way to Prompt AI" (canal Samin Yasar). Sem transcrição verificável; o vídeo **não** é fonte primária neste eixo.
 - **Pergunta decisória**: (a) orquestrador com poucos subagentes (2–4), arquivos separados e commit antes do fan-out controla melhor custo/qualidade que enxame amplo? (b) assinatura de preço fixo vs. API pay-as-you-go para desenvolvimento pessoal/aprendizado: o que a evidência primária mostra sobre loops agênticos?
 - **Acesso às fontes**: 2026-12-18. **Independência**: S1, S3, S5, S6, S7, S9 e S10 vêm da Anthropic e contam como uma única origem organizacional; S2 (Cognition), S4 (acadêmica) e S8/S11 (OpenAI) são origens distintas.
-- **Selos**: `[EV]` fonte primária acessada ao vivo · `[EV-mirror]` mesmo conteúdo por espelho · `[MT]` número/afirmação de fornecedor sem medição independente · `[NV]` não verificado · `[INF]` inferência a partir das premissas citadas.
+- **Selos**: `[EV]` fonte primária acessada ao vivo · `[EV-mirror]` mesmo conteúdo por espelho · `[MT]` resumo/tradução automática ou número de fornecedor sem medição independente (glossário único: `research.md`) · `[NV]` não verificado · `[INF]` inferência a partir das premissas citadas.
 
 ## Registro de claims
 
