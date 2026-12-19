@@ -1,0 +1,81 @@
+#![forbid(unsafe_code)]
+#![deny(clippy::pedantic)]
+
+//! Integração da fatia mínima de rede autoritativa em loopback (spec 100).
+
+use std::thread;
+use std::time::Duration;
+
+use insurgencia_servidor::rede::{ClienteRede, ResultadoCliente, ServidorRede};
+
+/// Ticks replicados em cada partida de teste.
+const TICKS: i64 = 60;
+
+/// Roda o servidor até encerrar, com teto de passos.
+fn rodar_servidor(servidor: &mut ServidorRede) {
+    let mut passos = 0;
+    while servidor.passo() {
+        passos += 1;
+        assert!(passos < 100_000, "servidor nao encerrou");
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+
+/// Sobe um cliente em thread e devolve o resultado.
+fn cliente_em_thread(
+    servidor: std::net::SocketAddr,
+    forjado: bool,
+) -> thread::JoinHandle<ResultadoCliente> {
+    thread::spawn(move || {
+        let mut cliente = ClienteRede::novo(servidor, TICKS, forjado).expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    })
+}
+
+#[test]
+fn dois_clientes_convergem_em_loopback() {
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let clientes = [
+        cliente_em_thread(endereco, false),
+        cliente_em_thread(endereco, false),
+    ];
+    rodar_servidor(&mut servidor);
+    assert_eq!(servidor.ticks_enviados(), TICKS);
+    let resultados: Vec<ResultadoCliente> = clientes
+        .into_iter()
+        .map(|cliente| cliente.join().expect("thread do cliente"))
+        .collect();
+    for resultado in &resultados {
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+        // O teste não pode passar se todos os comandos forem descartados.
+        assert!(resultado.comandos_aplicados > 0, "{resultado:?}");
+        assert!(resultado.deslocamento_maximo > 0.0, "{resultado:?}");
+    }
+    let mut ids: Vec<u64> = resultados.iter().map(|resultado| resultado.id).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, vec![1, 2]);
+}
+
+#[test]
+fn comando_forjado_nao_e_replicado() {
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let forjado = cliente_em_thread(endereco, true);
+    let normal = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    let forjado = forjado.join().expect("thread do cliente forjado");
+    let normal = normal.join().expect("thread do cliente normal");
+    // O comando forjado foi mesmo enviado e recusado pelo servidor.
+    assert!(forjado.forjado_enviado, "{forjado:?}");
+    assert!(forjado.recusas >= 1, "{forjado:?}");
+    assert_eq!(forjado.forjados_replicados, 0, "{forjado:?}");
+    assert!(forjado.convergiu(), "{forjado:?}");
+    assert_eq!(forjado.ticks, TICKS, "{forjado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    assert_eq!(normal.ticks, TICKS, "{normal:?}");
+}

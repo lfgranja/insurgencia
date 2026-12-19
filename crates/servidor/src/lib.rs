@@ -1,0 +1,11 @@
+#![forbid(unsafe_code)]
+#![deny(clippy::pedantic)]
+
+//! Servidor autoritativo e cliente de teste da fatia mínima de rede em
+//! loopback (spec 100).
+//!
+//! O `sim` continua dono das regras: este crate apenas transporta comandos
+//! validados e snapshots determinísticos por Lightyear UDP em `127.0.0.1`.
+
+pub mod protocolo;
+pub mod rede;

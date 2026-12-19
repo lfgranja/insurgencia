@@ -1,11 +1,12 @@
 # Test roadmap — rede-loopback (100)
 
-- **Escopo**: ciclo de especificação (sem código de produto); o roteiro de aceitação da fatia pertence ao ciclo de implementação.
-- **Pré-condições**: worktree sobre `origin/dev`; nenhum serviço externo.
+- **Escopo**: implementação da fatia mínima de rede autoritativa em loopback.
+- **Pré-condições**: worktree sobre `origin/dev`; toolchain 1.99.1; sem serviços externos.
 - **Passos**:
-  1. 6 gates Python: SDD completeness, work-order DAG, task-id uniqueness, converge append-only, hub docs, asset manifest.
-  2. Revisão da spec contra `checklists/requirements.md`.
-  3. Consistência spec→plan→tasks em `analyze.md`.
-- **Superfícies**: `specs/100-rede-loopback/`, `.specify/{assessments,validations,releases}/rede-loopback/`, `docs/media/feature-100/`.
-- **Automatização**: gates determinísticos; revisão documental manual.
-- **Rollback**: reverter o commit; nenhum runtime, migração ou dependência alterada.
+  1. `cargo test -p insurgencia-servidor --test rede` → 2 testes de integração verdes.
+  2. `cargo test -p insurgencia-servidor --lib` → 3 testes do protocolo verdes.
+  3. `./verify.sh` → `ALL STAGES OK`.
+  4. 6 gates Python: SDD, DAG, IDs, converge, hub-docs, assets.
+- **Superfícies**: `crates/servidor/` (lib `protocolo`/`rede`, `Cargo.toml`), `Cargo.lock`, artefatos SDD.
+- **Automatização**: 100%.
+- **Rollback**: reverter os commits do ciclo; nenhum estado persistido ou migração.

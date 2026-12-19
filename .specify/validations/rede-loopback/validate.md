@@ -17,3 +17,15 @@
 
 - 6 gates Python: PASS (ver `evidence.md`).
 - Execução dos testes de aceitação: pertence ao ciclo de implementação (não há código de produto nesta entrega).
+
+## Implementação (2026-12-19) — aprovado
+
+- FR-100-1: servidor escuta `127.0.0.1:0` e devolve o endereço ligado; nenhuma porta pública é aberta `[EV]` (bind loopback no teste).
+- FR-100-2: `Snapshot` com tick, hash, Ouro e jogadores em `BTreeMap`; ida e volta de serialização testadas `[EV]`.
+- FR-100-3: servidor contínuo com validação autoritativa e teto de 4 comandos por peer por tick `[EV]`.
+- FR-100-4: cliente espelho aplica os comandos replicados `[EV]`.
+- FR-100-5: hash comparado por tick; divergência registrada `[EV]` (teste de convergência com 60 ticks).
+- FR-100-6: identidade vem do link, sem join anônimo público; nenhuma porta fora de loopback `[EV]`.
+- FR-100-7: `sim` sem relógio/aleatoriedade nova `[EV]` (nenhuma linha do sim alterada).
+- FR-100-8: Lightyear UDP na configuração provada `[EV]` (`./verify.sh` com a dependência).
+- Gate: `./verify.sh` ALL STAGES OK e 6 gates Python PASS `[EV]` 2026-12-19.

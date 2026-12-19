@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>O caminho de um comando</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>O caminho de um comando</h1>
+<p class="sub">do teclado do teste ao hash conferido nos dois espelhos</p>
+<section><h2>Sequência</h2><ul><li><strong>1 ligação</strong> cliente envia Ola ao endpoint; o servidor cria o LinkOf para o endereço dele</li>
+<li><strong>2 identidade</strong> servidor atribui peer_id 1..N ao link, adiciona o jogador ao Mundo e responde BemVindo{id}</li>
+<li><strong>3 comando</strong> cliente envia Comando{acao, seq, request_id, destino} sem peer_id</li>
+<li><strong>4 validação</strong> servidor valida com ValidacaoComandos contra o estado autoritativo e aplica o teto por peer</li>
+<li><strong>5 tick</strong> comandos ordenados por (peer_id, seq), agendados no Mundo, avancar_tick e Snapshot{tick, hash, ouro, jogadores}</li>
+<li><strong>6 réplica</strong> Tick{snapshot, comandos} vai a todos os links conectados</li>
+<li><strong>7 espelho</strong> cliente aplica os comandos na mesma ordem, avança o próprio Mundo e compara hash_estado() com o snapshot</li></ul></section><section><h2>Garantias e limites</h2><ul><li><strong>determinismo</strong> mesma ordem de comandos e mesmo estado inicial → mesmo hash nos três processos</li>
+<li><strong>divergência</strong> registrada no primeiro tick em que o hash local difere do autoritativo</li>
+<li><strong>limite conhecido</strong> sem retransmissão: pacote perdido gera divergência reportada, não recuperação</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 100 · loopback apenas</footer>
+</main></body></html>
