@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Boicote Geral: a janela econômica da Aliança (101)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Boicote Geral: a janela econômica da Aliança (101)</h1>
+<p class="sub">canalização de 1,5 s · janela de 10 s · recarga de 120 s · 23ª de 24 habilidades base</p>
+<section><h2>O que o ciclo entrega</h2><ul><li><strong>boicote_geral</strong> 33ª ação do registro; destino dentro do Delta; nível 6 (slot R); bloqueada por silêncio</li>
+<li><strong>janela</strong> 300 ticks com a equipe do conjurador; 45 de Fôlego e recarga de 3600 no início da canalização</li>
+<li><strong>efeito</strong> suspende Ouro de monopólio inimigo, fecha rotas inimigas e congela o ciclo de coleta de coletor inimigo</li>
+<li><strong>revelação</strong> o conjurador fica revelado por 150 ticks (5 s), como no GDD</li>
+<li><strong>retomada</strong> ao fim da janela as fontes voltam sem perder progresso</li></ul></section><section><h2>Evidência</h2><ul><li><strong>9 testes novos</strong> canalização, recusas, dano/mover, monopólio, rota, coleta, hash e cota por tick</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK no worktree boicote-101</li>
+<li><strong>gates Python</strong> 6/6 PASS: SDD 96/0, DAG 96/930/341/0, IDs 0, converge 75/75, hub-docs 0/0, assets 267/0</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>adaptação [HIPÓTESE]</strong> reserva de Ouro única: o boicote suspende a fonte pela equipe do dono, não um saldo por equipe</li>
+<li><strong>fora de escopo</strong> Oficina de Campo (Artesão W), itens, cliente (tecla/HUD) e rede real</li>
+<li><strong>R6</strong> N/A: taskstoissues não é executável neste alvo (BF-007)</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 101 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
