@@ -16,3 +16,5 @@
 - [x] T014 Bind configurável (`ServidorRede::novo_em`), com loopback como padrão.
 - [x] T015 Teste de tráfego pela interface não-loopback (clientes no IP da LAN).
 - [x] T016 Documentar a autorização LAN, limites (rede confiável, duas máquinas `[NV]`) e evidência.
+- [x] T017 Prova "duas máquinas" via dois network namespaces independentes + veth, com script reproduzível.
+- [x] T018 Cliente liga `0.0.0.0:0` quando o servidor não é loopback (antes forçava 127.0.0.1).

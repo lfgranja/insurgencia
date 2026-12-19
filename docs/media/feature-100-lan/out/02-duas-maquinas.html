@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Duas máquinas de rede sem VM</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Duas máquinas de rede sem VM</h1>
+<p class="sub">namespaces + veth · servidor num, dois clientes no outro · 60 ticks convergidos</p>
+<section><h2>Como</h2><ul><li><strong>namespaces</strong> dois network namespaces independentes ligados por um veth (user namespaces: sem root, sem VM)</li>
+<li><strong>execução</strong> servidor liga 10.200.0.1:0 no namespace A; dois clientes em 10.200.0.2 conectam e aplicam 60 ticks</li>
+<li><strong>resultado</strong> ambos convergem no hash por tick, sem atalho de loopback</li></ul></section><section><h2>Evidência</h2><ul><li><strong>script</strong> scripts/testes/lan_duas_maquinas.sh reproduzível; saída: lan ok, dois namespaces independentes convergiram via veth</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK; 6 gates Python PASS</li></ul></section><section><h2>Limites</h2><ul><li><strong>mesmo kernel</strong> é uma prova de pilha de rede, não de dois hosts físicos; dois hosts seguem [NV]</li>
+<li><strong>Firecracker</strong> possível mas desnecessário: exigiria /dev/kvm, root para tap/bridge e imagens de guest</li>
+<li><strong>exposição pública</strong> segue Tier 4 (token, contas, deploy)</li></ul></section>
+<footer>lfgranja/insurgencia · duas máquinas de rede · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
