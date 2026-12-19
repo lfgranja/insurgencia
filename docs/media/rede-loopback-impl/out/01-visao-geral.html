@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Rede autoritativa em loopback: implementada (100)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Rede autoritativa em loopback: implementada (100)</h1>
+<p class="sub">Lightyear UDP · servidor autoritativo · 2 clientes convergem em 60 ticks · só 127.0.0.1</p>
+<section><h2>O que foi entregue</h2><ul><li><strong>servidor</strong> lib insurgencia-servidor::rede: UdpEndpoint em 127.0.0.1:0, identidade atribuída pelo link, validação por ValidacaoComandos, teto de 4 comandos/peer/tick</li>
+<li><strong>snapshot</strong> tick, hash canônico, Ouro e jogadores em BTreeMap; protocolo JSON versionado (VERSAO_REDE = 1)</li>
+<li><strong>cliente</strong> espelho do Mundo, aplica os comandos replicados, compara o hash por tick e registra divergência</li>
+<li><strong>ordem</strong> comandos ordenados por (peer_id, seq) antes do tick: independente da chegada dos datagramas</li></ul></section><section><h2>Evidência</h2><ul><li><strong>integração</strong> 2 testes verdes: dois clientes convergem em 60 ticks; comando forjado não é replicado (0,37 s)</li>
+<li><strong>servidor</strong> 28 testes verdes no crate (nextest)</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK; 6 gates Python PASS</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>loopback</strong> sem LAN, NAT, hosting, contas, lobby ou deploy</li>
+<li><strong>sem confiabilidade</strong> sem retransmissão nesta fatia: perda de pacote aparece como divergência detectada</li>
+<li><strong>promoção</strong> merge em main e deploy são do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 100 (implementação) · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

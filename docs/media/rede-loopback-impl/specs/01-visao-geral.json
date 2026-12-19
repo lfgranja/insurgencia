@@ -1,0 +1,33 @@
+{
+  "slug": "01-visao-geral",
+  "title": "Rede autoritativa em loopback: implementada (100)",
+  "subtitle": "Lightyear UDP · servidor autoritativo · 2 clientes convergem em 60 ticks · só 127.0.0.1",
+  "sections": [
+    {
+      "heading": "O que foi entregue",
+      "items": [
+        {"title": "servidor", "text": "lib insurgencia-servidor::rede: UdpEndpoint em 127.0.0.1:0, identidade atribuída pelo link, validação por ValidacaoComandos, teto de 4 comandos/peer/tick"},
+        {"title": "snapshot", "text": "tick, hash canônico, Ouro e jogadores em BTreeMap; protocolo JSON versionado (VERSAO_REDE = 1)"},
+        {"title": "cliente", "text": "espelho do Mundo, aplica os comandos replicados, compara o hash por tick e registra divergência"},
+        {"title": "ordem", "text": "comandos ordenados por (peer_id, seq) antes do tick: independente da chegada dos datagramas"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "integração", "text": "2 testes verdes: dois clientes convergem em 60 ticks; comando forjado não é replicado (0,37 s)"},
+        {"title": "servidor", "text": "28 testes verdes no crate (nextest)"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK; 6 gates Python PASS"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "loopback", "text": "sem LAN, NAT, hosting, contas, lobby ou deploy"},
+        {"title": "sem confiabilidade", "text": "sem retransmissão nesta fatia: perda de pacote aparece como divergência detectada"},
+        {"title": "promoção", "text": "merge em main e deploy são do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · ciclo 100 (implementação) · specs/*.json é a fonte; out/ é gerado"
+}

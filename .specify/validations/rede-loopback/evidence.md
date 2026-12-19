@@ -25,3 +25,39 @@ check_asset_manifest: PASS (entradas=267 erros=0)
 
 - Testes de aceitação da fatia (implementação futura): `[NV]`.
 - CI remoto no head do PR: `[NV]` até o push.
+
+## Implementação (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+running 2 tests
+test comando_forjado_nao_e_replicado ... ok
+test dois_clientes_convergem_em_loopback ... ok
+test result: ok. 2 passed; 0 failed  (0.37s)
+
+$ cargo nextest run -p insurgencia-servidor
+Summary [   0.744s] 28 tests run: 28 passed, 0 skipped
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+
+$ 6 gates Python
+sdd-completeness: PASS (spec_dirs=95 gaps=0)
+work-order-dag: PASS (files=95 tasks=918 edges=341 cycles=0)
+task-id-uniqueness: PASS (tasks_files=95 duplicates=0)
+converge-append-only: PASS (files=74 baselined=74)
+hub-docs-gate: PASS (0 errors, 0 warnings)
+check_asset_manifest: PASS (entradas=267 erros=0)
+```
+
+## Correções da ACR (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+test dois_clientes_convergem_em_loopback ... ok
+test comando_forjado_nao_e_replicado ... ok
+test result: ok. 2 passed; 0 failed  (2.38s, cadência real de 30 Hz)
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```
