@@ -166,5 +166,14 @@ fn dois_clientes_convergem_fora_do_loopback() {
         let resultado = cliente.join().expect("thread do cliente");
         assert!(resultado.convergiu(), "{resultado:?}");
         assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+        assert!(resultado.comandos_aplicados > 0, "{resultado:?}");
+        assert!(resultado.deslocamento_maximo > 0.0, "{resultado:?}");
     }
+}
+
+#[test]
+fn servidor_recusa_endereco_ocupado() {
+    let ocupado = std::net::UdpSocket::bind("127.0.0.1:0").expect("porta ocupada");
+    let endereco = ocupado.local_addr().expect("endereco");
+    assert!(ServidorRede::novo_em(endereco, 2, TICKS).is_err());
 }
