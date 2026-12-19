@@ -118,6 +118,11 @@ pub enum MensagemServidor {
         /// `peer_id` do jogador neste link.
         id: u64,
     },
+    /// Recusa estável de um pedido do cliente.
+    Recusa {
+        /// Código textual estável da recusa.
+        codigo: String,
+    },
     /// Tick autoritativo com os comandos aceitos, em ordem fixa.
     Tick {
         /// Estado autoritativo do tick.

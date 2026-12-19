@@ -49,3 +49,15 @@ converge-append-only: PASS (files=74 baselined=74)
 hub-docs-gate: PASS (0 errors, 0 warnings)
 check_asset_manifest: PASS (entradas=267 erros=0)
 ```
+
+## Correções da ACR (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+test dois_clientes_convergem_em_loopback ... ok
+test comando_forjado_nao_e_replicado ... ok
+test result: ok. 2 passed; 0 failed  (2.38s, cadência real de 30 Hz)
+
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```

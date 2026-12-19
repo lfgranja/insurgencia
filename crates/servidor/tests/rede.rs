@@ -53,6 +53,9 @@ fn dois_clientes_convergem_em_loopback() {
     for resultado in &resultados {
         assert!(resultado.convergiu(), "{resultado:?}");
         assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+        // O teste não pode passar se todos os comandos forem descartados.
+        assert!(resultado.comandos_aplicados > 0, "{resultado:?}");
+        assert!(resultado.deslocamento_maximo > 0.0, "{resultado:?}");
     }
     let mut ids: Vec<u64> = resultados.iter().map(|resultado| resultado.id).collect();
     ids.sort_unstable();
@@ -67,7 +70,12 @@ fn comando_forjado_nao_e_replicado() {
     rodar_servidor(&mut servidor);
     let forjado = forjado.join().expect("thread do cliente forjado");
     let normal = normal.join().expect("thread do cliente normal");
+    // O comando forjado foi mesmo enviado e recusado pelo servidor.
+    assert!(forjado.forjado_enviado, "{forjado:?}");
+    assert!(forjado.recusas >= 1, "{forjado:?}");
     assert_eq!(forjado.forjados_replicados, 0, "{forjado:?}");
     assert!(forjado.convergiu(), "{forjado:?}");
+    assert_eq!(forjado.ticks, TICKS, "{forjado:?}");
     assert!(normal.convergiu(), "{normal:?}");
+    assert_eq!(normal.ticks, TICKS, "{normal:?}");
 }

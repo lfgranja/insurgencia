@@ -5,10 +5,10 @@
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
-use insurgencia_sim::{Comando, Mundo, ValidacaoComandos};
+use insurgencia_sim::{CodigoRecusa, Comando, Mundo, ValidacaoComandos};
 use lightyear::prelude::client::{ClientPlugins, *};
 use lightyear::prelude::endpoint::*;
 use lightyear::prelude::server::{ServerPlugins, *};
@@ -16,11 +16,12 @@ use lightyear::prelude::*;
 
 use crate::protocolo::{
     codificar_cliente, codificar_servidor, decodificar_cliente, decodificar_servidor, ComandoWire,
-    ErroProtocolo, MensagemCliente, MensagemServidor, Snapshot,
+    ErroProtocolo, MensagemCliente, MensagemServidor, Snapshot, VERSAO_REDE,
 };
 
-/// Duração nominal de um tick (30 Hz), usada pelos apps Lightyear.
-pub const DURACAO_TICK: Duration = Duration::from_millis(33);
+/// Duração nominal de um tick (30 Hz), usada pelos apps Lightyear e pela
+/// cadência do servidor.
+pub const DURACAO_TICK: Duration = Duration::from_nanos(33_333_333);
 
 /// Teto de comandos aceitos por peer em um tick (condição CL-7).
 pub const TETO_COMANDOS_POR_PEER: usize = 4;
@@ -65,14 +66,36 @@ struct EstadoServidor {
     proximo_id: u64,
     peers: BTreeMap<Entity, u64>,
     pendentes: Vec<Comando>,
+    /// Últimos `(seq, request_id)` aceitos no intervalo entre ticks, por peer:
+    /// fecha a janela de replay dentro do mesmo tick.
+    lote: BTreeMap<u64, (i64, i64)>,
+    ultimo_tick: Option<Instant>,
     encerrado: bool,
 }
 
-/// Atribui identidade, recebe e valida comandos, avança o tick e replica o
-/// snapshot em um passo determinístico.
+/// Envia uma mensagem ao link `entidade`, se ele estiver conectado.
 #[expect(
     clippy::type_complexity,
-    reason = "consulta de link do servidor em um passo unico"
+    reason = "consulta de link do servidor reutilizada pelos respondedores"
+)]
+fn responder(
+    links: &mut Query<(Entity, &mut Link), (With<ClientOf>, With<Connected>)>,
+    entidade: Entity,
+    mensagem: &MensagemServidor,
+) {
+    if let Ok(bytes) = codificar_servidor(mensagem) {
+        if let Ok((_, mut link)) = links.get_mut(entidade) {
+            link.send.push(bytes.into());
+        }
+    }
+}
+
+/// Atribui identidade, recebe e valida comandos, avança o tick a 30 Hz e
+/// replica o snapshot em um passo determinístico.
+#[expect(
+    clippy::type_complexity,
+    clippy::too_many_lines,
+    reason = "consulta de link e passo unico do servidor (identidade, comandos, tick)"
 )]
 fn passo_servidor(
     mut estado: ResMut<EstadoServidor>,
@@ -81,64 +104,152 @@ fn passo_servidor(
     if estado.encerrado {
         return;
     }
-    // 1) identidade vem do transporte: o servidor atribui o peer_id ao link.
+    // 1) esvazia as filas de recepção uma única vez por passo.
+    let mut lotes: Vec<(Entity, Vec<Vec<u8>>)> = Vec::new();
     for (entidade, mut link) in links.iter_mut() {
-        if estado.peers.contains_key(&entidade) || estado.proximo_id >= estado.jogadores_esperados {
-            continue;
-        }
-        estado.proximo_id += 1;
-        let id = estado.proximo_id;
-        estado.mundo.adicionar_jogador(id);
-        estado.peers.insert(entidade, id);
-        if let Ok(bytes) = codificar_servidor(&MensagemServidor::BemVindo { id }) {
-            link.send.push(bytes.into());
+        let bytes: Vec<Vec<u8>> = link.recv.drain().map(|payload| payload.to_vec()).collect();
+        if !bytes.is_empty() {
+            lotes.push((entidade, bytes));
         }
     }
-    // 2) comandos são validados pelo sim e limitados por peer (CL-7).
-    for (entidade, mut link) in links.iter_mut() {
-        let Some(&peer) = estado.peers.get(&entidade) else {
-            continue;
-        };
-        let recebidos: Vec<Vec<u8>> = link.recv.drain().map(|payload| payload.to_vec()).collect();
-        let mut aceitos = 0usize;
-        for bytes in recebidos {
-            if aceitos >= TETO_COMANDOS_POR_PEER {
-                break;
-            }
-            let Ok(MensagemCliente::Comando {
-                acao,
-                seq,
-                request_id,
-                destino,
-            }) = decodificar_cliente(&bytes)
-            else {
+    // 2) identidade e comandos.
+    for (entidade, bytes) in lotes {
+        for payload in bytes {
+            let Ok(mensagem) = decodificar_cliente(&payload) else {
                 continue;
             };
-            if ValidacaoComandos::validar(&estado.mundo, peer, &acao, seq, request_id, destino)
-                .is_err()
-            {
-                continue;
+            let peer = estado.peers.get(&entidade).copied();
+            match mensagem {
+                MensagemCliente::Ola { versao } => {
+                    if peer.is_some() {
+                        continue;
+                    }
+                    if versao != VERSAO_REDE {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: "versao de rede incompativel".to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    let conectados = u64::try_from(estado.peers.len()).unwrap_or(u64::MAX);
+                    if conectados >= estado.jogadores_esperados {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    estado.proximo_id += 1;
+                    let id = estado.proximo_id;
+                    estado.mundo.adicionar_jogador(id);
+                    estado.peers.insert(entidade, id);
+                    responder(&mut links, entidade, &MensagemServidor::BemVindo { id });
+                }
+                MensagemCliente::Comando {
+                    acao,
+                    seq,
+                    request_id,
+                    destino,
+                } => {
+                    let Some(peer) = peer else {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+                            },
+                        );
+                        continue;
+                    };
+                    let aceitos = estado
+                        .pendentes
+                        .iter()
+                        .filter(|comando| comando.peer_id == peer)
+                        .count();
+                    if aceitos >= TETO_COMANDOS_POR_PEER {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: CodigoRecusa::AcaoBloqueada.to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    let recusa = ValidacaoComandos::validar(
+                        &estado.mundo,
+                        peer,
+                        &acao,
+                        seq,
+                        request_id,
+                        destino,
+                    )
+                    .err()
+                    .or_else(|| {
+                        let ultimo = estado.lote.get(&peer).copied().or_else(|| {
+                            estado
+                                .mundo
+                                .jogadores
+                                .get(&peer)
+                                .map(|jogador| (jogador.seq, jogador.request_id))
+                        });
+                        match ultimo {
+                            Some((ultimo_seq, ultimo_request))
+                                if seq <= ultimo_seq || request_id <= ultimo_request =>
+                            {
+                                Some(CodigoRecusa::SeqOuRequestReplay)
+                            }
+                            _ => None,
+                        }
+                    });
+                    if let Some(codigo) = recusa {
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: codigo.to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    estado.lote.insert(peer, (seq, request_id));
+                    estado.pendentes.push(Comando {
+                        peer_id: peer,
+                        acao,
+                        seq,
+                        request_id,
+                        destino,
+                    });
+                }
             }
-            estado.pendentes.push(Comando {
-                peer_id: peer,
-                acao,
-                seq,
-                request_id,
-                destino,
-            });
-            aceitos += 1;
         }
     }
-    // 3) só começa o tick quando o elenco esperado está conectado.
+    // 3) tick a 30 Hz, só com o elenco esperado conectado.
     let conectados = u64::try_from(estado.peers.len()).unwrap_or(u64::MAX);
     if conectados < estado.jogadores_esperados {
         return;
     }
-    // Ordem determinística independente da chegada dos datagramas.
+    let agora = Instant::now();
+    if estado
+        .ultimo_tick
+        .is_some_and(|anterior| agora.duration_since(anterior) < DURACAO_TICK)
+    {
+        return;
+    }
+    estado.ultimo_tick = Some(agora);
+    // Ordem determinística por identidade e sequencial, independente da
+    // chegada dos datagramas (a identidade segue a ordem de conexão).
     estado
         .pendentes
         .sort_by_key(|comando| (comando.peer_id, comando.seq));
     let comandos: Vec<Comando> = std::mem::take(&mut estado.pendentes);
+    estado.lote.clear();
     let replicados: Vec<ComandoWire> = comandos.iter().map(ComandoWire::do_comando).collect();
     for comando in comandos {
         estado.mundo.agendar_comando(comando);
@@ -152,8 +263,10 @@ fn passo_servidor(
         estado.encerrado = true;
         return;
     };
-    for (_, mut link) in links.iter_mut() {
-        link.send.push(bytes.clone().into());
+    for (entidade, mut link) in links.iter_mut() {
+        if estado.peers.contains_key(&entidade) {
+            link.send.push(bytes.clone().into());
+        }
     }
     estado.ticks_enviados += 1;
     if estado.ticks_enviados >= estado.ticks_alvo {
@@ -170,7 +283,7 @@ impl ServidorRede {
     /// Sobe o servidor em `127.0.0.1:0` e devolve o endereço ligado.
     ///
     /// Espera `jogadores_esperados` conexões antes de começar a tickar e
-    /// encerra depois de `ticks_alvo` ticks replicados.
+    /// encerra depois de `ticks_alvo` ticks replicados, a 30 Hz.
     ///
     /// # Errors
     ///
@@ -189,6 +302,8 @@ impl ServidorRede {
             proximo_id: 0,
             peers: BTreeMap::new(),
             pendentes: Vec::new(),
+            lote: BTreeMap::new(),
+            ultimo_tick: None,
             encerrado: false,
         });
         let endereco = endereco_loopback()?;
@@ -225,6 +340,10 @@ impl ServidorRede {
 
 /// Estado do cliente de teste.
 #[derive(Resource)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "flags independentes do cliente de teste, sem estado mutuamente exclusivo"
+)]
 struct EstadoCliente {
     id: Option<u64>,
     mundo: Mundo,
@@ -236,8 +355,13 @@ struct EstadoCliente {
     passos: u64,
     limite_passos: u64,
     divergiu: Option<i64>,
+    terminou: bool,
     forjado: bool,
+    forjado_enviado: bool,
     forjados_replicados: usize,
+    comandos_aplicados: usize,
+    recusas: usize,
+    deslocamento_maximo: f64,
     ola_enviada: bool,
 }
 
@@ -246,7 +370,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
     estado.passos += 1;
     if !estado.ola_enviada {
         let ola = MensagemCliente::Ola {
-            versao: crate::protocolo::VERSAO_REDE,
+            versao: VERSAO_REDE,
         };
         if let Ok(bytes) = codificar_cliente(&ola) {
             for mut link in links.iter_mut() {
@@ -256,9 +380,18 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         }
     }
     if let Some(id) = estado.id {
-        if estado.mundo.tick % 10 == 0 && estado.mundo.tick != estado.enviado_em {
+        let acao = if estado.forjado && !estado.forjado_enviado {
+            estado.forjado_enviado = true;
+            estado.seq += 1;
+            Some(("nao_existe".to_string(), estado.seq))
+        } else if estado.mundo.tick % 10 == 0 && estado.mundo.tick != estado.enviado_em {
             estado.enviado_em = estado.mundo.tick;
             estado.seq += 1;
+            Some(("mover".to_string(), estado.seq))
+        } else {
+            None
+        };
+        if let Some((acao, seq)) = acao {
             let posicao = estado
                 .mundo
                 .jogadores
@@ -269,15 +402,10 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             } else {
                 (0.0, 0.0)
             };
-            let acao = if estado.forjado && estado.seq == 1 {
-                "nao_existe".to_string()
-            } else {
-                "mover".to_string()
-            };
             let mensagem = MensagemCliente::Comando {
                 acao,
-                seq: estado.seq,
-                request_id: estado.seq,
+                seq,
+                request_id: seq,
                 destino: Some(destino),
             };
             if let Ok(bytes) = codificar_cliente(&mensagem) {
@@ -292,11 +420,15 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         recebidas.extend(link.recv.drain().map(|payload| payload.to_vec()));
     }
     for bytes in recebidas {
+        if estado.terminou {
+            break;
+        }
         let Ok(mensagem) = decodificar_servidor(&bytes) else {
             continue;
         };
         match mensagem {
             MensagemServidor::BemVindo { id } => estado.id = Some(id),
+            MensagemServidor::Recusa { .. } => estado.recusas += 1,
             MensagemServidor::Tick { snapshot, comandos } => {
                 if snapshot.tick <= estado.ultimo_tick {
                     continue;
@@ -307,6 +439,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                         estado.mundo.adicionar_jogador(id);
                     }
                 }
+                estado.comandos_aplicados += comandos.len();
                 for wire in &comandos {
                     if wire.acao == "nao_existe" {
                         estado.forjados_replicados += 1;
@@ -315,8 +448,16 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                 }
                 estado.mundo.avancar_tick();
                 estado.ticks += 1;
-                if estado.mundo.hash_estado() != snapshot.hash && estado.divergiu.is_none() {
+                if let Some(id) = estado.id {
+                    if let Some(jogador) = estado.mundo.jogadores.get(&id) {
+                        let distancia = jogador.posicao.0.hypot(jogador.posicao.1);
+                        estado.deslocamento_maximo = estado.deslocamento_maximo.max(distancia);
+                    }
+                }
+                if estado.mundo.hash_estado() != snapshot.hash {
                     estado.divergiu = Some(snapshot.tick);
+                    // FR-100-5: reporta e encerra, nunca segue em silêncio.
+                    estado.terminou = true;
                 }
             }
         }
@@ -334,6 +475,16 @@ pub struct ResultadoCliente {
     pub divergiu: Option<i64>,
     /// Comandos forjados que o servidor replicou (deve ser zero).
     pub forjados_replicados: usize,
+    /// Comandos replicados aplicados no espelho.
+    pub comandos_aplicados: usize,
+    /// Recusas estáveis recebidas do servidor.
+    pub recusas: usize,
+    /// Comando forjado chegou a ser enviado.
+    pub forjado_enviado: bool,
+    /// Posição final do próprio jogador no espelho.
+    pub posicao_final: (f64, f64),
+    /// Maior deslocamento observado do próprio jogador.
+    pub deslocamento_maximo: f64,
 }
 
 impl ResultadoCliente {
@@ -352,7 +503,7 @@ pub struct ClienteRede {
 impl ClienteRede {
     /// Cria um cliente loopback que aplica `ticks_alvo` snapshots.
     ///
-    /// Com `forjado`, o primeiro comando usa uma ação inexistente.
+    /// Com `forjado`, envia uma ação inexistente antes do primeiro comando.
     ///
     /// # Errors
     ///
@@ -373,8 +524,13 @@ impl ClienteRede {
             passos: 0,
             limite_passos: 20_000,
             divergiu: None,
+            terminou: false,
             forjado,
+            forjado_enviado: false,
             forjados_replicados: 0,
+            comandos_aplicados: 0,
+            recusas: 0,
+            deslocamento_maximo: 0.0,
             ola_enviada: false,
         });
         let endereco = endereco_loopback()?;
@@ -392,18 +548,31 @@ impl ClienteRede {
         Ok(Self { app })
     }
 
-    /// Avança um passo; `Some` quando o cliente terminou (alvo ou limite).
+    /// Avança um passo; `Some` quando o cliente terminou (alvo, divergência
+    /// ou limite de passos).
     pub fn passo(&mut self) -> Option<ResultadoCliente> {
         self.app.update();
         let estado = self.app.world().resource::<EstadoCliente>();
-        if estado.ticks < estado.ticks_alvo && estado.passos < estado.limite_passos {
+        if !estado.terminou
+            && estado.ticks < estado.ticks_alvo
+            && estado.passos < estado.limite_passos
+        {
             return None;
         }
+        let posicao_final = estado
+            .id
+            .and_then(|id| estado.mundo.jogadores.get(&id))
+            .map_or((0.0, 0.0), |jogador| jogador.posicao);
         Some(ResultadoCliente {
             id: estado.id.unwrap_or(0),
             ticks: estado.ticks,
             divergiu: estado.divergiu,
             forjados_replicados: estado.forjados_replicados,
+            comandos_aplicados: estado.comandos_aplicados,
+            recusas: estado.recusas,
+            forjado_enviado: estado.forjado_enviado,
+            posicao_final,
+            deslocamento_maximo: estado.deslocamento_maximo,
         })
     }
 }
