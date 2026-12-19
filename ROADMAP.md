@@ -4,8 +4,8 @@
 > Fatos **[EV]** verificados ao vivo nesta sessão (`git fetch` + `gh`, 2026-12-19): `origin/dev=5cbabae`
 > (merge #206), `origin/main=1b0ce9a` (merge #207, promoção `dev→main` às 17:25Z); agora `dev` é ancestral
 > de `main` e `main` **não** é ancestral de `dev` (main = dev + merge commit) → reconciliar `main→dev` antes
-> da próxima promoção; **0 PRs abertos**; runs `deterministic-gates` **success** nos heads `5cbabae`
-> (run 50515702085, push) e `1b0ce9a` (run 50517075754, push); **0 tags/releases** (`gh release list` vazio);
+> da próxima promoção; **0 PRs abertos além deste** (#208); runs `deterministic-gates` **success** nos heads `5cbabae`
+> (run 50515702085, push) e `1b0ce9a` (run 50517075754, push); **0 tags/releases no GitHub** (`gh release list` vazio; 96 `release.md` versionados em `.specify/releases/`);
 > workflow sem job de deploy; 97 specs versionadas.
 > - **Camada 1 (80/20)**: equivalentes Rust verdes em CI contínuo.
 > - **Camada 2 (MVP §16.4)**: a fatia de rede (spec 100) está mesclada — servidor autoritativo + cliente de

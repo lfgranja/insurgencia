@@ -29,7 +29,7 @@
       "heading": "Fronteiras",
       "items": [
         {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia"},
-        {"title": "rollback", "text": "reverter o merge commit; nenhum arquivo de produto muda"}
+        {"title": "rollback", "text": "reverter os commits deste PR; nenhum arquivo de produto muda"}
       ]
     }
   ],
