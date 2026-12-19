@@ -1,0 +1,32 @@
+{
+  "slug": "01-lan",
+  "title": "Rede além do loopback: extensão LAN (100)",
+  "subtitle": "bind configurável · endereçado ao IPv4 não-loopback · rede confiável",
+  "sections": [
+    {
+      "heading": "O que muda",
+      "items": [
+        {"title": "bind configurável", "text": "ServidorRede::novo_em(endereco, ...) aceita 0.0.0.0:0; novo() segue em 127.0.0.1:0"},
+        {"title": "prova LAN", "text": "dois clientes conectam ao IPv4 não-loopback da máquina e convergem no hash por 60 ticks; a rota local do kernel usa lo, então a interface física não é exercitada"},
+        {"title": "fronteira", "text": "LAN é rede confiável nesta fatia: sem token público, sem lobby; servidor aceita só o número esperado de peers"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "testes", "text": "6 testes de integração da rede verdes, incluindo o endereçado ao IPv4 não-loopback (6,88 s)"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK no worktree lan-100"},
+        {"title": "gates Python", "text": "6/6 PASS: SDD 97/0, DAG 97/942/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0"}
+      ]
+    },
+    {
+      "heading": "Limites",
+      "items": [
+        {"title": "duas máquinas", "text": "[NV]: o teste roda na mesma máquina, não entre dois hosts"},
+        {"title": "exposição pública", "text": "fora: contas, token de produção, hosting e deploy são Tier 4 (SWE)"},
+        {"title": "R6", "text": "N/A: taskstoissues não é executável neste alvo (BF-007)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · extensão LAN · specs/*.json é a fonte; out/ é gerado"
+}

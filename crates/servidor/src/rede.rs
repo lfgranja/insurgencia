@@ -1,7 +1,8 @@
 //! Servidor autoritativo e cliente de teste sobre Lightyear UDP em loopback.
 //!
-//! Fronteira (spec 100): só `127.0.0.1`, sem porta pública, sem lobby, contas
-//! ou token de produção. A identidade do peer vem do link, nunca do payload.
+//! Fronteira (spec 100): por padrão só `127.0.0.1`; `novo_em` aceita LAN
+//! confiável (bind configurável), sem exposição pública, lobby, contas ou
+//! token de produção. A identidade do peer vem do link, nunca do payload.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::net::SocketAddr;
@@ -41,6 +42,9 @@ pub enum ErroRede {
     /// O endpoint não expôs o endereço ligado após o bind.
     #[error("endereco de rede ausente apos o bind")]
     EnderecoAusente,
+    /// O endereço pedido não pôde ser ligado (ocupado ou inválido).
+    #[error("endereco de rede indisponivel")]
+    EnderecoIndisponivel,
 }
 
 fn app_base() -> App {
@@ -338,7 +342,7 @@ fn passo_servidor(
     }
 }
 
-/// Servidor autoritativo em loopback para a fatia mínima.
+/// Servidor autoritativo da fatia mínima (loopback por padrão, LAN via `novo_em`).
 pub struct ServidorRede {
     app: App,
 }
@@ -354,6 +358,26 @@ impl ServidorRede {
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido ou não
     /// estiver disponível após o bind.
     pub fn novo(jogadores_esperados: u64, ticks_alvo: i64) -> Result<(Self, SocketAddr), ErroRede> {
+        Self::novo_em(endereco_loopback()?, jogadores_esperados, ticks_alvo)
+    }
+
+    /// Sobe o servidor em `endereco` (por exemplo `0.0.0.0:0` para aceitar
+    /// tráfego da LAN) e devolve o endereço ligado.
+    ///
+    /// Espera `jogadores_esperados` conexões antes de começar a tickar e
+    /// encerra depois de `ticks_alvo` ticks replicados, a 30 Hz.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço não estiver disponível após o bind.
+    pub fn novo_em(
+        endereco: SocketAddr,
+        jogadores_esperados: u64,
+        ticks_alvo: i64,
+    ) -> Result<(Self, SocketAddr), ErroRede> {
+        // Sonda: um bind falho no transporte vira erro de observer (panic),
+        // então falhamos cedo com um Err tipado. Corrida residual aceita.
+        std::net::UdpSocket::bind(endereco).map_err(|_| ErroRede::EnderecoIndisponivel)?;
         let mut app = app_base();
         app.add_plugins(ServerPlugins {
             tick_duration: DURACAO_TICK,
@@ -371,17 +395,20 @@ impl ServidorRede {
             ultimo_tick: None,
             encerrado: false,
         });
-        let endereco = endereco_loopback()?;
         let entidade = app
             .world_mut()
             .spawn((RawServer, UdpEndpoint::default(), LocalAddr(endereco)))
             .id();
         app.world_mut().trigger(LinkStart { entity: entidade });
-        let ligado = app
-            .world()
-            .get::<LocalAddr>(entidade)
-            .map(|addr| addr.0)
-            .ok_or(ErroRede::EnderecoAusente)?;
+        // O bind é registrado por comando: processa um update e exige o
+        // marcador `Linked` (um bind falho só é logado pelo transporte).
+        app.update();
+        let ligado = if app.world().get::<Linked>(entidade).is_some() {
+            app.world().get::<LocalAddr>(entidade).map(|addr| addr.0)
+        } else {
+            None
+        }
+        .ok_or(ErroRede::EnderecoAusente)?;
         app.add_systems(Update, passo_servidor);
         Ok((Self { app }, ligado))
     }

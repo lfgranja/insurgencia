@@ -13,3 +13,6 @@
 - [x] T011 Buffer fora de ordem no cliente + pedido de replay com folga.
 - [x] T012 Teste de perda simulada com recuperação e gate.
 - [x] T013 Parcela de rede do aceite MVP §16.4 em loopback: duas partidas consecutivas, uma com cliente modificado (teste de integração herdado e completado).
+- [x] T014 Bind configurável (`ServidorRede::novo_em`), com loopback como padrão.
+- [x] T015 Teste de tráfego pela interface não-loopback (clientes no IP da LAN).
+- [x] T016 Documentar a autorização LAN, limites (rede confiável, duas máquinas `[NV]`) e evidência.

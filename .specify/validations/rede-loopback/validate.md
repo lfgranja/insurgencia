@@ -39,3 +39,10 @@
 
 - Duas partidas consecutivas, uma com cliente modificado: o teste `duas_partidas_consecutivas_uma_com_cliente_modificado` roda a partida 1 com dois clientes normais e a partida 2 com um cliente modificado (ação inexistente), conferindo recusa estável, zero replicação da forja e convergência dos dois clientes `[EV]`.
 - Limite declarado: em loopback; o aceite em rede real (LAN/NAT/público) segue `[NV]` e depende de autorização do SWE.
+
+## Extensão LAN (2026-12-19) — aprovado
+
+- FR-100-9: bind configurável exposto por `novo_em`; `novo` segue loopback `[EV]`.
+- FR-100-10: dois clientes convergem conectando ao IP não-loopback da máquina `[EV]`.
+- FR-100-11: rede confiável documentada; exposição pública fora `[EV]` (escopo do teste).
+- Gate: `./verify.sh` ALL STAGES OK e 6 gates Python PASS `[EV]`.

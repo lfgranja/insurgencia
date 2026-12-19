@@ -137,3 +137,43 @@ fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
     assert_eq!(normal.ticks, TICKS, "{normal:?}");
     assert!(normal.comandos_aplicados > 0, "{normal:?}");
 }
+
+/// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
+fn endereco_lan() -> Option<std::net::IpAddr> {
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("1.1.1.1:80").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (!ip.is_loopback()).then_some(ip)
+}
+
+#[test]
+fn dois_clientes_convergem_fora_do_loopback() {
+    let Some(ip) = endereco_lan() else {
+        eprintln!("sem interface nao-loopback: cenario LAN nao executado");
+        return;
+    };
+    // Servidor aceita tráfego em todas as interfaces; clientes usam o IP da LAN.
+    let (mut servidor, endereco) =
+        ServidorRede::novo_em("0.0.0.0:0".parse().expect("bind valido"), 2, TICKS)
+            .expect("servidor em todas as interfaces");
+    let destino = std::net::SocketAddr::new(ip, endereco.port());
+    let clientes = [
+        cliente_em_thread(destino, false),
+        cliente_em_thread(destino, false),
+    ];
+    rodar_servidor(&mut servidor);
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        assert_eq!(resultado.ticks, TICKS, "{resultado:?}");
+        assert!(resultado.comandos_aplicados > 0, "{resultado:?}");
+        assert!(resultado.deslocamento_maximo > 0.0, "{resultado:?}");
+    }
+}
+
+#[test]
+fn servidor_recusa_endereco_ocupado() {
+    let ocupado = std::net::UdpSocket::bind("127.0.0.1:0").expect("porta ocupada");
+    let endereco = ocupado.local_addr().expect("endereco");
+    assert!(ServidorRede::novo_em(endereco, 2, TICKS).is_err());
+}
