@@ -1,0 +1,32 @@
+{
+  "slug": "01-resync",
+  "title": "Rede em loopback: recuperação de perda (resync)",
+  "subtitle": "histórico de 300 ticks · PedirReplay · buffer em ordem estrita · hash conferido",
+  "sections": [
+    {
+      "heading": "O que muda",
+      "items": [
+        {"title": "servidor", "text": "guarda os últimos 300 ticks (snapshot + comandos) e reenvia sob PedirReplay{de} ao link que pediu"},
+        {"title": "cliente", "text": "bufferiza ticks fora de ordem em BTreeMap, aplica em ordem estrita e pede replay do primeiro tick ausente"},
+        {"title": "divergência", "text": "hash local diferente do snapshot continua encerrando o cliente com o tick registrado"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "teste de perda", "text": "cliente descarta o primeiro tick 5, pede replay e converge com o servidor e o outro cliente"},
+        {"title": "suíte", "text": "3 testes de integração verdes (2,37 s, cadência real de 30 Hz)"},
+        {"title": "gate", "text": "./verify.sh ALL STAGES OK; 6 gates Python PASS"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "loopback", "text": "sem LAN, NAT, hosting, contas ou deploy"},
+        {"title": "limite", "text": "buraco maior que a janela de 300 ticks vira recusa explícita, não resync completo"},
+        {"title": "promoção", "text": "merge em main e deploy são do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · resync da fatia loopback · specs/*.json é a fonte; out/ é gerado"
+}

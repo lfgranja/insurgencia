@@ -29,3 +29,8 @@
 - FR-100-7: `sim` sem relógio/aleatoriedade nova `[EV]` (nenhuma linha do sim alterada).
 - FR-100-8: Lightyear UDP na configuração provada `[EV]` (`./verify.sh` com a dependência).
 - Gate: `./verify.sh` ALL STAGES OK e 6 gates Python PASS `[EV]` 2026-12-19.
+
+## Resync (2026-12-19) — aprovado
+
+- FR-100-3/4/5 com recuperação de perda: histórico de 300 ticks no servidor, `PedirReplay` no protocolo, buffer ordenado no cliente e encerramento em divergência `[EV]` (teste com perda simulada).
+- Gate: `./verify.sh` ALL STAGES OK; 6 gates Python PASS `[EV]`.
