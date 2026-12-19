@@ -1,0 +1,36 @@
+{
+  "slug": "01-convencoes",
+  "title": "Convenções de desenvolvimento agêntico",
+  "subtitle": "Assess 186 aplicado: 8 convenções adotadas -> 4 itens DEFER com gatilho -> governança em docs/governance",
+  "sections": [
+    {
+      "heading": "Adotadas (go condicional)",
+      "items": [
+        {"title": "Contexto", "text": "sessão curta + notas estruturadas; retomada relida do disco (context rot medido [EV])"},
+        {"title": "Verificação", "text": "concluir só com sinal executável (teste/compilador/hash); prova do fluxo de UI quando houver UI"},
+        {"title": "Escopo", "text": "subagente com paths permitidos/proibidos e fan-out curto; commit antes do fan-out"},
+        {"title": "Prompt", "text": "informação não inferível (I/O, bordas, domínio), não jargão inflado tipo '10x'"},
+        {"title": "Handover", "text": "ao 2º loop: nota curta + sessão limpa; PILOTO com métrica (evidência direta [NV])"},
+        {"title": "Instruções", "text": "AGENTS.md curto e aditivo; regra determinística vira hook/script"}
+      ]
+    },
+    {
+      "heading": "DEFER (não são regra)",
+      "items": [
+        {"title": "10x", "text": "só com A/B controlado mostrando ganho sem reward hacking"},
+        {"title": "Tradutor de jargão", "text": "só com avaliação held-out cru vs traduzido"},
+        {"title": "Multimodal por vídeo/voz", "text": "só com necessidade demonstrada"},
+        {"title": "Assinatura fixa", "text": "decisão do operador; breakeven não publicado"}
+      ]
+    },
+    {
+      "heading": "Onde vive",
+      "items": [
+        {"title": "Fonte da verdade", "text": "docs/governance/convencoes-desenvolvimento-agentico.md"},
+        {"title": "Ponteiro", "text": "AGENTS.md, seção Governance"},
+        {"title": "Origem", "text": ".specify/assessments/praticas-agenticas-video/decision.md (PR 186)"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · convencoes-assess · specs/*.json é a fonte; out/ é gerado"
+}

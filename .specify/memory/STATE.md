@@ -1,5 +1,12 @@
 # STATE.md — Insurgência
 
+## Aplicação do assess 186 — convenções de desenvolvimento agêntico (2026-12-19)
+
+- **Sessão**: `ses_d73a9e51dffdaKi02O4HOSrtRL` · branch `docs/convencoes-desenvolvimento-agentico` · base `origin/dev = 7020f7e`.
+- **Delta verificável**: `docs/governance/convencoes-desenvolvimento-agentico.md` (8 convenções adotadas, 4 `DEFER` com gatilho) + ponteiro em `AGENTS.md`.
+- **Origem**: `.specify/assessments/praticas-agenticas-video/decision.md` (`go` condicional, PR #186).
+- **Prova**: 6 gates Python exit 0 no head; CI remoto `[NV]` até observado ao vivo.
+
 ## Assess rede-real — spike A1 e decisão condicional (2026-12-18) — sessão `Insurgência - assess rede-real (spike loopback)`
 
 - **Sessão**: `ses_d75ea34a2ffeXfIXpxBGIlW2hV` (a mesma do bloco 099 abaixo: unidades distintas na mesma sessão).
