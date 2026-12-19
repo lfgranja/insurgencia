@@ -4,7 +4,7 @@
 //! confiável (bind configurável), sem exposição pública, lobby, contas ou
 //! token de produção. A identidade do peer vem do link, nunca do payload.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
@@ -16,9 +16,12 @@ use lightyear::prelude::server::{ServerPlugins, *};
 use lightyear::prelude::*;
 
 use crate::protocolo::{
-    codificar_cliente, codificar_servidor, decodificar_cliente, decodificar_servidor, ComandoWire,
-    ErroProtocolo, MensagemCliente, MensagemServidor, Snapshot, VERSAO_REDE,
+    codificar_cliente, codificar_servidor, decodificar_cliente, decodificar_servidor, prova_token,
+    ComandoWire, ErroProtocolo, MensagemCliente, MensagemServidor, Snapshot, VERSAO_REDE,
 };
+
+/// Código estável da recusa de autenticação.
+pub const RECUSA_AUTENTICACAO: &str = "autenticacao invalida";
 
 /// Duração nominal de um tick (30 Hz), usada pelos apps Lightyear e pela
 /// cadência do servidor.
@@ -85,6 +88,53 @@ struct EstadoServidor {
     historico: VecDeque<(Snapshot, Vec<ComandoWire>)>,
     ultimo_tick: Option<Instant>,
     encerrado: bool,
+    /// Token exigido dos clientes; `None` mantém a rede aberta (loopback).
+    token: Option<String>,
+    /// Nonce do desafio pendente por link.
+    desafios: BTreeMap<Entity, u64>,
+    /// Links que falharam a autenticação e são ignorados.
+    recusados: BTreeSet<Entity>,
+    /// Contador de desafios emitidos.
+    contador_desafios: u64,
+}
+
+/// Nonce imprevisível sem o token: mistura do relógio do servidor com um
+/// contador (`[HIPÓTESE]`, protótipo).
+fn nonce_desafio(contador: u64) -> u64 {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |duracao| {
+            u64::try_from(duracao.as_nanos()).unwrap_or(u64::MAX)
+        });
+    nanos ^ contador.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+}
+
+/// Atribui identidade ao link, respeitando o teto de jogadores.
+#[expect(
+    clippy::type_complexity,
+    reason = "consulta de link do servidor reutilizada na atribuicao"
+)]
+fn atribuir_peer(
+    estado: &mut EstadoServidor,
+    links: &mut Query<(Entity, &mut Link), (With<ClientOf>, With<Connected>)>,
+    entidade: Entity,
+) {
+    let conectados = u64::try_from(estado.peers.len()).unwrap_or(u64::MAX);
+    if conectados >= estado.jogadores_esperados {
+        responder(
+            links,
+            entidade,
+            &MensagemServidor::Recusa {
+                codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+            },
+        );
+        return;
+    }
+    estado.proximo_id += 1;
+    let id = estado.proximo_id;
+    estado.mundo.adicionar_jogador(id);
+    estado.peers.insert(entidade, id);
+    responder(links, entidade, &MensagemServidor::BemVindo { id });
 }
 
 /// Envia uma mensagem ao link `entidade`, se ele estiver conectado.
@@ -128,6 +178,9 @@ fn passo_servidor(
     }
     // 2) identidade e comandos.
     for (entidade, bytes) in lotes {
+        if estado.recusados.contains(&entidade) {
+            continue;
+        }
         for payload in bytes {
             let Ok(mensagem) = decodificar_cliente(&payload) else {
                 continue;
@@ -148,22 +201,42 @@ fn passo_servidor(
                         );
                         continue;
                     }
-                    let conectados = u64::try_from(estado.peers.len()).unwrap_or(u64::MAX);
-                    if conectados >= estado.jogadores_esperados {
+                    if estado.token.is_some() {
+                        // Exige prova de posse do token antes da identidade.
+                        if !estado.desafios.contains_key(&entidade) {
+                            estado.contador_desafios += 1;
+                            let nonce = nonce_desafio(estado.contador_desafios);
+                            estado.desafios.insert(entidade, nonce);
+                            responder(&mut links, entidade, &MensagemServidor::Desafio { nonce });
+                        }
+                        continue;
+                    }
+                    atribuir_peer(&mut estado, &mut links, entidade);
+                }
+                MensagemCliente::Autenticacao { prova } => {
+                    if peer.is_some() {
+                        continue;
+                    }
+                    let Some(nonce) = estado.desafios.get(&entidade).copied() else {
+                        continue;
+                    };
+                    let valido = estado
+                        .token
+                        .as_deref()
+                        .is_some_and(|token| prova == prova_token(token, nonce));
+                    if valido {
+                        estado.desafios.remove(&entidade);
+                        atribuir_peer(&mut estado, &mut links, entidade);
+                    } else {
+                        estado.recusados.insert(entidade);
                         responder(
                             &mut links,
                             entidade,
                             &MensagemServidor::Recusa {
-                                codigo: CodigoRecusa::PeerNaoAutorizado.to_string(),
+                                codigo: RECUSA_AUTENTICACAO.to_string(),
                             },
                         );
-                        continue;
                     }
-                    estado.proximo_id += 1;
-                    let id = estado.proximo_id;
-                    estado.mundo.adicionar_jogador(id);
-                    estado.peers.insert(entidade, id);
-                    responder(&mut links, entidade, &MensagemServidor::BemVindo { id });
                 }
                 MensagemCliente::PedirReplay { de } => {
                     if peer.is_none() {
@@ -375,6 +448,20 @@ impl ServidorRede {
         jogadores_esperados: u64,
         ticks_alvo: i64,
     ) -> Result<(Self, SocketAddr), ErroRede> {
+        Self::novo_em_com_token(endereco, jogadores_esperados, ticks_alvo, None)
+    }
+
+    /// Sobe o servidor exigindo o `token` dos clientes (`None` mantém aberto).
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço não estiver disponível após o bind.
+    pub fn novo_em_com_token(
+        endereco: SocketAddr,
+        jogadores_esperados: u64,
+        ticks_alvo: i64,
+        token: Option<&str>,
+    ) -> Result<(Self, SocketAddr), ErroRede> {
         // Sonda: um bind falho no transporte vira erro de observer (panic),
         // então falhamos cedo com um Err tipado. Corrida residual aceita.
         std::net::UdpSocket::bind(endereco).map_err(|_| ErroRede::EnderecoIndisponivel)?;
@@ -394,6 +481,10 @@ impl ServidorRede {
             historico: VecDeque::new(),
             ultimo_tick: None,
             encerrado: false,
+            token: token.map(str::to_string),
+            desafios: BTreeMap::new(),
+            recusados: BTreeSet::new(),
+            contador_desafios: 0,
         });
         let entidade = app
             .world_mut()
@@ -457,6 +548,10 @@ struct EstadoCliente {
     ola_enviada: bool,
     pendentes: BTreeMap<i64, (Snapshot, Vec<ComandoWire>)>,
     descartar_tick: Option<i64>,
+    /// Token apresentado ao servidor, quando exigido.
+    token: Option<String>,
+    /// Resultado da autenticação: `None` pendente, `Some(true)` aceito.
+    autenticado: Option<bool>,
     replay_pedido_em: u64,
     replay_pedidos: usize,
 }
@@ -527,8 +622,30 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             continue;
         };
         match mensagem {
-            MensagemServidor::BemVindo { id } => estado.id = Some(id),
-            MensagemServidor::Recusa { codigo } => estado.recusas.push(codigo),
+            MensagemServidor::Desafio { nonce } => {
+                let prova = estado
+                    .token
+                    .as_deref()
+                    .map_or_else(String::new, |token| prova_token(token, nonce));
+                let resposta = MensagemCliente::Autenticacao { prova };
+                if let Ok(bytes) = codificar_cliente(&resposta) {
+                    for mut link in links.iter_mut() {
+                        link.send.push(bytes.clone().into());
+                    }
+                }
+            }
+            MensagemServidor::BemVindo { id } => {
+                estado.id = Some(id);
+                estado.autenticado = Some(true);
+            }
+            MensagemServidor::Recusa { codigo } => {
+                if codigo == RECUSA_AUTENTICACAO && estado.autenticado.is_none() {
+                    estado.autenticado = Some(false);
+                    estado.terminou = true;
+                } else {
+                    estado.recusas.push(codigo);
+                }
+            }
             MensagemServidor::Tick { snapshot, comandos } => {
                 if snapshot.tick <= estado.ultimo_tick {
                     continue;
@@ -616,6 +733,8 @@ pub struct ResultadoCliente {
     pub deslocamento_maximo: f64,
     /// Pedidos de replay enviados ao servidor.
     pub replay_pedidos: usize,
+    /// Autenticação: `None` não houve desafio, `Some(false)` recusada.
+    pub autenticado: Option<bool>,
     /// `true` quando todos os ticks alvo foram aplicados.
     pub completo: bool,
 }
@@ -642,7 +761,21 @@ impl ClienteRede {
     ///
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
-        Self::construir(servidor, ticks_alvo, forjado, None)
+        Self::construir(servidor, ticks_alvo, forjado, None, None)
+    }
+
+    /// Cria um cliente que apresenta `token` ao servidor.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_com_token(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        forjado: bool,
+        token: &str,
+    ) -> Result<Self, ErroRede> {
+        Self::construir(servidor, ticks_alvo, forjado, None, Some(token.to_string()))
     }
 
     /// Cria um cliente que descarta o primeiro tick `descartar` (teste de replay).
@@ -655,7 +788,7 @@ impl ClienteRede {
         ticks_alvo: i64,
         descartar: i64,
     ) -> Result<Self, ErroRede> {
-        Self::construir(servidor, ticks_alvo, false, Some(descartar))
+        Self::construir(servidor, ticks_alvo, false, Some(descartar), None)
     }
 
     /// Constrói o cliente com as opções do teste.
@@ -668,6 +801,7 @@ impl ClienteRede {
         ticks_alvo: i64,
         forjado: bool,
         descartar_tick: Option<i64>,
+        token: Option<String>,
     ) -> Result<Self, ErroRede> {
         let mut app = app_base();
         app.add_plugins(ClientPlugins {
@@ -694,6 +828,8 @@ impl ClienteRede {
             ola_enviada: false,
             pendentes: BTreeMap::new(),
             descartar_tick,
+            token,
+            autenticado: None,
             replay_pedido_em: 0,
             replay_pedidos: 0,
         });
@@ -745,6 +881,7 @@ impl ClienteRede {
             posicao_final,
             deslocamento_maximo: estado.deslocamento_maximo,
             replay_pedidos: estado.replay_pedidos,
+            autenticado: estado.autenticado,
             completo: estado.ticks >= estado.ticks_alvo,
         })
     }

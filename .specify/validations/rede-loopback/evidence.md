@@ -129,3 +129,17 @@ CLIENTE id=2 ticks=60 divergiu=None convergiu=true
 CLIENTE id=1 ticks=60 divergiu=None convergiu=true
 lan ok: dois namespaces independentes convergiram via veth
 ```
+
+## Token de peer (2026-12-19)
+
+```text
+$ cargo test -p insurgencia-servidor --test rede
+test dois_clientes_com_token_convergem ... ok
+test cliente_com_token_errado_e_recusado ... ok
+... (8 passed; 0 failed)
+```
+
+```text
+$ ./verify.sh
+verify.sh: ALL STAGES OK
+```

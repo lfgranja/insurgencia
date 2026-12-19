@@ -52,3 +52,9 @@
 - Dois namespaces independentes com veth: servidor em 10.200.0.1, dois clientes em 10.200.0.2, 60 ticks sem divergência `[EV]`.
 - Sem atalho de loopback (endereços e rotas distintos) `[EV]`.
 - Limite: mesmo kernel/host físico; dois hosts reais e Firecracker seguem `[NV]`.
+
+## Token de peer (2026-12-19) — aprovado
+
+- Com token no servidor, a identidade só é atribuída após prova válida; dois clientes com o token convergem `[EV]`.
+- Cliente com token errado recebe `autenticacao invalida` e encerra sem convergir `[EV]`.
+- Sem token, o comportamento de loopback permanece (suíte existente verde) `[EV]`.

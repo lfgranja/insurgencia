@@ -113,6 +113,11 @@ impl ComandoWire {
 /// Mensagens do servidor para o cliente.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum MensagemServidor {
+    /// Desafio de autenticação enviado antes de atribuir identidade.
+    Desafio {
+        /// Nonce da conexão; a prova o vincula ao token.
+        nonce: u64,
+    },
     /// Identidade atribuída pelo transporte (nunca pedida pelo payload).
     BemVindo {
         /// `peer_id` do jogador neste link.
@@ -145,6 +150,11 @@ pub enum MensagemCliente {
         /// Primeiro tick ausente no espelho do cliente.
         de: i64,
     },
+    /// Prova de posse do token do servidor sobre o nonce do desafio.
+    Autenticacao {
+        /// Prova derivada do token e do nonce.
+        prova: String,
+    },
     /// Pedido de ação; o `peer_id` é o do transporte.
     Comando {
         /// Ação solicitada.
@@ -156,6 +166,17 @@ pub enum MensagemCliente {
         /// Destino opcional.
         destino: Option<(f64, f64)>,
     },
+}
+
+/// Prova de autenticação: SHA-256 hexadecimal de `token:nonce`.
+///
+/// O nonce muda a cada conexão, então uma prova antiga não é reutilizável.
+#[must_use]
+pub fn prova_token(token: &str, nonce: u64) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(format!("{token}:{nonce}").as_bytes());
+    format!("{:x}", hasher.finalize())
 }
 
 /// Erro de codificação/decodificação do protocolo.
@@ -246,6 +267,14 @@ mod testes {
         };
         let bytes = codificar_cliente(&cliente).expect("codifica");
         assert_eq!(decodificar_cliente(&bytes).expect("decodifica"), cliente);
+    }
+
+    #[test]
+    fn prova_do_token_depende_do_nonce() {
+        let primeira = super::prova_token("segredo", 1);
+        assert_eq!(primeira, super::prova_token("segredo", 1));
+        assert_ne!(primeira, super::prova_token("segredo", 2));
+        assert_ne!(primeira, super::prova_token("outro", 1));
     }
 
     #[test]
