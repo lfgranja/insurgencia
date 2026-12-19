@@ -1,0 +1,37 @@
+{
+  "slug": "01-assess",
+  "title": "Assess: práticas agênticas do vídeo",
+  "subtitle": "Funil intake -> research -> problem -> concept -> decision · 4 eixos de pesquisa · Verdict: go condicional",
+  "sections": [
+    {
+      "heading": "O que foi avaliado",
+      "items": [
+        {"title": "Fonte", "text": "vídeo de Samin Yasar (2026-12-16, 24:55); resumo do operador + ASR oficial conferida"},
+        {"title": "Interesse do autor", "text": "funil vídeo -> pacote grátis -> comunidade Claude Club (Skool, US$ 97/mês [MT]); o título sobrevende"}
+      ]
+    },
+    {
+      "heading": "O que a evidência sustenta",
+      "items": [
+        {"title": "Medido [EV]", "text": "context rot; verificação por teste/compilador; git como checkpoint; subagente com escopo de arquivos"},
+        {"title": "Não medido [NV]", "text": "'10x'; tradutor de jargão como receita; exit handover; '2-4 subagentes' como ótimo; US$ 8.500"},
+        {"title": "Contra", "text": "metas impossíveis aumentam trapaça; especificação excessiva pode piorar; assinatura tem limites; multi-agente ~15x tokens [MT]"}
+      ]
+    },
+    {
+      "heading": "Veredito e escopo",
+      "items": [
+        {"title": "go condicional", "text": "8 itens adotáveis (5 ADOPT + 3 ADAPT); 4 DEFER parqueados com gatilho"},
+        {"title": "Condições", "text": "sem mudança de gate/CI/harness; handover só como piloto com métrica; ACR antes do merge"}
+      ]
+    },
+    {
+      "heading": "O que não entrou",
+      "items": [
+        {"title": "[NV]", "text": "breakeven assinatura x API; estudo de '2-4' subagentes para código; handover medido"},
+        {"title": "Limite", "text": "ASR não versionada (hash em /tmp); benchmarks de código single-turn não cobrem agente multi-turno"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · assess praticas-agenticas-video · specs/*.json é a fonte; out/ é gerado"
+}
