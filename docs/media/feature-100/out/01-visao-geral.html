@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Rede autoritativa em loopback: especificação (100)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Rede autoritativa em loopback: especificação (100)</h1>
+<p class="sub">servidor contínuo · snapshot · 2 clientes · hash conferido · só 127.0.0.1</p>
+<section><h2>O que a spec define</h2><ul><li><strong>servidor</strong> loop de ticks de 30 Hz com o Mundo autoritativo; valida cada comando por ValidacaoComandos</li>
+<li><strong>snapshot</strong> tick, hash, ouro e jogadores em ordem determinística, sem HashMap</li>
+<li><strong>clientes</strong> dois em loopback, com Mundo espelho; compara o hash local com o do servidor</li>
+<li><strong>divergência</strong> detectada, reporta o tick e encerra; nunca segue em silêncio</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>loopback</strong> só 127.0.0.1; LAN, NAT, hosting, contas, lobby e deploy fora</li>
+<li><strong>CL-7</strong> identidade do transporte, validação autoritativa, teto por peer, replicação mínima</li>
+<li><strong>ADR-004</strong> Lightyear UDP; dependência entra no workspace só nesta fatia</li>
+<li><strong>R6</strong> N/A: taskstoissues não é executável neste alvo (BF-007)</li></ul></section><section><h2>Evidência</h2><ul><li><strong>spike prévio [EV]</strong> Lightyear UDP loopback com 2 clientes e hash do sim conferido (tools/spike-rede)</li>
+<li><strong>6 gates Python</strong> PASS: SDD 95/0, DAG 95/918/341/0, IDs 0, converge 74/74, hub-docs 0/0, assets 267/0</li>
+<li><strong>implementação</strong> próximo ciclo: código, testes de aceitação e evidência própria</li></ul></section>
+<footer>lfgranja/insurgencia · ciclo 100 (especificação) · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
