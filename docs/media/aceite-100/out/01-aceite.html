@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Aceite MVP 16.4 em loopback (unidade herdada)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Aceite MVP 16.4 em loopback (unidade herdada)</h1>
+<p class="sub">duas partidas consecutivas · uma com cliente modificado · recusa estável e zero replicação</p>
+<section><h2>O que o teste prova</h2><ul><li><strong>partida 1</strong> dois clientes normais convergem com o servidor por 60 ticks</li>
+<li><strong>partida 2</strong> um cliente modificado envia ação inexistente: o servidor recusa com código estável e nunca a replica</li>
+<li><strong>convergência</strong> mesmo com a forja, o espelho do cliente modificado e o do normal batem com o hash autoritativo</li></ul></section><section><h2>Evidência</h2><ul><li><strong>testes</strong> 4 testes de integração da rede verdes; 383 no workspace</li>
+<li><strong>gate</strong> ./verify.sh ALL STAGES OK no worktree mvp-100</li>
+<li><strong>gates Python</strong> 6/6 PASS: SDD 97/0, DAG 97/939/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0</li></ul></section><section><h2>Herança e fronteiras</h2><ul><li><strong>origem</strong> worktree sem dono no ledger, branch só local, teste não commitado; herdada a pedido do operador e registrada com inherited_from</li>
+<li><strong>loopback</strong> o aceite em rede real (LAN/NAT/público) segue [NV] e depende de autorização do SWE</li>
+<li><strong>R6</strong> N/A: taskstoissues não é executável neste alvo (BF-007)</li></ul></section>
+<footer>lfgranja/insurgencia · aceite 100 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
