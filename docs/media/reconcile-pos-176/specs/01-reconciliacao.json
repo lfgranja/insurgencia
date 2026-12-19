@@ -1,0 +1,30 @@
+{
+  "slug": "01-reconciliacao",
+  "title": "Reconciliação main -> dev (pós-promoção 176)",
+  "subtitle": "main volta a ser ancestral de dev · merge sem mudança de conteúdo",
+  "sections": [
+    {
+      "heading": "Topologia",
+      "items": [
+        {"title": "antes", "text": "main = 7aba52a (merge #176) não é ancestral de dev"},
+        {"title": "merge", "text": "origin/main trazido para dev; a árvore do merge é idêntica à de dev (sem mudança de conteúdo)"},
+        {"title": "depois", "text": "main é ancestral de dev; a próxima promoção dev -> main fica desbloqueada"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "diff de conteúdo", "text": "git diff da base do merge contra origin/main -> vazio: main não carrega conteúdo além do já presente em dev"},
+        {"title": "CI", "text": "job gates (6 gates Python); o job Rust é pulado pelo classificador (só docs/media muda)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia"},
+        {"title": "rollback", "text": "reverter o merge commit; nenhum arquivo de produto muda"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · reconciliação pós-176 · specs/*.json é a fonte; out/ é gerado"
+}
