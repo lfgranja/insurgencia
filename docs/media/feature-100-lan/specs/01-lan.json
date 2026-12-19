@@ -14,7 +14,7 @@
     {
       "heading": "Evidência",
       "items": [
-        {"title": "testes", "text": "5 testes de integração da rede verdes, incluindo tráfego fora do loopback (6,63 s)"},
+        {"title": "testes", "text": "6 testes de integração da rede verdes, incluindo o endereçado ao IPv4 não-loopback (6,88 s)"},
         {"title": "gate", "text": "./verify.sh ALL STAGES OK no worktree lan-100"},
         {"title": "gates Python", "text": "6/6 PASS: SDD 97/0, DAG 97/942/341/0, IDs 0, converge 76/76, hub-docs 0/0, assets 267/0"}
       ]
