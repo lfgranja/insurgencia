@@ -595,6 +595,18 @@ impl ServidorRede {
             .collect()
     }
 
+    /// Materiais de um peer no mundo autoritativo (zero se ausente).
+    #[must_use]
+    pub fn materiais(&self, peer_id: u64) -> i64 {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .jogadores
+            .get(&peer_id)
+            .map_or(0, |jogador| jogador.materiais)
+    }
+
     /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
     #[must_use]
     pub fn ilhas_capturadas(&self) -> Vec<u64> {

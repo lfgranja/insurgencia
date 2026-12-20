@@ -1,0 +1,39 @@
+{
+  "slug": "01-ponto-forjado",
+  "title": "Crédito forjado no ponto de coleta é recusado",
+  "subtitle": "coleta pedida no ponto a partir do spawn · nenhum Material creditado em 4 s",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §16.4: cliente que inventa Materiais sem passar pelo ponto tem o crédito recusado"},
+        {"title": "cliente modificado", "text": "envia coletar_ponto com o destino exato do ponto, estando no spawn"},
+        {"title": "distância", "text": "ponto em (-4, 4), 5,66 m do spawn; alcance de coleta = 1,0 m"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 120 ticks)",
+      "items": [
+        {"title": "recusa", "text": "código estável \"destino ausente ou fora do ponto\""},
+        {"title": "sem crédito", "text": "materiais(peer) = 0 ao fim; um aceite teria creditado a cada 3 s"},
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "validar_coleta exige destino dentro de ALCANCE_PONTO_COLETA_M; nenhuma regra nova"},
+        {"title": "servidor", "text": "valida na fronteira antes de agendar; novo accessor materiais(peer)"},
+        {"title": "teste", "text": "UDP loopback real sobre o mundo semeado (4 ilhas, ponto de coleta)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "a coleta legítima (chegar ao ponto) e os demais critérios seguem fora desta fatia"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 105 · specs/*.json é a fonte; out/ é gerado"
+}

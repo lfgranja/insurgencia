@@ -312,6 +312,10 @@
     "specs/104-mundo-semeado-rede/converge.md": {
       "bytes": 551,
       "sha256": "45d3a3d5824dde7d73269150c5e9477ad3674662e352e30a029f73e07a25cc6b"
+    },
+    "specs/105-ponto-coleta-forjado/converge.md": {
+      "bytes": 478,
+      "sha256": "88a9bf669bc5ab4735290d0bbedc5cfb017361d7794611d081cd8321cf87b7ad"
     }
   },
   "schema_version": "087.1.0"
