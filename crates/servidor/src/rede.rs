@@ -607,6 +607,16 @@ impl ServidorRede {
             .map_or(0, |jogador| jogador.materiais)
     }
 
+    /// Sincronias iniciadas no mundo autoritativo (janela cooperativa).
+    #[must_use]
+    pub fn sincronias_iniciadas(&self) -> u64 {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .sincronias_iniciadas
+    }
+
     /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
     #[must_use]
     pub fn ilhas_capturadas(&self) -> Vec<u64> {
