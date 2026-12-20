@@ -577,7 +577,9 @@ impl ServidorRede {
     /// Semeia o mundo do protótipo (4 ilhas, 1 Súdito, 3 Nós, 3 alavancas da
     /// Ilha Topo, 1 ponto de coleta) antes do primeiro tick.
     pub fn semear(&mut self) {
-        semear_espelho_local(&mut self.app.world_mut().resource_mut::<EstadoServidor>().mundo);
+        let mut estado = self.app.world_mut().resource_mut::<EstadoServidor>();
+        debug_assert_eq!(estado.mundo.tick, 0, "semear exige tick zero");
+        semear_espelho_local(&mut estado.mundo);
     }
 
     /// Progresso das sequências de alavanca por ilha, ordenado por ilha.
@@ -871,7 +873,9 @@ impl ClienteRede {
 
     /// Semeia o mundo-semente do protótipo no espelho antes do primeiro tick.
     pub fn semear(&mut self) {
-        semear_espelho_local(&mut self.app.world_mut().resource_mut::<EstadoCliente>().mundo);
+        let mut estado = self.app.world_mut().resource_mut::<EstadoCliente>();
+        debug_assert_eq!(estado.mundo.tick, 0, "semear exige tick zero");
+        semear_espelho_local(&mut estado.mundo);
     }
 
     /// Cria um cliente loopback que forja `acao` (com `destino` opcional) antes do

@@ -12,7 +12,7 @@
 
 ## Riscos
 
-- **R-1**: a semeadura após a construção do app e antes do primeiro `passo()` é segura porque o update Bevy processa conexões e ticks; asserido pela convergência no teste.
+- **R-1**: a semeadura ocorre após a construção do app e antes do primeiro `passo()`; o update inicial do servidor só registra sistemas (nenhum tick ocorre), então o estado é mutado uma única vez na thread chamadora. Asserido pela convergência no teste.
 - **R-2**: dinâmica do Súdito semeado pode divergir se o espelho não a replicar; é exatamente o que o teste de convergência detecta. Fallback: opção B (snapshot de estado de ilha) escalada.
 - **R-3**: nenhum teste existente muda (semeadura opt-in).
 

@@ -167,7 +167,8 @@ fn captura_forjada_recusada_e_ilha_neutra() {
     assert!(modificado.convergiu(), "{modificado:?}");
     assert!(normal.convergiu(), "{normal:?}");
     assert!(normal.comandos_aplicados > 0, "{normal:?}");
-    // Guarda estrutural: o mundo da fatia ainda não semeia ilhas.
+    // Guarda estrutural: este cenário usa o mundo vazio (a semeadura é
+    // opt-in; o mundo-semente é exercitado em `mundo_semeado_...`).
     assert!(
         servidor.ilhas_capturadas().is_empty(),
         "{:?}",
@@ -208,6 +209,10 @@ fn mundo_semeado_captura_forjada_nao_avanca() {
     let modificado = modificado.join().expect("thread do cliente modificado");
     let normal = normal.join().expect("thread do cliente normal");
     assert!(modificado.forjado_enviado, "{modificado:?}");
+    // A tentativa foi processada (replicada), não recusada na fronteira: com
+    // ilhas reais o spawn está ao alcance da alavanca 2, fora da ordem.
+    assert_eq!(modificado.forjados_replicados, 1, "{modificado:?}");
+    assert!(modificado.comandos_aplicados > 0, "{modificado:?}");
     assert!(modificado.convergiu(), "{modificado:?}");
     assert!(normal.convergiu(), "{normal:?}");
     let progresso = servidor.progresso_alavancas();
