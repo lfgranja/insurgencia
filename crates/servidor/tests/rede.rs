@@ -356,6 +356,74 @@ fn coleta_legitima_por_roteiro_credita_materiais() {
     assert_eq!(servidor.materiais(outro.id), 0, "{outro:?}");
 }
 
+/// Ticks do teste de captura da Ilha Topo: rota de 7 waypoints e 3 sinais.
+const TICKS_TOPO: i64 = 150;
+
+/// Atalho para um passo de roteiro.
+fn passo(tick: i64, acao: &str, destino: Option<(f64, f64)>) -> PassoRoteiro {
+    PassoRoteiro {
+        tick,
+        acao: acao.to_string(),
+        destino,
+    }
+}
+
+#[test]
+fn captura_legitima_da_ilha_topo_pela_rede() {
+    // GDD §16.4: a sequencia correta das tres alavancas captura a ilha no servidor.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS_TOPO).expect("servidor em loopback");
+    servidor.semear();
+    let roteiro = vec![
+        passo(5, "mover", Some((-0.5, -0.67))),
+        passo(15, "mover", Some((-1.0, -1.33))),
+        passo(25, "mover", Some((-1.5, -2.0))),
+        passo(40, "sinalizar_alavanca", None),
+        passo(50, "mover", Some((-0.75, -1.5))),
+        passo(60, "mover", Some((0.0, -1.0))),
+        passo(75, "sinalizar_alavanca", None),
+        passo(85, "mover", Some((0.75, -1.5))),
+        passo(95, "mover", Some((1.5, -2.0))),
+        passo(110, "sinalizar_alavanca", None),
+    ];
+    let ativador = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_TOPO, roteiro)
+            .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let outro = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_TOPO, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let ativador = ativador.join().expect("thread do ativador");
+    let outro = outro.join().expect("thread do outro cliente");
+    assert!(ativador.convergiu(), "{ativador:?}");
+    assert!(outro.convergiu(), "{outro:?}");
+    assert!(
+        servidor.ilhas_capturadas().contains(&1),
+        "{:?}",
+        servidor.ilhas_capturadas()
+    );
+    assert!(
+        servidor.progresso_alavancas().contains(&(1, 3)),
+        "{:?}",
+        servidor.progresso_alavancas()
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

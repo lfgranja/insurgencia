@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Captura legítima da Ilha Topo pela rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Captura legítima da Ilha Topo pela rede</h1>
+<p class="sub">sequência 1 -&gt; 2 -&gt; 3 das alavancas · ilha capturada pelo servidor autoritativo</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: a sequência correta das três alavancas em até 45 s captura a ilha</li>
+<li><strong>roteiro</strong> 7 waypoints de &lt;= 0,9 m até perto de cada alavanca; sinalizar_alavanca após cada parada</li>
+<li><strong>pontos</strong> A=(-1.5,-2.0) -&gt; L1 · B=(0,-1.0) -&gt; L2 · C=(1.5,-2.0) -&gt; L3, alavanca mais próxima inequívoca</li></ul></section><section><h2>Prova (teste de integração, 150 ticks)</h2><ul><li><strong>captura</strong> ilhas_capturadas() contém a ilha 1</li>
+<li><strong>progresso</strong> progresso_alavancas() registra (1, 3)</li>
+<li><strong>convergência</strong> os dois clientes batem o hash do servidor por tick</li>
+<li><strong>sem produção</strong> nenhum arquivo de código muda; só o teste</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> alavanca mais próxima &lt;= 2,0 m; ordem esperada; janela 240 ticks por ativação e 1350 no total</li>
+<li><strong>servidor</strong> valida e aplica o comando; replica snapshot e hash</li>
+<li><strong>teste</strong> UDP loopback real com o mundo semeado (104) e o roteiro (106)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> os demais critérios do §16.4 e o aceite em duas partidas seguem abertos</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 107 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

@@ -320,6 +320,10 @@
     "specs/106-roteiro-cliente-rede/converge.md": {
       "bytes": 679,
       "sha256": "4f807dc060fa690ce949d79e8961c52dafcc215633394009ac7ed056ea430ce0"
+    },
+    "specs/107-captura-topo-rede/converge.md": {
+      "bytes": 493,
+      "sha256": "74b4edc6ede77b785ee3c3bbb50f170c2559bc0946a41dbdaa933ae9a59c9f0b"
     }
   },
   "schema_version": "087.1.0"

@@ -1,0 +1,40 @@
+{
+  "slug": "01-captura-topo",
+  "title": "Captura legítima da Ilha Topo pela rede",
+  "subtitle": "sequência 1 -> 2 -> 3 das alavancas · ilha capturada pelo servidor autoritativo",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §16.4: a sequência correta das três alavancas em até 45 s captura a ilha"},
+        {"title": "roteiro", "text": "7 waypoints de <= 0,9 m até perto de cada alavanca; sinalizar_alavanca após cada parada"},
+        {"title": "pontos", "text": "A=(-1.5,-2.0) -> L1 · B=(0,-1.0) -> L2 · C=(1.5,-2.0) -> L3, alavanca mais próxima inequívoca"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 150 ticks)",
+      "items": [
+        {"title": "captura", "text": "ilhas_capturadas() contém a ilha 1"},
+        {"title": "progresso", "text": "progresso_alavancas() registra (1, 3)"},
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor por tick"},
+        {"title": "sem produção", "text": "nenhum arquivo de código muda; só o teste"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "alavanca mais próxima <= 2,0 m; ordem esperada; janela 240 ticks por ativação e 1350 no total"},
+        {"title": "servidor", "text": "valida e aplica o comando; replica snapshot e hash"},
+        {"title": "teste", "text": "UDP loopback real com o mundo semeado (104) e o roteiro (106)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "os demais critérios do §16.4 e o aceite em duas partidas seguem abertos"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 107 · specs/*.json é a fonte; out/ é gerado"
+}
