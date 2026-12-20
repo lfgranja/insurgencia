@@ -573,6 +573,20 @@ impl ServidorRede {
     pub fn ticks_enviados(&self) -> i64 {
         self.app.world().resource::<EstadoServidor>().ticks_enviados
     }
+
+    /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
+    #[must_use]
+    pub fn ilhas_capturadas(&self) -> Vec<u64> {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .desafios_alavanca
+            .values()
+            .filter(|desafio| desafio.capturada)
+            .map(|desafio| desafio.ilha_id)
+            .collect()
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -597,7 +611,7 @@ struct EstadoCliente {
     limite_passos: u64,
     divergiu: Option<i64>,
     terminou: bool,
-    forjado: bool,
+    forjado: Option<(String, Option<(f64, f64)>)>,
     forjado_enviado: bool,
     forjados_replicados: usize,
     comandos_aplicados: usize,
@@ -637,33 +651,35 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
     if let Some(id) = estado.id {
         let acao = if !estado.pendentes.is_empty() {
             None
-        } else if estado.forjado && !estado.forjado_enviado {
+        } else if let Some((forjada, destino)) =
+            estado.forjado.clone().filter(|_| !estado.forjado_enviado)
+        {
             estado.forjado_enviado = true;
             estado.seq += 1;
-            Some(("nao_existe".to_string(), estado.seq))
+            Some((forjada, estado.seq, destino))
         } else if estado.mundo.tick % 10 == 0 && estado.mundo.tick != estado.enviado_em {
             estado.enviado_em = estado.mundo.tick;
             estado.seq += 1;
-            Some(("mover".to_string(), estado.seq))
+            Some(("mover".to_string(), estado.seq, None))
         } else {
             None
         };
-        if let Some((acao, seq)) = acao {
+        if let Some((acao, seq, destino_forjado)) = acao {
             let posicao = estado
                 .mundo
                 .jogadores
                 .get(&id)
                 .map_or((0.0, 0.0), |jogador| jogador.posicao);
-            let destino = if posicao.0 < 0.5 {
+            let destino = destino_forjado.or(Some(if posicao.0 < 0.5 {
                 (1.0, 0.0)
             } else {
                 (0.0, 0.0)
-            };
+            }));
             let mensagem = MensagemCliente::Comando {
                 acao,
                 seq,
                 request_id: seq,
-                destino: Some(destino),
+                destino,
             };
             if let Ok(bytes) = codificar_cliente(&mensagem) {
                 for mut link in links.iter_mut() {
@@ -735,7 +751,11 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                     }
                     estado.comandos_aplicados += comandos.len();
                     for wire in &comandos {
-                        if wire.acao == "nao_existe" {
+                        if estado
+                            .forjado
+                            .as_ref()
+                            .is_some_and(|(forjada, _)| *forjada == wire.acao)
+                        {
                             estado.forjados_replicados += 1;
                         }
                         estado.mundo.agendar_comando(wire.para_comando());
@@ -826,7 +846,29 @@ impl ClienteRede {
     ///
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
+        let forjado = forjado.then(|| ("nao_existe".to_string(), None));
         Self::construir(servidor, ticks_alvo, forjado, None, None)
+    }
+
+    /// Cria um cliente loopback que forja `acao` (com `destino` opcional) antes do
+    /// primeiro comando.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_com_acao_forjada(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        acao: &str,
+        destino: Option<(f64, f64)>,
+    ) -> Result<Self, ErroRede> {
+        Self::construir(
+            servidor,
+            ticks_alvo,
+            Some((acao.to_string(), destino)),
+            None,
+            None,
+        )
     }
 
     /// Cria um cliente que apresenta `token` ao servidor.
@@ -840,6 +882,7 @@ impl ClienteRede {
         forjado: bool,
         token: &str,
     ) -> Result<Self, ErroRede> {
+        let forjado = forjado.then(|| ("nao_existe".to_string(), None));
         Self::construir(servidor, ticks_alvo, forjado, None, Some(token.to_string()))
     }
 
@@ -853,7 +896,7 @@ impl ClienteRede {
         ticks_alvo: i64,
         descartar: i64,
     ) -> Result<Self, ErroRede> {
-        Self::construir(servidor, ticks_alvo, false, Some(descartar), None)
+        Self::construir(servidor, ticks_alvo, None, Some(descartar), None)
     }
 
     /// Constrói o cliente com as opções do teste.
@@ -864,7 +907,7 @@ impl ClienteRede {
     fn construir(
         servidor: SocketAddr,
         ticks_alvo: i64,
-        forjado: bool,
+        forjado: Option<(String, Option<(f64, f64)>)>,
         descartar_tick: Option<i64>,
         token: Option<String>,
     ) -> Result<Self, ErroRede> {

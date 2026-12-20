@@ -304,6 +304,10 @@
     "specs/102-oficina-de-campo/converge.md": {
       "bytes": 36,
       "sha256": "aa342c6cf9bea874aa912427b8e27df585b8df9c57ac293ca5b0029c6ba67b0c"
+    },
+    "specs/103-aceite-captura-forjada/converge.md": {
+      "bytes": 622,
+      "sha256": "dd2e8851a6bd87cdf6e89f1c2c4bc6f35ed2009ac05d08e324f595d69fcec77d"
     }
   },
   "schema_version": "087.1.0"
