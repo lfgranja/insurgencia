@@ -316,6 +316,10 @@
     "specs/105-ponto-coleta-forjado/converge.md": {
       "bytes": 478,
       "sha256": "88a9bf669bc5ab4735290d0bbedc5cfb017361d7794611d081cd8321cf87b7ad"
+    },
+    "specs/106-roteiro-cliente-rede/converge.md": {
+      "bytes": 679,
+      "sha256": "4f807dc060fa690ce949d79e8961c52dafcc215633394009ac7ed056ea430ce0"
     }
   },
   "schema_version": "087.1.0"
