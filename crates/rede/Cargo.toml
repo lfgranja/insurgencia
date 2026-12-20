@@ -10,3 +10,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "=1.0.140"
 sha2 = "=0.10.9"
 thiserror = "=2.0.21"
+# Conexao autoritativa (spec 100/115): Lightyear UDP conforme ADR-004.
+bevy = { version = "=0.20.1", default-features = false }
+bevy_state = "=0.20.1"
+lightyear = { version = "=0.31.0", default-features = false, features = ["std", "client", "server", "udp", "raw_connection"] }

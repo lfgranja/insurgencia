@@ -8,3 +8,4 @@
 //! validados e snapshots determinísticos.
 
 pub mod protocolo;
+pub mod rede;
