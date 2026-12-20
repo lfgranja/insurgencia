@@ -268,9 +268,10 @@ fn ponto_coleta_forjado_recusado_sem_credito() {
     let esperada = insurgencia_sim::CodigoRecusa::DestinoInvalido.to_string();
     assert!(forjado.forjado_enviado, "{forjado:?}");
     assert!(forjado.recusas.contains(&esperada), "{forjado:?}");
+    assert_eq!(forjado.forjados_replicados, 0, "{forjado:?}");
     assert!(forjado.convergiu(), "{forjado:?}");
     assert!(normal.convergiu(), "{normal:?}");
-    for peer in [1, 2] {
+    for peer in [forjado.id, normal.id] {
         assert_eq!(
             servidor.materiais(peer),
             0,

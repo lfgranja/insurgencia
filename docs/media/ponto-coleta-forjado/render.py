@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza a mídia do PR de credito forjado no ponto de coleta (105) a partir dos specs declarativos.
 
-Uso: python3 docs/media/reconcile-pos-207/render.py
+Uso: python3 docs/media/ponto-coleta-forjado/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """

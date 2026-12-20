@@ -22,7 +22,7 @@ Um cliente modificado envia `coletar_ponto` com o destino exato do ponto de cole
 ### Edge Cases
 
 - O ponto semeado pode estar esgotado/em recarga? Não no início: `ciclos_restantes = CICLOS_ESTOQUE_PONTO`.
-- 60 ticks seriam insuficientes para diferenciar aceito de recusado (crédito a cada 3 s); o teste usa 120.
+- 120 ticks (4 s) cobrem o ciclo de crédito de 3 s: a asserção de Materiais registra a ausência de crédito; o discriminante entre aceito e recusado é a recusa exata (a aplicação também recheca distância e ignoraria em silêncio).
 
 ## Requirements
 
@@ -48,7 +48,7 @@ Um cliente modificado envia `coletar_ponto` com o destino exato do ponto de cole
 
 ### Measurable Outcomes
 
-- **SC-105-001**: O forjador recebe exatamente `destino ausente ou fora do ponto`.
+- **SC-105-001**: O forjador recebe o código estável `destino ausente ou fora do ponto` (asserção por `contains`; é o único emissor no teste).
 - **SC-105-002**: `materiais(peer)` = 0 para todos os peers ao fim.
 - **SC-105-003**: Todos os clientes `convergiu()`.
 - **SC-105-004**: `cargo nextest run -p insurgencia-servidor --test rede` todo verde.
