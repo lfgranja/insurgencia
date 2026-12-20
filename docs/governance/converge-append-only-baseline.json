@@ -328,6 +328,10 @@
     "specs/108-sincronia-rede/converge.md": {
       "bytes": 492,
       "sha256": "fb1685ef4bd7446cc2e7f70ae1f534573f89c6e4e66c7b12619ae3f714cb9462"
+    },
+    "specs/109-gas-escalonado-rede/converge.md": {
+      "bytes": 459,
+      "sha256": "c8d13024828c8a4b5c84c12a991e79510228a3fe8a49b658504bef9f825a6822"
     }
   },
   "schema_version": "087.1.0"

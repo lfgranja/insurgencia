@@ -476,6 +476,56 @@ fn um_unico_peer_nao_inicia_sincronia() {
     assert_eq!(servidor.sincronias_iniciadas(), 0);
 }
 
+/// Ticks do teste de entrada pingada: orcamento de ~10,7 s (sinais, memoria e gas).
+const TICKS_GAS: i64 = 320;
+
+#[test]
+fn entrada_pingada_aplica_gas_na_rede() {
+    // GDD §16.4: entrada fora da janela de 5 s nao captura e a proxima
+    // sinalizacao aplica gas lacrimogeneo (8/s, expulsao apos 3 s).
+    let (mut servidor, endereco) = ServidorRede::novo(3, TICKS_GAS).expect("servidor em loopback");
+    let roteiros = [
+        vec![passo(5, "sinalizar_sincronia", None)],
+        vec![passo(10, "sinalizar_sincronia", None)],
+        vec![passo(200, "sinalizar_sincronia", None)],
+    ];
+    let clientes: Vec<_> = roteiros
+        .into_iter()
+        .map(|roteiro| {
+            thread::spawn(move || {
+                let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_GAS, roteiro)
+                    .expect("cliente em loopback");
+                loop {
+                    if let Some(resultado) = cliente.passo() {
+                        return resultado;
+                    }
+                    thread::sleep(Duration::from_millis(1));
+                }
+            })
+        })
+        .collect();
+    rodar_servidor(&mut servidor);
+    let mut ids = Vec::new();
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+        ids.push(resultado.id);
+    }
+    assert_eq!(
+        servidor.sincronias_iniciadas(),
+        0,
+        "entrada pingada nao captura"
+    );
+    for peer in ids {
+        assert!(servidor.vida(peer) > 0, "peer {peer} ausente");
+        assert!(
+            servidor.vida(peer) < insurgencia_sim::VIDA_MAXIMA,
+            "peer {peer} sem gas: {}",
+            servidor.vida(peer)
+        );
+    }
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
