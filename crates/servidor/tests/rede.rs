@@ -424,6 +424,58 @@ fn captura_legitima_da_ilha_topo_pela_rede() {
     );
 }
 
+#[test]
+fn sincronia_exige_peers_distintos() {
+    // GDD §16.4 (Ilha Meio): a janela trava com sinalizadores distintos.
+    let (mut servidor, endereco) = ServidorRede::novo(3, TICKS).expect("servidor em loopback");
+    let clientes: Vec<_> = (0..3)
+        .map(|_| {
+            thread::spawn(move || {
+                let roteiro = vec![passo(5, "sinalizar_sincronia", None)];
+                let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS, roteiro)
+                    .expect("cliente em loopback");
+                loop {
+                    if let Some(resultado) = cliente.passo() {
+                        return resultado;
+                    }
+                    thread::sleep(Duration::from_millis(1));
+                }
+            })
+        })
+        .collect();
+    rodar_servidor(&mut servidor);
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+    }
+    assert_eq!(servidor.sincronias_iniciadas(), 1);
+}
+
+#[test]
+fn um_unico_peer_nao_inicia_sincronia() {
+    // GDD §16.4: um único jogador não captura a Ilha Meio, mesmo repetindo.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let roteiro = vec![
+        passo(5, "sinalizar_sincronia", None),
+        passo(15, "sinalizar_sincronia", None),
+        passo(25, "sinalizar_sincronia", None),
+    ];
+    let cliente = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_roteiro(endereco, TICKS, roteiro).expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let resultado = cliente.join().expect("thread do cliente");
+    assert!(resultado.convergiu(), "{resultado:?}");
+    assert_eq!(servidor.sincronias_iniciadas(), 0);
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
