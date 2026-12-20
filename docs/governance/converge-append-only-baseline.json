@@ -344,6 +344,10 @@
     "specs/113-no-central-rede/converge.md": {
       "bytes": 490,
       "sha256": "f8b9c02a88c0c2c7704a6a441a4163abbca4b421aa6820756e8371f4f07db377"
+    },
+    "specs/114-rede-crate/converge.md": {
+      "bytes": 473,
+      "sha256": "2cef3be0d1c71dfd50f0ceb44e7d2002fa473276b166bbd2564d93fe8fd61b90"
     }
   },
   "schema_version": "087.1.0"

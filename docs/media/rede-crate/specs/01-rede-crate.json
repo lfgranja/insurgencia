@@ -1,0 +1,39 @@
+{
+  "slug": "01-rede-crate",
+  "title": "Protocolo de rede em crate compartilhado",
+  "subtitle": "fase 1 da fatia jogável · servidor reexporta · suíte verde",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "antes", "text": "protocolo morava em crates/servidor; o cliente jogável não podia consumi-lo sem depender do servidor de teste"},
+        {"title": "depois", "text": "crates/rede (insurgencia-rede) com protocolo; servidor depende e reexporta"},
+        {"title": "compatibilidade", "text": "insurgencia_servidor::protocolo e crate::protocolo continuam resolvendo"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "testes", "text": "cargo nextest run -p insurgencia-servidor -p insurgencia-rede -> 51/51"},
+        {"title": "migração", "text": "os testes inline do protocolo rodam no crate novo"},
+        {"title": "gate", "text": "./verify.sh completo no head do PR"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "grafo", "text": "cliente -> rede -> sim; servidor -> rede + sim (+ bevy/lightyear); metricas -> contratos + sim"},
+        {"title": "seam", "text": "o protocolo não pertence ao servidor de teste; cliente e servidor falam a mesma camada"},
+        {"title": "lockfile", "text": "Cargo.lock atualizado no mesmo PR (gate usa --locked)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "mover a conexão e o cliente/servidor de teste para o crate compartilhado (fase 1 completa)"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 114 · specs/*.json é a fonte; out/ é gerado"
+}

@@ -6,6 +6,8 @@ edition = "2021"
 [dependencies]
 # Núcleo autoritativo e determinístico.
 insurgencia-sim = { path = "../sim" }
+# Protocolo de rede compartilhado (fase 1 da fatia jogável em rede).
+insurgencia-rede = { path = "../rede" }
 # Rede em loopback (spec 100): Lightyear UDP conforme ADR-004, link cru.
 bevy = { version = "=0.20.1", default-features = false }
 bevy_state = "=0.20.1"

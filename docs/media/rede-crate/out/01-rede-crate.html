@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Protocolo de rede em crate compartilhado</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Protocolo de rede em crate compartilhado</h1>
+<p class="sub">fase 1 da fatia jogável · servidor reexporta · suíte verde</p>
+<section><h2>Cenário</h2><ul><li><strong>antes</strong> protocolo morava em crates/servidor; o cliente jogável não podia consumi-lo sem depender do servidor de teste</li>
+<li><strong>depois</strong> crates/rede (insurgencia-rede) com protocolo; servidor depende e reexporta</li>
+<li><strong>compatibilidade</strong> insurgencia_servidor::protocolo e crate::protocolo continuam resolvendo</li></ul></section><section><h2>Prova</h2><ul><li><strong>testes</strong> cargo nextest run -p insurgencia-servidor -p insurgencia-rede -&gt; 51/51</li>
+<li><strong>migração</strong> os testes inline do protocolo rodam no crate novo</li>
+<li><strong>gate</strong> ./verify.sh completo no head do PR</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>grafo</strong> cliente -&gt; rede -&gt; sim; servidor -&gt; rede + sim (+ bevy/lightyear); metricas -&gt; contratos + sim</li>
+<li><strong>seam</strong> o protocolo não pertence ao servidor de teste; cliente e servidor falam a mesma camada</li>
+<li><strong>lockfile</strong> Cargo.lock atualizado no mesmo PR (gate usa --locked)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>próximo</strong> mover a conexão e o cliente/servidor de teste para o crate compartilhado (fase 1 completa)</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 114 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
