@@ -308,6 +308,10 @@
     "specs/103-aceite-captura-forjada/converge.md": {
       "bytes": 622,
       "sha256": "dd2e8851a6bd87cdf6e89f1c2c4bc6f35ed2009ac05d08e324f595d69fcec77d"
+    },
+    "specs/104-mundo-semeado-rede/converge.md": {
+      "bytes": 551,
+      "sha256": "45d3a3d5824dde7d73269150c5e9477ad3674662e352e30a029f73e07a25cc6b"
     }
   },
   "schema_version": "087.1.0"

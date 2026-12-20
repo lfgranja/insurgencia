@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Fatia de rede roda o mundo-semente do protótipo</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Fatia de rede roda o mundo-semente do protótipo</h1>
+<p class="sub">semeadura opt-in nas duas pontas · captura forjada não avança · convergência mantida</p>
+<section><h2>Cenário</h2><ul><li><strong>antes</strong> servidor e espelho de teste partiam de Mundo::new() vazio; critérios de ilha não eram exercitáveis</li>
+<li><strong>semear</strong> ServidorRede::semear e ClienteRede::semear chamam sim::semear_espelho_local antes do primeiro tick</li>
+<li><strong>mundo</strong> 4 ilhas, 1 Súdito, 3 Nós, 3 alavancas da Ilha Topo e 1 ponto de coleta, nas duas pontas</li></ul></section><section><h2>Prova (teste de integração)</h2><ul><li><strong>convergência</strong> os dois clientes batem o hash do servidor por tick sobre o mundo semeado</li>
+<li><strong>não avança</strong> progresso_alavancas() da ilha 1 permanece 0 após a captura forjada</li>
+<li><strong>não captura</strong> ilhas_capturadas() vazio ao fim da partida</li>
+<li><strong>sem regressão</strong> os 12 testes anteriores continuam verdes (semeadura opt-in)</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> semear_espelho_local é determinístico e público; nenhuma regra nova</li>
+<li><strong>servidor</strong> semear() nos dois estados; progresso_alavancas() somente-leitura</li>
+<li><strong>protocolo</strong> nenhum campo novo: a semeadura é local e idêntica nas pontas</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> o aceite completo dos 18 critérios do §16.4 segue fora desta fatia</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 104 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
