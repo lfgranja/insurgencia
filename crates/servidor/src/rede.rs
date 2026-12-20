@@ -1059,7 +1059,7 @@ impl ClienteRede {
             seq: 0,
             enviado_em: -1,
             passos: 0,
-            limite_passos: 20_000,
+            limite_passos: limite_passos_para(ticks_alvo),
             divergiu: None,
             terminou: false,
             forjado,
@@ -1134,6 +1134,17 @@ impl ClienteRede {
     }
 }
 
+/// Teto de updates do cliente para uma partida de `ticks_alvo` ticks.
+///
+/// Um tick a 30 Hz dura ~33 updates de 1 ms; a folga de 3x mais uma base para
+/// handshake e ociosidade mantém a trava anti-loop proporcional, nunca fixa
+/// (um teto fixo truncava em silêncio partidas acima de ~20 s). O alvo é
+/// limitado a um milhão de ticks para a trava seguir finita.
+fn limite_passos_para(ticks_alvo: i64) -> u64 {
+    let ticks = u64::try_from(ticks_alvo.clamp(0, 1_000_000)).unwrap_or(0);
+    20_000_u64.saturating_add(ticks.saturating_mul(100))
+}
+
 #[cfg(test)]
 mod testes {
     use super::replay_cobre;
@@ -1144,5 +1155,13 @@ mod testes {
         assert!(replay_cobre(11, Some(10)));
         assert!(!replay_cobre(9, Some(10)));
         assert!(!replay_cobre(1, None));
+    }
+
+    #[test]
+    fn limite_de_passos_acompanha_o_alvo() {
+        assert_eq!(super::limite_passos_para(60), 26_000);
+        assert_eq!(super::limite_passos_para(1400), 160_000);
+        assert_eq!(super::limite_passos_para(-5), 20_000);
+        assert_eq!(super::limite_passos_para(i64::MAX), 100_020_000);
     }
 }

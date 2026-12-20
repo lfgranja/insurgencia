@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Limite de passos do espelho derivado do alvo</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Limite de passos do espelho derivado do alvo</h1>
+<p class="sub">partidas longas completam · trava anti-loop proporcional · 4º ciclo de coleta provado</p>
+<section><h2>Causa raiz (sonda descartável)</h2><ul><li><strong>sintoma</strong> cliente encerrava partidas longas com completo=false, sem divergência nem replay</li>
+<li><strong>hipótese</strong> limite_passos fixo em 20.000 updates; a 30 Hz isso corta em ~20 s de partida</li>
+<li><strong>contraprova</strong> mesma partida de 1400 ticks: 1170 aplicados com o limite atual; 1400/1400 com o limite elevado</li></ul></section><section><h2>Correção</h2><ul><li><strong>derivação</strong> limite = 20.000 + 100 por tick alvo, saturando; proporcional e finito</li>
+<li><strong>sem API nova</strong> nenhum construtor muda; nenhum código do sim muda</li></ul></section><section><h2>Prova (teste de integração, 1300 ticks)</h2><ul><li><strong>4º ciclo</strong> 3 ciclos esgotam, a recarga de 20 s repõe e a nova coleta credita: materiais &gt;= 20</li>
+<li><strong>convergência</strong> os dois clientes batem o hash do servidor por tick</li>
+<li><strong>regressão</strong> os 20 testes anteriores continuam verdes</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> o aceite completo dos 18 critérios segue aberto; o bloqueio de nível da Ilha Central é independente</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 112 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
