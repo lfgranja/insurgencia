@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Propaganda canalizada converte Nó na rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Propaganda canalizada converte Nó na rede</h1>
+<p class="sub">nível 3 pela própria partida · 20 s de canalização · Resistência 100 -&gt; 70</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §6.2: só Propaganda canalizada de 20 s converte um Nó; cada Nó remove 30 de Resistência</li>
+<li><strong>rotina</strong> mover ao ponto exato do Nó 1 em (0.5, 0); esperar o nível 3 (~1800 ticks); propaganda_no</li>
+<li><strong>canalização</strong> 600 ticks no ponto exato, avançados automaticamente pelo servidor</li></ul></section><section><h2>Prova (teste de integração, 2600 ticks)</h2><ul><li><strong>Resistência</strong> resistencia_ideologica() == 70</li>
+<li><strong>Nó</strong> nos_estado() mostra o Nó 1 convertido com 600 ticks de propaganda</li>
+<li><strong>sem divergência</strong> os dois clientes batem o hash do servidor por tick</li>
+<li><strong>viabilizador</strong> limite de passos derivado do alvo (112): partida longa completa</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> nivel_minimo_para_acao(propaganda_no)=3; nível sobe a cada 900 ticks; nenhuma regra muda</li>
+<li><strong>servidor</strong> novos accessores resistencia_ideologica e nos_estado</li>
+<li><strong>teste</strong> UDP loopback real com 2 clientes, mundo semeado (104) e roteiro (106)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> 1 Nó; a vitória completa (3 Nós + pulso) e o aceite em duas partidas seguem abertos</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 113 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

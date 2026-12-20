@@ -1,0 +1,40 @@
+{
+  "slug": "01-fatia",
+  "title": "Quanto falta para uma pequena fatia jogável?",
+  "subtitle": "solo já é jogável · multiplayer jogável = 4 fases, 1 por ciclo",
+  "sections": [
+    {
+      "heading": "Hoje",
+      "items": [
+        {"title": "jogável solo", "text": "cliente Bevy com --minimizado e bots locais; sem dependência de rede"},
+        {"title": "rede pronta", "text": "servidor autoritativo + cliente de teste automatizado no crate servidor"},
+        {"title": "lacuna", "text": "nenhum jogador humano fala com o servidor autoritativo"}
+      ]
+    },
+    {
+      "heading": "Plano (assess, 4 fases)",
+      "items": [
+        {"title": "1", "text": "extrair crates/rede (protocolo + conexão) e migrar o servidor"},
+        {"title": "2", "text": "cliente conecta com --servidor, espelha snapshots e renderiza"},
+        {"title": "3", "text": "teclas viram Comando na rede; o servidor já valida"},
+        {"title": "4", "text": "2 máquinas na LAN jogando o mundo semeado, com roteiro manual"}
+      ]
+    },
+    {
+      "heading": "Por que 4 fases",
+      "items": [
+        {"title": "seam", "text": "o protocolo não deve morar no servidor de teste (opção A descartada)"},
+        {"title": "sem regra nova", "text": "só ACOES_PERMITIDAS; o sim continua dono das regras"},
+        {"title": "risco", "text": "cada fase é um ciclo com gate; a fase 1 é refatoração pura"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "fora", "text": "lobby, contas, internet pública (GDD §19)"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · assess fatia-jogavel-rede · specs/*.json é a fonte; out/ é gerado"
+}

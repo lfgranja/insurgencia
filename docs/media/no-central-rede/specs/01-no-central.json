@@ -1,0 +1,40 @@
+{
+  "slug": "01-no-central",
+  "title": "Propaganda canalizada converte Nó na rede",
+  "subtitle": "nível 3 pela própria partida · 20 s de canalização · Resistência 100 -> 70",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §6.2: só Propaganda canalizada de 20 s converte um Nó; cada Nó remove 30 de Resistência"},
+        {"title": "rotina", "text": "mover ao ponto exato do Nó 1 em (0.5, 0); esperar o nível 3 (~1800 ticks); propaganda_no"},
+        {"title": "canalização", "text": "600 ticks no ponto exato, avançados automaticamente pelo servidor"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 2600 ticks)",
+      "items": [
+        {"title": "Resistência", "text": "resistencia_ideologica() == 70"},
+        {"title": "Nó", "text": "nos_estado() mostra o Nó 1 convertido com 600 ticks de propaganda"},
+        {"title": "sem divergência", "text": "os dois clientes batem o hash do servidor por tick"},
+        {"title": "viabilizador", "text": "limite de passos derivado do alvo (112): partida longa completa"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "nivel_minimo_para_acao(propaganda_no)=3; nível sobe a cada 900 ticks; nenhuma regra muda"},
+        {"title": "servidor", "text": "novos accessores resistencia_ideologica e nos_estado"},
+        {"title": "teste", "text": "UDP loopback real com 2 clientes, mundo semeado (104) e roteiro (106)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "1 Nó; a vitória completa (3 Nós + pulso) e o aceite em duas partidas seguem abertos"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 113 · specs/*.json é a fonte; out/ é gerado"
+}
