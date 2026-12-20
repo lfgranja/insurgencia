@@ -1,0 +1,39 @@
+{
+  "slug": "01-conexao-crate",
+  "title": "Conexão da rede no crate compartilhado",
+  "subtitle": "fase 1 da fatia jogável · servidor vira CLI fino · 51/51 verdes",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "antes", "text": "rede.rs (conexão autoritativa, Bevy + Lightyear) morava em crates/servidor"},
+        {"title": "depois", "text": "insurgencia-rede contém protocolo e conexão; servidor reexporta e mantém o CLI"},
+        {"title": "compatibilidade", "text": "insurgencia_servidor::rede e ::protocolo continuam resolvendo; exemplos e testes intactos"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "testes", "text": "cargo nextest run -p insurgencia-servidor -p insurgencia-rede -> 51/51"},
+        {"title": "deps", "text": "servidor reduzido a sim + rede (0 usos de bevy/lightyear/serde/sha2/thiserror)"},
+        {"title": "gate", "text": "./verify.sh completo no head do PR"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "grafo", "text": "cliente -> rede -> sim; servidor -> rede + sim; sem Bevy/Lightyear no servidor"},
+        {"title": "seam", "text": "a conexão é da camada de rede, não do binário de teste"},
+        {"title": "lockfile", "text": "Cargo.lock atualizado no mesmo PR"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "cliente jogável conecta e espelha snapshots (fase 2)"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 115 · specs/*.json é a fonte; out/ é gerado"
+}
