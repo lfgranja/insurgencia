@@ -5,6 +5,6 @@
 - [x] T003 Teste `um_unico_peer_nao_inicia_sincronia` (1 cliente, 2 sinalizações)
 - [x] T004 `cargo nextest run -p insurgencia-servidor --test rede` sem regressão
 - [x] T005 `./verify.sh` completo no head do PR
-- [ ] T006 `converge.md` append-only com o resultado real
-- [ ] T007 R4: `.specify/validations/sincronia-rede/{validate.md,test-roadmap.md,evidence.md}`
-- [ ] T008 R7: `.specify/releases/sincronia-rede/release.md`
+- [x] T006 `converge.md` append-only com o resultado real
+- [x] T007 R4: `.specify/validations/sincronia-rede/{validate.md,test-roadmap.md,evidence.md}`
+- [x] T008 R7: `.specify/releases/sincronia-rede/release.md`

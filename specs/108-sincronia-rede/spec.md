@@ -2,7 +2,7 @@
 
 **Feature Branch**: `108-sincronia-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Critérios do GDD §16.4 (Ilha Meio): a janela de 5 s trava as placas com jogadores distintos; um único jogador ocupando as duas não captura.
 
 ## User Scenarios & Testing

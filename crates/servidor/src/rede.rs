@@ -607,7 +607,7 @@ impl ServidorRede {
             .map_or(0, |jogador| jogador.materiais)
     }
 
-    /// Sincronias da Ilha Meio iniciadas no mundo autoritativo.
+    /// Sincronias iniciadas no mundo autoritativo (janela cooperativa).
     #[must_use]
     pub fn sincronias_iniciadas(&self) -> u64 {
         self.app

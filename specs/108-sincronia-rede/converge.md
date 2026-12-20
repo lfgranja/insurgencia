@@ -9,3 +9,9 @@ Append-only. Entradas em ordem cronológica; nunca renumerar, apagar ou reordena
 - T004: `cargo nextest run -p insurgencia-servidor --test rede` → 18 testes, 18 passaram, 0 pulados.
 - T005: `./verify.sh` → `ALL STAGES OK`, 398/398 testes.
 - Desvio: nenhum. FR-108-001..005 cobertos.
+
+## 2026-12-20 — ACR rodada 1 (PR 221) e correções
+
+- Médio: o teste de peer único agora envia 3 sinalizações (ticks 5/15/25) — falharia se o conjunto de sinalizadores virasse contador cego.
+- Baixos: tasks T006–T008 marcadas; Status da spec atualizado.
+- Nits: mídia sem U+2192 (ASCII `->`); doc do accessor sem escopo indevido à Ilha Meio.

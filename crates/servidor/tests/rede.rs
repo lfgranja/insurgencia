@@ -458,6 +458,7 @@ fn um_unico_peer_nao_inicia_sincronia() {
     let roteiro = vec![
         passo(5, "sinalizar_sincronia", None),
         passo(15, "sinalizar_sincronia", None),
+        passo(25, "sinalizar_sincronia", None),
     ];
     let cliente = thread::spawn(move || {
         let mut cliente =
