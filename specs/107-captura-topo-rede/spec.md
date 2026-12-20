@@ -2,7 +2,7 @@
 
 **Feature Branch**: `107-captura-topo-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Critério do GDD §16.4: "A sequência correta das três alavancas em até 45 s captura a ilha e emite o evento ao servidor."
 
 ## User Scenarios & Testing
@@ -21,7 +21,7 @@ Um cliente segue um roteiro de 7 waypoints (≤ 0,9 m, respeitando `LIMITE_MOVIM
 
 ### Edge Cases
 
-- O cliente de teste para em pontos cuja alavanca mais próxima é inequívoca (distância ≤ 1,58 m da alvo, maior às demais).
+- O cliente de teste para em pontos cuja alavanca mais próxima é inequívoca nos pontos escolhidos (0,36 m da alvo; a não-alvo mais próxima a 1,58 m).
 - O outro cliente nunca envia `sinalizar_alavanca`; não interfere.
 
 ## Requirements

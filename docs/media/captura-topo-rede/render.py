@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza a mídia do PR de captura legitima da Ilha Topo pela rede (107) a partir dos specs declarativos.
 
-Uso: python3 docs/media/ponto-coleta-forjado/render.py
+Uso: python3 docs/media/captura-topo-rede/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """
