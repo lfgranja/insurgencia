@@ -1059,7 +1059,11 @@ impl ClienteRede {
             seq: 0,
             enviado_em: -1,
             passos: 0,
-            limite_passos: 20_000,
+            // Um tick a 30 Hz dura ~33 updates de 1 ms; folga de 3x mais uma
+            // base para handshake e ociosidade. Teto proporcional, nunca fixo:
+            // um limite fixo truncava em silêncio partidas acima de ~20 s.
+            limite_passos: 20_000_u64
+                .saturating_add(u64::try_from(ticks_alvo).unwrap_or(0).saturating_mul(100)),
             divergiu: None,
             terminou: false,
             forjado,

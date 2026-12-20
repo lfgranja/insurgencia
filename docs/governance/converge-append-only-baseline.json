@@ -336,6 +336,10 @@
     "specs/110-recarga-ponto-rede/converge.md": {
       "bytes": 474,
       "sha256": "f4b2b5f9906fd6d3dcb32b64bc3425c6f257e3f6ecb9f4faecfad02de06048b6"
+    },
+    "specs/112-limite-passos-espelho/converge.md": {
+      "bytes": 609,
+      "sha256": "f85d99bf8edf3e866694987a40220dd81900714054f5c621dfe727ffd06e1ba2"
     }
   },
   "schema_version": "087.1.0"
