@@ -6,7 +6,7 @@
 use std::thread;
 use std::time::Duration;
 
-use insurgencia_servidor::rede::{ClienteRede, ResultadoCliente, ServidorRede};
+use insurgencia_servidor::rede::{ClienteRede, PassoRoteiro, ResultadoCliente, ServidorRede};
 
 /// Ticks replicados em cada partida de teste.
 const TICKS: i64 = 60;
@@ -278,6 +278,82 @@ fn ponto_coleta_forjado_recusado_sem_credito() {
             "peer {peer} nao pode receber credito"
         );
     }
+}
+
+/// Ticks do teste de coleta legitima: cobre rota, coleta e dois ciclos de credito.
+const TICKS_ROTA: i64 = 330;
+
+#[test]
+fn coleta_legitima_por_roteiro_credita_materiais() {
+    // Rota de 6 waypoints (<= 1,0 m cada) ate o ponto em (-4, 4), coleta
+    // legitima e credito de Materiais ao coletor (GDD §16.4).
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS_ROTA).expect("servidor em loopback");
+    servidor.semear();
+    let waypoints = [
+        (-0.7, 0.7),
+        (-1.4, 1.4),
+        (-2.1, 2.1),
+        (-2.8, 2.8),
+        (-3.5, 3.5),
+        (-4.0, 4.0),
+    ];
+    let mut roteiro = Vec::new();
+    let mut tick = 5;
+    for destino in &waypoints {
+        roteiro.push(PassoRoteiro {
+            tick,
+            acao: "mover".to_string(),
+            destino: Some(*destino),
+        });
+        tick += 10;
+    }
+    roteiro.push(PassoRoteiro {
+        tick: tick + 15,
+        acao: "coletar_ponto".to_string(),
+        destino: Some(insurgencia_sim::POSICAO_PONTO_COLETA),
+    });
+    let coletor = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_ROTA, roteiro)
+            .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let outro = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_ROTA, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let coletor = coletor.join().expect("thread do coletor");
+    let outro = outro.join().expect("thread do outro cliente");
+    assert!(coletor.convergiu(), "{coletor:?}");
+    assert!(outro.convergiu(), "{outro:?}");
+    assert_ne!(outro.id, 0, "{outro:?}");
+    // A rota chegou ao destino planejado: se os passos fossem enviados fora do
+    // tick, a validacao de 1,0 m recusaria waypoints e o fim nao seria este.
+    assert!(
+        (coletor.posicao_final.0 + 4.0).abs() < 1e-6
+            && (coletor.posicao_final.1 - 4.0).abs() < 1e-6,
+        "{coletor:?}"
+    );
+    // Dois ciclos de 3 s provam o credito sustentado, nao um unico credito.
+    assert!(
+        servidor.materiais(coletor.id) >= 10,
+        "coletor sem credito: {}",
+        servidor.materiais(coletor.id)
+    );
+    assert_eq!(servidor.materiais(outro.id), 0, "{outro:?}");
 }
 
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
