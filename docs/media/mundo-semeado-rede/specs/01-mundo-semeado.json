@@ -1,0 +1,40 @@
+{
+  "slug": "01-mundo-semeado",
+  "title": "Fatia de rede roda o mundo-semente do protótipo",
+  "subtitle": "semeadura opt-in nas duas pontas · captura forjada não avança · convergência mantida",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "antes", "text": "servidor e espelho de teste partiam de Mundo::new() vazio; critérios de ilha não eram exercitáveis"},
+        {"title": "semear", "text": "ServidorRede::semear e ClienteRede::semear chamam sim::semear_espelho_local antes do primeiro tick"},
+        {"title": "mundo", "text": "4 ilhas, 1 Súdito, 3 Nós, 3 alavancas da Ilha Topo e 1 ponto de coleta, nas duas pontas"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração)",
+      "items": [
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor por tick sobre o mundo semeado"},
+        {"title": "não avança", "text": "progresso_alavancas() da ilha 1 permanece 0 após a captura forjada"},
+        {"title": "não captura", "text": "ilhas_capturadas() vazio ao fim da partida"},
+        {"title": "sem regressão", "text": "os 12 testes anteriores continuam verdes (semeadura opt-in)"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "semear_espelho_local é determinístico e público; nenhuma regra nova"},
+        {"title": "servidor", "text": "semear() nos dois estados; progresso_alavancas() somente-leitura"},
+        {"title": "protocolo", "text": "nenhum campo novo: a semeadura é local e idêntica nas pontas"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "o aceite completo dos 18 critérios do §16.4 segue fora desta fatia"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 104 · specs/*.json é a fonte; out/ é gerado"
+}

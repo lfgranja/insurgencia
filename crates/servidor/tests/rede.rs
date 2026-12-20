@@ -167,7 +167,57 @@ fn captura_forjada_recusada_e_ilha_neutra() {
     assert!(modificado.convergiu(), "{modificado:?}");
     assert!(normal.convergiu(), "{normal:?}");
     assert!(normal.comandos_aplicados > 0, "{normal:?}");
-    // Guarda estrutural: o mundo da fatia ainda não semeia ilhas.
+    // Guarda estrutural: este cenário usa o mundo vazio (a semeadura é
+    // opt-in; o mundo-semente é exercitado em `mundo_semeado_...`).
+    assert!(
+        servidor.ilhas_capturadas().is_empty(),
+        "{:?}",
+        servidor.ilhas_capturadas()
+    );
+}
+
+#[test]
+fn mundo_semeado_captura_forjada_nao_avanca() {
+    // Com o mundo-semente do protótipo nas duas pontas, a tentativa forjada
+    // de captura acerta a alavanca 2 (fora da ordem esperada): não captura
+    // nem avança a sequência, e o espelho converge.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    servidor.semear();
+    let modificado = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_acao_forjada(endereco, TICKS, "sinalizar_alavanca", None)
+                .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let normal = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo(endereco, TICKS, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let modificado = modificado.join().expect("thread do cliente modificado");
+    let normal = normal.join().expect("thread do cliente normal");
+    assert!(modificado.forjado_enviado, "{modificado:?}");
+    // A tentativa foi processada (replicada), não recusada na fronteira: com
+    // ilhas reais o spawn está ao alcance da alavanca 2, fora da ordem.
+    assert_eq!(modificado.forjados_replicados, 1, "{modificado:?}");
+    assert!(modificado.comandos_aplicados > 0, "{modificado:?}");
+    assert!(modificado.convergiu(), "{modificado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    let progresso = servidor.progresso_alavancas();
+    assert!(!progresso.is_empty(), "mundo semeado deve ter desafios");
+    assert!(progresso.iter().all(|(_, p)| *p == 0), "{progresso:?}");
     assert!(
         servidor.ilhas_capturadas().is_empty(),
         "{:?}",
