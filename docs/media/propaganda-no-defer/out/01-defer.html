@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Propaganda no Nó pela rede: defer por nível</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Propaganda no Nó pela rede: defer por nível</h1>
+<p class="sub">o diagnóstico mostrou bloqueio real · sem verde falso</p>
+<section><h2>Bloqueio</h2><ul><li><strong>nível</strong> propaganda_no exige nível &gt;= 3 (nivel_minimo_para_acao); o jogador começa no 1 e sobe a cada 900 ticks</li>
+<li><strong>protocolo</strong> o snapshot não transporta função/nível; atribuí-los só no servidor dessincronizaria o espelho</li>
+<li><strong>duração</strong> 2 level-ups + 600 ticks de canal = ~2400 ticks; faixa onde o espelho já falhou no CI (spec 110)</li></ul></section><section><h2>Evidência</h2><ul><li><strong>teste real</strong> propaganda forjada no Nó 1 recusada com &#x27;acao bloqueada por nivel&#x27;; nós com progresso 0</li>
+<li><strong>regras</strong> nenhuma regra do sim foi alterada; nenhuma foi inventada</li></ul></section><section><h2>Próximo passo</h2><ul><li><strong>trigger</strong> a rede transportar função/nível (ou um Nó de teste nível 1)</li>
+<li><strong>revisit</strong> reabrir no specify quando o trigger ocorrer</li>
+<li><strong>alternativa</strong> resolver primeiro o lag do espelho em partidas longas</li></ul></section>
+<footer>lfgranja/insurgencia · assess propaganda-no-rede · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
