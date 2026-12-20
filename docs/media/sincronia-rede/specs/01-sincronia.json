@@ -1,0 +1,39 @@
+{
+  "slug": "01-sincronia",
+  "title": "Sincronia da Ilha Meio exige peers distintos",
+  "subtitle": "3 sinalizadores iniciam · 1 peer repetindo não inicia · convergência mantida",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §16.4 (Ilha Meio): a janela de 5 s trava as placas com jogadores distintos; um único jogador não captura"},
+        {"title": "sim hoje", "text": "a sincronia conta peers distintos num BTreeSet (janela de 150 ticks); 3 distintos iniciam"},
+        {"title": "roteiro", "text": "cada cliente envia sinalizar_sincronia no tick agendado (106)"}
+      ]
+    },
+    {
+      "heading": "Prova (testes de integração)",
+      "items": [
+        {"title": "3 peers", "text": "sincronias_iniciadas() == 1 e todos convergem"},
+        {"title": "1 peer", "text": "duas sinalizações do mesmo peer → sincronias_iniciadas() == 0"},
+        {"title": "sem regressão", "text": "os 16 testes anteriores continuam verdes"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "registrar_sinalizacao_sincronia: BTreeSet por peer; nenhuma mudança de regra"},
+        {"title": "servidor", "text": "novo accessor sincronias_iniciadas(); validação e replicação existentes"},
+        {"title": "teste", "text": "UDP loopback real com 3 clientes e com 1 cliente"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "o sim Rust não modela placas posicionais; a regra observável é a contagem de peers distintos"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 108 · specs/*.json é a fonte; out/ é gerado"
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Sincronia da Ilha Meio exige peers distintos</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Sincronia da Ilha Meio exige peers distintos</h1>
+<p class="sub">3 sinalizadores iniciam · 1 peer repetindo não inicia · convergência mantida</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4 (Ilha Meio): a janela de 5 s trava as placas com jogadores distintos; um único jogador não captura</li>
+<li><strong>sim hoje</strong> a sincronia conta peers distintos num BTreeSet (janela de 150 ticks); 3 distintos iniciam</li>
+<li><strong>roteiro</strong> cada cliente envia sinalizar_sincronia no tick agendado (106)</li></ul></section><section><h2>Prova (testes de integração)</h2><ul><li><strong>3 peers</strong> sincronias_iniciadas() == 1 e todos convergem</li>
+<li><strong>1 peer</strong> duas sinalizações do mesmo peer → sincronias_iniciadas() == 0</li>
+<li><strong>sem regressão</strong> os 16 testes anteriores continuam verdes</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> registrar_sinalizacao_sincronia: BTreeSet por peer; nenhuma mudança de regra</li>
+<li><strong>servidor</strong> novo accessor sincronias_iniciadas(); validação e replicação existentes</li>
+<li><strong>teste</strong> UDP loopback real com 3 clientes e com 1 cliente</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> o sim Rust não modela placas posicionais; a regra observável é a contagem de peers distintos</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 108 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

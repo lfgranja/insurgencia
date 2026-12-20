@@ -324,6 +324,10 @@
     "specs/107-captura-topo-rede/converge.md": {
       "bytes": 493,
       "sha256": "74b4edc6ede77b785ee3c3bbb50f170c2559bc0946a41dbdaa933ae9a59c9f0b"
+    },
+    "specs/108-sincronia-rede/converge.md": {
+      "bytes": 492,
+      "sha256": "fb1685ef4bd7446cc2e7f70ae1f534573f89c6e4e66c7b12619ae3f714cb9462"
     }
   },
   "schema_version": "087.1.0"
