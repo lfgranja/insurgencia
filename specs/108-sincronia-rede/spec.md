@@ -17,7 +17,7 @@ Três clientes enviam `sinalizar_sincronia` dentro da janela de 150 ticks e o se
 
 ### User Story 2 - Um único peer repetindo não inicia (Priority: P1)
 
-Um cliente envia `sinalizar_sincronia` duas vezes na mesma janela; o conjunto de sinalizadores é por peer distinto, então nada inicia.
+Um cliente envia `sinalizar_sincronia` três vezes na mesma janela; o conjunto de sinalizadores é por peer distinto, então nada inicia (um contador cego chegaria a 3).
 
 **Acceptance Scenarios**:
 
@@ -34,7 +34,7 @@ Um cliente envia `sinalizar_sincronia` duas vezes na mesma janela; o conjunto de
 
 - **FR-108-001**: `ServidorRede` DEVE expor `sincronias_iniciadas()` somente-leitura.
 - **FR-108-002**: Com 3 peers distintos sinalizando, a sincronia DEVE iniciar exatamente uma vez.
-- **FR-108-003**: Com 1 peer sinalizando duas vezes, a sincronia NÃO DEVE iniciar.
+- **FR-108-003**: Com 1 peer sinalizando três vezes, a sincronia NÃO DEVE iniciar (contador cego chegaria a 3).
 - **FR-108-004**: A convergência dos clientes DEVE ser preservada; nenhum código de produção do `sim` muda.
 - **FR-108-005**: Nenhum campo novo de protocolo.
 

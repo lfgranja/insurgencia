@@ -1,7 +1,7 @@
 {
   "slug": "01-sincronia",
   "title": "Sincronia da Ilha Meio exige peers distintos",
-  "subtitle": "3 sinalizadores iniciam · 1 peer repetindo não inicia · convergência mantida",
+  "subtitle": "3 sinalizadores iniciam · 1 peer repetindo (3x) não inicia · convergência mantida",
   "sections": [
     {
       "heading": "Cenário",
@@ -15,7 +15,7 @@
       "heading": "Prova (testes de integração)",
       "items": [
         {"title": "3 peers", "text": "sincronias_iniciadas() == 1 e todos convergem"},
-        {"title": "1 peer", "text": "duas sinalizações do mesmo peer -> sincronias_iniciadas() == 0"},
+        {"title": "1 peer", "text": "três sinalizações do mesmo peer -> sincronias_iniciadas() == 0"},
         {"title": "sem regressão", "text": "os 16 testes anteriores continuam verdes"}
       ]
     },
