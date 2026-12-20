@@ -225,6 +225,60 @@ fn mundo_semeado_captura_forjada_nao_avanca() {
     );
 }
 
+/// Ticks do aceite de coleta: 4 s, o bastante para um crédito legítimo de 3 s.
+const TICKS_ACEITE: i64 = 120;
+
+#[test]
+fn ponto_coleta_forjado_recusado_sem_credito() {
+    // GDD §16.4: cliente que inventa Materiais sem passar pelo ponto é recusado.
+    let (mut servidor, endereco) =
+        ServidorRede::novo(2, TICKS_ACEITE).expect("servidor em loopback");
+    servidor.semear();
+    let ponto = insurgencia_sim::POSICAO_PONTO_COLETA;
+    let forjado = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_acao_forjada(
+            endereco,
+            TICKS_ACEITE,
+            "coletar_ponto",
+            Some(ponto),
+        )
+        .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let normal = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_ACEITE, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let forjado = forjado.join().expect("thread do cliente forjado");
+    let normal = normal.join().expect("thread do cliente normal");
+    let esperada = insurgencia_sim::CodigoRecusa::DestinoInvalido.to_string();
+    assert!(forjado.forjado_enviado, "{forjado:?}");
+    assert!(forjado.recusas.contains(&esperada), "{forjado:?}");
+    assert!(forjado.convergiu(), "{forjado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    for peer in [1, 2] {
+        assert_eq!(
+            servidor.materiais(peer),
+            0,
+            "peer {peer} nao pode receber credito"
+        );
+    }
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
