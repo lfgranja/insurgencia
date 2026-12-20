@@ -280,8 +280,8 @@ fn ponto_coleta_forjado_recusado_sem_credito() {
     }
 }
 
-/// Ticks do teste de coleta legitima: cobre rota, coleta e um ciclo de credito.
-const TICKS_ROTA: i64 = 210;
+/// Ticks do teste de coleta legitima: cobre rota, coleta e dois ciclos de credito.
+const TICKS_ROTA: i64 = 330;
 
 #[test]
 fn coleta_legitima_por_roteiro_credita_materiais() {
@@ -339,8 +339,17 @@ fn coleta_legitima_por_roteiro_credita_materiais() {
     let outro = outro.join().expect("thread do outro cliente");
     assert!(coletor.convergiu(), "{coletor:?}");
     assert!(outro.convergiu(), "{outro:?}");
+    assert_ne!(outro.id, 0, "{outro:?}");
+    // A rota chegou ao destino planejado: se os passos fossem enviados fora do
+    // tick, a validacao de 1,0 m recusaria waypoints e o fim nao seria este.
     assert!(
-        servidor.materiais(coletor.id) >= 5,
+        (coletor.posicao_final.0 + 4.0).abs() < 1e-6
+            && (coletor.posicao_final.1 - 4.0).abs() < 1e-6,
+        "{coletor:?}"
+    );
+    // Dois ciclos de 3 s provam o credito sustentado, nao um unico credito.
+    assert!(
+        servidor.materiais(coletor.id) >= 10,
         "coletor sem credito: {}",
         servidor.materiais(coletor.id)
     );

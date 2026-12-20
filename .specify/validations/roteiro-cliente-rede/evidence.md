@@ -5,7 +5,7 @@
 ## Comandos e saídas observadas
 
 1. `cargo nextest run -p insurgencia-servidor --test rede`
-   → `Summary [ 13.826s] 15 tests run: 15 passed, 0 skipped`, incluindo `coleta_legitima_por_roteiro_credita_materiais` (7,412 s).
+   → `Summary [ 13.826s] 15 tests run: 15 passed, 0 skipped`, incluindo `coleta_legitima_por_roteiro_credita_materiais` (11,552 s, 330 ticks).
 2. `cargo clippy -p insurgencia-servidor --all-targets -- -D warnings` → `cargo clippy: No issues found`.
 3. `./verify.sh`
    → `Summary [ 18.705s] 395 tests run: 395 passed, 0 skipped`; `verify.sh: ALL STAGES OK`; `EXIT=0`.
@@ -14,8 +14,9 @@
 ## Asserções do teste novo
 
 - Ambos os clientes convergem no hash do servidor.
-- `materiais(coletor) >= 5` (crédito do ciclo de 3 s após a coleta legítima no ponto).
-- `materiais(outro) == 0`.
+- `materiais(coletor) >= 10` (dois ciclos de 3 s após a coleta legítima no ponto).
+- `materiais(outro) == 0` e `outro.id != 0`.
+- `posicao_final` do coletor em `(-4, 4)` (a rota chegou ao destino planejado).
 
 ## Nota de processo
 

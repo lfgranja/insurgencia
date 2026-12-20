@@ -6,5 +6,5 @@
 - [x] T004 Teste `coleta_legitima_por_roteiro_credita_materiais` em `crates/servidor/tests/rede.rs`
 - [x] T005 `cargo nextest run -p insurgencia-servidor --test rede` sem regressão
 - [x] T006 `./verify.sh` completo no head do PR
-- [ ] T007 `converge.md` append-only com o resultado real
-- [ ] T008 R4/R7: `.specify/validations/` e `.specify/releases/roteiro-cliente-rede/`
+- [x] T007 `converge.md` append-only com o resultado real
+- [x] T008 R4/R7: `.specify/validations/` e `.specify/releases/roteiro-cliente-rede/`

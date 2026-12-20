@@ -992,6 +992,10 @@ impl ClienteRede {
         ticks_alvo: i64,
         roteiro: Vec<PassoRoteiro>,
     ) -> Result<Self, ErroRede> {
+        debug_assert!(
+            roteiro.windows(2).all(|par| par[0].tick <= par[1].tick),
+            "roteiro ordenado por tick"
+        );
         Self::construir(servidor, ticks_alvo, None, None, None, roteiro)
     }
 
