@@ -4317,7 +4317,10 @@ dependencies = [
 name = "insurgencia-rede"
 version = "0.1.0"
 dependencies = [
+ "bevy",
+ "bevy_state",
  "insurgencia-sim",
+ "lightyear",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -4328,12 +4331,8 @@ dependencies = [
 name = "insurgencia-servidor"
 version = "0.1.0"
 dependencies = [
- "bevy",
- "bevy_state",
  "insurgencia-rede",
  "insurgencia-sim",
- "lightyear",
- "thiserror 2.0.21",
 ]
 
 [[package]]
