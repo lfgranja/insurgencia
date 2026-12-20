@@ -1,0 +1,38 @@
+{
+  "slug": "01-limite",
+  "title": "Limite de passos do espelho derivado do alvo",
+  "subtitle": "partidas longas completam · trava anti-loop proporcional · 4º ciclo de coleta provado",
+  "sections": [
+    {
+      "heading": "Causa raiz (sonda descartável)",
+      "items": [
+        {"title": "sintoma", "text": "cliente encerrava partidas longas com completo=false, sem divergência nem replay"},
+        {"title": "hipótese", "text": "limite_passos fixo em 20.000 updates; a 30 Hz isso corta em ~20 s de partida"},
+        {"title": "contraprova", "text": "mesma partida de 1400 ticks: 1170 aplicados com o limite atual; 1400/1400 com o limite elevado"}
+      ]
+    },
+    {
+      "heading": "Correção",
+      "items": [
+        {"title": "derivação", "text": "limite = 20.000 + 100 por tick alvo, saturando; proporcional e finito"},
+        {"title": "sem API nova", "text": "nenhum construtor muda; nenhum código do sim muda"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 1300 ticks)",
+      "items": [
+        {"title": "4º ciclo", "text": "3 ciclos esgotam, a recarga de 20 s repõe e a nova coleta credita: materiais >= 20"},
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor por tick"},
+        {"title": "regressão", "text": "os 20 testes anteriores continuam verdes"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "o aceite completo dos 18 critérios segue aberto; o bloqueio de nível da Ilha Central é independente"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 112 · specs/*.json é a fonte; out/ é gerado"
+}
