@@ -1,0 +1,39 @@
+{
+  "slug": "01-gas",
+  "title": "Entrada pingada aplica gás lacrimogêneo",
+  "subtitle": "janela estourada não captura · próxima sinalização escala e aplica gás · convergência mantida",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §16.4: entrada acima de 5 s aplica gás (8/s, expulsão após 3 s) e não captura"},
+        {"title": "roteiro", "text": "2 peers sinalizam nos ticks 5 e 10; a janela de 150 ticks expira; o 3o sinaliza no tick 200"},
+        {"title": "memória", "text": "a tentativa expirada fica escalonada por mais 150 ticks; o 3o sinal dispara o gás"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 320 ticks)",
+      "items": [
+        {"title": "sem captura", "text": "sincronias_iniciadas() == 0"},
+        {"title": "gás", "text": "vida dos 3 peers abaixo de VIDA_MAXIMA (8 de dano por segundo)"},
+        {"title": "convergência", "text": "os 3 clientes batem o hash do servidor por tick"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "avancar_sincronias arma a memória; aplicar_gas marca 90 ticks de exposição; avancar_gas debita"},
+        {"title": "servidor", "text": "validação e replicação existentes; novo accessor vida(peer)"},
+        {"title": "teste", "text": "UDP loopback real com 3 clientes e roteiros agendados (106)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "expulsão detalhada e escudo contra gás têm testes próprios no sim; demais critérios abertos"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 109 · specs/*.json é a fonte; out/ é gerado"
+}
