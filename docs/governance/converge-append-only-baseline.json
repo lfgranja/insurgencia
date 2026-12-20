@@ -332,6 +332,10 @@
     "specs/109-gas-escalonado-rede/converge.md": {
       "bytes": 459,
       "sha256": "c8d13024828c8a4b5c84c12a991e79510228a3fe8a49b658504bef9f825a6822"
+    },
+    "specs/110-recarga-ponto-rede/converge.md": {
+      "bytes": 474,
+      "sha256": "f4b2b5f9906fd6d3dcb32b64bc3425c6f257e3f6ecb9f4faecfad02de06048b6"
     }
   },
   "schema_version": "087.1.0"

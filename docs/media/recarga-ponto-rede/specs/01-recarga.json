@@ -1,0 +1,39 @@
+{
+  "slug": "01-recarga",
+  "title": "Ponto de coleta esgota e recarrega na rede",
+  "subtitle": "3 ciclos de estoque · 20 s de recarga · 4º ciclo prova o retorno do crédito",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §16.4: 5 Materiais a cada 3 s; o ponto esgota após 3 ciclos e recarrega em 20 s"},
+        {"title": "roteiro", "text": "rota até o ponto, coleta contínua (~80) e nova coleta após a recarga (~1000)"},
+        {"title": "aritmética", "text": "estoque inicial = 3 x 5 = 15; 20 Materiais no fim só é possível com recarga"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 1200 ticks)",
+      "items": [
+        {"title": "recarga", "text": "materiais(coletor) >= 20 ao fim"},
+        {"title": "isolamento", "text": "materiais(outro) == 0"},
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor por tick"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "ciclo de 90 ticks, estoque 3, recarga 600; recusa PontoDeColetaEsgotado enquanto esgotado"},
+        {"title": "servidor", "text": "sem mudança de produção; accessor materiais(peer) já existe (105)"},
+        {"title": "teste", "text": "UDP loopback real com mundo semeado (104) e roteiro (106)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "a recusa explícita PontoDeColetaEsgotado não é observável no fim da partida; os Materiais são a prova"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 110 · specs/*.json é a fonte; out/ é gerado"
+}

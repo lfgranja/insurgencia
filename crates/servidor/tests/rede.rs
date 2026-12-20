@@ -526,6 +526,75 @@ fn entrada_pingada_aplica_gas_na_rede() {
     }
 }
 
+/// Ticks do teste de recarga: 3 ciclos do estoque + 20 s de recarga + 1 ciclo.
+const TICKS_RECARGA: i64 = 1200;
+
+#[test]
+fn ponto_esgota_recarrega_e_volta_a_creditar() {
+    // GDD §16.4: o ponto esgota apos 3 ciclos e recarrega em 20 s; 20 Materiais
+    // no fim so e possivel com recarga (estoque inicial = 3 x 5).
+    let (mut servidor, endereco) =
+        ServidorRede::novo(2, TICKS_RECARGA).expect("servidor em loopback");
+    servidor.semear();
+    let waypoints = [
+        (-0.7, 0.7),
+        (-1.4, 1.4),
+        (-2.1, 2.1),
+        (-2.8, 2.8),
+        (-3.5, 3.5),
+        (-4.0, 4.0),
+    ];
+    let mut roteiro = Vec::new();
+    let mut tick = 5;
+    for destino in &waypoints {
+        roteiro.push(passo(tick, "mover", Some(*destino)));
+        tick += 10;
+    }
+    roteiro.push(passo(
+        tick + 15,
+        "coletar_ponto",
+        Some(insurgencia_sim::POSICAO_PONTO_COLETA),
+    ));
+    roteiro.push(passo(
+        1000,
+        "coletar_ponto",
+        Some(insurgencia_sim::POSICAO_PONTO_COLETA),
+    ));
+    let coletor = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_RECARGA, roteiro)
+            .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let outro = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_RECARGA, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let coletor = coletor.join().expect("thread do coletor");
+    let outro = outro.join().expect("thread do outro cliente");
+    assert!(coletor.convergiu(), "{coletor:?}");
+    assert!(outro.convergiu(), "{outro:?}");
+    assert!(
+        servidor.materiais(coletor.id) >= 20,
+        "sem recarga: {}",
+        servidor.materiais(coletor.id)
+    );
+    assert_eq!(servidor.materiais(outro.id), 0, "{outro:?}");
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
