@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Crédito forjado no ponto de coleta é recusado</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Crédito forjado no ponto de coleta é recusado</h1>
+<p class="sub">coleta pedida no ponto a partir do spawn · nenhum Material creditado em 4 s</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: cliente que inventa Materiais sem passar pelo ponto tem o crédito recusado</li>
+<li><strong>cliente modificado</strong> envia coletar_ponto com o destino exato do ponto, estando no spawn</li>
+<li><strong>distância</strong> ponto em (-4, 4), 5,66 m do spawn; alcance de coleta = 1,0 m</li></ul></section><section><h2>Prova (teste de integração, 120 ticks)</h2><ul><li><strong>recusa</strong> código estável &quot;destino ausente ou fora do ponto&quot;</li>
+<li><strong>sem crédito</strong> materiais(peer) = 0 ao fim; um aceite teria creditado a cada 3 s</li>
+<li><strong>convergência</strong> os dois clientes batem o hash do servidor</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> validar_coleta exige destino dentro de ALCANCE_PONTO_COLETA_M; nenhuma regra nova</li>
+<li><strong>servidor</strong> valida na fronteira antes de agendar; novo accessor materiais(peer)</li>
+<li><strong>teste</strong> UDP loopback real sobre o mundo semeado (4 ilhas, ponto de coleta)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> a coleta legítima (chegar ao ponto) e os demais critérios seguem fora desta fatia</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 105 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
