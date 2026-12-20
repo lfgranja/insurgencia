@@ -4,11 +4,11 @@
 
 ## Comandos e saídas observadas
 
-1. `cargo nextest run -p insurgencia-servidor --test rede`
-   → `Summary [ 13.826s] 15 tests run: 15 passed, 0 skipped`, incluindo `coleta_legitima_por_roteiro_credita_materiais` (11,552 s, 330 ticks).
+1. `cargo nextest run -p insurgencia-servidor --test rede` no head final
+   → 15 tests run: 15 passed, 0 skipped, incluindo `coleta_legitima_por_roteiro_credita_materiais` (330 ticks; ~11,3–11,6 s conforme carga; reexecutado também pela ACR).
 2. `cargo clippy -p insurgencia-servidor --all-targets -- -D warnings` → `cargo clippy: No issues found`.
-3. `./verify.sh`
-   → `Summary [ 18.705s] 395 tests run: 395 passed, 0 skipped`; `verify.sh: ALL STAGES OK`; `EXIT=0`.
+3. `./verify.sh` no head final
+   → 395 tests run: 395 passed, 0 skipped; `verify.sh: ALL STAGES OK` (o autor observou `ALL STAGES OK`; a ACR reexecutou a suíte completa em `d471e07`).
 4. Gates Python e CI do ALVO: registrados no head final do PR.
 
 ## Asserções do teste novo
