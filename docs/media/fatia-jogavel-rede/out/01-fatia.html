@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Quanto falta para uma pequena fatia jogável?</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Quanto falta para uma pequena fatia jogável?</h1>
+<p class="sub">solo já é jogável · multiplayer jogável = 4 fases, 1 por ciclo</p>
+<section><h2>Hoje</h2><ul><li><strong>jogável solo</strong> cliente Bevy com --minimizado e bots locais; sem dependência de rede</li>
+<li><strong>rede pronta</strong> servidor autoritativo + cliente de teste automatizado no crate servidor</li>
+<li><strong>lacuna</strong> nenhum jogador humano fala com o servidor autoritativo</li></ul></section><section><h2>Plano (assess, 4 fases)</h2><ul><li><strong>1</strong> extrair crates/rede (protocolo + conexão) e migrar o servidor</li>
+<li><strong>2</strong> cliente conecta com --servidor, espelha snapshots e renderiza</li>
+<li><strong>3</strong> teclas viram Comando na rede; o servidor já valida</li>
+<li><strong>4</strong> 2 máquinas na LAN jogando o mundo semeado, com roteiro manual</li></ul></section><section><h2>Por que 4 fases</h2><ul><li><strong>seam</strong> o protocolo não deve morar no servidor de teste (opção A descartada)</li>
+<li><strong>sem regra nova</strong> só ACOES_PERMITIDAS; o sim continua dono das regras</li>
+<li><strong>risco</strong> cada fase é um ciclo com gate; a fase 1 é refatoração pura</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>fora</strong> lobby, contas, internet pública (GDD §19)</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · assess fatia-jogavel-rede · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
