@@ -22,7 +22,7 @@ neutra ao fim da partida.
 **Acceptance Scenarios**:
 
 1. **Given** dois clientes conectados e a Ilha Topo neutra, **When** o cliente modificado envia `sinalizar_alavanca` fora do alcance de alavanca, **Then** recebe `alavanca fora de alcance` e o comando não é replicado.
-2. **Given** a partida encerrada, **When** o servidor é inspecionado, **Then** nenhuma ilha de alavanca está capturada (estado neutro preservado).
+2. **Given** a partida encerrada, **When** o servidor é inspecionado, **Then** nenhuma ilha de alavanca está capturada. **Limitação**: o mundo da fatia de rede é `Mundo::new()` sem ilhas semeadas; esta asserção é uma guarda estrutural, não prova de que uma captura possível foi impedida (o snapshot da rede não transporta estado de ilha).
 3. **Given** o mesmo cenário sem a forja, **When** os clientes normais jogam, **Then** ambos convergem no hash do servidor sem divergência.
 
 ### Edge Cases
@@ -37,7 +37,7 @@ neutra ao fim da partida.
 - **FR-103-001**: `ClienteRede` DEVE aceitar um comando forjado configurável (ação + destino opcional), mantendo `novo(..., forjado: bool)` como atalho para `nao_existe`.
 - **FR-103-002**: `ServidorRede` DEVE expor somente-leitura o conjunto de ilhas de alavanca capturadas (`Mundo.desafios_alavanca`).
 - **FR-103-003**: O servidor DEVE recusar `sinalizar_alavanca` sem alavanca ao alcance com o código estável `AlavancaForaDeAlcance` e NÃO replicar o comando.
-- **FR-103-004**: A recusa NÃO pode alterar o mundo: nenhuma ilha capturada ao fim da partida.
+- **FR-103-004**: A recusa NÃO pode alterar o mundo. Enquanto o snapshot da rede não carregar estado de ilha (o mundo da fatia é vazio), a neutralidade é uma guarda estrutural registrada como limitação, não uma prova de captura impedida.
 - **FR-103-005**: Os clientes normais e o forjado DEVEM convergir no hash do servidor (sem divergência).
 
 ### Key Entities
@@ -49,6 +49,7 @@ neutra ao fim da partida.
 ## Out of Scope
 
 - O aceite completo dos 18 critérios do §16.4 em duas partidas consecutivas (este é um critério).
+- Prova de neutralidade de ilha *povoada*: o protocolo da rede não transporta estado de ilha e o mundo da fatia é `Mundo::new()`; reabrir quando o snapshot carregar ilhas.
 - Captura de ilha pela via legítima (alavancas em ordem) no cenário de aceite.
 - Exposição pública, lobby, contas, matchmaking (GDD §19).
 
@@ -58,6 +59,6 @@ neutra ao fim da partida.
 
 - **SC-103-001**: O cliente modificado recebe exatamente `alavanca fora de alcance` em `recusas`.
 - **SC-103-002**: `forjados_replicados == 0` no cliente modificado.
-- **SC-103-003**: `servidor.ilhas_capturadas()` vazio ao fim da partida.
+- **SC-103-003**: `servidor.ilhas_capturadas()` vazio ao fim da partida (guarda estrutural; ver limitação).
 - **SC-103-004**: Todos os clientes com `convergiu() == true`.
 - **SC-103-005**: `./verify.sh` imprime `ALL STAGES OK` no head do PR.

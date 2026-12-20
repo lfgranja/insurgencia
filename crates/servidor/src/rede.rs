@@ -613,6 +613,7 @@ struct EstadoCliente {
     terminou: bool,
     forjado: Option<(String, Option<(f64, f64)>)>,
     forjado_enviado: bool,
+    forjado_seq: Option<i64>,
     forjados_replicados: usize,
     comandos_aplicados: usize,
     recusas: Vec<String>,
@@ -656,25 +657,26 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         {
             estado.forjado_enviado = true;
             estado.seq += 1;
+            estado.forjado_seq = Some(estado.seq);
             Some((forjada, estado.seq, destino))
         } else if estado.mundo.tick % 10 == 0 && estado.mundo.tick != estado.enviado_em {
             estado.enviado_em = estado.mundo.tick;
             estado.seq += 1;
-            Some(("mover".to_string(), estado.seq, None))
-        } else {
-            None
-        };
-        if let Some((acao, seq, destino_forjado)) = acao {
             let posicao = estado
                 .mundo
                 .jogadores
                 .get(&id)
                 .map_or((0.0, 0.0), |jogador| jogador.posicao);
-            let destino = destino_forjado.or(Some(if posicao.0 < 0.5 {
+            let destino = if posicao.0 < 0.5 {
                 (1.0, 0.0)
             } else {
                 (0.0, 0.0)
-            }));
+            };
+            Some(("mover".to_string(), estado.seq, Some(destino)))
+        } else {
+            None
+        };
+        if let Some((acao, seq, destino)) = acao {
             let mensagem = MensagemCliente::Comando {
                 acao,
                 seq,
@@ -751,11 +753,9 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
                     }
                     estado.comandos_aplicados += comandos.len();
                     for wire in &comandos {
-                        if estado
-                            .forjado
-                            .as_ref()
-                            .is_some_and(|(forjada, _)| *forjada == wire.acao)
-                        {
+                        // Casa peer e seq do comando forjado: o nome da ação
+                        // sozinho confundiria tráfego legítimo com forja.
+                        if estado.forjado_seq == Some(wire.seq) && estado.id == Some(wire.peer_id) {
                             estado.forjados_replicados += 1;
                         }
                         estado.mundo.agendar_comando(wire.para_comando());
@@ -929,6 +929,7 @@ impl ClienteRede {
             terminou: false,
             forjado,
             forjado_enviado: false,
+            forjado_seq: None,
             forjados_replicados: 0,
             comandos_aplicados: 0,
             recusas: Vec::new(),

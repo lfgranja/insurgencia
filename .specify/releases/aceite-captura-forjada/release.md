@@ -18,3 +18,7 @@
 ## Rollback
 
 Reverter o commit: o construtor, o accessor e o teste somem; `novo` e o comportamento histórico permanecem. Nenhum dado ou migração.
+
+## Limitação registrada (ACR do PR 210)
+
+O mundo da fatia de rede é `Mundo::new()` sem ilhas semeadas e o snapshot não transporta estado de ilha; a neutralidade da ilha é uma guarda estrutural, não a prova completa do critério. O restante do critério (recusa estável e não replicação da ação real forjada) está provado.

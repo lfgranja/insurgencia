@@ -141,8 +141,9 @@ fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
 #[test]
 fn captura_forjada_recusada_e_ilha_neutra() {
     // Aceite MVP GDD §16.4: cliente modificado pede captura de ilha sem
-    // pré-condição (alavanca fora de alcance); o servidor recusa e a ilha
-    // permanece neutra.
+    // pré-condição; o servidor recusa e nada replica. Limitação registrada:
+    // o mundo da fatia de rede é Mundo::new() sem ilhas semeadas, então a
+    // neutralidade é estrutural (guarda), não prova de captura possível.
     let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
     let modificado = thread::spawn(move || {
         let mut cliente =
@@ -166,6 +167,7 @@ fn captura_forjada_recusada_e_ilha_neutra() {
     assert!(modificado.convergiu(), "{modificado:?}");
     assert!(normal.convergiu(), "{normal:?}");
     assert!(normal.comandos_aplicados > 0, "{normal:?}");
+    // Guarda estrutural: o mundo da fatia ainda não semeia ilhas.
     assert!(
         servidor.ilhas_capturadas().is_empty(),
         "{:?}",
