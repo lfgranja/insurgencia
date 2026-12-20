@@ -476,7 +476,7 @@ fn um_unico_peer_nao_inicia_sincronia() {
     assert_eq!(servidor.sincronias_iniciadas(), 0);
 }
 
-/// Ticks do teste de entrada pingada: janela (5 s) + memoria escalonada (5 s) + gas (3 s).
+/// Ticks do teste de entrada pingada: orcamento de ~10,7 s (sinais, memoria e gas).
 const TICKS_GAS: i64 = 320;
 
 #[test]
@@ -505,16 +505,19 @@ fn entrada_pingada_aplica_gas_na_rede() {
         })
         .collect();
     rodar_servidor(&mut servidor);
+    let mut ids = Vec::new();
     for cliente in clientes {
         let resultado = cliente.join().expect("thread do cliente");
         assert!(resultado.convergiu(), "{resultado:?}");
+        ids.push(resultado.id);
     }
     assert_eq!(
         servidor.sincronias_iniciadas(),
         0,
         "entrada pingada nao captura"
     );
-    for peer in [1, 2, 3] {
+    for peer in ids {
+        assert!(servidor.vida(peer) > 0, "peer {peer} ausente");
         assert!(
             servidor.vida(peer) < insurgencia_sim::VIDA_MAXIMA,
             "peer {peer} sem gas: {}",

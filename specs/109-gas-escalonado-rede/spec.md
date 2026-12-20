@@ -2,7 +2,7 @@
 
 **Feature Branch**: `109-gas-escalonado-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Critério do GDD §16.4: "Entrada pingada (acima de 5 s) aplica gás lacrimogêneo — 8 pontos de dano por segundo e expulsão após 3 s de exposição contínua — e não captura."
 
 ## User Scenarios & Testing
