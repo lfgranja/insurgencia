@@ -1,6 +1,6 @@
 # Release R7 — rede-crate
 
-**SemVer:** MINOR local no changelog (novo crate público no workspace). As versões dos pacotes permanecem `0.1.0`.
+**SemVer:** MINOR no changelog local deste release (novo crate público no workspace); não há arquivo de changelog versionado. As versões dos pacotes permanecem `0.1.0`.
 
 **Data:** 2026-12-20
 
@@ -12,7 +12,7 @@
 
 ## Rastreabilidade
 
-- FR-114-001..005, T001–T003. Fase 1 do assess `fatia-jogavel-rede`. R6: sem issues.
+- FR-114-001..005, T001–T003. Fase 1 do assess `fatia-jogavel-rede`. R6: não executada (ratificada, mas não executável sem adaptador).
 
 ## Rollback
 

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `114-rede-crate`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Fase 1 do assess `fatia-jogavel-rede`: extrair a camada de rede compartilhada; primeira fatia = `protocolo`.
 
 ## User Scenarios & Testing
