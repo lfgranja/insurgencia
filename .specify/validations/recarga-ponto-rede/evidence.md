@@ -11,7 +11,7 @@
 
 1. `cargo nextest run -p insurgencia-servidor --test rede -E 'test(ponto_esgota)'` ×3
    → PASS em 3 execuções consecutivas (17,816 s / 17,992 s / 17,805 s).
-2. `./verify.sh`: registrado abaixo.
+2. `./verify.sh` → `Summary [ 40.452s] 400 tests run: 400 passed, 0 skipped`; `verify.sh: ALL STAGES OK`; `EXIT=0`.
 3. CI do ALVO no head final: registrado no PR.
 
 ## Asserções do teste

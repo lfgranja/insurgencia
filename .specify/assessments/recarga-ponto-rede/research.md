@@ -11,4 +11,4 @@
 
 ## Síntese
 
-Test-only, viável com 1 teste de ~1200 ticks. Cobertura: código no head.
+Test-only, viável com 1 teste de 520 ticks. Cobertura: código no head.

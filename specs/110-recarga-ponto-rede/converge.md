@@ -14,3 +14,8 @@ Append-only. Entradas em ordem cronológica; nunca renumerar, apagar ou reordena
 - O teste de 1200/1400 ticks falhou no CI (cliente não completou os ticks por lag do espelho em partidas longas) e reprovou o critério de completude. Redesenho: 520 ticks, provando o esgotamento (15 Materiais) e a recusa durante a recarga; a duração exata de 20 s fica com o teste do `sim`.
 - Accessor `ponto_coleta(id)` adicionado; alegações de "4º ciclo" removidas da spec/validação.
 - 3 execuções locais consecutivas do teste redesenhado: PASS (17,8 s cada).
+
+## 2026-12-20 — ACR rodada 2 (PR 226) e correções
+
+- Médios: `convergiu()` restaurado (em vez de só `divergiu`); recusa `PontoDeColetaEsgotado` asserida no cliente forjado; evidência do gate colada em `evidence.md`.
+- Baixos/nit: assessment atualizado ao desenho vigente; tasks restantes marcadas; Status da spec.

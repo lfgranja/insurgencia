@@ -2,7 +2,7 @@
 
 **Feature Branch**: `110-recarga-ponto-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Critério do GDD §16.4 (Ilha Inferior): o ponto esgota após 3 ciclos e recarrega em 20 s.
 
 ## User Scenarios & Testing

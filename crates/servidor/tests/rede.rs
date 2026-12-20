@@ -586,8 +586,15 @@ fn ponto_esgota_e_recusa_durante_recarga() {
     rodar_servidor(&mut servidor);
     let coletor = coletor.join().expect("thread do coletor");
     let outro = outro.join().expect("thread do outro cliente");
-    assert!(coletor.divergiu.is_none(), "{coletor:?}");
-    assert!(outro.divergiu.is_none(), "{outro:?}");
+    assert!(coletor.convergiu(), "{coletor:?}");
+    assert!(outro.convergiu(), "{outro:?}");
+    // A tentativa na recarga foi de fato processada e recusada.
+    assert!(
+        coletor
+            .recusas
+            .contains(&insurgencia_sim::CodigoRecusa::PontoDeColetaEsgotado.to_string()),
+        "{coletor:?}"
+    );
     let estoque = insurgencia_sim::MATERIAIS_POR_CICLO_PONTO
         * i64::from(insurgencia_sim::CICLOS_ESTOQUE_PONTO);
     assert_eq!(
