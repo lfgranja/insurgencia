@@ -6,7 +6,7 @@
 
 - **Fonte (operador)**: "Quanto falta para termos uma pequena fatia jogável?"
 - **Operador**: quer uma fatia pequena mas realmente jogável, não só bancada de teste.
-- **Captura (código atual, head `bce570b`)**: o cliente Bevy é jogável **solo** (`--minimizado`, `--bots`), sem dependência de rede (`cliente: bevy + sim`); a rede autoritativa existe só no crate `servidor`, com um cliente de teste (`ClienteRede`) que se move sozinho e não tem entrada interativa; o `Snapshot` transporta hash + jogadores (posição, vida, fôlego, seq, request_id).
+- **Captura (código atual, head `bce570b`)**: o cliente Bevy é jogável **solo** (`--minimizado`, `--bots`), sem dependência de rede (`cliente: bevy + sim`); a rede autoritativa existe só no crate `servidor`, com um cliente de teste (`ClienteRede`) que se move sozinho e não tem entrada interativa; o `Snapshot` transporta tick, hash, ouro e jogadores (posição, vida, fôlego, seq, request_id).
 
 ## Restate neutro
 

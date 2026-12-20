@@ -5,6 +5,7 @@
 - **A**: `cliente` passa a depender de `insurgencia-servidor` (lib) e reusa `ClienteRede` + protocolo. Menor esforço; acopla cliente→servidor e puxa `lightyear` para o cliente.
 - **B (recomendada)**: extrair a camada de rede compartilhada (`protocolo` + núcleo cliente/servidor) para um crate próprio consumido por `servidor` e `cliente`. Seam limpo, sem duplicar protocolo; custo de refatoração maior.
 - **C**: o cliente fala o protocolo direto (duplicando tipos). Rejeitada: divergência garantida entre as pontas.
+- **D (do-nothing)**: manter solo jogável e a bancada de rede separada. Rejeitada: o operador pediu explicitamente uma fatia jogável em rede e o consumidor (jogador) existe.
 
 ## Recomendação
 
