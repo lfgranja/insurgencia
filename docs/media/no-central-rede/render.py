@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza a mídia do PR de conversao de No na rede a partir dos specs declarativos.
 
-Uso: python3 docs/media/limite-passos-espelho/render.py
+Uso: python3 docs/media/no-central-rede/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """

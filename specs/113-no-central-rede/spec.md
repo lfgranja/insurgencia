@@ -2,7 +2,7 @@
 
 **Feature Branch**: `113-no-central-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: GDD §6.2/§16.4: só Propaganda canalizada de 20 s converte um Nó de Controle; cada Nó convertido remove 30 de Resistência Ideológica. Revisita o defer do assess 111.
 
 ## User Scenarios & Testing
