@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Aceite §16.4 na rede: captura forjada recusada</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Aceite §16.4 na rede: captura forjada recusada</h1>
+<p class="sub">cliente modificado pede captura sem pré-condição · a ilha permanece neutra</p>
+<section><h2>Cenário</h2><ul><li><strong>cliente modificado</strong> envia a ação real sinalizar_alavanca estando longe de qualquer alavanca</li>
+<li><strong>servidor autoritativo</strong> valida o comando na fronteira antes de agendar; a identidade vem do link</li>
+<li><strong>recusa</strong> código estável &quot;alavanca fora de alcance&quot;; nada é replicado aos espelhos</li></ul></section><section><h2>Prova (teste de integração)</h2><ul><li><strong>recusa</strong> o cliente modificado recebe o código esperado</li>
+<li><strong>não replicação</strong> forjados_replicados == 0</li>
+<li><strong>ilha neutra</strong> ServidorRede::ilhas_capturadas() vazio ao fim da partida</li>
+<li><strong>convergência</strong> todos os clientes convergem no hash do servidor</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> dono das regras; CodigoRecusa::AlavancaForaDeAlcance já existe</li>
+<li><strong>servidor</strong> transporte e validação; nova API de bancada: novo_com_acao_forjada, ilhas_capturadas</li>
+<li><strong>teste</strong> UDP loopback real, duas threads de cliente e servidor determinístico a 30 Hz</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>sem regra nova</strong> critério literal do GDD §16.4; nenhuma mudança no sim</li>
+<li><strong>sem exposição</strong> loopback apenas; sem lobby, contas ou rede pública</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 103 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
