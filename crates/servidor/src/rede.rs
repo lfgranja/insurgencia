@@ -641,6 +641,29 @@ impl ServidorRede {
             .map(|ponto| (ponto.ciclos_restantes, ponto.recarga_ticks))
     }
 
+    /// Resistência Ideológica restante da Ilha Central.
+    #[must_use]
+    pub fn resistencia_ideologica(&self) -> i64 {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .resistencia_ideologica
+    }
+
+    /// Estado dos Nós de Controle `(id, propaganda_ticks, convertido)`.
+    #[must_use]
+    pub fn nos_estado(&self) -> Vec<(u64, i64, bool)> {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .nos
+            .values()
+            .map(|no| (no.id, no.propaganda_ticks, no.convertido))
+            .collect()
+    }
+
     /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
     #[must_use]
     pub fn ilhas_capturadas(&self) -> Vec<u64> {

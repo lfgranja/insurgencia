@@ -678,6 +678,64 @@ fn recarga_completa_permite_quarto_ciclo() {
     assert_eq!(servidor.materiais(outro.id), 0, "{outro:?}");
 }
 
+/// Ticks do teste do No: nivel 3 (~1800) + canalizacao de 20 s + folga.
+const TICKS_NO: i64 = 2600;
+
+#[test]
+fn conversao_de_no_apos_nivel_na_rede() {
+    // GDD §6.2/§16.4: so Propaganda canalizada de 20 s converte um No;
+    // cada No convertido remove 30 de Resistencia Ideologica. O nivel 3
+    // (exigido por propaganda_no) vem do tempo de partida, viabilizado
+    // pelo limite de passos derivado (112).
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS_NO).expect("servidor em loopback");
+    servidor.semear();
+    let roteiro = vec![
+        passo(5, "mover", Some((0.5, 0.0))),
+        passo(1810, "propaganda_no", Some((0.5, 0.0))),
+    ];
+    let canalizador = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_NO, roteiro)
+            .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let outro = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_NO, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let canalizador = canalizador.join().expect("thread do canalizador");
+    let outro = outro.join().expect("thread do outro cliente");
+    assert!(canalizador.divergiu.is_none(), "{canalizador:?}");
+    assert!(outro.divergiu.is_none(), "{outro:?}");
+    assert_eq!(
+        servidor.resistencia_ideologica(),
+        insurgencia_sim::RESISTENCIA_INICIAL - 30,
+        "um No convertido remove 30: {:?}",
+        servidor.nos_estado()
+    );
+    assert!(
+        servidor
+            .nos_estado()
+            .iter()
+            .any(|(id, _, convertido)| *id == 1 && *convertido),
+        "{:?}",
+        servidor.nos_estado()
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

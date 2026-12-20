@@ -340,6 +340,10 @@
     "specs/112-limite-passos-espelho/converge.md": {
       "bytes": 609,
       "sha256": "f85d99bf8edf3e866694987a40220dd81900714054f5c621dfe727ffd06e1ba2"
+    },
+    "specs/113-no-central-rede/converge.md": {
+      "bytes": 490,
+      "sha256": "f8b9c02a88c0c2c7704a6a441a4163abbca4b421aa6820756e8371f4f07db377"
     }
   },
   "schema_version": "087.1.0"
