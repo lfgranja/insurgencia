@@ -1,0 +1,40 @@
+{
+  "slug": "01-roteiro",
+  "title": "Roteiro determinístico no cliente de teste",
+  "subtitle": "coleta legítima pela rede · Materiais creditados ao coletor · convergência mantida",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "antes", "text": "o cliente de teste só oscilava em x; critérios que exigem estar num lugar não eram exercitáveis"},
+        {"title": "roteiro", "text": "PassoRoteiro { tick, acao, destino } enviado uma vez, em ordem, quando o espelho alcança o tick"},
+        {"title": "mover padrão", "text": "desativado enquanto há roteiro; depois do último passo o cliente fica parado"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 210 ticks)",
+      "items": [
+        {"title": "rota", "text": "6 waypoints de <= 0,99 m até (-4, 4), respeitando LIMITE_MOVIMENTO_M = 1.0"},
+        {"title": "coleta", "text": "coletar_ponto no ponto, legitimamente dentro do alcance de 1,0 m"},
+        {"title": "crédito", "text": "materiais(coletor) >= 5 após o ciclo de 3 s; materiais(outro) = 0"},
+        {"title": "convergência", "text": "os dois clientes batem o hash do servidor por tick"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "mover valida <= 1,0 m; coletar_ponto valida alcance e estoque; nenhuma regra nova"},
+        {"title": "servidor", "text": "roteiro no EstadoCliente; envio pelo mesmo caminho autoritativo da forja"},
+        {"title": "teste", "text": "UDP loopback real sobre o mundo semeado (ilhas e ponto de coleta)"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "o aceite completo dos 18 critérios do §16.4 segue aberto; este é mais um"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 106 · specs/*.json é a fonte; out/ é gerado"
+}

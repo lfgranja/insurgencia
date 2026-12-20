@@ -647,6 +647,8 @@ struct EstadoCliente {
     forjado: Option<(String, Option<(f64, f64)>)>,
     forjado_enviado: bool,
     forjado_seq: Option<i64>,
+    roteiro: Vec<PassoRoteiro>,
+    roteiro_idx: usize,
     forjados_replicados: usize,
     comandos_aplicados: usize,
     recusas: Vec<String>,
@@ -692,7 +694,19 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             estado.seq += 1;
             estado.forjado_seq = Some(estado.seq);
             Some((forjada, estado.seq, destino))
-        } else if estado.mundo.tick % 10 == 0 && estado.mundo.tick != estado.enviado_em {
+        } else if let Some(passo) = estado
+            .roteiro
+            .get(estado.roteiro_idx)
+            .filter(|passo| estado.mundo.tick >= passo.tick)
+            .cloned()
+        {
+            estado.roteiro_idx += 1;
+            estado.seq += 1;
+            Some((passo.acao, estado.seq, passo.destino))
+        } else if estado.roteiro.is_empty()
+            && estado.mundo.tick % 10 == 0
+            && estado.mundo.tick != estado.enviado_em
+        {
             estado.enviado_em = estado.mundo.tick;
             estado.seq += 1;
             let posicao = estado
@@ -828,6 +842,18 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
     }
 }
 
+/// Passo de roteiro do cliente de teste: envia `acao` quando o espelho
+/// alcança `tick`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PassoRoteiro {
+    /// Tick do espelho a partir do qual o passo é enviado.
+    pub tick: i64,
+    /// Ação a enviar.
+    pub acao: String,
+    /// Destino opcional da ação.
+    pub destino: Option<(f64, f64)>,
+}
+
 /// Resultado observado de um cliente de teste.
 #[derive(Clone, Debug)]
 pub struct ResultadoCliente {
@@ -880,7 +906,7 @@ impl ClienteRede {
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
         let forjado = forjado.then(|| ("nao_existe".to_string(), None));
-        Self::construir(servidor, ticks_alvo, forjado, None, None)
+        Self::construir(servidor, ticks_alvo, forjado, None, None, Vec::new())
     }
 
     /// Semeia o mundo-semente do protótipo no espelho antes do primeiro tick.
@@ -908,6 +934,7 @@ impl ClienteRede {
             Some((acao.to_string(), destino)),
             None,
             None,
+            Vec::new(),
         )
     }
 
@@ -923,7 +950,14 @@ impl ClienteRede {
         token: &str,
     ) -> Result<Self, ErroRede> {
         let forjado = forjado.then(|| ("nao_existe".to_string(), None));
-        Self::construir(servidor, ticks_alvo, forjado, None, Some(token.to_string()))
+        Self::construir(
+            servidor,
+            ticks_alvo,
+            forjado,
+            None,
+            Some(token.to_string()),
+            Vec::new(),
+        )
     }
 
     /// Cria um cliente que descarta o primeiro tick `descartar` (teste de replay).
@@ -936,7 +970,33 @@ impl ClienteRede {
         ticks_alvo: i64,
         descartar: i64,
     ) -> Result<Self, ErroRede> {
-        Self::construir(servidor, ticks_alvo, None, Some(descartar), None)
+        Self::construir(
+            servidor,
+            ticks_alvo,
+            None,
+            Some(descartar),
+            None,
+            Vec::new(),
+        )
+    }
+
+    /// Cria um cliente loopback que segue `roteiro`: cada passo é enviado uma
+    /// única vez, em ordem, quando o tick do espelho o alcança. Com roteiro, o
+    /// mover padrão é desativado.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_com_roteiro(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        roteiro: Vec<PassoRoteiro>,
+    ) -> Result<Self, ErroRede> {
+        debug_assert!(
+            roteiro.windows(2).all(|par| par[0].tick <= par[1].tick),
+            "roteiro ordenado por tick"
+        );
+        Self::construir(servidor, ticks_alvo, None, None, None, roteiro)
     }
 
     /// Constrói o cliente com as opções do teste.
@@ -950,6 +1010,7 @@ impl ClienteRede {
         forjado: Option<(String, Option<(f64, f64)>)>,
         descartar_tick: Option<i64>,
         token: Option<String>,
+        roteiro: Vec<PassoRoteiro>,
     ) -> Result<Self, ErroRede> {
         let mut app = app_base();
         app.add_plugins(ClientPlugins {
@@ -970,6 +1031,8 @@ impl ClienteRede {
             forjado,
             forjado_enviado: false,
             forjado_seq: None,
+            roteiro,
+            roteiro_idx: 0,
             forjados_replicados: 0,
             comandos_aplicados: 0,
             recusas: Vec::new(),
