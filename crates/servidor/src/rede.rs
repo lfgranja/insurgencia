@@ -9,7 +9,7 @@ use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
-use insurgencia_sim::{CodigoRecusa, Comando, Mundo, ValidacaoComandos};
+use insurgencia_sim::{semear_espelho_local, CodigoRecusa, Comando, Mundo, ValidacaoComandos};
 use lightyear::prelude::client::{ClientPlugins, *};
 use lightyear::prelude::endpoint::*;
 use lightyear::prelude::server::{ServerPlugins, *};
@@ -574,6 +574,25 @@ impl ServidorRede {
         self.app.world().resource::<EstadoServidor>().ticks_enviados
     }
 
+    /// Semeia o mundo do protótipo (4 ilhas, 1 Súdito, 3 Nós, 3 alavancas da
+    /// Ilha Topo, 1 ponto de coleta) antes do primeiro tick.
+    pub fn semear(&mut self) {
+        semear_espelho_local(&mut self.app.world_mut().resource_mut::<EstadoServidor>().mundo);
+    }
+
+    /// Progresso das sequências de alavanca por ilha, ordenado por ilha.
+    #[must_use]
+    pub fn progresso_alavancas(&self) -> Vec<(u64, usize)> {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .desafios_alavanca
+            .values()
+            .map(|desafio| (desafio.ilha_id, desafio.progresso))
+            .collect()
+    }
+
     /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
     #[must_use]
     pub fn ilhas_capturadas(&self) -> Vec<u64> {
@@ -848,6 +867,11 @@ impl ClienteRede {
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
         let forjado = forjado.then(|| ("nao_existe".to_string(), None));
         Self::construir(servidor, ticks_alvo, forjado, None, None)
+    }
+
+    /// Semeia o mundo-semente do protótipo no espelho antes do primeiro tick.
+    pub fn semear(&mut self) {
+        semear_espelho_local(&mut self.app.world_mut().resource_mut::<EstadoCliente>().mundo);
     }
 
     /// Cria um cliente loopback que forja `acao` (com `destino` opcional) antes do

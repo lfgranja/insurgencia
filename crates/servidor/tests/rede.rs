@@ -175,6 +175,51 @@ fn captura_forjada_recusada_e_ilha_neutra() {
     );
 }
 
+#[test]
+fn mundo_semeado_captura_forjada_nao_avanca() {
+    // Com o mundo-semente do protótipo nas duas pontas, a tentativa forjada
+    // de captura acerta a alavanca 2 (fora da ordem esperada): não captura
+    // nem avança a sequência, e o espelho converge.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    servidor.semear();
+    let modificado = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_acao_forjada(endereco, TICKS, "sinalizar_alavanca", None)
+                .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let normal = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo(endereco, TICKS, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let modificado = modificado.join().expect("thread do cliente modificado");
+    let normal = normal.join().expect("thread do cliente normal");
+    assert!(modificado.forjado_enviado, "{modificado:?}");
+    assert!(modificado.convergiu(), "{modificado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    let progresso = servidor.progresso_alavancas();
+    assert!(!progresso.is_empty(), "mundo semeado deve ter desafios");
+    assert!(progresso.iter().all(|(_, p)| *p == 0), "{progresso:?}");
+    assert!(
+        servidor.ilhas_capturadas().is_empty(),
+        "{:?}",
+        servidor.ilhas_capturadas()
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
