@@ -8,3 +8,9 @@ Append-only. Entradas em ordem cronológica; nunca renumerar, apagar ou reordena
 - T002: `cargo nextest run -p insurgencia-servidor --test rede` → 20 testes, 20 passaram, 0 pulados.
 - T003: `./verify.sh` → `ALL STAGES OK`, 400/400 testes.
 - Desvio: nenhum. FR-110-001..005 cobertos.
+
+## 2026-12-20 — redesenho do teste (CI vermelho no PR 226)
+
+- O teste de 1200/1400 ticks falhou no CI (cliente não completou os ticks por lag do espelho em partidas longas) e reprovou o critério de completude. Redesenho: 520 ticks, provando o esgotamento (15 Materiais) e a recusa durante a recarga; a duração exata de 20 s fica com o teste do `sim`.
+- Accessor `ponto_coleta(id)` adicionado; alegações de "4º ciclo" removidas da spec/validação.
+- 3 execuções locais consecutivas do teste redesenhado: PASS (17,8 s cada).

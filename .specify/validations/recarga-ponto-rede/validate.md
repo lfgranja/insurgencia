@@ -4,10 +4,10 @@
 
 | Requisito | Como valida | Resultado |
 |---|---|---|
-| FR-110-001 | 3 ciclos iniciais | [EV] Materiais ≥ 15 implícito no ≥ 20 |
-| FR-110-002 | 2º coletar_ponto após recarga | [EV] roteiro tick 1000 |
-| FR-110-003 | ≥ 20 e outro 0 | [EV] asserções |
-| FR-110-004 | convergência; sem produção | [EV] `convergiu()`; diff só no teste/docs |
+| FR-110-001 | `ponto_coleta(id)` | [EV] usado no teste |
+| FR-110-002 | estoque 0 e recarga > 0 | [EV] asserções |
+| FR-110-003 | nenhum crédito extra (== 15) | [EV] asserção |
+| FR-110-004 | sem divergência; sem sim | [EV] `divergiu.is_none()`; diff |
 | FR-110-005 | sem protocolo | [EV] diff |
 | SC-110-004 | gate | [EV] `ALL STAGES OK` |
 

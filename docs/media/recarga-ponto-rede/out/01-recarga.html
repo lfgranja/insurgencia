@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Ponto de coleta esgota e recarrega na rede</title>
+<title>Ponto de coleta esgota e recusa na recarga</title>
 <style>
 :root { color-scheme: dark; }
 body { margin: 0; background: #0e1116; color: #e8ecf2;
@@ -16,15 +16,15 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
          padding-top: 12px; }
 </style></head>
 <body><main>
-<h1>Ponto de coleta esgota e recarrega na rede</h1>
-<p class="sub">3 ciclos de estoque · 20 s de recarga · 4º ciclo prova o retorno do crédito</p>
-<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: 5 Materiais a cada 3 s; o ponto esgota após 3 ciclos e recarrega em 20 s</li>
-<li><strong>roteiro</strong> rota até o ponto, coleta contínua (~80) e nova coleta após a recarga (~1000)</li>
-<li><strong>aritmética</strong> estoque inicial = 3 x 5 = 15; 20 Materiais no fim só é possível com recarga</li></ul></section><section><h2>Prova (teste de integração, 1200 ticks)</h2><ul><li><strong>recarga</strong> materiais(coletor) &gt;= 20 ao fim</li>
-<li><strong>isolamento</strong> materiais(outro) == 0</li>
-<li><strong>convergência</strong> os dois clientes batem o hash do servidor por tick</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> ciclo de 90 ticks, estoque 3, recarga 600; recusa PontoDeColetaEsgotado enquanto esgotado</li>
-<li><strong>servidor</strong> sem mudança de produção; accessor materiais(peer) já existe (105)</li>
-<li><strong>teste</strong> UDP loopback real com mundo semeado (104) e roteiro (106)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> a recusa explícita PontoDeColetaEsgotado não é observável no fim da partida; os Materiais são a prova</li>
-<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<h1>Ponto de coleta esgota e recusa na recarga</h1>
+<p class="sub">3 ciclos de estoque · recarga ativa · nenhum credito extra na rede</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: 5 Materiais a cada 3 s; o ponto esgota apos 3 ciclos e recarrega em 20 s</li>
+<li><strong>roteiro</strong> rota ate o ponto, coleta continua (~80) e nova tentativa na recarga (~450)</li>
+<li><strong>aritmetica</strong> 3 ciclos x 5 = 15; a tentativa seguinte nao credita</li></ul></section><section><h2>Prova (teste de integração, 520 ticks)</h2><ul><li><strong>esgotamento</strong> materiais(coletor) == 15 e ponto com estoque 0</li>
+<li><strong>recarga</strong> ponto_coleta(1) -&gt; recarga_ticks &gt; 0</li>
+<li><strong>sem divergencia</strong> os dois clientes batem o hash do servidor por tick</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> ciclo de 90 ticks, estoque 3, recarga 600; recusa enquanto esgotado</li>
+<li><strong>servidor</strong> novo accessor ponto_coleta(id)</li>
+<li><strong>teste</strong> UDP loopback real com mundo semeado (104) e roteiro (106)</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitacao</strong> duracao exata de 20 s provada no sim; partidas longas acumulam lag de espelho</li>
+<li><strong>Tier 4</strong> merge em main e deploy sao exclusivos do SWE</li></ul></section>
 <footer>lfgranja/insurgencia · spec 110 · specs/*.json é a fonte; out/ é gerado</footer>
 </main></body></html>

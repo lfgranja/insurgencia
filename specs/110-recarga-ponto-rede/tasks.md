@@ -1,8 +1,9 @@
-# Tasks: recarga do ponto na rede (110)
+# Tasks: esgotamento e recusa na recarga (110)
 
-- [x] T001 Teste `ponto_esgota_recarrega_e_volta_a_creditar` em `crates/servidor/tests/rede.rs`
-- [x] T002 `cargo nextest run -p insurgencia-servidor --test rede` sem regressão
-- [x] T003 `./verify.sh` completo no head do PR
-- [ ] T004 `converge.md` append-only com o resultado real
-- [ ] T005 R4: `.specify/validations/recarga-ponto-rede/{validate.md,test-roadmap.md,evidence.md}`
-- [ ] T006 R7: `.specify/releases/recarga-ponto-rede/release.md`
+- [x] T001 `ServidorRede::ponto_coleta` em `crates/servidor/src/rede.rs`
+- [x] T002 Teste `ponto_esgota_e_recusa_durante_recarga` em `crates/servidor/tests/rede.rs`
+- [ ] T003 `cargo nextest run -p insurgencia-servidor --test rede` sem regressão
+- [ ] T004 `./verify.sh` completo no head do PR
+- [x] T005 `converge.md` append-only com o resultado real
+- [ ] T006 R4: `.specify/validations/recarga-ponto-rede/{validate.md,test-roadmap.md,evidence.md}`
+- [ ] T007 R7: `.specify/releases/recarga-ponto-rede/release.md`
