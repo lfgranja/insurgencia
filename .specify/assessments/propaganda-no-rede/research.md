@@ -1,3 +1,5 @@
+> **Superado pela decision de 2026-12-20**: o diagnóstico mostrou o gate de nível (`propaganda_no` exige nível >= 3); ver `decision.md`.
+
 # Research: propaganda no Nó pela rede (111)
 
 **Pergunta decisória**: que evidência separa `go` de `kill`? Um teste de rede em que o jogador vai ao ponto do Nó, canaliza e o servidor registra o Nó convertido e a Resistência reduzida.

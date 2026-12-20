@@ -3,7 +3,7 @@
 - **Slug**: propaganda-no-rede
 - **Decided**: 2026-12-20
 - **Veredito**: defer
-- **Trigger**: a rede transportar função/nível do jogador (ou um Nó de teste nível 1)
+- **Trigger**: a rede transportar função/nível do jogador (ou um mundo de teste com jogador nível 3)
 - **Precondition**: `propaganda_no` deixar de ser recusada com `AcaoBloqueada` ("acao bloqueada por nivel") no mundo da rede
 - **Revisit stage**: specify
 

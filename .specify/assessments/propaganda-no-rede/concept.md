@@ -1,3 +1,5 @@
+> **Superado pela decision de 2026-12-20**: o diagnóstico mostrou o gate de nível (`propaganda_no` exige nível >= 3); ver `decision.md`.
+
 # Concept: propaganda no Nó pela rede (111)
 
 ## Opções
