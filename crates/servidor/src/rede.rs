@@ -629,6 +629,18 @@ impl ServidorRede {
             .map_or(0, |jogador| jogador.vida)
     }
 
+    /// Estoque e recarga de um ponto de coleta `(ciclos_restantes, recarga_ticks)`.
+    #[must_use]
+    pub fn ponto_coleta(&self, id: u64) -> Option<(u8, i64)> {
+        self.app
+            .world()
+            .resource::<EstadoServidor>()
+            .mundo
+            .pontos_coleta
+            .get(&id)
+            .map(|ponto| (ponto.ciclos_restantes, ponto.recarga_ticks))
+    }
+
     /// Ilhas de alavanca capturadas no mundo autoritativo (vazio quando neutras).
     #[must_use]
     pub fn ilhas_capturadas(&self) -> Vec<u64> {

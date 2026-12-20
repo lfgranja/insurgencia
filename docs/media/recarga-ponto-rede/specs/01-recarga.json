@@ -1,0 +1,72 @@
+{
+  "slug": "01-recarga",
+  "title": "Ponto de coleta esgota e recusa na recarga",
+  "subtitle": "3 ciclos de estoque · recarga ativa · nenhum credito extra na rede",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {
+          "title": "fonte",
+          "text": "GDD §16.4: 5 Materiais a cada 3 s; o ponto esgota apos 3 ciclos e recarrega em 20 s"
+        },
+        {
+          "title": "roteiro",
+          "text": "rota ate o ponto, coleta continua (~80) e nova tentativa na recarga (~450)"
+        },
+        {
+          "title": "aritmetica",
+          "text": "3 ciclos x 5 = 15; a tentativa seguinte nao credita"
+        }
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 520 ticks)",
+      "items": [
+        {
+          "title": "esgotamento",
+          "text": "materiais(coletor) == 15 e ponto com estoque 0"
+        },
+        {
+          "title": "recarga",
+          "text": "ponto_coleta(1) -> recarga_ticks > 0"
+        },
+        {
+          "title": "sem divergencia",
+          "text": "os dois clientes batem o hash do servidor por tick"
+        }
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {
+          "title": "sim",
+          "text": "ciclo de 90 ticks, estoque 3, recarga 600; recusa enquanto esgotado"
+        },
+        {
+          "title": "servidor",
+          "text": "novo accessor ponto_coleta(id)"
+        },
+        {
+          "title": "teste",
+          "text": "UDP loopback real com mundo semeado (104) e roteiro (106)"
+        }
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {
+          "title": "limitacao",
+          "text": "duracao exata de 20 s provada no sim; partidas longas acumulam lag de espelho"
+        },
+        {
+          "title": "Tier 4",
+          "text": "merge em main e deploy sao exclusivos do SWE"
+        }
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 110 · specs/*.json é a fonte; out/ é gerado"
+}
