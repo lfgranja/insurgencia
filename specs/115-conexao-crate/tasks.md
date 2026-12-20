@@ -5,5 +5,5 @@
 - [x] T003 `Cargo.lock` atualizado; `cargo nextest run -p insurgencia-servidor -p insurgencia-rede` → 51/51
 - [x] T004 `./verify.sh` completo no head do PR
 - [x] T005 `converge.md` append-only com o resultado real
-- [ ] T006 R4: `.specify/validations/conexao-crate/{validate.md,test-roadmap.md,evidence.md}`
-- [ ] T007 R7: `.specify/releases/conexao-crate/release.md`
+- [x] T006 R4: `.specify/validations/conexao-crate/{validate.md,test-roadmap.md,evidence.md}`
+- [x] T007 R7: `.specify/releases/conexao-crate/release.md`

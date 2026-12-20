@@ -2,7 +2,7 @@
 
 **Feature Branch**: `115-conexao-crate`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Fase 1 do assess `fatia-jogavel-rede` (segunda fatia): mover a conexão (`rede.rs`) para `insurgencia-rede`.
 
 ## User Scenarios & Testing
