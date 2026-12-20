@@ -138,6 +138,43 @@ fn duas_partidas_consecutivas_uma_com_cliente_modificado() {
     assert!(normal.comandos_aplicados > 0, "{normal:?}");
 }
 
+#[test]
+fn captura_forjada_recusada_e_ilha_neutra() {
+    // Aceite MVP GDD §16.4: cliente modificado pede captura de ilha sem
+    // pré-condição; o servidor recusa e nada replica. Limitação registrada:
+    // o mundo da fatia de rede é Mundo::new() sem ilhas semeadas, então a
+    // neutralidade é estrutural (guarda), não prova de captura possível.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let modificado = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_acao_forjada(endereco, TICKS, "sinalizar_alavanca", None)
+                .expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let normal = cliente_em_thread(endereco, false);
+    rodar_servidor(&mut servidor);
+    let modificado = modificado.join().expect("thread do cliente modificado");
+    let normal = normal.join().expect("thread do cliente normal");
+    let esperada = insurgencia_sim::CodigoRecusa::AlavancaForaDeAlcance.to_string();
+    assert!(modificado.forjado_enviado, "{modificado:?}");
+    assert!(modificado.recusas.contains(&esperada), "{modificado:?}");
+    assert_eq!(modificado.forjados_replicados, 0, "{modificado:?}");
+    assert!(modificado.convergiu(), "{modificado:?}");
+    assert!(normal.convergiu(), "{normal:?}");
+    assert!(normal.comandos_aplicados > 0, "{normal:?}");
+    // Guarda estrutural: o mundo da fatia ainda não semeia ilhas.
+    assert!(
+        servidor.ilhas_capturadas().is_empty(),
+        "{:?}",
+        servidor.ilhas_capturadas()
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

@@ -1,0 +1,41 @@
+{
+  "slug": "01-captura-forjada",
+  "title": "Aceite §16.4 na rede: captura forjada recusada",
+  "subtitle": "cliente modificado pede captura sem pré-condição · a ilha permanece neutra",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "cliente modificado", "text": "envia a ação real sinalizar_alavanca estando longe de qualquer alavanca"},
+        {"title": "servidor autoritativo", "text": "valida o comando na fronteira antes de agendar; a identidade vem do link"},
+        {"title": "recusa", "text": "código estável \"alavanca fora de alcance\"; nada é replicado aos espelhos"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração)",
+      "items": [
+        {"title": "recusa", "text": "o cliente modificado recebe o código esperado"},
+        {"title": "não replicação", "text": "forjados_replicados == 0"},
+        {"title": "ilha neutra", "text": "ServidorRede::ilhas_capturadas() vazio ao fim da partida"},
+        {"title": "convergência", "text": "todos os clientes convergem no hash do servidor"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "dono das regras; CodigoRecusa::AlavancaForaDeAlcance já existe"},
+        {"title": "servidor", "text": "transporte e validação; nova API de bancada: novo_com_acao_forjada, ilhas_capturadas"},
+        {"title": "teste", "text": "UDP loopback real, duas threads de cliente e servidor determinístico a 30 Hz"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "sem regra nova", "text": "critério literal do GDD §16.4; nenhuma mudança no sim"},
+        {"title": "sem exposição", "text": "loopback apenas; sem lobby, contas ou rede pública"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 103 · specs/*.json é a fonte; out/ é gerado"
+}
