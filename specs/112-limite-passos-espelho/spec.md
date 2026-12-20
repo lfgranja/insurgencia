@@ -16,7 +16,7 @@ O limite de updates do cliente de teste é derivado de `ticks_alvo` (base 20.000
 **Acceptance Scenarios**:
 
 1. **Given** uma partida de 1300 ticks com coleta, **When** o ponto esgota e recarrega, **Then** o cliente completa todos os ticks e `materiais(coletor) >= 20`.
-2. **Given** o limite derivado, **Then** uma partida de 1400 ticks sem rota também completa (a sonda que falhava em 1170/1400).
+2. **Given** o limite derivado, **Then** uma partida de 1400 ticks sem rota também completa - **coberto só por sonda descartável** (não versionada); a prova determinística é o teste unitário de `limite_passos_para`.
 
 ### Edge Cases
 
