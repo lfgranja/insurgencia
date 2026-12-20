@@ -1,0 +1,31 @@
+{
+  "slug": "01-defer",
+  "title": "Propaganda no Nó pela rede: defer por nível",
+  "subtitle": "o diagnóstico mostrou bloqueio real · sem verde falso",
+  "sections": [
+    {
+      "heading": "Bloqueio",
+      "items": [
+        {"title": "nível", "text": "propaganda_no exige nível >= 3 (nivel_minimo_para_acao); o jogador começa no 1 e sobe a cada 900 ticks"},
+        {"title": "protocolo", "text": "o snapshot não transporta função/nível; atribuí-los só no servidor dessincronizaria o espelho"},
+        {"title": "duração", "text": "2 level-ups + 600 ticks de canal = ~2400 ticks; faixa onde o espelho já falhou no CI (spec 110)"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "teste real", "text": "propaganda forjada no Nó 1 recusada com 'acao bloqueada por nivel'; nós com progresso 0"},
+        {"title": "regras", "text": "nenhuma regra do sim foi alterada; nenhuma foi inventada"}
+      ]
+    },
+    {
+      "heading": "Próximo passo",
+      "items": [
+        {"title": "trigger", "text": "a rede transportar função/nível (ou um Nó de teste nível 1)"},
+        {"title": "revisit", "text": "reabrir no specify quando o trigger ocorrer"},
+        {"title": "alternativa", "text": "resolver primeiro o lag do espelho em partidas longas"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · assess propaganda-no-rede · specs/*.json é a fonte; out/ é gerado"
+}
