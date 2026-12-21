@@ -1,0 +1,39 @@
+{
+  "slug": "01-espelho",
+  "title": "Espelho da rede publicado por thread",
+  "subtitle": "App Bevy construído na thread (!Send) · Mutex<Mundo> com Clone · cliente lê sem bloquear",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "antes", "text": "espelhar exigia bloquear a thread chamadora no ClienteRede"},
+        {"title": "depois", "text": "EspectadorCompartilhado roda o cliente espectador numa thread e publica o Mundo"},
+        {"title": "restrição", "text": "o App Bevy não é Send: ele é construído dentro da thread, como nos testes"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 60 ticks)",
+      "items": [
+        {"title": "espelho", "text": "lido de fora com tick == ticks_alvo"},
+        {"title": "encerramento", "text": "encerrar()/Drop sinaliza e junta a thread"},
+        {"title": "erro", "text": "falha de bind propaga como ErroRede pelo canal"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "Mundo passa a derivar Clone (todos os campos já eram Clone)"},
+        {"title": "rede", "text": "novo módulo espectador; reusa ClienteRede somente-recepção (116)"},
+        {"title": "cliente", "text": "lê espelho() sob lock; integração no loop Bevy é o próximo ciclo"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "clone integral por leitura; o plugin Bevy de rede no app do cliente é a arquitetura final"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 118 · specs/*.json é a fonte; out/ é gerado"
+}

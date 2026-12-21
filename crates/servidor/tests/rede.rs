@@ -964,3 +964,16 @@ fn historico_cobre_o_limite_de_partida() {
         insurgencia_sim::TICKS_LIMITE_PARTIDA
     );
 }
+
+#[test]
+fn espectador_compartilhado_espelha_em_thread() {
+    // Fase 2: o cliente jogável lê o espelho da rede publicado por uma thread.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let mut espectador =
+        insurgencia_rede::espectador::EspectadorCompartilhado::novo(endereco, TICKS)
+            .expect("espectador em loopback");
+    rodar_servidor(&mut servidor);
+    espectador.encerrar();
+    let espelho = espectador.espelho().expect("espelho disponivel");
+    assert_eq!(espelho.tick, TICKS);
+}

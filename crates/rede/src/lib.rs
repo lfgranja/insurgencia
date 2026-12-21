@@ -7,5 +7,6 @@
 //! O `sim` continua dono das regras: esta camada apenas transporta comandos
 //! validados e snapshots determinísticos.
 
+pub mod espectador;
 pub mod protocolo;
 pub mod rede;
