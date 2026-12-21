@@ -16,7 +16,9 @@ fn rodar_servidor(servidor: &mut ServidorRede) {
     let mut passos = 0;
     while servidor.passo() {
         passos += 1;
-        assert!(passos < 100_000, "servidor nao encerrou");
+        // Partidas de milhares de ticks a 30 Hz: 1M passos de 1 ms = ~17 min,
+        // ainda uma trava real contra servidor que nao encerra.
+        assert!(passos < 1_000_000, "servidor nao encerrou");
         thread::sleep(Duration::from_millis(1));
     }
 }
@@ -762,7 +764,7 @@ fn espectador_espelha_sem_enviar_comandos() {
 }
 
 /// Ticks do teste de vitoria: nivel 3 + 3 canais de 20 s + pulso.
-const TICKS_VITORIA: i64 = 3900;
+const TICKS_VITORIA: i64 = 4000;
 
 #[test]
 fn vitoria_completa_na_rede() {
@@ -774,12 +776,12 @@ fn vitoria_completa_na_rede() {
     let roteiro = vec![
         passo(5, "mover", Some((0.5, 0.0))),
         passo(1810, "propaganda_no", Some((0.5, 0.0))),
-        passo(2450, "mover", Some((1.0, 0.0))),
-        passo(2460, "mover", Some((1.5, 0.0))),
-        passo(2500, "propaganda_no", Some((1.5, 0.0))),
-        passo(3140, "mover", Some((2.0, 0.0))),
-        passo(3150, "mover", Some((2.5, 0.0))),
-        passo(3190, "propaganda_no", Some((2.5, 0.0))),
+        passo(2482, "mover", Some((1.0, 0.0))),
+        passo(2492, "mover", Some((1.5, 0.0))),
+        passo(2532, "propaganda_no", Some((1.5, 0.0))),
+        passo(3202, "mover", Some((2.0, 0.0))),
+        passo(3212, "mover", Some((2.5, 0.0))),
+        passo(3252, "propaganda_no", Some((2.5, 0.0))),
     ];
     let ativador = thread::spawn(move || {
         let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_VITORIA, roteiro)
@@ -806,9 +808,8 @@ fn vitoria_completa_na_rede() {
     rodar_servidor(&mut servidor);
     let ativador = ativador.join().expect("thread do ativador");
     let outro = outro.join().expect("thread do outro cliente");
-    // A partida encerra na vitoria antes do ticks_alvo: nao exigir completo.
-    assert!(ativador.divergiu.is_none(), "{ativador:?}");
-    assert!(outro.divergiu.is_none(), "{outro:?}");
+    assert!(ativador.convergiu(), "{ativador:?}");
+    assert!(outro.convergiu(), "{outro:?}");
     assert!(servidor.vitoria(), "{:?}", servidor.nos_estado());
     assert_eq!(servidor.resistencia_ideologica(), 0);
 }

@@ -9,7 +9,9 @@ use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
-use insurgencia_sim::{semear_espelho_local, CodigoRecusa, Comando, Mundo, ValidacaoComandos};
+use insurgencia_sim::{
+    semear_espelho_local, CodigoRecusa, Comando, Mundo, ResultadoPartida, ValidacaoComandos,
+};
 use lightyear::prelude::client::{ClientPlugins, *};
 use lightyear::prelude::endpoint::*;
 use lightyear::prelude::server::{ServerPlugins, *};
@@ -660,7 +662,7 @@ impl ServidorRede {
                 .resource::<EstadoServidor>()
                 .mundo
                 .resultado,
-            Some(insurgencia_sim::ResultadoPartida::Vitoria)
+            Some(ResultadoPartida::Vitoria)
         )
     }
 

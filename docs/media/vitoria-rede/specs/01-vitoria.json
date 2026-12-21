@@ -8,16 +8,16 @@
       "items": [
         {"title": "fonte", "text": "GDD §6.2: 3 Nós convertidos removem 90; o pulso tira os 10 restantes = Autogestão"},
         {"title": "roteiro", "text": "nível 3 (~1800) e canais de 20 s nos Nós 1, 2 e 3, com movers de 0,5 m entre eles"},
-        {"title": "cuidado", "text": "mover antes da conversão reinicia o canal; movers agendados após cada conversão"}
+        {"title": "cuidado", "text": "mover limpa o alvo e pausa o canal; movers agendados ~70 ticks após cada conversão"}
       ]
     },
     {
-      "heading": "Prova (teste de integração, 3900 ticks)",
+      "heading": "Prova (teste de integração, 4000 ticks)",
       "items": [
         {"title": "vitória", "text": "vitoria() verdadeiro no servidor autoritativo"},
         {"title": "resistência", "text": "resistencia_ideologica() == 0"},
         {"title": "Nós", "text": "os 3 convertidos em nos_estado()"},
-        {"title": "sem divergência", "text": "a partida encerra na vitória; o alvo de ticks não é atingido"}
+        {"title": "sem divergência", "text": "o servidor só encerra no alvo de ticks; os clientes convergem"}
       ]
     },
     {

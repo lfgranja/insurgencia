@@ -2,7 +2,7 @@
 
 **Feature Branch**: `117-vitoria-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: GDD §6.2/§16.4: 3 Nós convertidos + pulso final = Autogestão estabelecida (vitória declarada pelo servidor).
 
 ## User Scenarios & Testing
@@ -17,11 +17,11 @@ Um cliente vai ao Nó 1, sobe ao nível 3, canaliza; move ao Nó 2 e canaliza; m
 
 1. **Given** os 3 Nós semeados, **When** os três canais de 20 s completam, **Then** `vitoria()` é verdadeiro e `resistencia_ideologica() == 0`.
 2. **Then** os Nós aparecem convertidos em `nos_estado()`.
-3. **Given** o servidor encerra na vitória, **Then** os clientes não divergem (o `ticks_alvo` não é atingido).
+3. **Given** a vitória declarada, **Then** os clientes convergem (o servidor só encerra no `ticks_alvo`).
 
 ### Edge Cases
 
-- Movers entre canais só depois da conversão do Nó anterior (senão a canalização reinicia).
+- Movers entre canais só depois da conversão do Nó anterior (mover limpa o alvo e pausa a canalização; margem de ~70 ticks).
 - Teste longo (~130 s); o limite de passos derivado (112) o viabiliza.
 
 ## Requirements

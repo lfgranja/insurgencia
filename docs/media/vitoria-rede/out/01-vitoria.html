@@ -20,10 +20,10 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
 <p class="sub">3 Nós canalizados em sequência · pulso final · servidor declara Autogestão</p>
 <section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §6.2: 3 Nós convertidos removem 90; o pulso tira os 10 restantes = Autogestão</li>
 <li><strong>roteiro</strong> nível 3 (~1800) e canais de 20 s nos Nós 1, 2 e 3, com movers de 0,5 m entre eles</li>
-<li><strong>cuidado</strong> mover antes da conversão reinicia o canal; movers agendados após cada conversão</li></ul></section><section><h2>Prova (teste de integração, 3900 ticks)</h2><ul><li><strong>vitória</strong> vitoria() verdadeiro no servidor autoritativo</li>
+<li><strong>cuidado</strong> mover limpa o alvo e pausa o canal; movers agendados ~70 ticks após cada conversão</li></ul></section><section><h2>Prova (teste de integração, 4000 ticks)</h2><ul><li><strong>vitória</strong> vitoria() verdadeiro no servidor autoritativo</li>
 <li><strong>resistência</strong> resistencia_ideologica() == 0</li>
 <li><strong>Nós</strong> os 3 convertidos em nos_estado()</li>
-<li><strong>sem divergência</strong> a partida encerra na vitória; o alvo de ticks não é atingido</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> fase_vitoria: exige 3 Nós e Resistência 10; o pulso zera e marca ResultadoPartida::Vitoria</li>
+<li><strong>sem divergência</strong> o servidor só encerra no alvo de ticks; os clientes convergem</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> fase_vitoria: exige 3 Nós e Resistência 10; o pulso zera e marca ResultadoPartida::Vitoria</li>
 <li><strong>servidor</strong> novo accessor vitoria(); o servidor encerra na vitória</li>
 <li><strong>teste</strong> UDP loopback real, mundo semeado e roteiro</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> o aceite dos 18 critérios em duas partidas e a jogabilidade no cliente seguem abertos</li>
 <li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>

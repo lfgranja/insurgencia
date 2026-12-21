@@ -12,8 +12,8 @@
 
 ## Riscos
 
-- **R-1**: mover antes da conversão reinicia o canal; os movers são agendados ≥ 30 ticks após a conversão esperada.
-- **R-2**: o servidor encerra na vitória; a asserção de cliente é `divergiu.is_none()`.
+- **R-1**: mover antes da conversão limpa o alvo e pausa o canal; os movers são agendados ~70 ticks após a conversão esperada.
+- **R-2**: o servidor só encerra no `ticks_alvo`; a asserção de cliente é `convergiu()`.
 - **R-3**: nenhum código de produção do `sim` muda.
 
 ## Constituição
