@@ -1,0 +1,30 @@
+{
+  "slug": "01-reconciliacao",
+  "title": "Reconciliação main -> dev (pós-promoção 250)",
+  "subtitle": "main volta a ser ancestral de dev · merge sem mudança de conteúdo",
+  "sections": [
+    {
+      "heading": "Topologia",
+      "items": [
+        {"title": "antes", "text": "origin/main=8fa49cd (promoção #250) e dev=886eb23 (merge #251) divergiram"},
+        {"title": "merge", "text": "origin/main trazido para dev; a árvore de dev é preservada"},
+        {"title": "depois", "text": "main é ancestral de dev; a promoção seguinte (com --servidor) fica desbloqueada"}
+      ]
+    },
+    {
+      "heading": "Evidência",
+      "items": [
+        {"title": "diff do merge", "text": "git diff dev-antes..merge -> vazio: nenhum conteúdo muda em dev"},
+        {"title": "CI", "text": "gate do ALVO no head; a classificação de domínios decide o job Rust"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE; este PR só devolve a topologia"},
+        {"title": "rollback", "text": "reverter o merge commit; nenhum arquivo de produto muda"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · reconciliação pós-250 · specs/*.json é a fonte; out/ é gerado"
+}

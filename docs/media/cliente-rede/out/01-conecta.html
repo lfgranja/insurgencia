@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Cliente conecta ao servidor (--servidor)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Cliente conecta ao servidor (--servidor)</h1>
+<p class="sub">modo conectado lê o espelho · avanço local desligado · solo idêntico sem a flag</p>
+<section><h2>Fluxo</h2><ul><li><strong>thread</strong> EspectadorCompartilhado (118) conecta, recebe snapshots e publica o Mundo</li>
+<li><strong>frame</strong> sincronizar_rede (PreUpdate) substitui Simulacao(Mundo) quando o tick avança</li>
+<li><strong>gate</strong> avancar_simulacao retorna cedo com ModoRede ativo; sem a flag nada muda</li></ul></section><section><h2>Prova deste ciclo</h2><ul><li><strong>compila</strong> cargo build -p insurgencia-cliente OK com insurgencia-rede</li>
+<li><strong>smoke</strong> --minimizado --servidor 127.0.0.1:1 inicia sem panic (timeout esperado)</li>
+<li><strong>gate</strong> ./verify.sh completo no head do PR</li>
+<li><strong>visual</strong> [NV] sem venue de captura nesta sessão</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>camadas</strong> cliente (render) -&gt; insurgencia-rede (espelho) -&gt; sim (regras)</li>
+<li><strong>estado</strong> ModoRede default None preserva o solo; EspectadorRede só existe conectado</li>
+<li><strong>erro</strong> construtor falha: imprime e encerra limpo; servidor inalcançável mantém o jogo local até o 1o tick</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>próximo</strong> fase 3: teclas do jogador viram Comando na rede</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 119 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
