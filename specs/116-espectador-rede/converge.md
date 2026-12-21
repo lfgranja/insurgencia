@@ -15,3 +15,7 @@ Append-only.
 - Baixos: `assert_ne!(resultado.id, 0)`; spec corrigida (comando de teste existente; variante com token removida; Status).
 - Tasks marcadas; redação do doc ajustada ("comandos de jogo"; o handshake continua).
 - Nit (flag pós-construção): mantido, com rationale - evita mais um parâmetro no `construir`.
+
+## 2026-12-20 — correção do registro (ACR do PR 244)
+
+- O `assert_ne!(resultado.id, 0)` registrado acima não havia sido aplicado (replace silencioso sobre texto reformatado). Aplicado de fato em `crates/servidor/tests/rede.rs` e verificado (`grep`); teste reexecutado: PASS.

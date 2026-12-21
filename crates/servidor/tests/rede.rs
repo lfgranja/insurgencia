@@ -753,6 +753,7 @@ fn espectador_espelha_sem_enviar_comandos() {
     rodar_servidor(&mut servidor);
     let (resultado, ticks) = espectador.join().expect("thread do espectador");
     assert!(resultado.convergiu(), "{resultado:?}");
+    assert_ne!(resultado.id, 0, "{resultado:?}");
     assert_eq!(
         resultado.comandos_aplicados, 0,
         "espectador nao envia comandos"
