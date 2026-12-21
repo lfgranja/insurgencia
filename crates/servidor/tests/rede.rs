@@ -814,6 +814,56 @@ fn vitoria_completa_na_rede() {
     assert_eq!(servidor.resistencia_ideologica(), 0);
 }
 
+#[test]
+fn fila_de_comandos_dirige_a_rede() {
+    // Fase 3: a entrada externa entrega comandos ao cliente de rede.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let fila = insurgencia_rede::rede::FilaComandos::nova();
+    fila.enviar("mover", Some((0.5, 0.3)));
+    fila.enviar("mover", Some((0.5, 0.4)));
+    let fila_thread = fila.clone();
+    let cliente = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_fila(endereco, TICKS, fila_thread).expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let resultado = cliente.join().expect("thread do cliente");
+    assert!(resultado.convergiu(), "{resultado:?}");
+    // O mover padrão oscilaria em x; a ordem da fila termina em (0.5, 0.4)
+    // (se invertida, terminaria em (0.5, 0.3)).
+    assert!(
+        (resultado.posicao_final.0 - 0.5).abs() < 1e-9
+            && (resultado.posicao_final.1 - 0.4).abs() < 1e-9,
+        "{resultado:?}"
+    );
+}
+
+#[test]
+fn espectador_compartilhado_com_fila_dirige_o_servidor() {
+    // Fase 3: a fila da entrada externa chega ao servidor pela thread do espelho.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let fila = insurgencia_rede::rede::FilaComandos::nova();
+    fila.enviar("mover", Some((0.5, 0.3)));
+    let espectador =
+        insurgencia_rede::espectador::EspectadorCompartilhado::novo_com_fila(endereco, TICKS, fila)
+            .expect("espectador em loopback");
+    rodar_servidor(&mut servidor);
+    let espelho = espectador.aguardar().expect("espelho disponivel");
+    let posicao = espelho
+        .jogadores
+        .values()
+        .next()
+        .map(|jogador| jogador.posicao)
+        .expect("jogador no espelho");
+    assert_eq!(posicao, (0.5, 0.3));
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

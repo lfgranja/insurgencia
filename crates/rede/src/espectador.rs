@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use insurgencia_sim::Mundo;
 
-use crate::rede::{ClienteRede, ErroRede};
+use crate::rede::{ClienteRede, ErroRede, FilaComandos};
 
 /// Espectador de rede rodando em thread, com o espelho acessível ao cliente.
 pub struct EspectadorCompartilhado {
@@ -34,13 +34,39 @@ impl EspectadorCompartilhado {
     ///
     /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
+        Self::com_fila(servidor, ticks_alvo, None)
+    }
+
+    /// Como [`Self::novo`], mas o cliente de rede consome `fila`: a entrada
+    /// externa (teclas do cliente jogável) dirige o servidor.
+    ///
+    /// # Errors
+    ///
+    /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
+    pub fn novo_com_fila(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        fila: FilaComandos,
+    ) -> Result<Self, ErroRede> {
+        Self::com_fila(servidor, ticks_alvo, Some(fila))
+    }
+
+    fn com_fila(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        fila: Option<FilaComandos>,
+    ) -> Result<Self, ErroRede> {
         let mundo = Arc::new(Mutex::new(Mundo::new()));
         let encerrar = Arc::new(AtomicBool::new(false));
         let mundo_thread = Arc::clone(&mundo);
         let encerrar_thread = Arc::clone(&encerrar);
         let (pronto, aviso) = mpsc::channel::<Result<(), ErroRede>>();
         let handle = thread::spawn(move || {
-            let mut cliente = match ClienteRede::novo_espectador(servidor, ticks_alvo) {
+            let conexao = match fila {
+                Some(fila) => ClienteRede::novo_com_fila(servidor, ticks_alvo, fila),
+                None => ClienteRede::novo_espectador(servidor, ticks_alvo),
+            };
+            let mut cliente = match conexao {
                 Ok(cliente) => cliente,
                 Err(erro) => {
                     pronto.send(Err(erro)).ok();

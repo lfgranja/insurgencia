@@ -1,0 +1,40 @@
+{
+  "slug": "01-entrada",
+  "title": "Movimento do jogador chega à rede",
+  "subtitle": "WASD acumula a intenção e enfileira a cada 0,5 m · servidor valida · espelho exibe",
+  "sections": [
+    {
+      "heading": "Fluxo",
+      "items": [
+        {"title": "entrada", "text": "mover_jogador lê WASD/setas e mantém a intenção local"},
+        {"title": "fila", "text": "no modo conectado enfileira mover quando o destino anda 0,5 m; FilaComandos (120) cruza a thread"},
+        {"title": "servidor", "text": "valida (1,0 m por comando) e aplica; o espelho substitui o mundo renderizado"}
+      ]
+    },
+    {
+      "heading": "Prova deste ciclo",
+      "items": [
+        {"title": "rede", "text": "teste: espectador com fila aplica o comando (jogador em (0.5, 0.3))"},
+        {"title": "cliente", "text": "compila; smoke --minimizado --servidor sem panic"},
+        {"title": "gate", "text": "./verify.sh completo no head do PR"},
+        {"title": "visual", "text": "[NV] sem venue de captura nesta sessão"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "camadas", "text": "cliente (teclado) -> FilaComandos -> rede (thread) -> servidor autoritativo -> espelho -> render"},
+        {"title": "solo", "text": "sem fila, o caminho local é idêntico ao atual"},
+        {"title": "regras", "text": "nenhuma ação nova: só ACOES_PERMITIDAS; o sim segue dono das regras"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "habilidades na fila; fase 4 (LAN) depois"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 121 · specs/*.json é a fonte; out/ é gerado"
+}

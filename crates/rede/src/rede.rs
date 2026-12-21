@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::net::SocketAddr;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
@@ -721,6 +722,8 @@ struct EstadoCliente {
     forjado_seq: Option<i64>,
     roteiro: Vec<PassoRoteiro>,
     roteiro_idx: usize,
+    /// Fila externa de comandos, quando o cliente é dirigido por fora.
+    fila: Option<FilaComandos>,
     /// Espectador: nunca envia comandos, só espelha.
     sem_comandos: bool,
     forjados_replicados: usize,
@@ -777,7 +780,13 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             estado.roteiro_idx += 1;
             estado.seq += 1;
             Some((passo.acao, estado.seq, passo.destino))
+        } else if let Some((acao_fila, destino_fila)) =
+            estado.fila.as_ref().and_then(FilaComandos::proximo)
+        {
+            estado.seq += 1;
+            Some((acao_fila, estado.seq, destino_fila))
         } else if estado.roteiro.is_empty()
+            && estado.fila.is_none()
             && estado.mundo.tick % 10 == 0
             && estado.mundo.tick != estado.enviado_em
         {
@@ -916,6 +925,39 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
     }
 }
 
+/// Fila de comandos entregues de fora da thread ao cliente de rede.
+///
+/// `Send + Sync` e clonável: a entrada do cliente jogável (outra thread) enfileira
+/// e o cliente de rede consome um comando por frame.
+/// Comando enfileirado: `(acao, destino)`.
+pub type ComandoFila = (String, Option<(f64, f64)>);
+
+#[derive(Clone, Default)]
+pub struct FilaComandos {
+    comandos: Arc<Mutex<VecDeque<ComandoFila>>>,
+}
+
+impl FilaComandos {
+    /// Cria uma fila vazia.
+    #[must_use]
+    pub fn nova() -> Self {
+        Self::default()
+    }
+
+    /// Enfileira um comando (`acao` e destino opcional).
+    pub fn enviar(&self, acao: &str, destino: Option<(f64, f64)>) {
+        if let Ok(mut fila) = self.comandos.lock() {
+            fila.push_back((acao.to_string(), destino));
+        }
+    }
+
+    /// Retira o próximo comando pendente, na ordem de envio.
+    #[must_use]
+    pub fn proximo(&self) -> Option<ComandoFila> {
+        self.comandos.lock().ok()?.pop_front()
+    }
+}
+
 /// Passo de roteiro do cliente de teste: envia `acao` quando o espelho
 /// alcança `tick`.
 #[derive(Clone, Debug, PartialEq)]
@@ -980,7 +1022,29 @@ impl ClienteRede {
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64, forjado: bool) -> Result<Self, ErroRede> {
         let forjado = forjado.then(|| ("nao_existe".to_string(), None));
-        Self::construir(servidor, ticks_alvo, forjado, None, None, Vec::new())
+        Self::construir(servidor, ticks_alvo, forjado, None, None, Vec::new(), None)
+    }
+
+    /// Cria um cliente dirigido por `fila`: consome um comando por frame e
+    /// desativa o mover padrão.
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_com_fila(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        fila: FilaComandos,
+    ) -> Result<Self, ErroRede> {
+        Self::construir(
+            servidor,
+            ticks_alvo,
+            None,
+            None,
+            None,
+            Vec::new(),
+            Some(fila),
+        )
     }
 
     /// Semeia o mundo-semente do protótipo no espelho antes do primeiro tick.
@@ -998,7 +1062,8 @@ impl ClienteRede {
     ///
     /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
     pub fn novo_espectador(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
-        let mut cliente = Self::construir(servidor, ticks_alvo, None, None, None, Vec::new())?;
+        let mut cliente =
+            Self::construir(servidor, ticks_alvo, None, None, None, Vec::new(), None)?;
         cliente
             .app
             .world_mut()
@@ -1032,6 +1097,7 @@ impl ClienteRede {
             None,
             None,
             Vec::new(),
+            None,
         )
     }
 
@@ -1054,6 +1120,7 @@ impl ClienteRede {
             None,
             Some(token.to_string()),
             Vec::new(),
+            None,
         )
     }
 
@@ -1074,6 +1141,7 @@ impl ClienteRede {
             Some(descartar),
             None,
             Vec::new(),
+            None,
         )
     }
 
@@ -1093,7 +1161,7 @@ impl ClienteRede {
             roteiro.windows(2).all(|par| par[0].tick <= par[1].tick),
             "roteiro ordenado por tick"
         );
-        Self::construir(servidor, ticks_alvo, None, None, None, roteiro)
+        Self::construir(servidor, ticks_alvo, None, None, None, roteiro, None)
     }
 
     /// Constrói o cliente com as opções do teste.
@@ -1108,6 +1176,7 @@ impl ClienteRede {
         descartar_tick: Option<i64>,
         token: Option<String>,
         roteiro: Vec<PassoRoteiro>,
+        fila: Option<FilaComandos>,
     ) -> Result<Self, ErroRede> {
         let mut app = app_base();
         app.add_plugins(ClientPlugins {
@@ -1130,6 +1199,7 @@ impl ClienteRede {
             forjado_seq: None,
             roteiro,
             roteiro_idx: 0,
+            fila,
             sem_comandos: false,
             forjados_replicados: 0,
             comandos_aplicados: 0,
