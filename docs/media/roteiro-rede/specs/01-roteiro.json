@@ -1,0 +1,40 @@
+{
+  "slug": "01-roteiro",
+  "title": "Roteiro de teste em rede para o operador",
+  "subtitle": "o que o agente não pode provar: visual, 2 jogadores, LAN e aceite formal",
+  "sections": [
+    {
+      "heading": "Cenários do roteiro",
+      "items": [
+        {"title": "1", "text": "loopback 1 jogador: servidor_rede 300 1 127.0.0.1:7777 + cliente --servidor"},
+        {"title": "2", "text": "2 jogadores: servidor com jogadores=2 e dois clientes"},
+        {"title": "3", "text": "LAN: servidor em 0.0.0.0:7777 e clientes em 2 máquinas"},
+        {"title": "4", "text": "aceite formal: --run-ignored only (~4,5 min)"}
+      ]
+    },
+    {
+      "heading": "Por que humano",
+      "items": [
+        {"title": "visual [NV]", "text": "o cliente conectado renderiza a janela; o agente não abre janela sem consentimento"},
+        {"title": "LAN", "text": "duas máquinas físicas; o socket já é coberto por teste"},
+        {"title": "registro", "text": "cada execução registra comando, saída e data"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "servidor", "text": "servidor_rede [ticks] [jogadores] [endereco]"},
+        {"title": "cliente", "text": "--servidor=<endereco> conecta e renderiza o espelho"},
+        {"title": "aceite", "text": "duas partidas consecutivas, a segunda com cliente modificado"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "fora", "text": "lobby, contas, matchmaking e internet pública (GDD §19)"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 125 · specs/*.json é a fonte; out/ é gerado"
+}
