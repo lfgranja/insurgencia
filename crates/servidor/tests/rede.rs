@@ -820,6 +820,7 @@ fn fila_de_comandos_dirige_a_rede() {
     let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
     let fila = insurgencia_rede::rede::FilaComandos::nova();
     fila.enviar("mover", Some((0.5, 0.3)));
+    fila.enviar("mover", Some((0.5, 0.4)));
     let fila_thread = fila.clone();
     let cliente = thread::spawn(move || {
         let mut cliente =
@@ -834,10 +835,11 @@ fn fila_de_comandos_dirige_a_rede() {
     rodar_servidor(&mut servidor);
     let resultado = cliente.join().expect("thread do cliente");
     assert!(resultado.convergiu(), "{resultado:?}");
-    // O mover padrão oscilaria em x; o destino da fila é (0.5, 0.3).
+    // O mover padrão oscilaria em x; a ordem da fila termina em (0.5, 0.4)
+    // (se invertida, terminaria em (0.5, 0.3)).
     assert!(
         (resultado.posicao_final.0 - 0.5).abs() < 1e-9
-            && (resultado.posicao_final.1 - 0.3).abs() < 1e-9,
+            && (resultado.posicao_final.1 - 0.4).abs() < 1e-9,
         "{resultado:?}"
     );
 }

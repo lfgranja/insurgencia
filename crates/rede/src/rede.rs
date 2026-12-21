@@ -762,8 +762,6 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         }
     }
     if let Some(id) = estado.id {
-        // Retirado antes do `if` para o empréstimo de `fila` não durar o corpo.
-        let da_fila = estado.fila.as_ref().and_then(FilaComandos::proximo);
         let acao = if estado.sem_comandos || !estado.pendentes.is_empty() {
             None
         } else if let Some((forjada, destino)) =
@@ -782,7 +780,9 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             estado.roteiro_idx += 1;
             estado.seq += 1;
             Some((passo.acao, estado.seq, passo.destino))
-        } else if let Some((acao_fila, destino_fila)) = da_fila {
+        } else if let Some((acao_fila, destino_fila)) =
+            estado.fila.as_ref().and_then(FilaComandos::proximo)
+        {
             estado.seq += 1;
             Some((acao_fila, estado.seq, destino_fila))
         } else if estado.roteiro.is_empty()
@@ -929,7 +929,8 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
 ///
 /// `Send + Sync` e clonável: a entrada do cliente jogável (outra thread) enfileira
 /// e o cliente de rede consome um comando por frame.
-type ComandoFila = (String, Option<(f64, f64)>);
+/// Comando enfileirado: `(acao, destino)`.
+pub type ComandoFila = (String, Option<(f64, f64)>);
 
 #[derive(Clone, Default)]
 pub struct FilaComandos {

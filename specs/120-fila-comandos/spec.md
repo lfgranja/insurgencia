@@ -2,7 +2,7 @@
 
 **Feature Branch**: `120-fila-comandos`
 **Created**: 2026-12-21
-**Status**: Draft
+**Status**: Concluído (2026-12-21)
 **Input**: Fase 3 do plano `fatia-jogavel-rede`: a entrada do jogador precisa entregar comandos à thread de rede.
 
 ## User Scenarios & Testing
