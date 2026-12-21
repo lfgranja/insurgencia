@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza a mídia do PR de crate de rede compartilhado a partir dos specs declarativos.
 
-Uso: python3 docs/media/cliente-rede/render.py
+Uso: python3 docs/media/dois-jogadores/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.html e out/<slug>.png (PIL, sem rede, determinístico).
 """

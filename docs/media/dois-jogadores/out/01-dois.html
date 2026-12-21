@@ -19,8 +19,8 @@ footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
 <h1>Dois jogadores agem na rede</h1>
 <p class="sub">comandos simultâneos por peer · sem interferência · ambos convergem</p>
 <section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: dois clientes na mesma partida, servidor validando as intenções de ambos</li>
-<li><strong>A</strong> roteiro: mover para (0.5, 0) no tick 5</li>
-<li><strong>B</strong> roteiro: mover para (0, 0.5) no mesmo tick</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>A</strong> espelho de A termina em (0.5, 0) e converge</li>
+<li><strong>A</strong> roteiro: mover para (0.5, 0) por volta do tick 5</li>
+<li><strong>B</strong> roteiro: mover para (0, 0.5), sem barreira de tick</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>A</strong> espelho de A termina em (0.5, 0) e converge</li>
 <li><strong>B</strong> espelho de B termina em (0, 0.5) e converge</li>
 <li><strong>discriminante</strong> se um comando fosse aplicado ao peer errado, as posições trocariam e o teste falharia</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>servidor</strong> atribui peer_id por link e valida por peer</li>
 <li><strong>sim</strong> nenhuma regra muda</li>

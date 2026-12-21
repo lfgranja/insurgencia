@@ -15,7 +15,7 @@ Dois clientes conectados seguem rotas distintas no mesmo mundo autoritativo; cad
 
 **Acceptance Scenarios**:
 
-1. **Given** dois clientes conectados, **When** cada um move para um destino diferente no mesmo tick, **Then** o espelho de A termina em (0.5, 0) e o de B em (0, 0.5).
+1. **Given** dois clientes conectados, **When** cada um move para um destino diferente por volta do mesmo tick do espelho, **Then** o espelho de A termina em (0.5, 0) e o de B em (0, 0.5) (sem barreira; a não interferência não depende do tick exato).
 2. **Then** ambos convergem no hash do servidor.
 3. **Given** um comando aplicado ao peer errado, **Then** as posições estariam trocadas e o teste falharia.
 

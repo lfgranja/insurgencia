@@ -7,8 +7,8 @@
       "heading": "Cenário",
       "items": [
         {"title": "fonte", "text": "GDD §16.4: dois clientes na mesma partida, servidor validando as intenções de ambos"},
-        {"title": "A", "text": "roteiro: mover para (0.5, 0) no tick 5"},
-        {"title": "B", "text": "roteiro: mover para (0, 0.5) no mesmo tick"}
+        {"title": "A", "text": "roteiro: mover para (0.5, 0) por volta do tick 5"},
+        {"title": "B", "text": "roteiro: mover para (0, 0.5), sem barreira de tick"}
       ]
     },
     {
