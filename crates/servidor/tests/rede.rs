@@ -761,6 +761,58 @@ fn espectador_espelha_sem_enviar_comandos() {
     assert_eq!(ticks, TICKS);
 }
 
+/// Ticks do teste de vitoria: nivel 3 + 3 canais de 20 s + pulso.
+const TICKS_VITORIA: i64 = 3900;
+
+#[test]
+fn vitoria_completa_na_rede() {
+    // GDD §6.2: 3 Nos convertidos removem 90; o pulso final tira os 10
+    // restantes e o servidor declara a vitoria.
+    let (mut servidor, endereco) =
+        ServidorRede::novo(2, TICKS_VITORIA).expect("servidor em loopback");
+    servidor.semear();
+    let roteiro = vec![
+        passo(5, "mover", Some((0.5, 0.0))),
+        passo(1810, "propaganda_no", Some((0.5, 0.0))),
+        passo(2450, "mover", Some((1.0, 0.0))),
+        passo(2460, "mover", Some((1.5, 0.0))),
+        passo(2500, "propaganda_no", Some((1.5, 0.0))),
+        passo(3140, "mover", Some((2.0, 0.0))),
+        passo(3150, "mover", Some((2.5, 0.0))),
+        passo(3190, "propaganda_no", Some((2.5, 0.0))),
+    ];
+    let ativador = thread::spawn(move || {
+        let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_VITORIA, roteiro)
+            .expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    let outro = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo(endereco, TICKS_VITORIA, false).expect("cliente em loopback");
+        cliente.semear();
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let ativador = ativador.join().expect("thread do ativador");
+    let outro = outro.join().expect("thread do outro cliente");
+    // A partida encerra na vitoria antes do ticks_alvo: nao exigir completo.
+    assert!(ativador.divergiu.is_none(), "{ativador:?}");
+    assert!(outro.divergiu.is_none(), "{outro:?}");
+    assert!(servidor.vitoria(), "{:?}", servidor.nos_estado());
+    assert_eq!(servidor.resistencia_ideologica(), 0);
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

@@ -1,0 +1,40 @@
+{
+  "slug": "01-vitoria",
+  "title": "Vitória completa na rede",
+  "subtitle": "3 Nós canalizados em sequência · pulso final · servidor declara Autogestão",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "GDD §6.2: 3 Nós convertidos removem 90; o pulso tira os 10 restantes = Autogestão"},
+        {"title": "roteiro", "text": "nível 3 (~1800) e canais de 20 s nos Nós 1, 2 e 3, com movers de 0,5 m entre eles"},
+        {"title": "cuidado", "text": "mover antes da conversão reinicia o canal; movers agendados após cada conversão"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 3900 ticks)",
+      "items": [
+        {"title": "vitória", "text": "vitoria() verdadeiro no servidor autoritativo"},
+        {"title": "resistência", "text": "resistencia_ideologica() == 0"},
+        {"title": "Nós", "text": "os 3 convertidos em nos_estado()"},
+        {"title": "sem divergência", "text": "a partida encerra na vitória; o alvo de ticks não é atingido"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "fase_vitoria: exige 3 Nós e Resistência 10; o pulso zera e marca ResultadoPartida::Vitoria"},
+        {"title": "servidor", "text": "novo accessor vitoria(); o servidor encerra na vitória"},
+        {"title": "teste", "text": "UDP loopback real, mundo semeado e roteiro"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "o aceite dos 18 critérios em duas partidas e a jogabilidade no cliente seguem abertos"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 117 · specs/*.json é a fonte; out/ é gerado"
+}

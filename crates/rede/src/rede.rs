@@ -651,6 +651,19 @@ impl ServidorRede {
             .resistencia_ideologica
     }
 
+    /// Vitória declarada pelo servidor autoritativo.
+    #[must_use]
+    pub fn vitoria(&self) -> bool {
+        matches!(
+            self.app
+                .world()
+                .resource::<EstadoServidor>()
+                .mundo
+                .resultado,
+            Some(insurgencia_sim::ResultadoPartida::Vitoria)
+        )
+    }
+
     /// Estado dos Nós de Controle `(id, propaganda_ticks, convertido)`.
     #[must_use]
     pub fn nos_estado(&self) -> Vec<(u64, i64, bool)> {
