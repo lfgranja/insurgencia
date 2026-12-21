@@ -76,7 +76,7 @@ Esperado: os dois clientes convergem com o servidor pela LAN real. O nível de s
 cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored only
 ```
 
-Esperado: `PASS` em ~4,5 min. É o teste do GDD §16.6 (duas partidas consecutivas, a segunda com cliente modificado); fica fora do gate padrão pelo custo. Registre a saída no relatório do ciclo.
+Esperado: `PASS` em ~5 min. É o teste do GDD §16.6 (duas partidas consecutivas, a segunda com cliente modificado); fica fora do gate padrão pelo custo. Registre a saída no relatório do ciclo.
 
 ## Gate automatizado equivalente
 

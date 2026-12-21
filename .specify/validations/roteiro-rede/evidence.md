@@ -4,7 +4,10 @@
 
 ## Comandos e saídas observadas
 
-1. `python3 scripts/ci/<gate>.py` (os 6): registrados abaixo.
+1. `python3 scripts/ci/<gate>.py` (os 6), localmente no head:
+   -> sdd-completeness PASS · work-order-dag PASS · task-id-uniqueness PASS
+   -> converge-append-only PASS · hub-docs-gate PASS · asset-manifest PASS
+   (todos exit=0 em 2026-12-21)
 2. Agregado Rust: CI remoto no head do PR (mudança docs-only, F.1).
 
 ## Observações
