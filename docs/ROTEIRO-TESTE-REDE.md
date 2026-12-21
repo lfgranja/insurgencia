@@ -37,6 +37,8 @@ Esperado:
 
 > [NV] até ser executado por um humano: este é exatamente o passo visual que o agente não pode observar.
 
+Dica de captura: sob Wayland/XWayland a captura externa (`import`/`x11grab`) sai preta. Rode o cliente com `--captura cliente.png --captura-quadro 240`: ele grava o quadro renderizado (cena + HUD) e encerra sozinho. Com a janela minimizada a captura pode não acontecer (o cliente aborta após o timeout); para capturar, deixe a janela em background sem `--minimizado`.
+
 ## Cenário 2 - Dois jogadores no mesmo servidor
 
 Terminal A:

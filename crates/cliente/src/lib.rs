@@ -991,6 +991,69 @@ pub fn drenar_entrada(pendentes: &mut VecDeque<Comando>, fila: &FilaComandos, pe
     drenados
 }
 
+/// Quadro padrão em que a captura é disparada quando `--captura-quadro` falta.
+pub const QUADRO_CAPTURA_PADRAO: u32 = 240;
+
+/// Pedido de captura de tela do cliente: `--captura <arquivo> [--captura-quadro N]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapturaQuadro {
+    /// Caminho do arquivo de imagem a gravar.
+    pub caminho: String,
+    /// Quadro renderizado (1-based) em que a captura é disparada.
+    pub quadro: u32,
+}
+
+/// Interpreta `--captura` e `--captura-quadro` na linha de comando.
+///
+/// A opção vale para qualquer execução (solo ou conectada): o quadro é lido do
+/// render target da janela, não de uma captura externa do servidor gráfico.
+///
+/// # Errors
+/// Devolve mensagem quando falta o valor de uma opção, quando o caminho é
+/// vazio, quando o quadro não é um inteiro positivo ou quando
+/// `--captura-quadro` aparece sem `--captura`.
+pub fn parse_captura(args: &[String]) -> Result<Option<CapturaQuadro>, String> {
+    let mut captura: Option<CapturaQuadro> = None;
+    let mut quadro: Option<u32> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--captura" => {
+                let caminho = args
+                    .get(i + 1)
+                    .filter(|valor| !valor.is_empty() && !valor.starts_with("--"))
+                    .ok_or_else(|| "--captura exige um caminho de arquivo".to_string())?;
+                captura = Some(CapturaQuadro {
+                    caminho: caminho.clone(),
+                    quadro: QUADRO_CAPTURA_PADRAO,
+                });
+                i += 2;
+            }
+            "--captura-quadro" => {
+                let valor = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--captura-quadro exige um número de quadro".to_string())?;
+                let n: u32 = valor
+                    .parse()
+                    .map_err(|_| format!("--captura-quadro inválido: {valor}"))?;
+                if n == 0 {
+                    return Err("--captura-quadro deve ser positivo".to_string());
+                }
+                quadro = Some(n);
+                i += 2;
+            }
+            _ => i += 1,
+        }
+    }
+    if quadro.is_some() && captura.is_none() {
+        return Err("--captura-quadro exige --captura".to_string());
+    }
+    if let (Some(c), Some(q)) = (&mut captura, quadro) {
+        c.quadro = q;
+    }
+    Ok(captura)
+}
+
 #[cfg(test)]
 mod testes {
     #[test]
@@ -1912,5 +1975,94 @@ mod testes {
         assert_eq!(resultado2, Some(ResultadoPartida::Vitoria));
         assert_eq!(hash2, hash);
         assert_eq!(ticks2, ticks);
+    }
+
+    fn argumentos(valores: &[&str]) -> Vec<String> {
+        valores.iter().map(|valor| (*valor).to_string()).collect()
+    }
+
+    #[test]
+    fn sem_captura_na_linha_de_comando() {
+        assert_eq!(
+            super::parse_captura(&argumentos(&["--minimizado"])),
+            Ok(None)
+        );
+        assert_eq!(super::parse_captura(&[]), Ok(None));
+    }
+
+    #[test]
+    fn captura_usa_o_quadro_padrao() {
+        let pedido = super::parse_captura(&argumentos(&["--captura", "tela.png", "--minimizado"]));
+        assert_eq!(
+            pedido,
+            Ok(Some(super::CapturaQuadro {
+                caminho: "tela.png".to_string(),
+                quadro: super::QUADRO_CAPTURA_PADRAO,
+            }))
+        );
+    }
+
+    #[test]
+    fn captura_aceita_quadro_explicito_em_qualquer_ordem() {
+        let esperado = Ok(Some(super::CapturaQuadro {
+            caminho: "tela.png".to_string(),
+            quadro: 90,
+        }));
+        assert_eq!(
+            super::parse_captura(&argumentos(&[
+                "--captura",
+                "tela.png",
+                "--captura-quadro",
+                "90"
+            ])),
+            esperado
+        );
+        assert_eq!(
+            super::parse_captura(&argumentos(&[
+                "--captura-quadro",
+                "90",
+                "--captura",
+                "tela.png"
+            ])),
+            esperado
+        );
+    }
+
+    #[test]
+    fn captura_multipla_vence_a_ultima() {
+        let pedido =
+            super::parse_captura(&argumentos(&["--captura", "a.png", "--captura", "b.png"]));
+        assert_eq!(
+            pedido,
+            Ok(Some(super::CapturaQuadro {
+                caminho: "b.png".to_string(),
+                quadro: super::QUADRO_CAPTURA_PADRAO,
+            }))
+        );
+    }
+
+    #[test]
+    fn captura_rejeita_argumentos_invalidos() {
+        assert!(super::parse_captura(&argumentos(&["--captura"])).is_err());
+        assert!(super::parse_captura(&argumentos(&["--captura", "--minimizado"])).is_err());
+        assert!(super::parse_captura(&argumentos(&["--captura", ""])).is_err());
+        assert!(
+            super::parse_captura(&argumentos(&["--captura", "a.png", "--captura-quadro"])).is_err()
+        );
+        assert!(super::parse_captura(&argumentos(&[
+            "--captura",
+            "a.png",
+            "--captura-quadro",
+            "abc"
+        ]))
+        .is_err());
+        assert!(super::parse_captura(&argumentos(&[
+            "--captura",
+            "a.png",
+            "--captura-quadro",
+            "0"
+        ]))
+        .is_err());
+        assert!(super::parse_captura(&argumentos(&["--captura-quadro", "10"])).is_err());
     }
 }
