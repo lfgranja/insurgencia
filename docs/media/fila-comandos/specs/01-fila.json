@@ -1,0 +1,38 @@
+{
+  "slug": "01-fila",
+  "title": "Fila de comandos externa no cliente de rede",
+  "subtitle": "entrada de outra thread -> fila Send+Sync -> servidor autoritativo",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "restrição", "text": "o App Bevy não cruza threads; a entrada precisa de um canal de dados simples"},
+        {"title": "fila", "text": "FilaComandos: Arc<Mutex<VecDeque<(acao, destino)>>>, clonável entre a entrada e a thread de rede"},
+        {"title": "consumo", "text": "um comando por frame, na ordem; com fila presente o mover padrão é desativado"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 60 ticks)",
+      "items": [
+        {"title": "discriminante", "text": "a posição final do espelho é o destino da fila (0.5, 0.3); o mover padrão oscilaria em x"},
+        {"title": "convergência", "text": "o cliente bate o hash do servidor por tick"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "rede", "text": "FilaComandos no crate compartilhado; campo opcional no EstadoCliente; novo_com_fila"},
+        {"title": "sim", "text": "nenhuma regra muda; o servidor valida como sempre"},
+        {"title": "cliente", "text": "próximo ciclo: teclas do jogador enfileiram ali"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "sem fila", "text": "comportamento atual idêntico"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 120 · specs/*.json é a fonte; out/ é gerado"
+}
