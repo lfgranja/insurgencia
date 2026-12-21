@@ -1,0 +1,39 @@
+{
+  "slug": "01-espectador",
+  "title": "Cliente espectador na rede",
+  "subtitle": "somente-recepção · espelho exposto · convergência sem enviar comandos",
+  "sections": [
+    {
+      "heading": "Cenário",
+      "items": [
+        {"title": "fonte", "text": "fase 2 da fatia jogável: cliente conecta, espelha e renderiza"},
+        {"title": "antes", "text": "o único cliente de rede enviava mover/forja/roteiro automaticamente"},
+        {"title": "depois", "text": "ClienteRede::novo_espectador suprime todo envio; mundo() expõe o espelho"}
+      ]
+    },
+    {
+      "heading": "Prova (teste de integração, 60 ticks)",
+      "items": [
+        {"title": "convergência", "text": "o hash do espelho bate o do servidor por tick"},
+        {"title": "zero comandos", "text": "comandos_aplicados == 0 (um cliente comum enviaria movers)"},
+        {"title": "espelho", "text": "mundo().tick == ticks_alvo ao fim"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "sim", "text": "nenhuma regra muda; o espelho é a mesma Mundo determinística"},
+        {"title": "rede", "text": "flag sem_comandos no EstadoCliente; construtor e accessor; protocolo intocado"},
+        {"title": "teste", "text": "UDP loopback real com 1 peer"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "integrar no cliente Bevy e renderizar (fase 2 do plano)"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 116 · specs/*.json é a fonte; out/ é gerado"
+}

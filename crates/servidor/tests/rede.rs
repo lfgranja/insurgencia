@@ -736,6 +736,31 @@ fn conversao_de_no_apos_nivel_na_rede() {
     );
 }
 
+#[test]
+fn espectador_espelha_sem_enviar_comandos() {
+    // Fase 2: o cliente jogável precisa de um modo somente-recepção.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let espectador = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_espectador(endereco, TICKS).expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return (resultado, cliente.mundo().tick);
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let (resultado, ticks) = espectador.join().expect("thread do espectador");
+    assert!(resultado.convergiu(), "{resultado:?}");
+    assert_ne!(resultado.id, 0, "{resultado:?}");
+    assert_eq!(
+        resultado.comandos_aplicados, 0,
+        "espectador nao envia comandos"
+    );
+    assert_eq!(ticks, TICKS);
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

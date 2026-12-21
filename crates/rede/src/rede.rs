@@ -706,6 +706,8 @@ struct EstadoCliente {
     forjado_seq: Option<i64>,
     roteiro: Vec<PassoRoteiro>,
     roteiro_idx: usize,
+    /// Espectador: nunca envia comandos, só espelha.
+    sem_comandos: bool,
     forjados_replicados: usize,
     comandos_aplicados: usize,
     recusas: Vec<String>,
@@ -742,7 +744,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
         }
     }
     if let Some(id) = estado.id {
-        let acao = if !estado.pendentes.is_empty() {
+        let acao = if estado.sem_comandos || !estado.pendentes.is_empty() {
             None
         } else if let Some((forjada, destino)) =
             estado.forjado.clone().filter(|_| !estado.forjado_enviado)
@@ -973,6 +975,29 @@ impl ClienteRede {
         semear_espelho_local(&mut estado.mundo);
     }
 
+    /// Cria um cliente somente-recepção: conecta, espelha e nunca envia
+    /// comandos de jogo (o handshake de identidade continua). É a peça de rede
+    /// do cliente jogável (fase 2).
+    ///
+    /// # Errors
+    ///
+    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    pub fn novo_espectador(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
+        let mut cliente = Self::construir(servidor, ticks_alvo, None, None, None, Vec::new())?;
+        cliente
+            .app
+            .world_mut()
+            .resource_mut::<EstadoCliente>()
+            .sem_comandos = true;
+        Ok(cliente)
+    }
+
+    /// Mundo espelhado pelo cliente (somente leitura).
+    #[must_use]
+    pub fn mundo(&self) -> &Mundo {
+        &self.app.world().resource::<EstadoCliente>().mundo
+    }
+
     /// Cria um cliente loopback que forja `acao` (com `destino` opcional) antes do
     /// primeiro comando.
     ///
@@ -1090,6 +1115,7 @@ impl ClienteRede {
             forjado_seq: None,
             roteiro,
             roteiro_idx: 0,
+            sem_comandos: false,
             forjados_replicados: 0,
             comandos_aplicados: 0,
             recusas: Vec::new(),
