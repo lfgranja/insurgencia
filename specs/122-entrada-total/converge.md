@@ -15,3 +15,7 @@ Append-only.
 - Médio: dreno agora filtra `peer_id == PEER_ID` (bots não são enviados como o jogador local); teste cobre peer alheio e entrada vazia.
 - Baixo: `FilaComandos::enviar` devolve `bool` (`#[must_use]`); em lock envenenado o comando volta à fila local em vez de sumir.
 - Reexecução: `./verify.sh` → `ALL STAGES OK`, 412/412.
+
+## 2026-12-21 — correção do registro
+
+- A entrada anterior dizia `ALL STAGES OK` antes de o gate rodar; a primeira execução foi VERMELHA (`EXIT=101`: 3 chamadas de teste de `FilaComandos::enviar` sem usar o retorno `#[must_use]`). Corrigido (`let _ =`) e reexecutado: `ALL STAGES OK`, 412/412. Registro corrigido append-only.
