@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Cliente espectador na rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Cliente espectador na rede</h1>
+<p class="sub">somente-recepção · espelho exposto · convergência sem enviar comandos</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> fase 2 da fatia jogável: cliente conecta, espelha e renderiza</li>
+<li><strong>antes</strong> o único cliente de rede enviava mover/forja/roteiro automaticamente</li>
+<li><strong>depois</strong> ClienteRede::novo_espectador suprime todo envio; mundo() expõe o espelho</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>convergência</strong> o hash do espelho bate o do servidor por tick</li>
+<li><strong>zero comandos</strong> comandos_aplicados == 0 (um cliente comum enviaria movers)</li>
+<li><strong>espelho</strong> mundo().tick == ticks_alvo ao fim</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> nenhuma regra muda; o espelho é a mesma Mundo determinística</li>
+<li><strong>rede</strong> flag sem_comandos no EstadoCliente; construtor e accessor; protocolo intocado</li>
+<li><strong>teste</strong> UDP loopback real com 1 peer</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>próximo</strong> integrar no cliente Bevy e renderizar (fase 2 do plano)</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 116 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

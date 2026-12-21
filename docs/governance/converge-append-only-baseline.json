@@ -352,6 +352,10 @@
     "specs/115-conexao-crate/converge.md": {
       "bytes": 442,
       "sha256": "76970efc2bcc56b8a3fd20510fced533c0bd3c5a3c3b5cba9a5b24d22c05c8b8"
+    },
+    "specs/116-espectador-rede/converge.md": {
+      "bytes": 616,
+      "sha256": "cac6514a52089bdc0f0d90b33b25274b27276e8fa127287243523c09e0643c43"
     }
   },
   "schema_version": "087.1.0"
