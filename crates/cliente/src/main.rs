@@ -35,6 +35,7 @@ use insurgencia_cliente::{
     LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
     VELOCIDADE,
 };
+use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
@@ -127,6 +128,18 @@ struct ModoJanela(bool);
 /// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
 #[derive(Resource)]
 struct ModoBots(bool);
+
+/// Endereço do servidor quando o cliente roda conectado (opção `--servidor`).
+#[derive(Resource, Default)]
+struct ModoRede(Option<std::net::SocketAddr>);
+
+/// Espelho da rede publicado por thread, quando conectado.
+#[derive(Resource)]
+struct EspectadorRede(EspectadorCompartilhado);
+
+/// O espelho já entregou ao menos um tick e assumiu o mundo renderizado.
+#[derive(Resource, Default)]
+struct RedeAtiva(bool);
 
 /// Marca a entidade raiz do avatar.
 #[derive(Component)]
@@ -350,9 +363,12 @@ struct MarcadoresDinamicos {
 fn main() {
     let minimizado = std::env::args().any(|arg| arg == "--minimizado");
     let bots = std::env::args().any(|arg| arg == "--bots");
-    App::new()
-        .insert_resource(ModoJanela(minimizado))
+    let servidor = argumento_servidor();
+    let mut app = App::new();
+    app.insert_resource(ModoJanela(minimizado))
         .insert_resource(ModoBots(bots))
+        .insert_resource(ModoRede(servidor))
+        .init_resource::<RedeAtiva>()
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -420,7 +436,19 @@ fn main() {
         .add_systems(Update, solicitar_discurso_inspirador)
         .add_systems(Update, solicitar_a_revolta)
         .add_systems(Update, solicitar_plano_mestre)
-        .run();
+        .add_systems(PreUpdate, sincronizar_rede);
+    if let Some(endereco) = servidor {
+        match EspectadorCompartilhado::novo(endereco, i64::MAX) {
+            Ok(espectador) => {
+                app.insert_resource(EspectadorRede(espectador));
+            }
+            Err(erro) => {
+                eprintln!("servidor {endereco}: {erro}");
+                return;
+            }
+        }
+    }
+    app.run();
 }
 
 /// Caminho absoluto da pasta `assets`, sem depender de `BEVY_ASSET_ROOT`.
@@ -3979,7 +4007,14 @@ fn avancar_simulacao(
     tempo: Res<Time>,
     mut simulacao: ResMut<Simulacao>,
     mut acumulador: ResMut<AccumuladorTick>,
+    modo_rede: Res<ModoRede>,
+    rede_ativa: Res<RedeAtiva>,
 ) {
+    // Conectado e já espelhando: o mundo vem do servidor autoritativo.
+    // Antes do primeiro tick o jogo local segue (sem congelar em silêncio).
+    if modo_rede.0.is_some() && rede_ativa.0 {
+        return;
+    }
     acumulador.0 += f64::from(tempo.delta_secs());
     for _ in 0..4 {
         if acumulador.0 < PASSO_SEGUNDOS {
@@ -3988,6 +4023,62 @@ fn avancar_simulacao(
         simulacao.0.avancar_tick();
         acumulador.0 -= PASSO_SEGUNDOS;
     }
+}
+
+/// Aplica o espelho da rede ao mundo renderizado quando ele avança.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn sincronizar_rede(
+    modo_rede: Res<ModoRede>,
+    espectador: Option<Res<EspectadorRede>>,
+    mut simulacao: ResMut<Simulacao>,
+    mut rede_ativa: ResMut<RedeAtiva>,
+) {
+    if modo_rede.0.is_none() {
+        return;
+    }
+    let Some(espectador) = espectador else {
+        return;
+    };
+    let Some(espelho) = espectador.0.espelho() else {
+        return;
+    };
+    // O primeiro tick recebido assume o mundo; depois só ticks à frente.
+    if !rede_ativa.0 || espelho.tick > simulacao.0.tick {
+        simulacao.0 = espelho;
+        rede_ativa.0 = true;
+    }
+}
+
+/// Endereço do servidor a partir de `--servidor <endereco>` ou `--servidor=<endereco>`.
+fn argumento_servidor() -> Option<std::net::SocketAddr> {
+    argumento_servidor_de(&std::env::args().skip(1).collect::<Vec<_>>())
+}
+
+/// Interpreta o endereço do servidor na lista de argumentos.
+fn argumento_servidor_de(args: &[String]) -> Option<std::net::SocketAddr> {
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        let valor = if arg == "--servidor" {
+            let Some(valor) = args.next() else {
+                eprintln!("--servidor exige um endereco (ex.: 127.0.0.1:7777)");
+                return None;
+            };
+            valor.clone()
+        } else if let Some(valor) = arg.strip_prefix("--servidor=") {
+            valor.to_owned()
+        } else {
+            continue;
+        };
+        let Ok(endereco) = valor.parse() else {
+            eprintln!("--servidor: endereco invalido: {valor}");
+            return None;
+        };
+        return Some(endereco);
+    }
+    None
 }
 
 /// Descreve o desfecho da partida para o painel da HUD.
@@ -4842,5 +4933,32 @@ fn atualizar_texto(
         if **texto != debug {
             (**texto).clone_from(&debug);
         }
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::argumento_servidor_de;
+
+    fn args(partes: &[&str]) -> Vec<String> {
+        partes.iter().map(|parte| (*parte).to_string()).collect()
+    }
+
+    #[test]
+    fn servidor_aceita_as_duas_formas() {
+        assert!(argumento_servidor_de(&args(&["--servidor", "127.0.0.1:7777"])).is_some());
+        assert!(argumento_servidor_de(&args(&["--servidor=127.0.0.1:7777"])).is_some());
+        assert!(
+            argumento_servidor_de(&args(&["--servidor", "127.0.0.1:7777", "--bots"])).is_some()
+        );
+    }
+
+    #[test]
+    fn servidor_recusa_formas_invalidas() {
+        assert!(argumento_servidor_de(&args(&[])).is_none());
+        assert!(argumento_servidor_de(&args(&["--minimizado"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor", "nope"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor=localhost:4000"])).is_none());
     }
 }

@@ -364,6 +364,10 @@
     "specs/118-espectador-compartilhado/converge.md": {
       "bytes": 636,
       "sha256": "70e84d4e5614d31d6483b84480448db23e7a4b8c160776422c6f08e0a6eeb005"
+    },
+    "specs/119-cliente-rede/converge.md": {
+      "bytes": 670,
+      "sha256": "ff30147003bbb5aa244336b74198fe3a60d004be4dcdea3aa7505f132764423c"
     }
   },
   "schema_version": "087.1.0"
