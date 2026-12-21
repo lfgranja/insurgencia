@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Vitória completa na rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Vitória completa na rede</h1>
+<p class="sub">3 Nós canalizados em sequência · pulso final · servidor declara Autogestão</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §6.2: 3 Nós convertidos removem 90; o pulso tira os 10 restantes = Autogestão</li>
+<li><strong>roteiro</strong> nível 3 (~1800) e canais de 20 s nos Nós 1, 2 e 3, com movers de 0,5 m entre eles</li>
+<li><strong>cuidado</strong> mover limpa o alvo e pausa o canal; movers agendados ~70 ticks após cada conversão</li></ul></section><section><h2>Prova (teste de integração, 4000 ticks)</h2><ul><li><strong>vitória</strong> vitoria() verdadeiro no servidor autoritativo</li>
+<li><strong>resistência</strong> resistencia_ideologica() == 0</li>
+<li><strong>Nós</strong> os 3 convertidos em nos_estado()</li>
+<li><strong>sem divergência</strong> o servidor só encerra no alvo de ticks; os clientes convergem</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> fase_vitoria: exige 3 Nós e Resistência 10; o pulso zera e marca ResultadoPartida::Vitoria</li>
+<li><strong>servidor</strong> novo accessor vitoria(); o servidor encerra na vitória</li>
+<li><strong>teste</strong> UDP loopback real, mundo semeado e roteiro</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> o aceite dos 18 critérios em duas partidas e a jogabilidade no cliente seguem abertos</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 117 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
