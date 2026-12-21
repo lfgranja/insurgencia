@@ -1410,7 +1410,7 @@ pub struct Comando {
 }
 
 /// Mundo autoritativo com passo fixo de 30 Hz.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Mundo {
     /// Tick corrente.
     pub tick: i64,

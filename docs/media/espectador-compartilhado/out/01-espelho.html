@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Espelho da rede publicado por thread</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Espelho da rede publicado por thread</h1>
+<p class="sub">App Bevy construído na thread (!Send) · Mutex&lt;Mundo&gt; com Clone · cliente lê sem bloquear</p>
+<section><h2>Cenário</h2><ul><li><strong>antes</strong> espelhar exigia bloquear a thread chamadora no ClienteRede</li>
+<li><strong>depois</strong> EspectadorCompartilhado roda o cliente espectador numa thread e publica o Mundo</li>
+<li><strong>restrição</strong> o App Bevy não é Send: ele é construído dentro da thread, como nos testes</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>espelho</strong> lido de fora com tick == ticks_alvo</li>
+<li><strong>encerramento</strong> encerrar()/Drop sinaliza e junta a thread</li>
+<li><strong>erro</strong> falha de bind propaga como ErroRede pelo canal</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>sim</strong> Mundo passa a derivar Clone (todos os campos já eram Clone)</li>
+<li><strong>rede</strong> novo módulo espectador; reusa ClienteRede somente-recepção (116)</li>
+<li><strong>cliente</strong> lê espelho() sob lock; integração no loop Bevy é o próximo ciclo</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> clone integral por leitura; o plugin Bevy de rede no app do cliente é a arquitetura final</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 118 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

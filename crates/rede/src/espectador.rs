@@ -1,0 +1,106 @@
+//! Espectador de rede em thread com espelho compartilhado.
+//!
+//! O cliente jogável (fase 2 do plano `fatia-jogavel-rede`) precisa ler o
+//! estado do servidor sem bloquear o loop de render. A thread roda o
+//! [`ClienteRede`] somente-recepção (o `App` Bevy não é `Send`, então ele é
+//! construído dentro da thread) e publica o espelho; o cliente Bevy lê sob lock.
+//!
+//! Protótipo: a leitura clona o `Mundo` inteiro e o laço dorme 1 ms; o plugin
+//! Bevy dentro do app do cliente é a arquitetura final.
+
+use std::net::SocketAddr;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+use insurgencia_sim::Mundo;
+
+use crate::rede::{ClienteRede, ErroRede};
+
+/// Espectador de rede rodando em thread, com o espelho acessível ao cliente.
+pub struct EspectadorCompartilhado {
+    mundo: Arc<Mutex<Mundo>>,
+    encerrar: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
+}
+
+impl EspectadorCompartilhado {
+    /// Conecta em `servidor` e inicia a thread de espelhamento até
+    /// `ticks_alvo` (use `i64::MAX` para acompanhar a partida inteira).
+    ///
+    /// # Errors
+    ///
+    /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
+    pub fn novo(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
+        let mundo = Arc::new(Mutex::new(Mundo::new()));
+        let encerrar = Arc::new(AtomicBool::new(false));
+        let mundo_thread = Arc::clone(&mundo);
+        let encerrar_thread = Arc::clone(&encerrar);
+        let (pronto, aviso) = mpsc::channel::<Result<(), ErroRede>>();
+        let handle = thread::spawn(move || {
+            let mut cliente = match ClienteRede::novo_espectador(servidor, ticks_alvo) {
+                Ok(cliente) => cliente,
+                Err(erro) => {
+                    pronto.send(Err(erro)).ok();
+                    return;
+                }
+            };
+            pronto.send(Ok(())).ok();
+            loop {
+                let terminou = cliente.passo().is_some();
+                if let Ok(mut destino) = mundo_thread.lock() {
+                    *destino = cliente.mundo().clone();
+                }
+                if terminou || encerrar_thread.load(Ordering::Relaxed) {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        // A thread sempre envia (ou o remetente morre e `recv` retorna erro).
+        match aviso.recv().unwrap_or(Err(ErroRede::EnderecoAusente)) {
+            Ok(()) => Ok(Self {
+                mundo,
+                encerrar,
+                handle: Some(handle),
+            }),
+            Err(erro) => {
+                handle.join().ok();
+                Err(erro)
+            }
+        }
+    }
+
+    /// Espelho mais recente (clone consistente sob lock; `None` só com lock
+    /// envenenado pela queda da thread).
+    #[must_use]
+    pub fn espelho(&self) -> Option<Mundo> {
+        self.mundo.lock().ok().map(|mundo| mundo.clone())
+    }
+
+    /// Espera a thread terminar (alvo de ticks ou queda do link) e devolve o
+    /// espelho final, sem corrida com [`Self::encerrar`].
+    #[must_use]
+    pub fn aguardar(mut self) -> Option<Mundo> {
+        if let Some(handle) = self.handle.take() {
+            handle.join().ok();
+        }
+        self.espelho()
+    }
+
+    /// Sinaliza a thread e espera o encerramento.
+    pub fn encerrar(&mut self) {
+        self.encerrar.store(true, Ordering::Relaxed);
+        if let Some(handle) = self.handle.take() {
+            handle.join().ok();
+        }
+    }
+}
+
+impl Drop for EspectadorCompartilhado {
+    fn drop(&mut self) {
+        self.encerrar();
+    }
+}
