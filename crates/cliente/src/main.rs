@@ -25,17 +25,18 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
-    deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, escala_sudito_convertido,
-    estado_inicial, fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
-    geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
-    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
-    VELOCIDADE,
+    destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal,
+    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
+    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
+    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
+    POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
+use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
@@ -136,6 +137,14 @@ struct ModoRede(Option<std::net::SocketAddr>);
 /// Espelho da rede publicado por thread, quando conectado.
 #[derive(Resource)]
 struct EspectadorRede(EspectadorCompartilhado);
+
+/// Fila de comandos da entrada do jogador, quando conectado.
+#[derive(Resource, Default)]
+struct FilaJogador(Option<FilaComandos>);
+
+/// Último tick de espelho em que um movimento foi enviado à rede.
+#[derive(Resource, Default)]
+struct UltimoEnvioMovimento(i64);
 
 /// O espelho já entregou ao menos um tick e assumiu o mundo renderizado.
 #[derive(Resource, Default)]
@@ -369,6 +378,8 @@ fn main() {
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
         .init_resource::<RedeAtiva>()
+        .init_resource::<FilaJogador>()
+        .init_resource::<UltimoEnvioMovimento>()
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -438,9 +449,11 @@ fn main() {
         .add_systems(Update, solicitar_plano_mestre)
         .add_systems(PreUpdate, sincronizar_rede);
     if let Some(endereco) = servidor {
-        match EspectadorCompartilhado::novo(endereco, i64::MAX) {
+        let fila = FilaComandos::nova();
+        match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila.clone()) {
             Ok(espectador) => {
                 app.insert_resource(EspectadorRede(espectador));
+                app.insert_resource(FilaJogador(Some(fila)));
             }
             Err(erro) => {
                 eprintln!("servidor {endereco}: {erro}");
@@ -1895,6 +1908,8 @@ fn mover_jogador(
     tempo: Res<Time>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    fila: Res<FilaJogador>,
+    mut ultimo_envio: ResMut<UltimoEnvioMovimento>,
 ) {
     if simulacao
         .0
@@ -1925,6 +1940,24 @@ fn mover_jogador(
         return;
     }
 
+    if let Some(fila) = fila.0.as_ref() {
+        // Conectado: passo curto a cada 6 ticks, com base no espelho
+        // autoritativo; validação e seq são do servidor (nada local).
+        let tick = simulacao.0.tick;
+        if tick % 6 != 0 || tick == ultimo_envio.0 {
+            return;
+        }
+        ultimo_envio.0 = tick;
+        let base = simulacao
+            .0
+            .jogadores
+            .get(&PEER_ID)
+            .map_or((0.0, 0.0), |jogador| jogador.posicao);
+        if let Some(destino) = destino_movimento_rede(base, (direcao.x, direcao.y), 0.4) {
+            fila.enviar("mover", Some(destino));
+        }
+        return;
+    }
     let passo = direcao.normalize() * VELOCIDADE * tempo.delta_secs();
     let deslocado = deslocar(
         EstadoJogador {

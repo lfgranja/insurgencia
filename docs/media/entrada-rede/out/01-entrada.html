@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Movimento do jogador chega à rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Movimento do jogador chega à rede</h1>
+<p class="sub">WASD acumula a intenção e enfileira a cada 0,5 m · servidor valida · espelho exibe</p>
+<section><h2>Fluxo</h2><ul><li><strong>entrada</strong> mover_jogador lê WASD/setas e mantém a intenção local</li>
+<li><strong>fila</strong> no modo conectado enfileira mover quando o destino anda 0,5 m; FilaComandos (120) cruza a thread</li>
+<li><strong>servidor</strong> valida (1,0 m por comando) e aplica; o espelho substitui o mundo renderizado</li></ul></section><section><h2>Prova deste ciclo</h2><ul><li><strong>rede</strong> teste: espectador com fila aplica o comando (jogador em (0.5, 0.3))</li>
+<li><strong>cliente</strong> compila; smoke --minimizado --servidor sem panic</li>
+<li><strong>gate</strong> ./verify.sh completo no head do PR</li>
+<li><strong>visual</strong> [NV] sem venue de captura nesta sessão</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>camadas</strong> cliente (teclado) -&gt; FilaComandos -&gt; rede (thread) -&gt; servidor autoritativo -&gt; espelho -&gt; render</li>
+<li><strong>solo</strong> sem fila, o caminho local é idêntico ao atual</li>
+<li><strong>regras</strong> nenhuma ação nova: só ACOES_PERMITIDAS; o sim segue dono das regras</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>próximo</strong> habilidades na fila; fase 4 (LAN) depois</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 121 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
