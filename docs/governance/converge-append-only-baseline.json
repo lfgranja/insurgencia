@@ -360,6 +360,10 @@
     "specs/117-vitoria-rede/converge.md": {
       "bytes": 388,
       "sha256": "30c4cc0e6a6d03428d62951e292d7c8cefc9c28c02c275b43e634e360e50dc8c"
+    },
+    "specs/118-espectador-compartilhado/converge.md": {
+      "bytes": 636,
+      "sha256": "70e84d4e5614d31d6483b84480448db23e7a4b8c160776422c6f08e0a6eeb005"
     }
   },
   "schema_version": "087.1.0"
