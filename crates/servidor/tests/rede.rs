@@ -864,6 +864,43 @@ fn espectador_compartilhado_com_fila_dirige_o_servidor() {
     assert_eq!(posicao, (0.5, 0.3));
 }
 
+#[test]
+fn dois_jogadores_agem_na_rede() {
+    // Dois clientes com rotas distintas: o servidor aplica cada comando ao
+    // próprio peer, sem interferência (posições trocadas reprovariam).
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    servidor.semear();
+    let jogar = |destino: (f64, f64)| {
+        thread::spawn(move || {
+            let roteiro = vec![passo(5, "mover", Some(destino))];
+            let mut cliente =
+                ClienteRede::novo_com_roteiro(endereco, TICKS, roteiro).expect("cliente");
+            cliente.semear();
+            loop {
+                if let Some(resultado) = cliente.passo() {
+                    return resultado;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        })
+    };
+    let a = jogar((0.5, 0.0));
+    let b = jogar((0.0, 0.5));
+    rodar_servidor(&mut servidor);
+    let a = a.join().expect("thread a");
+    let b = b.join().expect("thread b");
+    assert!(a.convergiu(), "{a:?}");
+    assert!(b.convergiu(), "{b:?}");
+    assert!(
+        (a.posicao_final.0 - 0.5).abs() < 1e-9 && a.posicao_final.1.abs() < 1e-9,
+        "{a:?}"
+    );
+    assert!(
+        b.posicao_final.0.abs() < 1e-9 && (b.posicao_final.1 - 0.5).abs() < 1e-9,
+        "{b:?}"
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;

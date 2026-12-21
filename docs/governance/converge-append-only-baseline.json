@@ -380,6 +380,10 @@
     "specs/122-entrada-total/converge.md": {
       "bytes": 540,
       "sha256": "924e4082fe7d3d0fe73905d4d7ab7a425079e7c0b5356081af7886e214e398fc"
+    },
+    "specs/123-dois-jogadores/converge.md": {
+      "bytes": 316,
+      "sha256": "27acacd232591acffd4ea29eb395aed4f672cc716997a07636880e9bf2998ed4"
     }
   },
   "schema_version": "087.1.0"
