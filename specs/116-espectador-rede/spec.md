@@ -2,7 +2,7 @@
 
 **Feature Branch**: `116-espectador-rede`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Fase 2 do assess `fatia-jogavel-rede`: o cliente jogável precisa conectar, espelhar e renderizar; a peça de rede é um cliente somente-recepção com espelho acessível.
 
 ## User Scenarios & Testing
@@ -11,7 +11,7 @@
 
 Um cliente conecta ao servidor autoritativo em modo somente-recepção, aplica os snapshots em um `Mundo` espelhado, confere o hash por tick e expõe o espelho para leitura.
 
-**Independent Test**: `cargo nextest run -p insurgencia-rede --test rede -E 'test(espectador)'`.
+**Independent Test**: `cargo nextest run -p insurgencia-servidor -p insurgencia-rede -E 'test(espectador)'`.
 
 **Acceptance Scenarios**:
 
@@ -21,7 +21,7 @@ Um cliente conecta ao servidor autoritativo em modo somente-recepção, aplica o
 
 ### Edge Cases
 
-- Um token pode ser exigido: `novo_espectador_com_token` quando necessário (fora deste teste).
+- Variante com token do espectador fica para o próximo ciclo (não existe nesta fatia).
 - O espelho não expõe mutação: `mundo()` devolve `&Mundo`.
 
 ## Requirements
@@ -47,6 +47,6 @@ Um cliente conecta ao servidor autoritativo em modo somente-recepção, aplica o
 
 ### Measurable Outcomes
 
-- **SC-116-001**: `cargo nextest run -p insurgencia-rede --test rede` todo verde.
+- **SC-116-001**: `cargo nextest run -p insurgencia-servidor -p insurgencia-rede` todo verde.
 - **SC-116-002**: Espectador converge com 0 comandos aplicados.
 - **SC-116-003**: `./verify.sh` → `ALL STAGES OK`.

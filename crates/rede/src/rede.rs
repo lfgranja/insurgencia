@@ -976,7 +976,8 @@ impl ClienteRede {
     }
 
     /// Cria um cliente somente-recepção: conecta, espelha e nunca envia
-    /// comandos. É a peça de rede do cliente jogável (fase 2).
+    /// comandos de jogo (o handshake de identidade continua). É a peça de rede
+    /// do cliente jogável (fase 2).
     ///
     /// # Errors
     ///
