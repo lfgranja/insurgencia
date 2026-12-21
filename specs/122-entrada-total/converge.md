@@ -8,3 +8,10 @@ Append-only.
 - T002: sistema `encaminhar_entrada` em `PostUpdate`, só com `FilaJogador(Some)`.
 - T003: `./verify.sh` → `ALL STAGES OK`, 412/412 testes (3 lentos), após corrigir 1 import, 1 lint de atributo duplicado e 1 lint de parâmetro.
 - Desvio: falhas de compilação/lint corrigidas no ciclo. FR-122-001..005 cobertos; o efeito visual conectado é [NV].
+
+## 2026-12-21 — ACR rodada 1 (PR 257) e correções
+
+- ALTO: divergência de seq descartava as habilidades antes da fila. Correção: `sincronizar_rede` copia `seq`/`request_id` do jogador do espelho para o `ComandoLocal`.
+- Médio: dreno agora filtra `peer_id == PEER_ID` (bots não são enviados como o jogador local); teste cobre peer alheio e entrada vazia.
+- Baixo: `FilaComandos::enviar` devolve `bool` (`#[must_use]`); em lock envenenado o comando volta à fila local em vez de sumir.
+- Reexecução: `./verify.sh` → `ALL STAGES OK`, 412/412.

@@ -1955,7 +1955,7 @@ fn mover_jogador(
             .get(&PEER_ID)
             .map_or((0.0, 0.0), |jogador| jogador.posicao);
         if let Some(destino) = destino_movimento_rede(base, (direcao.x, direcao.y), 0.4) {
-            fila.enviar("mover", Some(destino));
+            let _ = fila.enviar("mover", Some(destino));
         }
         return;
     }
@@ -4069,6 +4069,7 @@ fn sincronizar_rede(
     espectador: Option<Res<EspectadorRede>>,
     mut simulacao: ResMut<Simulacao>,
     mut rede_ativa: ResMut<RedeAtiva>,
+    mut local: ResMut<ComandoLocal>,
 ) {
     if modo_rede.0.is_none() {
         return;
@@ -4084,6 +4085,12 @@ fn sincronizar_rede(
         simulacao.0 = espelho;
         rede_ativa.0 = true;
     }
+    // O seq do servidor é a autoridade: sem isso a validação local descartaria
+    // as habilidades com `SeqOuRequestReplay` antes de chegarem à fila.
+    if let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) {
+        local.seq = jogador.seq;
+        local.request_id = jogador.request_id;
+    }
 }
 
 /// Encaminha toda a entrada local para a rede no modo conectado.
@@ -4095,7 +4102,7 @@ fn encaminhar_entrada(mut simulacao: ResMut<Simulacao>, fila: Res<FilaJogador>) 
     let Some(fila) = fila.0.as_ref() else {
         return;
     };
-    drenar_entrada(&mut simulacao.0.comandos_pendentes, fila);
+    drenar_entrada(&mut simulacao.0.comandos_pendentes, fila, PEER_ID);
 }
 
 /// Endereço do servidor a partir de `--servidor <endereco>` ou `--servidor=<endereco>`.
