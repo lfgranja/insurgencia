@@ -1,0 +1,40 @@
+{
+  "slug": "01-conecta",
+  "title": "Cliente conecta ao servidor (--servidor)",
+  "subtitle": "modo conectado lê o espelho · avanço local desligado · solo idêntico sem a flag",
+  "sections": [
+    {
+      "heading": "Fluxo",
+      "items": [
+        {"title": "thread", "text": "EspectadorCompartilhado (118) conecta, recebe snapshots e publica o Mundo"},
+        {"title": "frame", "text": "sincronizar_rede (PreUpdate) substitui Simulacao(Mundo) quando o tick avança"},
+        {"title": "gate", "text": "avancar_simulacao retorna cedo com ModoRede ativo; sem a flag nada muda"}
+      ]
+    },
+    {
+      "heading": "Prova deste ciclo",
+      "items": [
+        {"title": "compila", "text": "cargo build -p insurgencia-cliente OK com insurgencia-rede"},
+        {"title": "smoke", "text": "--minimizado --servidor 127.0.0.1:1 inicia sem panic (timeout esperado)"},
+        {"title": "gate", "text": "./verify.sh completo no head do PR"},
+        {"title": "visual", "text": "[NV] sem venue de captura nesta sessão"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "camadas", "text": "cliente (render) -> insurgencia-rede (espelho) -> sim (regras)"},
+        {"title": "estado", "text": "ModoRede default None preserva o solo; EspectadorRede só existe conectado"},
+        {"title": "erro", "text": "conexão falha: imprime e encerra limpo, sem panic"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "fase 3: teclas do jogador viram Comando na rede"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 119 · specs/*.json é a fonte; out/ é gerado"
+}

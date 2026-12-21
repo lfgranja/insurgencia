@@ -8,3 +8,5 @@ edition = "2021"
 bevy = { version = "=0.20.1", features = ["3d", "ui"] }
 # Espelho autoritativo do estado do jogador (ADR-004).
 insurgencia-sim = { path = "../sim" }
+# Conexao de rede compartilhada (fase 2 da fatia jogavel): espelho em thread.
+insurgencia-rede = { path = "../rede" }

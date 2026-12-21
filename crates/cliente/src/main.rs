@@ -35,6 +35,7 @@ use insurgencia_cliente::{
     LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
     VELOCIDADE,
 };
+use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
@@ -127,6 +128,14 @@ struct ModoJanela(bool);
 /// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
 #[derive(Resource)]
 struct ModoBots(bool);
+
+/// Endereço do servidor quando o cliente roda conectado (opção `--servidor`).
+#[derive(Resource, Default)]
+struct ModoRede(Option<std::net::SocketAddr>);
+
+/// Espelho da rede publicado por thread, quando conectado.
+#[derive(Resource)]
+struct EspectadorRede(EspectadorCompartilhado);
 
 /// Marca a entidade raiz do avatar.
 #[derive(Component)]
@@ -350,9 +359,11 @@ struct MarcadoresDinamicos {
 fn main() {
     let minimizado = std::env::args().any(|arg| arg == "--minimizado");
     let bots = std::env::args().any(|arg| arg == "--bots");
-    App::new()
-        .insert_resource(ModoJanela(minimizado))
+    let servidor = argumento_servidor();
+    let mut app = App::new();
+    app.insert_resource(ModoJanela(minimizado))
         .insert_resource(ModoBots(bots))
+        .insert_resource(ModoRede(servidor))
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -420,7 +431,19 @@ fn main() {
         .add_systems(Update, solicitar_discurso_inspirador)
         .add_systems(Update, solicitar_a_revolta)
         .add_systems(Update, solicitar_plano_mestre)
-        .run();
+        .add_systems(PreUpdate, sincronizar_rede);
+    if let Some(endereco) = servidor {
+        match EspectadorCompartilhado::novo(endereco, i64::MAX) {
+            Ok(espectador) => {
+                app.insert_resource(EspectadorRede(espectador));
+            }
+            Err(erro) => {
+                eprintln!("servidor {endereco}: {erro}");
+                return;
+            }
+        }
+    }
+    app.run();
 }
 
 /// Caminho absoluto da pasta `assets`, sem depender de `BEVY_ASSET_ROOT`.
@@ -3979,7 +4002,12 @@ fn avancar_simulacao(
     tempo: Res<Time>,
     mut simulacao: ResMut<Simulacao>,
     mut acumulador: ResMut<AccumuladorTick>,
+    modo_rede: Res<ModoRede>,
 ) {
+    // Conectado: o mundo vem do servidor autoritativo, não do passo local.
+    if modo_rede.0.is_some() {
+        return;
+    }
     acumulador.0 += f64::from(tempo.delta_secs());
     for _ in 0..4 {
         if acumulador.0 < PASSO_SEGUNDOS {
@@ -3988,6 +4016,41 @@ fn avancar_simulacao(
         simulacao.0.avancar_tick();
         acumulador.0 -= PASSO_SEGUNDOS;
     }
+}
+
+/// Aplica o espelho da rede ao mundo renderizado quando ele avança.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn sincronizar_rede(
+    modo_rede: Res<ModoRede>,
+    espectador: Option<Res<EspectadorRede>>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if modo_rede.0.is_none() {
+        return;
+    }
+    let Some(espectador) = espectador else {
+        return;
+    };
+    let Some(espelho) = espectador.0.espelho() else {
+        return;
+    };
+    if espelho.tick > simulacao.0.tick {
+        simulacao.0 = espelho;
+    }
+}
+
+/// Endereço do servidor a partir de `--servidor <endereco>`.
+fn argumento_servidor() -> Option<std::net::SocketAddr> {
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--servidor" {
+            return args.next().and_then(|valor| valor.parse().ok());
+        }
+    }
+    None
 }
 
 /// Descreve o desfecho da partida para o painel da HUD.
