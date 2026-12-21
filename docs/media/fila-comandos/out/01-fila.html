@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Fila de comandos externa no cliente de rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Fila de comandos externa no cliente de rede</h1>
+<p class="sub">entrada de outra thread -&gt; fila Send+Sync -&gt; servidor autoritativo</p>
+<section><h2>Cenário</h2><ul><li><strong>restrição</strong> o App Bevy não cruza threads; a entrada precisa de um canal de dados simples</li>
+<li><strong>fila</strong> FilaComandos: Arc&lt;Mutex&lt;VecDeque&lt;(acao, destino)&gt;&gt;&gt;, clonável entre a entrada e a thread de rede</li>
+<li><strong>consumo</strong> um comando por frame, na ordem; com fila presente o mover padrão é desativado</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>discriminante</strong> a posição final do espelho é o destino da fila (0.5, 0.3); o mover padrão oscilaria em x</li>
+<li><strong>convergência</strong> o cliente bate o hash do servidor por tick</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>rede</strong> FilaComandos no crate compartilhado; campo opcional no EstadoCliente; novo_com_fila</li>
+<li><strong>sim</strong> nenhuma regra muda; o servidor valida como sempre</li>
+<li><strong>cliente</strong> próximo ciclo: teclas do jogador enfileiram ali</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>sem fila</strong> comportamento atual idêntico</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 120 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

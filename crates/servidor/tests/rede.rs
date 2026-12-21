@@ -814,6 +814,34 @@ fn vitoria_completa_na_rede() {
     assert_eq!(servidor.resistencia_ideologica(), 0);
 }
 
+#[test]
+fn fila_de_comandos_dirige_a_rede() {
+    // Fase 3: a entrada externa entrega comandos ao cliente de rede.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let fila = insurgencia_rede::rede::FilaComandos::nova();
+    fila.enviar("mover", Some((0.5, 0.3)));
+    let fila_thread = fila.clone();
+    let cliente = thread::spawn(move || {
+        let mut cliente =
+            ClienteRede::novo_com_fila(endereco, TICKS, fila_thread).expect("cliente em loopback");
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+    rodar_servidor(&mut servidor);
+    let resultado = cliente.join().expect("thread do cliente");
+    assert!(resultado.convergiu(), "{resultado:?}");
+    // O mover padrão oscilaria em x; o destino da fila é (0.5, 0.3).
+    assert!(
+        (resultado.posicao_final.0 - 0.5).abs() < 1e-9
+            && (resultado.posicao_final.1 - 0.3).abs() < 1e-9,
+        "{resultado:?}"
+    );
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
