@@ -1,0 +1,39 @@
+{
+  "slug": "01-aceite",
+  "title": "Aceite em duas partidas consecutivas",
+  "subtitle": "vitória duas vezes · a segunda com cliente modificado · fora do gate padrão por custo",
+  "sections": [
+    {
+      "heading": "Forma do aceite (GDD §16.6)",
+      "items": [
+        {"title": "partida 1", "text": "dois clientes normais jogam a rota da vitória"},
+        {"title": "partida 2", "text": "um cliente é modificado e forja uma captura de alavanca; o servidor recusa"},
+        {"title": "resultado", "text": "as duas partidas terminam em vitória, sem divergência"}
+      ]
+    },
+    {
+      "heading": "Execução registrada",
+      "items": [
+        {"title": "comando", "text": "cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored only"},
+        {"title": "saída", "text": "PASS em 277,755 s (1 passed, 51 skipped)"},
+        {"title": "gate padrão", "text": "o teste é #[ignore]; o verify.sh segue verde sem ele (413/413, 1 skipped)"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "reúso", "text": "roteiro_vitoria() é compartilhado com o teste de vitória simples"},
+        {"title": "sem produção", "text": "nenhum arquivo de código muda; só o teste e os artefatos"},
+        {"title": "custo", "text": "~278 s: por isso fora do CI padrão, executável sob demanda"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "limitação", "text": "não roda no CI padrão; a execução é manual e registrada em evidence"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 124 · specs/*.json é a fonte; out/ é gerado"
+}
