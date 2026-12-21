@@ -8,7 +8,8 @@
    → `PASS [ 277.755s]`, `Summary [ 277.771s] 1 test run: 1 passed (1 slow), 51 skipped`, `EXIT=0`.
    - Partida 1: dois clientes normais → vitória.
    - Partida 2: cliente modificado (forja `sinalizar_alavanca`) → vitória, sem divergência; a forja não captura.
-2. `./verify.sh` → registrado abaixo.
+2. `./verify.sh` (gate padrão, aceite ignorado)
+   → `Summary [ 265.948s] 413 tests run: 413 passed (3 slow), 1 skipped`; `verify.sh: ALL STAGES OK`; `EXIT=0`.
 3. Gates Python e CI do ALVO: registrados no head final do PR.
 
 ## Nota

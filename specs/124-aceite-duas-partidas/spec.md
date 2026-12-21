@@ -2,7 +2,7 @@
 
 **Feature Branch**: `124-aceite-duas-partidas`
 **Created**: 2026-12-21
-**Status**: Draft
+**Status**: Concluído (2026-12-21)
 **Input**: GDD §16.6/§16.4: o MVP fecha com todos os critérios em duas partidas consecutivas, uma com cliente modificado.
 
 ## User Scenarios & Testing

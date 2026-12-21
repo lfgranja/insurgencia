@@ -908,7 +908,7 @@ fn dois_jogadores_agem_na_rede() {
 
 /// Aceite formal do GDD §16.6: duas partidas consecutivas, a segunda com um
 /// cliente modificado. Custa ~5 min e fica fora do gate padrão; rode com
-/// `cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored`.
+/// `cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored only`.
 #[test]
 #[ignore = "aceite manual: duas partidas consecutivas de vitória (~5 min)"]
 fn aceite_duas_partidas_consecutivas() {
