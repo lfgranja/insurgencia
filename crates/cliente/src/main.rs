@@ -26,8 +26,8 @@ use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
     destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal,
-    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
-    geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    drenar_entrada, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
+    fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
     metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
     pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
@@ -447,7 +447,8 @@ fn main() {
         .add_systems(Update, solicitar_discurso_inspirador)
         .add_systems(Update, solicitar_a_revolta)
         .add_systems(Update, solicitar_plano_mestre)
-        .add_systems(PreUpdate, sincronizar_rede);
+        .add_systems(PreUpdate, sincronizar_rede)
+        .add_systems(PostUpdate, encaminhar_entrada);
     if let Some(endereco) = servidor {
         let fila = FilaComandos::nova();
         match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila.clone()) {
@@ -4083,6 +4084,18 @@ fn sincronizar_rede(
         simulacao.0 = espelho;
         rede_ativa.0 = true;
     }
+}
+
+/// Encaminha toda a entrada local para a rede no modo conectado.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn encaminhar_entrada(mut simulacao: ResMut<Simulacao>, fila: Res<FilaJogador>) {
+    let Some(fila) = fila.0.as_ref() else {
+        return;
+    };
+    drenar_entrada(&mut simulacao.0.comandos_pendentes, fila);
 }
 
 /// Endereço do servidor a partir de `--servidor <endereco>` ou `--servidor=<endereco>`.

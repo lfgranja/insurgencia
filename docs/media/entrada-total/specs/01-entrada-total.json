@@ -1,0 +1,39 @@
+{
+  "slug": "01-entrada-total",
+  "title": "Toda a entrada do jogador chega à rede",
+  "subtitle": "um ponto de encaminhamento · ordem preservada · solo idêntico",
+  "sections": [
+    {
+      "heading": "Fluxo",
+      "items": [
+        {"title": "entrada local", "text": "os sistemas solicitar_* enfileiram em Mundo.comandos_pendentes (movimento, barreira, coleta, escudo, ...)"},
+        {"title": "encaminhamento", "text": "encaminhar_entrada (PostUpdate) drena para a FilaComandos quando conectado"},
+        {"title": "envio", "text": "o cliente de rede envia ao servidor autoritativo, que valida e replica"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "função pura", "text": "drenar_entrada: 2 comandos na ordem, fila local vazia, fila com eles"},
+        {"title": "gate", "text": "./verify.sh completo no head do PR"},
+        {"title": "visual", "text": "[NV] sem venue de captura nesta sessão"}
+      ]
+    },
+    {
+      "heading": "Arquitetura",
+      "items": [
+        {"title": "ponto único", "text": "nenhum solicitar_* é editado; o dreno genérico cobre todos"},
+        {"title": "ordem", "text": "VecDeque -> FilaComandos preserva a sequência"},
+        {"title": "solo", "text": "sem fila, nada muda"}
+      ]
+    },
+    {
+      "heading": "Fronteiras",
+      "items": [
+        {"title": "próximo", "text": "fase 4 (LAN) e a confirmação visual conectada"},
+        {"title": "Tier 4", "text": "merge em main e deploy são exclusivos do SWE"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · spec 122 · specs/*.json é a fonte; out/ é gerado"
+}
