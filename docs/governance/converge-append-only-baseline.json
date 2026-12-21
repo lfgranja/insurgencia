@@ -372,6 +372,10 @@
     "specs/120-fila-comandos/converge.md": {
       "bytes": 712,
       "sha256": "c6de291e182417fc6078dc638ba706528a0921119e195a529d9cc7f88fa6cc9c"
+    },
+    "specs/121-entrada-rede/converge.md": {
+      "bytes": 639,
+      "sha256": "e762b04dcd57a264086a18f21668e1b39b36b9d7ef3b9e50d942d6fc89071f98"
     }
   },
   "schema_version": "087.1.0"

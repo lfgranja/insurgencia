@@ -36,6 +36,7 @@ use insurgencia_cliente::{
     VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
+use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
     ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
@@ -136,6 +137,14 @@ struct ModoRede(Option<std::net::SocketAddr>);
 /// Espelho da rede publicado por thread, quando conectado.
 #[derive(Resource)]
 struct EspectadorRede(EspectadorCompartilhado);
+
+/// Fila de comandos da entrada do jogador, quando conectado.
+#[derive(Resource, Default)]
+struct FilaJogador(Option<FilaComandos>);
+
+/// Último destino de movimento enviado à rede (metros).
+#[derive(Resource, Default)]
+struct UltimoEnvioMovimento((f64, f64));
 
 /// O espelho já entregou ao menos um tick e assumiu o mundo renderizado.
 #[derive(Resource, Default)]
@@ -369,6 +378,8 @@ fn main() {
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
         .init_resource::<RedeAtiva>()
+        .init_resource::<FilaJogador>()
+        .init_resource::<UltimoEnvioMovimento>()
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -438,7 +449,9 @@ fn main() {
         .add_systems(Update, solicitar_plano_mestre)
         .add_systems(PreUpdate, sincronizar_rede);
     if let Some(endereco) = servidor {
-        match EspectadorCompartilhado::novo(endereco, i64::MAX) {
+        let fila = FilaComandos::nova();
+        app.insert_resource(FilaJogador(Some(fila.clone())));
+        match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila) {
             Ok(espectador) => {
                 app.insert_resource(EspectadorRede(espectador));
             }
@@ -1895,6 +1908,8 @@ fn mover_jogador(
     tempo: Res<Time>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    fila: Res<FilaJogador>,
+    mut ultimo_envio: ResMut<UltimoEnvioMovimento>,
 ) {
     if simulacao
         .0
@@ -1946,6 +1961,16 @@ fn mover_jogador(
         return;
     }
     local.intencao = deslocado.posicao;
+    if let Some(fila) = fila.0.as_ref() {
+        // Conectado: a intencao vai para a rede a cada 0,5 m; o servidor valida.
+        let distancia = (destino_m.0 - ultimo_envio.0 .0).hypot(destino_m.1 - ultimo_envio.0 .1);
+        if distancia < 0.5 {
+            return;
+        }
+        ultimo_envio.0 = destino_m;
+        fila.enviar("mover", Some(destino_m));
+        return;
+    }
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {

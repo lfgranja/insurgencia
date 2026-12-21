@@ -844,6 +844,26 @@ fn fila_de_comandos_dirige_a_rede() {
     );
 }
 
+#[test]
+fn espectador_compartilhado_com_fila_dirige_o_servidor() {
+    // Fase 3: a fila da entrada externa chega ao servidor pela thread do espelho.
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    let fila = insurgencia_rede::rede::FilaComandos::nova();
+    fila.enviar("mover", Some((0.5, 0.3)));
+    let espectador =
+        insurgencia_rede::espectador::EspectadorCompartilhado::novo_com_fila(endereco, TICKS, fila)
+            .expect("espectador em loopback");
+    rodar_servidor(&mut servidor);
+    let espelho = espectador.aguardar().expect("espelho disponivel");
+    let posicao = espelho
+        .jogadores
+        .values()
+        .next()
+        .map(|jogador| jogador.posicao)
+        .expect("jogador no espelho");
+    assert_eq!(posicao, (0.5, 0.3));
+}
+
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.
 fn endereco_lan() -> Option<std::net::IpAddr> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
