@@ -2,7 +2,7 @@
 
 **Feature Branch**: `118-espectador-compartilhado`
 **Created**: 2026-12-20
-**Status**: Draft
+**Status**: Concluído (2026-12-20)
 **Input**: Fase 2 do plano `fatia-jogavel-rede`: o cliente Bevy precisa ler o espelho da rede sem bloquear o render.
 
 ## User Scenarios & Testing
@@ -22,6 +22,7 @@ Uma thread constrói o cliente espectador (o `App` Bevy não é `Send`), aplica 
 
 - Falha de bind é propagada pelo canal como `ErroRede` (a thread sinaliza e sai).
 - O clone por leitura é O(estado); otimização fica para a integração como plugin.
+- O caminho de erro propaga o `ErroRede` real pelo canal, mas não é forçável em teste com a API atual (o cliente não faz bind no endereço do servidor): coberto por revisão, não por teste.
 
 ## Requirements
 

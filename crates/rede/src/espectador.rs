@@ -4,6 +4,9 @@
 //! estado do servidor sem bloquear o loop de render. A thread roda o
 //! [`ClienteRede`] somente-recepção (o `App` Bevy não é `Send`, então ele é
 //! construído dentro da thread) e publica o espelho; o cliente Bevy lê sob lock.
+//!
+//! Protótipo: a leitura clona o `Mundo` inteiro e o laço dorme 1 ms; o plugin
+//! Bevy dentro do app do cliente é a arquitetura final.
 
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,19 +32,22 @@ impl EspectadorCompartilhado {
     ///
     /// # Errors
     ///
-    /// Retorna [`ErroRede`] se o endereço de loopback for inválido.
+    /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
         let mundo = Arc::new(Mutex::new(Mundo::new()));
         let encerrar = Arc::new(AtomicBool::new(false));
         let mundo_thread = Arc::clone(&mundo);
         let encerrar_thread = Arc::clone(&encerrar);
-        let (pronto, aviso) = mpsc::channel();
+        let (pronto, aviso) = mpsc::channel::<Result<(), ErroRede>>();
         let handle = thread::spawn(move || {
-            let Ok(mut cliente) = ClienteRede::novo_espectador(servidor, ticks_alvo) else {
-                pronto.send(false).ok();
-                return;
+            let mut cliente = match ClienteRede::novo_espectador(servidor, ticks_alvo) {
+                Ok(cliente) => cliente,
+                Err(erro) => {
+                    pronto.send(Err(erro)).ok();
+                    return;
+                }
             };
-            pronto.send(true).ok();
+            pronto.send(Ok(())).ok();
             loop {
                 let terminou = cliente.passo().is_some();
                 if let Ok(mut destino) = mundo_thread.lock() {
@@ -53,22 +59,35 @@ impl EspectadorCompartilhado {
                 thread::sleep(Duration::from_millis(1));
             }
         });
-        if matches!(aviso.recv(), Ok(true)) {
-            Ok(Self {
+        // A thread sempre envia (ou o remetente morre e `recv` retorna erro).
+        match aviso.recv().unwrap_or(Err(ErroRede::EnderecoAusente)) {
+            Ok(()) => Ok(Self {
                 mundo,
                 encerrar,
                 handle: Some(handle),
-            })
-        } else {
-            handle.join().ok();
-            Err(ErroRede::EnderecoAusente)
+            }),
+            Err(erro) => {
+                handle.join().ok();
+                Err(erro)
+            }
         }
     }
 
-    /// Espelho mais recente (clone consistente sob lock).
+    /// Espelho mais recente (clone consistente sob lock; `None` só com lock
+    /// envenenado pela queda da thread).
     #[must_use]
     pub fn espelho(&self) -> Option<Mundo> {
         self.mundo.lock().ok().map(|mundo| mundo.clone())
+    }
+
+    /// Espera a thread terminar (alvo de ticks ou queda do link) e devolve o
+    /// espelho final, sem corrida com [`Self::encerrar`].
+    #[must_use]
+    pub fn aguardar(mut self) -> Option<Mundo> {
+        if let Some(handle) = self.handle.take() {
+            handle.join().ok();
+        }
+        self.espelho()
     }
 
     /// Sinaliza a thread e espera o encerramento.
