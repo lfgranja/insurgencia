@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Aceite em duas partidas consecutivas</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Aceite em duas partidas consecutivas</h1>
+<p class="sub">vitória duas vezes · a segunda com cliente modificado · fora do gate padrão por custo</p>
+<section><h2>Forma do aceite (GDD §16.6)</h2><ul><li><strong>partida 1</strong> dois clientes normais jogam a rota da vitória</li>
+<li><strong>partida 2</strong> um cliente é modificado e forja uma captura de alavanca; o servidor recusa</li>
+<li><strong>resultado</strong> as duas partidas terminam em vitória, sem divergência</li></ul></section><section><h2>Execução registrada</h2><ul><li><strong>comando</strong> cargo nextest run -p insurgencia-servidor -E &#x27;test(aceite_duas_partidas)&#x27; --run-ignored only</li>
+<li><strong>saída</strong> PASS em 277,755 s (1 passed, 51 skipped)</li>
+<li><strong>gate padrão</strong> o teste é #[ignore]; o verify.sh segue verde sem ele (413/413, 1 skipped)</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>reúso</strong> roteiro_vitoria() é compartilhado com o teste de vitória simples</li>
+<li><strong>sem produção</strong> nenhum arquivo de código muda; só o teste e os artefatos</li>
+<li><strong>custo</strong> ~278 s: por isso fora do CI padrão, executável sob demanda</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> não roda no CI padrão; a execução é manual e registrada em evidence</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 124 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>

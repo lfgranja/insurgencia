@@ -1,0 +1,16 @@
+# Evidence — aceite-duas-partidas (124)
+
+**Data**: 2026-12-21 · **Worktree**: `.specify/queue/worktrees/aceite-124`
+
+## Comandos e saídas observadas
+
+1. `cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored only`
+   → `PASS [ 277.755s]`, `Summary [ 277.771s] 1 test run: 1 passed (1 slow), 51 skipped`, `EXIT=0`.
+   - Partida 1: dois clientes normais → vitória.
+   - Partida 2: cliente modificado (forja `sinalizar_alavanca`) → vitória, sem divergência; a forja não captura.
+2. `./verify.sh` → registrado abaixo.
+3. Gates Python e CI do ALVO: registrados no head final do PR.
+
+## Nota
+
+O teste é `#[ignore]` de propósito (custo de ~278 s); o gate padrão não o executa. A execução acima é a prova única registrada neste ciclo.

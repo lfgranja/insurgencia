@@ -766,14 +766,9 @@ fn espectador_espelha_sem_enviar_comandos() {
 /// Ticks do teste de vitoria: nivel 3 + 3 canais de 20 s + pulso.
 const TICKS_VITORIA: i64 = 4000;
 
-#[test]
-fn vitoria_completa_na_rede() {
-    // GDD §6.2: 3 Nos convertidos removem 90; o pulso final tira os 10
-    // restantes e o servidor declara a vitoria.
-    let (mut servidor, endereco) =
-        ServidorRede::novo(2, TICKS_VITORIA).expect("servidor em loopback");
-    servidor.semear();
-    let roteiro = vec![
+/// Rota canônica da vitória na rede (nível 3 e os 3 Nós em sequência).
+fn roteiro_vitoria() -> Vec<PassoRoteiro> {
+    vec![
         passo(5, "mover", Some((0.5, 0.0))),
         passo(1810, "propaganda_no", Some((0.5, 0.0))),
         passo(2482, "mover", Some((1.0, 0.0))),
@@ -782,7 +777,17 @@ fn vitoria_completa_na_rede() {
         passo(3202, "mover", Some((2.0, 0.0))),
         passo(3212, "mover", Some((2.5, 0.0))),
         passo(3252, "propaganda_no", Some((2.5, 0.0))),
-    ];
+    ]
+}
+
+#[test]
+fn vitoria_completa_na_rede() {
+    // GDD §6.2: 3 Nos convertidos removem 90; o pulso final tira os 10
+    // restantes e o servidor declara a vitoria.
+    let (mut servidor, endereco) =
+        ServidorRede::novo(2, TICKS_VITORIA).expect("servidor em loopback");
+    servidor.semear();
+    let roteiro = roteiro_vitoria();
     let ativador = thread::spawn(move || {
         let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS_VITORIA, roteiro)
             .expect("cliente em loopback");
@@ -899,6 +904,64 @@ fn dois_jogadores_agem_na_rede() {
         b.posicao_final.0.abs() < 1e-9 && (b.posicao_final.1 - 0.5).abs() < 1e-9,
         "{b:?}"
     );
+}
+
+/// Aceite formal do GDD §16.6: duas partidas consecutivas, a segunda com um
+/// cliente modificado. Custa ~5 min e fica fora do gate padrão; rode com
+/// `cargo nextest run -p insurgencia-servidor -E 'test(aceite_duas_partidas)' --run-ignored`.
+#[test]
+#[ignore = "aceite manual: duas partidas consecutivas de vitória (~5 min)"]
+fn aceite_duas_partidas_consecutivas() {
+    for (indice, modificado) in [false, true].into_iter().enumerate() {
+        let (mut servidor, endereco) =
+            ServidorRede::novo(2, TICKS_VITORIA).expect("servidor em loopback");
+        servidor.semear();
+        let ativador = thread::spawn(move || {
+            let mut cliente =
+                ClienteRede::novo_com_roteiro(endereco, TICKS_VITORIA, roteiro_vitoria())
+                    .expect("cliente em loopback");
+            cliente.semear();
+            loop {
+                if let Some(resultado) = cliente.passo() {
+                    return resultado;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        let outro = thread::spawn(move || {
+            let mut cliente = if modificado {
+                ClienteRede::novo_com_acao_forjada(
+                    endereco,
+                    TICKS_VITORIA,
+                    "sinalizar_alavanca",
+                    None,
+                )
+                .expect("cliente modificado em loopback")
+            } else {
+                ClienteRede::novo(endereco, TICKS_VITORIA, false).expect("cliente em loopback")
+            };
+            cliente.semear();
+            loop {
+                if let Some(resultado) = cliente.passo() {
+                    return resultado;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        rodar_servidor(&mut servidor);
+        let ativador = ativador.join().expect("thread do ativador");
+        let outro = outro.join().expect("thread do outro");
+        assert!(
+            ativador.divergiu.is_none(),
+            "partida {indice}: {ativador:?}"
+        );
+        assert!(outro.divergiu.is_none(), "partida {indice}: {outro:?}");
+        assert!(
+            servidor.vitoria(),
+            "partida {indice} sem vitoria: {:?}",
+            servidor.nos_estado()
+        );
+    }
 }
 
 /// Endereço IPv4 não-loopback desta máquina, sem enviar tráfego.

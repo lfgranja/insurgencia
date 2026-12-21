@@ -384,6 +384,10 @@
     "specs/123-dois-jogadores/converge.md": {
       "bytes": 316,
       "sha256": "27acacd232591acffd4ea29eb395aed4f672cc716997a07636880e9bf2998ed4"
+    },
+    "specs/124-aceite-duas-partidas/converge.md": {
+      "bytes": 557,
+      "sha256": "1f5ab92d95f0d13f174aca7437467fdb7dc8b50b9ee2e454fa45b0671a81aa70"
     }
   },
   "schema_version": "087.1.0"
