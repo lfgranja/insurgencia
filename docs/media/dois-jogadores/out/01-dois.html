@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Dois jogadores agem na rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Dois jogadores agem na rede</h1>
+<p class="sub">comandos simultâneos por peer · sem interferência · ambos convergem</p>
+<section><h2>Cenário</h2><ul><li><strong>fonte</strong> GDD §16.4: dois clientes na mesma partida, servidor validando as intenções de ambos</li>
+<li><strong>A</strong> roteiro: mover para (0.5, 0) no tick 5</li>
+<li><strong>B</strong> roteiro: mover para (0, 0.5) no mesmo tick</li></ul></section><section><h2>Prova (teste de integração, 60 ticks)</h2><ul><li><strong>A</strong> espelho de A termina em (0.5, 0) e converge</li>
+<li><strong>B</strong> espelho de B termina em (0, 0.5) e converge</li>
+<li><strong>discriminante</strong> se um comando fosse aplicado ao peer errado, as posições trocariam e o teste falharia</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>servidor</strong> atribui peer_id por link e valida por peer</li>
+<li><strong>sim</strong> nenhuma regra muda</li>
+<li><strong>teste</strong> dois clientes ativos no mesmo mundo autoritativo</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>limitação</strong> LAN física e interação de habilidades entre jogadores seguem abertas</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 123 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
