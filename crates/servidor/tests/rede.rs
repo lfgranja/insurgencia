@@ -819,8 +819,8 @@ fn fila_de_comandos_dirige_a_rede() {
     // Fase 3: a entrada externa entrega comandos ao cliente de rede.
     let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
     let fila = insurgencia_rede::rede::FilaComandos::nova();
-    fila.enviar("mover", Some((0.5, 0.3)));
-    fila.enviar("mover", Some((0.5, 0.4)));
+    let _ = fila.enviar("mover", Some((0.5, 0.3)));
+    let _ = fila.enviar("mover", Some((0.5, 0.4)));
     let fila_thread = fila.clone();
     let cliente = thread::spawn(move || {
         let mut cliente =
@@ -849,7 +849,7 @@ fn espectador_compartilhado_com_fila_dirige_o_servidor() {
     // Fase 3: a fila da entrada externa chega ao servidor pela thread do espelho.
     let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
     let fila = insurgencia_rede::rede::FilaComandos::nova();
-    fila.enviar("mover", Some((0.5, 0.3)));
+    let _ = fila.enviar("mover", Some((0.5, 0.3)));
     let espectador =
         insurgencia_rede::espectador::EspectadorCompartilhado::novo_com_fila(endereco, TICKS, fila)
             .expect("espectador em loopback");

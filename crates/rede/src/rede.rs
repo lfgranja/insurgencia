@@ -945,10 +945,14 @@ impl FilaComandos {
     }
 
     /// Enfileira um comando (`acao` e destino opcional).
-    pub fn enviar(&self, acao: &str, destino: Option<(f64, f64)>) {
-        if let Ok(mut fila) = self.comandos.lock() {
+    ///
+    /// Devolve `false` quando o lock está envenenado e o comando não entrou.
+    #[must_use]
+    pub fn enviar(&self, acao: &str, destino: Option<(f64, f64)>) -> bool {
+        self.comandos.lock().is_ok_and(|mut fila| {
             fila.push_back((acao.to_string(), destino));
-        }
+            true
+        })
     }
 
     /// Retira o próximo comando pendente, na ordem de envio.

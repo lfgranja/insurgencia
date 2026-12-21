@@ -376,6 +376,10 @@
     "specs/121-entrada-rede/converge.md": {
       "bytes": 639,
       "sha256": "e762b04dcd57a264086a18f21668e1b39b36b9d7ef3b9e50d942d6fc89071f98"
+    },
+    "specs/122-entrada-total/converge.md": {
+      "bytes": 540,
+      "sha256": "924e4082fe7d3d0fe73905d4d7ab7a425079e7c0b5356081af7886e214e398fc"
     }
   },
   "schema_version": "087.1.0"

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Toda a entrada do jogador chega à rede</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Toda a entrada do jogador chega à rede</h1>
+<p class="sub">um ponto de encaminhamento · ordem preservada · solo idêntico</p>
+<section><h2>Fluxo</h2><ul><li><strong>entrada local</strong> os sistemas solicitar_* enfileiram em Mundo.comandos_pendentes (movimento, barreira, coleta, escudo, ...)</li>
+<li><strong>encaminhamento</strong> encaminhar_entrada (PostUpdate) drena para a FilaComandos quando conectado</li>
+<li><strong>envio</strong> o cliente de rede envia ao servidor autoritativo, que valida e replica</li></ul></section><section><h2>Prova</h2><ul><li><strong>função pura</strong> drenar_entrada: 2 comandos na ordem, fila local vazia, fila com eles</li>
+<li><strong>gate</strong> ./verify.sh completo no head do PR</li>
+<li><strong>visual</strong> [NV] sem venue de captura nesta sessão</li></ul></section><section><h2>Arquitetura</h2><ul><li><strong>ponto único</strong> nenhum solicitar_* é editado; o dreno genérico cobre todos</li>
+<li><strong>ordem</strong> VecDeque -&gt; FilaComandos preserva a sequência</li>
+<li><strong>solo</strong> sem fila, nada muda</li></ul></section><section><h2>Fronteiras</h2><ul><li><strong>próximo</strong> fase 4 (LAN) e a confirmação visual conectada</li>
+<li><strong>Tier 4</strong> merge em main e deploy são exclusivos do SWE</li></ul></section>
+<footer>lfgranja/insurgencia · spec 122 · specs/*.json é a fonte; out/ é gerado</footer>
+</main></body></html>
