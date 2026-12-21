@@ -6,9 +6,10 @@
 //! Esta crate não depende da Bevy: o binário apenas consome as descrições
 //! geométricas e o estado devolvidos aqui para desenhar a cena.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
+use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{Comando, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS};
 
 /// Meia-largura da área jogável, em unidades de tela.
@@ -968,8 +969,71 @@ pub fn destino_movimento_rede(
     Some((base_m.0 + dx * passo_m, base_m.1 + dy * passo_m))
 }
 
+/// Transfere os comandos de `peer` pendentes do mundo local para a fila da
+/// rede, preservando a ordem; os demais peers permanecem na fila local.
+/// Devolve quantos foram encaminhados.
+pub fn drenar_entrada(pendentes: &mut VecDeque<Comando>, fila: &FilaComandos, peer: u64) -> usize {
+    let mut drenados = 0;
+    let mut restantes = VecDeque::new();
+    while let Some(comando) = pendentes.pop_front() {
+        if comando.peer_id == peer {
+            if !fila.enviar(&comando.acao, comando.destino) {
+                // Lock envenenado: devolve e para, sem perder o comando.
+                pendentes.push_front(comando);
+                break;
+            }
+            drenados += 1;
+        } else {
+            restantes.push_back(comando);
+        }
+    }
+    pendentes.append(&mut restantes);
+    drenados
+}
+
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn drenar_entrada_transfere_para_a_fila_em_ordem() {
+        let mut pendentes = std::collections::VecDeque::new();
+        pendentes.push_back(insurgencia_sim::Comando {
+            peer_id: 1,
+            acao: "mover".to_string(),
+            seq: 1,
+            request_id: 1,
+            destino: Some((0.5, 0.0)),
+        });
+        pendentes.push_back(insurgencia_sim::Comando {
+            peer_id: 1,
+            acao: "escudo".to_string(),
+            seq: 2,
+            request_id: 2,
+            destino: None,
+        });
+        let fila = super::FilaComandos::nova();
+        assert_eq!(
+            super::drenar_entrada(&mut std::collections::VecDeque::new(), &fila, 1),
+            0
+        );
+        assert_eq!(super::drenar_entrada(&mut pendentes, &fila, 1), 2);
+        assert!(pendentes.is_empty());
+        assert_eq!(
+            fila.proximo(),
+            Some(("mover".to_string(), Some((0.5, 0.0))))
+        );
+        assert_eq!(fila.proximo(), Some(("escudo".to_string(), None)));
+        assert_eq!(fila.proximo(), None);
+        let mut alheio = std::collections::VecDeque::new();
+        alheio.push_back(insurgencia_sim::Comando {
+            peer_id: 7,
+            acao: "mover".to_string(),
+            seq: 1,
+            request_id: 1,
+            destino: None,
+        });
+        assert_eq!(super::drenar_entrada(&mut alheio, &fila, 1), 0);
+        assert_eq!(alheio.len(), 1, "comando de outro peer fica na fila local");
+    }
 
     #[test]
     fn destino_de_rede_normaliza_e_ignora_zero() {
