@@ -8,7 +8,7 @@ Adicionar `insurgencia-rede` ao cliente, a flag `--servidor`, o recurso `ModoRed
 
 ## Technical Context
 
-**Language/Version**: Rust 2021, 1.99.1 · **Dependencies**: bevy, sim, rede · **Testing**: `cargo nextest` (lib do cliente) + smoke do binário · **Constraints**: determinismo; venções [NV] · **Scale/Scope**: 1 flag, 1 sistema, 1 gate
+**Language/Version**: Rust 2021, 1.99.1 · **Dependencies**: bevy, sim, rede · **Testing**: `cargo nextest` (lib do cliente) + smoke do binário · **Constraints**: determinismo; venue de captura [NV] · **Scale/Scope**: 1 flag, 1 sistema, 1 gate
 
 ## Constitution Check
 

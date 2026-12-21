@@ -25,7 +25,7 @@
       "items": [
         {"title": "camadas", "text": "cliente (render) -> insurgencia-rede (espelho) -> sim (regras)"},
         {"title": "estado", "text": "ModoRede default None preserva o solo; EspectadorRede só existe conectado"},
-        {"title": "erro", "text": "conexão falha: imprime e encerra limpo, sem panic"}
+        {"title": "erro", "text": "construtor falha: imprime e encerra limpo; servidor inalcançável mantém o jogo local até o 1o tick"}
       ]
     },
     {

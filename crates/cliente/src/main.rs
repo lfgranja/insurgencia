@@ -137,6 +137,10 @@ struct ModoRede(Option<std::net::SocketAddr>);
 #[derive(Resource)]
 struct EspectadorRede(EspectadorCompartilhado);
 
+/// O espelho já entregou ao menos um tick e assumiu o mundo renderizado.
+#[derive(Resource, Default)]
+struct RedeAtiva(bool);
+
 /// Marca a entidade raiz do avatar.
 #[derive(Component)]
 struct Avatar;
@@ -364,6 +368,7 @@ fn main() {
     app.insert_resource(ModoJanela(minimizado))
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
+        .init_resource::<RedeAtiva>()
         .add_plugins(DefaultPlugins.set(AssetPlugin {
             file_path: caminho_assets(),
             ..default()
@@ -4003,9 +4008,11 @@ fn avancar_simulacao(
     mut simulacao: ResMut<Simulacao>,
     mut acumulador: ResMut<AccumuladorTick>,
     modo_rede: Res<ModoRede>,
+    rede_ativa: Res<RedeAtiva>,
 ) {
-    // Conectado: o mundo vem do servidor autoritativo, não do passo local.
-    if modo_rede.0.is_some() {
+    // Conectado e já espelhando: o mundo vem do servidor autoritativo.
+    // Antes do primeiro tick o jogo local segue (sem congelar em silêncio).
+    if modo_rede.0.is_some() && rede_ativa.0 {
         return;
     }
     acumulador.0 += f64::from(tempo.delta_secs());
@@ -4027,6 +4034,7 @@ fn sincronizar_rede(
     modo_rede: Res<ModoRede>,
     espectador: Option<Res<EspectadorRede>>,
     mut simulacao: ResMut<Simulacao>,
+    mut rede_ativa: ResMut<RedeAtiva>,
 ) {
     if modo_rede.0.is_none() {
         return;
@@ -4037,18 +4045,38 @@ fn sincronizar_rede(
     let Some(espelho) = espectador.0.espelho() else {
         return;
     };
-    if espelho.tick > simulacao.0.tick {
+    // O primeiro tick recebido assume o mundo; depois só ticks à frente.
+    if !rede_ativa.0 || espelho.tick > simulacao.0.tick {
         simulacao.0 = espelho;
+        rede_ativa.0 = true;
     }
 }
 
-/// Endereço do servidor a partir de `--servidor <endereco>`.
+/// Endereço do servidor a partir de `--servidor <endereco>` ou `--servidor=<endereco>`.
 fn argumento_servidor() -> Option<std::net::SocketAddr> {
-    let mut args = std::env::args().skip(1);
+    argumento_servidor_de(&std::env::args().skip(1).collect::<Vec<_>>())
+}
+
+/// Interpreta o endereço do servidor na lista de argumentos.
+fn argumento_servidor_de(args: &[String]) -> Option<std::net::SocketAddr> {
+    let mut args = args.iter();
     while let Some(arg) = args.next() {
-        if arg == "--servidor" {
-            return args.next().and_then(|valor| valor.parse().ok());
-        }
+        let valor = if arg == "--servidor" {
+            let Some(valor) = args.next() else {
+                eprintln!("--servidor exige um endereco (ex.: 127.0.0.1:7777)");
+                return None;
+            };
+            valor.clone()
+        } else if let Some(valor) = arg.strip_prefix("--servidor=") {
+            valor.to_owned()
+        } else {
+            continue;
+        };
+        let Ok(endereco) = valor.parse() else {
+            eprintln!("--servidor: endereco invalido: {valor}");
+            return None;
+        };
+        return Some(endereco);
     }
     None
 }
@@ -4905,5 +4933,32 @@ fn atualizar_texto(
         if **texto != debug {
             (**texto).clone_from(&debug);
         }
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::argumento_servidor_de;
+
+    fn args(partes: &[&str]) -> Vec<String> {
+        partes.iter().map(|parte| (*parte).to_string()).collect()
+    }
+
+    #[test]
+    fn servidor_aceita_as_duas_formas() {
+        assert!(argumento_servidor_de(&args(&["--servidor", "127.0.0.1:7777"])).is_some());
+        assert!(argumento_servidor_de(&args(&["--servidor=127.0.0.1:7777"])).is_some());
+        assert!(
+            argumento_servidor_de(&args(&["--servidor", "127.0.0.1:7777", "--bots"])).is_some()
+        );
+    }
+
+    #[test]
+    fn servidor_recusa_formas_invalidas() {
+        assert!(argumento_servidor_de(&args(&[])).is_none());
+        assert!(argumento_servidor_de(&args(&["--minimizado"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor", "nope"])).is_none());
+        assert!(argumento_servidor_de(&args(&["--servidor=localhost:4000"])).is_none());
     }
 }
