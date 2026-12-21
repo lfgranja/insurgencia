@@ -356,6 +356,10 @@
     "specs/116-espectador-rede/converge.md": {
       "bytes": 616,
       "sha256": "cac6514a52089bdc0f0d90b33b25274b27276e8fa127287243523c09e0643c43"
+    },
+    "specs/117-vitoria-rede/converge.md": {
+      "bytes": 388,
+      "sha256": "30c4cc0e6a6d03428d62951e292d7c8cefc9c28c02c275b43e634e360e50dc8c"
     }
   },
   "schema_version": "087.1.0"
