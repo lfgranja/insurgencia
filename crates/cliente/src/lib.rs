@@ -949,8 +949,41 @@ pub fn rotulo_canal_interrompido(interrompida: bool) -> &'static str {
     }
 }
 
+/// Destino de um passo de movimento enviado à rede: posição autoritativa em
+/// metros mais `passo_m` na direção normalizada. `None` sem direção.
+#[must_use]
+pub fn destino_movimento_rede(
+    base_m: (f64, f64),
+    direcao: (f32, f32),
+    passo_m: f64,
+) -> Option<(f64, f64)> {
+    let comprimento = f64::from(direcao.0).hypot(f64::from(direcao.1));
+    if comprimento <= f64::EPSILON {
+        return None;
+    }
+    let (dx, dy) = (
+        f64::from(direcao.0) / comprimento,
+        f64::from(direcao.1) / comprimento,
+    );
+    Some((base_m.0 + dx * passo_m, base_m.1 + dy * passo_m))
+}
+
 #[cfg(test)]
 mod testes {
+
+    #[test]
+    fn destino_de_rede_normaliza_e_ignora_zero() {
+        assert_eq!(
+            super::destino_movimento_rede((1.0, 2.0), (0.0, 0.0), 0.4),
+            None
+        );
+        let leste = super::destino_movimento_rede((1.0, 2.0), (2.0, 0.0), 0.4);
+        assert_eq!(leste, Some((1.4, 2.0)));
+        let diagonal = super::destino_movimento_rede((0.0, 0.0), (1.0, 1.0), 0.4);
+        let (x, y) = diagonal.expect("diagonal");
+        assert!((x - y).abs() < 1e-12 && (x.hypot(y) - 0.4).abs() < 1e-12);
+    }
+
     use super::{
         aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_patrulha,
         deve_armar_latch_falha, direcao_caridal, escala_sudito_convertido, estado_inicial,

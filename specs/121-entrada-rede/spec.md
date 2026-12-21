@@ -15,14 +15,14 @@ No modo conectado, `mover_jogador` não muta o mundo local: acumula a intenção
 
 **Acceptance Scenarios**:
 
-1. **Given** um cliente conectado com fila, **When** o jogador pressiona uma tecla de movimento, **Then** a fila recebe `mover` com destino ≤ 0,5 m do anterior enviado.
+1. **Given** um cliente conectado com fila, **When** o jogador pressiona uma tecla de movimento, **Then** a fila recebe no máximo 1 `mover` a cada 6 ticks do espelho, com destino a 0,4 m da posição autoritativa.
 2. **Given** o servidor, **Then** o comando é validado e aplicado (teste no crate `rede`).
 3. **Given** o modo solo, **Then** `mover_jogador` não muda de comportamento (fila `None`).
 
 ### Edge Cases
 
 - Fila ausente (solo): caminho atual intacto.
-- Destino inválido: a validação local contra o espelho já filtra antes de enfileirar.
+- Destino inválido: validado pelo servidor (o cliente não valida localmente no modo conectado).
 
 ## Requirements
 
@@ -30,7 +30,7 @@ No modo conectado, `mover_jogador` não muta o mundo local: acumula a intenção
 
 - **FR-121-001**: `EspectadorCompartilhado` DEVE ter variante com `FilaComandos` (`novo_com_fila`).
 - **FR-121-002**: No modo conectado, `mover_jogador` DEVE enfileirar `mover` em vez de agendar localmente.
-- **FR-121-003**: O envio DEVE ser limitado a um comando a cada 0,5 m de deslocamento.
+- **FR-121-003**: O envio DEVE ser limitado a um comando a cada 6 ticks do espelho, de 0,4 m, com base na posição autoritativa do espelho (nunca na intenção local em pixels).
 - **FR-121-004**: Sem fila, o comportamento DEVE ser idêntico ao atual.
 - **FR-121-005**: Nenhuma regra do `sim` muda; nenhum campo novo de protocolo.
 

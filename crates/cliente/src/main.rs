@@ -25,15 +25,15 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
-    deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, escala_sudito_convertido,
-    estado_inicial, fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
-    geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
-    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    nome_postura_agricola, objetivo_mais_proximo, pixels_para_metros, posicao_minimapa,
-    prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
-    VELOCIDADE,
+    destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal,
+    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
+    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
+    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
+    POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -142,9 +142,9 @@ struct EspectadorRede(EspectadorCompartilhado);
 #[derive(Resource, Default)]
 struct FilaJogador(Option<FilaComandos>);
 
-/// Último destino de movimento enviado à rede (metros).
+/// Último tick de espelho em que um movimento foi enviado à rede.
 #[derive(Resource, Default)]
-struct UltimoEnvioMovimento((f64, f64));
+struct UltimoEnvioMovimento(i64);
 
 /// O espelho já entregou ao menos um tick e assumiu o mundo renderizado.
 #[derive(Resource, Default)]
@@ -450,10 +450,10 @@ fn main() {
         .add_systems(PreUpdate, sincronizar_rede);
     if let Some(endereco) = servidor {
         let fila = FilaComandos::nova();
-        app.insert_resource(FilaJogador(Some(fila.clone())));
-        match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila) {
+        match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila.clone()) {
             Ok(espectador) => {
                 app.insert_resource(EspectadorRede(espectador));
+                app.insert_resource(FilaJogador(Some(fila)));
             }
             Err(erro) => {
                 eprintln!("servidor {endereco}: {erro}");
@@ -1940,6 +1940,24 @@ fn mover_jogador(
         return;
     }
 
+    if let Some(fila) = fila.0.as_ref() {
+        // Conectado: passo curto a cada 6 ticks, com base no espelho
+        // autoritativo; validação e seq são do servidor (nada local).
+        let tick = simulacao.0.tick;
+        if tick % 6 != 0 || tick == ultimo_envio.0 {
+            return;
+        }
+        ultimo_envio.0 = tick;
+        let base = simulacao
+            .0
+            .jogadores
+            .get(&PEER_ID)
+            .map_or((0.0, 0.0), |jogador| jogador.posicao);
+        if let Some(destino) = destino_movimento_rede(base, (direcao.x, direcao.y), 0.4) {
+            fila.enviar("mover", Some(destino));
+        }
+        return;
+    }
     let passo = direcao.normalize() * VELOCIDADE * tempo.delta_secs();
     let deslocado = deslocar(
         EstadoJogador {
@@ -1961,16 +1979,6 @@ fn mover_jogador(
         return;
     }
     local.intencao = deslocado.posicao;
-    if let Some(fila) = fila.0.as_ref() {
-        // Conectado: a intencao vai para a rede a cada 0,5 m; o servidor valida.
-        let distancia = (destino_m.0 - ultimo_envio.0 .0).hypot(destino_m.1 - ultimo_envio.0 .1);
-        if distancia < 0.5 {
-            return;
-        }
-        ultimo_envio.0 = destino_m;
-        fila.enviar("mover", Some(destino_m));
-        return;
-    }
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
