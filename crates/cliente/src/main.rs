@@ -27,14 +27,15 @@ use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
     destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal,
-    drenar_entrada, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
-    fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
-    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
-    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
-    parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal, CapturaQuadro,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X,
-    LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
+    drenar_entrada, elite_inicial, escala_sudito_convertido, estado_inicial,
+    fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
+    geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
+    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
+    nome_postura_agricola, objetivo_mais_proximo, parse_captura, pixels_para_metros,
+    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
+    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, CapturaQuadro, EstadoJogador, Geometria3d,
+    Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE,
+    TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -1919,7 +1920,11 @@ fn configurar(
         sinalizador.posicao = POSICAO_PEER_SINAL_3;
     }
     for (id, posicao) in PNJS_INICIAIS {
-        sim.adicionar_pnj(id, posicao);
+        if elite_inicial(id) {
+            sim.adicionar_pnj_elite(id, posicao);
+        } else {
+            sim.adicionar_pnj(id, posicao);
+        }
     }
     // Semente estática prototípica: ilhas, súditos e nós tornam a vitória observável no cliente.
     insurgencia_sim::semear_espelho_local(&mut sim);

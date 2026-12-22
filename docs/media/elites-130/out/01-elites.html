@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Elites semeadas de fábrica</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Elites semeadas de fábrica</h1>
+<p class="sub">a mecânica existia; ninguém a encontrava (spec 130)</p>
+<section><h2>O problema</h2><ul><li><strong>mecânica pronta</strong> elite resiste à metade da confusão de rumores (GDD 622/627)</li>
+<li><strong>seed ausente</strong> adicionar_pnj fixava elite: false; só testes mutavam à mão</li></ul></section><section><h2>A composição (autorizada pelo SWE)</h2><ul><li><strong>1 de 4</strong> exatamente um guarda de boot é elite (PNJS_ELITE_INICIAIS = [1])</li>
+<li><strong>API</strong> Mundo::adicionar_pnj_elite(id, posicao)</li>
+<li><strong>efeito</strong> rumores: 60 ticks na elite vs 120 nos comuns</li>
+<li><strong>[HIPÓTESE]</strong> stats multiplicados ficam fora até haver orçamento de poder</li></ul></section><section><h2>Prova</h2><ul><li><strong>lib</strong> elite_inicial marca exatamente 1 (teste de unidade)</li>
+<li><strong>sim</strong> teste de rumores via a API pública</li>
+<li><strong>gate</strong> ./verify.sh no CI do ALVO</li></ul></section>
+<footer>Pesquisa: HotS mercenary camp · Liquipedia Roshan · Blizzard creep basics · UCM 2019</footer>
+</main></body></html>

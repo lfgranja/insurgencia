@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Editor de conteúdo mínimo</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Editor de conteúdo mínimo</h1>
+<p class="sub">novo e selar sem recalcular hash à mão (spec 131)</p>
+<section><h2>O problema</h2><ul><li><strong>selo manual</strong> content_hash = sha256sum regras.cfg, conferido só na carga</li>
+<li><strong>risco</strong> hash divergente descoberto pelo servidor, não pelo autor</li></ul></section><section><h2>A ferramenta</h2><ul><li><strong>insurgencia-modulo novo</strong> cria Módulo mínimo válido e já selado</li>
+<li><strong>insurgencia-modulo selar</strong> recalcula hash/bytes, confere pelo contrato e grava</li>
+<li><strong>reuso</strong> validar_modulo / conferir_modulo / PROTOCOL_VERSION de contratos</li>
+<li><strong>ordem canônica</strong> chaves em BTreeMap; campos desconhecidos preservados</li></ul></section><section><h2>Prova</h2><ul><li><strong>fixture real</strong> selar modulos/exemplo preserva b2c11e6d…d4cd746</li>
+<li><strong>5 testes</strong> novo, recálculo, preservação, exemplo, manifesto ausente</li>
+<li><strong>limite</strong> selo é digest, não assinatura; JCS e validar --json depois</li></ul></section>
+<footer>Pesquisa: RFC 8785 · OCI descriptor · CLIG · Fabled validate-pack-inspect</footer>
+</main></body></html>

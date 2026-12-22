@@ -1695,6 +1695,20 @@ impl Mundo {
 
     /// Injeta (ou reinicia) um PNJ com `id` e `posicao` determinísticos.
     pub fn adicionar_pnj(&mut self, id: u64, posicao: (f64, f64)) {
+        self.inserir_pnj(id, posicao, false);
+    }
+
+    /// Injeta (ou reinicia) um PNJ de elite com `id` e `posicao` determinísticos.
+    ///
+    /// Defensor de elite resiste à metade da confusão de `espalhar_rumores`
+    /// (GDD §10.4; `TICKS_RUMORES_ELITE`). A composição de quem é elite é do
+    /// chamador (autorizada pelo SWE em 2026-12-22).
+    pub fn adicionar_pnj_elite(&mut self, id: u64, posicao: (f64, f64)) {
+        self.inserir_pnj(id, posicao, true);
+    }
+
+    /// Insere um PNJ reiniciando o estado, com a marca de elite opcional.
+    fn inserir_pnj(&mut self, id: u64, posicao: (f64, f64), elite: bool) {
         self.pnjs.insert(
             id,
             Pnj {
@@ -1705,7 +1719,7 @@ impl Mundo {
                 ataque_ticks: 0,
                 marca_ticks: 0,
                 confuso_ticks: 0,
-                elite: false,
+                elite,
                 inoperante_ticks: 0,
                 lentidao_ticks: 0,
             },

@@ -3812,12 +3812,11 @@ fn hash_estado_cobre_analise_materialista() {
 #[test]
 fn espalhar_rumores_confunde_area_e_elite_metade() {
     let mut mundo = mundo_para_rumores();
-    mundo.adicionar_pnj(2, (3.0, 0.0));
+    mundo.adicionar_pnj_elite(2, (3.0, 0.0));
     mundo.adicionar_pnj(3, (6.0, 0.0));
     mundo.adicionar_pnj(4, (RAIO_RUMORES_M, 0.0));
-    if let Some(pnj) = mundo.pnjs.get_mut(&2) {
-        pnj.elite = true;
-    }
+    assert!(mundo.pnjs[&2].elite);
+    assert!(!mundo.pnjs[&1].elite);
     agendar_rumores(&mut mundo, 1, 1, 1, (0.0, 0.0));
     mundo.avancar_tick();
     assert_eq!(mundo.pnjs[&1].confuso_ticks, TICKS_RUMORES);
