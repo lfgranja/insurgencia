@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Reconciliação main -&gt; dev (pós-269)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Reconciliação main -&gt; dev (pós-269)</h1>
+<p class="sub">a promoção da captura interna foi mesclada ao main; dev precisa absorver o merge</p>
+<section><h2>Estado observado</h2><ul><li><strong>main</strong> d786183 - merge do PR #269 (captura interna + reconciliação)</li>
+<li><strong>dev</strong> a19fdb8 - head anterior à promoção</li>
+<li><strong>regra</strong> a próxima promoção dev -&gt; main exige main ancestral de dev</li></ul></section><section><h2>O que este PR faz</h2><ul><li><strong>merge</strong> origin/main entra na branch a partir de dev (árvore idêntica; só histórico)</li>
+<li><strong>efeito</strong> main volta a ser ancestral de dev</li>
+<li><strong>risco</strong> nenhum: nenhum arquivo de conteúdo muda</li></ul></section>
+<footer>Padrão dev/main do HQ: documentos/padrao-topologia-git-dev-main.md</footer>
+</main></body></html>
