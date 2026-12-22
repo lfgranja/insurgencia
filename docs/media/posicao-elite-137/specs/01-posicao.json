@@ -1,0 +1,33 @@
+{
+  "slug": "01-posicao",
+  "title": "O guarda elite em posição própria",
+  "subtitle": "antes ele nascia sobre o jogador; agora guarda a Ilha Central (spec 137)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "sobreposto", "text": "os 4 guardas nasciam a menos de 0,1 m do avatar"},
+        {"title": "invisível", "text": "o cone da elite ficava atrás do modelo do jogador"},
+        {"title": "HUD", "text": "Objetivo: PNJ elite a 0,0 m - provando a sobreposição"}
+      ]
+    },
+    {
+      "heading": "A mudança",
+      "items": [
+        {"title": "posição", "text": "o guarda elite passa a nascer sobre a Ilha Central (0,0), a 2,36 m do spawn"},
+        {"title": "comuns", "text": "os outros três guardas seguem junto ao spawn"},
+        {"title": "sem regra nova", "text": "posições são constantes de protótipo ([HIPÓTESE]), com teste da composição"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "antes", "text": "captura no head original (mesmo quadro e parâmetros)"},
+        {"title": "depois", "text": "captura com a mudança, elite circulada e com seta"},
+        {"title": "teste", "text": "a lib garante: elite a >= 2 m do spawn; comuns a < 0,2 m"},
+        {"title": "gate", "text": "./verify.sh no CI do ALVO"}
+      ]
+    }
+  ],
+  "footer": "Capturas em docs/evidencias/ciclo-137-elite-posicao/ · janela sempre em background"
+}
