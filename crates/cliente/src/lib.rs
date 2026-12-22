@@ -2111,13 +2111,16 @@ mod testes {
         let (x, y) = super::POSICAO_INICIAL;
         let spawn_m = super::pixels_para_metros((x, y));
         let distancia = |pos: (f64, f64)| (pos.0 - spawn_m.0).hypot(pos.1 - spawn_m.1);
+        let mut elites = 0;
         for (id, pos) in super::PNJS_INICIAIS {
             if super::elite_inicial(id) {
+                elites += 1;
                 assert!(distancia(pos) >= 2.0, "elite deve guardar a Ilha Central");
             } else {
                 assert!(distancia(pos) < 0.2, "comum deve ficar junto ao spawn");
             }
         }
+        assert_eq!(elites, 1, "exatamente um guarda de boot e elite");
     }
 
     #[test]
