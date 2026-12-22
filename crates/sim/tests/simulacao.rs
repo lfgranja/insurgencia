@@ -911,6 +911,53 @@ fn barricada_apos_45_ticks_debita_20() {
 }
 
 #[test]
+fn barreira_bloqueia_passagem() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(2);
+    reposicionar_jogador_carga(&mut mundo, 2, (2.6, 0.0));
+    mundo.barreiras.insert(
+        1,
+        barreira_teste(1, 1, (1.0, 0.0), PV_BARREIRA, TICKS_DURACAO_BARREIRA),
+    );
+
+    // Entrar no raio de bloqueio (meia largura de 3 m): recusado.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((1.6, 0.0))),
+        Err(CodigoRecusa::CaminhoBloqueado)
+    );
+    // Rascar a borda: extremos fora do raio, mas o segmento cruza: recusado.
+    reposicionar_jogador_carga(&mut mundo, 2, (2.49, 0.245));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((2.49, -0.245))),
+        Err(CodigoRecusa::CaminhoBloqueado)
+    );
+    // Rota ao redor, sem cruzar o raio: aceita.
+    reposicionar_jogador_carga(&mut mundo, 2, (2.6, 0.0));
+    assert!(ValidacaoComandos::validar(&mundo, 2, "mover", 1, 1, Some((2.6, 1.0))).is_ok());
+}
+
+#[test]
+fn barreira_permite_sair_mas_nao_reentrar() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    // O construtor cria a barricada sob si mesmo.
+    reposicionar_jogador_carga(&mut mundo, 1, (1.0, 0.0));
+    mundo.barreiras.insert(
+        1,
+        barreira_teste(1, 1, (1.0, 0.0), PV_BARREIRA, TICKS_DURACAO_BARREIRA),
+    );
+
+    // De dentro para fora: permitido (não prende o construtor).
+    assert!(ValidacaoComandos::validar(&mundo, 1, "mover", 1, 1, Some((2.0, 0.0))).is_ok());
+    // Depois de sair, voltar a entrar: recusado.
+    reposicionar_jogador_carga(&mut mundo, 1, (2.6, 0.0));
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "mover", 1, 1, Some((1.6, 0.0))),
+        Err(CodigoRecusa::CaminhoBloqueado)
+    );
+}
+
+#[test]
 fn construcao_continua_apos_um_unico_comando() {
     let mut mundo = Mundo::new();
     mundo.adicionar_jogador(1);

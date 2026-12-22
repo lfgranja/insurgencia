@@ -1,0 +1,30 @@
+{
+  "slug": "01-aceite",
+  "title": "Aceite formal - rodada 3",
+  "subtitle": "duas partidas consecutivas no dev atual, uma com cliente modificado (274,9 s)",
+  "sections": [
+    {
+      "heading": "Por que revalidar",
+      "items": [
+        {"title": "desde a rodada 2", "text": "elites (130), stats (133), visual (135) e posição (137) entraram no dev"},
+        {"title": "critério", "text": "GDD §16.6: o MVP fecha com os critérios em duas partidas consecutivas, uma com cliente modificado"}
+      ]
+    },
+    {
+      "heading": "Resultado [EV]",
+      "items": [
+        {"title": "PASS", "text": "274,865 s; 1 passed, 51 skipped; exit 0"},
+        {"title": "partida 1", "text": "dois clientes normais -> vitória"},
+        {"title": "partida 2", "text": "cliente modificado (forja sinalizar_alavanca) -> vitória, sem divergência; a forja não captura"}
+      ]
+    },
+    {
+      "heading": "Leitura",
+      "items": [
+        {"title": "sem regressão", "text": "as mudanças recentes não quebraram o fechamento de duas partidas"},
+        {"title": "limite", "text": "o teste é #[ignore] (custo ~5 min) e roda nas rodadas formais, não no gate padrão"}
+      ]
+    }
+  ],
+  "footer": "Evidência: .specify/validations/aceite-duas-partidas/evidence.md (rodada 3)"
+}

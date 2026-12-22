@@ -1,0 +1,18 @@
+{
+  "slug": "01-regra",
+  "titulo": "Barricada bloqueia passagem",
+  "subtitulo": "sim: mover passa a respeitar a barreira ativa (GDD 10.3 / 16)",
+  "blocos": [
+    ["regra", "Barreira ativa: parede de 3 m, raio de bloqueio de 1,5 m"],
+    ["permitido", "Sair de dentro do raio: permitido (o construtor nao fica preso)"],
+    ["recusado", "Entrar, cruzar ou raspar a borda: CodigoRecusa::CaminhoBloqueado"]
+  ],
+  "diagrama": {
+    "barreira": [620, 620],
+    "raio_px": 135,
+    "origem": [1120, 500],
+    "destino_bloqueado": [790, 560],
+    "destino_livre": [1120, 730]
+  },
+  "rodape": "MDMV - Insurgencia - 2026-12-22 - render determinístico (PIL, sem rede)"
+}
