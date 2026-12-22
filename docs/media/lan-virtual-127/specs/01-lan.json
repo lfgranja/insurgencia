@@ -1,0 +1,33 @@
+{
+  "slug": "01-lan",
+  "title": "LAN virtualizada com netns + veth",
+  "subtitle": "duas pilhas de rede isoladas numa máquina, sem loopback (spec 127)",
+  "sections": [
+    {
+      "heading": "Por que",
+      "items": [
+        {"title": "8.4", "text": "a prova de LAN exigia duas máquinas físicas"},
+        {"title": "hoje", "text": "unshare -rmn permite namespaces sem root nesta máquina"}
+      ]
+    },
+    {
+      "heading": "Arquitetura do venue",
+      "items": [
+        {"title": "unshare -rmn", "text": "user + mount + net namespace (CAP_NET_ADMIN próprio)"},
+        {"title": "netns A", "text": "servidor em 10.213.0.1, veth0"},
+        {"title": "netns lan-b", "text": "cliente em 10.213.0.2, veth1"},
+        {"title": "veth0 <-> veth1", "text": "segmento Ethernet virtual: pacotes atravessam o par, não o loopback"}
+      ]
+    },
+    {
+      "heading": "O aceite",
+      "items": [
+        {"title": "rota", "text": "ip route get 10.213.0.1 mostra dev veth1 no lado B"},
+        {"title": "socket", "text": "servidor_rede em A, cliente_rede em B: convergiu=true"},
+        {"title": "visual", "text": "cliente jogável com --captura grava o quadro pela veth"},
+        {"title": "limite", "text": "não é a NIC física; é o caminho de rede entre pilhas isoladas"}
+      ]
+    }
+  ],
+  "footer": "scripts/aceite/lan_virtual.sh · docs/ROTEIRO-TESTE-REDE.md (cenário 3b)"
+}

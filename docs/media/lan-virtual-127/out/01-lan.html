@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>LAN virtualizada com netns + veth</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>LAN virtualizada com netns + veth</h1>
+<p class="sub">duas pilhas de rede isoladas numa máquina, sem loopback (spec 127)</p>
+<section><h2>Por que</h2><ul><li><strong>8.4</strong> a prova de LAN exigia duas máquinas físicas</li>
+<li><strong>hoje</strong> unshare -rmn permite namespaces sem root nesta máquina</li></ul></section><section><h2>Arquitetura do venue</h2><ul><li><strong>unshare -rmn</strong> user + mount + net namespace (CAP_NET_ADMIN próprio)</li>
+<li><strong>netns A</strong> servidor em 10.213.0.1, veth0</li>
+<li><strong>netns lan-b</strong> cliente em 10.213.0.2, veth1</li>
+<li><strong>veth0 &lt;-&gt; veth1</strong> segmento Ethernet virtual: pacotes atravessam o par, não o loopback</li></ul></section><section><h2>O aceite</h2><ul><li><strong>rota</strong> ip route get 10.213.0.1 mostra dev veth1 no lado B</li>
+<li><strong>socket</strong> servidor_rede em A, cliente_rede em B: convergiu=true</li>
+<li><strong>visual</strong> cliente jogável com --captura grava o quadro pela veth</li>
+<li><strong>limite</strong> não é a NIC física; é o caminho de rede entre pilhas isoladas</li></ul></section>
+<footer>scripts/aceite/lan_virtual.sh · docs/ROTEIRO-TESTE-REDE.md (cenário 3b)</footer>
+</main></body></html>
