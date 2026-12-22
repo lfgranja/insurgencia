@@ -1,0 +1,24 @@
+{
+  "slug": "01-reconcile",
+  "title": "Reconciliação main -> dev (pós-271)",
+  "subtitle": "a evidência do aceite foi promovida ao main; dev precisa absorver o merge",
+  "sections": [
+    {
+      "heading": "Estado observado",
+      "items": [
+        {"title": "main", "text": "75dc786 - merge do PR #271 (evidência do aceite + mídia)"},
+        {"title": "dev", "text": "95dd21c - head anterior à promoção"},
+        {"title": "regra", "text": "a próxima promoção dev -> main exige main ancestral de dev"}
+      ]
+    },
+    {
+      "heading": "O que este PR faz",
+      "items": [
+        {"title": "merge", "text": "origin/main entra na branch a partir de dev (árvore idêntica; só histórico)"},
+        {"title": "efeito", "text": "main volta a ser ancestral de dev"},
+        {"title": "risco", "text": "nenhum: nenhum arquivo de conteúdo do jogo muda (só mídia)"}
+      ]
+    }
+  ],
+  "footer": "Padrão dev/main do HQ: documentos/padrao-topologia-git-dev-main.md"
+}

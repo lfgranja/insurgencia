@@ -72,6 +72,19 @@ cargo run -p insurgencia-cliente -- --minimizado --servidor=<IP-da-servidora>:77
 
 Esperado: os dois clientes convergem com o servidor pela LAN real. O nível de socket já é coberto pelo teste `dois_clientes_convergem_fora_do_loopback`; este cenário prova a rede física.
 
+## Cenário 3b - LAN virtualizada (uma máquina)
+
+Enquanto não há duas máquinas, `scripts/aceite/lan_virtual.sh` cria duas pilhas de rede isoladas (`netns`) ligadas por um segmento Ethernet virtual (`veth`) e roda servidor de um lado e cliente do outro - o cliente conecta a `10.213.0.1`, que **não** é loopback:
+
+```bash
+cargo build -p insurgencia-servidor --example servidor_rede --example cliente_rede
+scripts/aceite/lan_virtual.sh
+```
+
+Esperado: o lado B mostra a rota por `veth1`, o ping atravessa o veth e o cliente imprime `CLIENTE ... convergiu=true`.
+
+Isto **não** substitui o cenário 3: prova o caminho de rede entre pilhas isoladas numa máquina, não a NIC física. Requer `unshare -rn` permitido (user+net namespaces); em kernels restritos o script falha com mensagem clara.
+
 ## Cenário 4 - Aceite formal (duas partidas, cliente modificado)
 
 ```bash

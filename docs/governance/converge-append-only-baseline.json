@@ -396,6 +396,14 @@
     "specs/126-captura-cliente/converge.md": {
       "bytes": 459,
       "sha256": "f1ee08e4eca4745e30ce32b261e7bac5a66dec3ff912120f56612ac26c03af70"
+    },
+    "specs/127-lan-virtual/converge.md": {
+      "bytes": 405,
+      "sha256": "865bece7777fa7b555cc9aed0c448d1dad5a6abd138da7fef3f0c25e75d26fe1"
+    },
+    "specs/129-contribuicao/converge.md": {
+      "bytes": 363,
+      "sha256": "439f771960b5f68fdd1409b78424737a8cfd43d67c5e34825751d9f160f5e60c"
     }
   },
   "schema_version": "087.1.0"
