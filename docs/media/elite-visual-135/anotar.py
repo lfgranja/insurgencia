@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
 FONTE = RAIZ / "assets/fonts/NotoSans-Regular.ttf"
+ORIGINAL = RAIZ / "docs/evidencias/ciclo-135-elite/elite-visual-original.png"
 EVIDENCIA = RAIZ / "docs/evidencias/ciclo-135-elite/elite-visual.png"
 
 AMARELO = (255, 214, 64)
@@ -55,7 +56,7 @@ def seta(d: ImageDraw.ImageDraw, inicio: tuple[int, int], fim: tuple[int, int], 
 
 
 def main() -> None:
-    imagem = Image.open(EVIDENCIA).convert("RGBA")
+    imagem = Image.open(ORIGINAL).convert("RGBA")
     if imagem.size != (1280, 720):
         raise SystemExit(f"captura inesperada: {imagem.size}")
     d = ImageDraw.Draw(imagem, "RGBA")
