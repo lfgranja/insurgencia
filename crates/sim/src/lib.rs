@@ -57,6 +57,12 @@ pub const PV_BARREIRA: i64 = 200;
 /// Duração de uma barricada em ticks (12 s a 30 Hz).
 pub const TICKS_DURACAO_BARREIRA: i64 = 360;
 
+/// Largura da barricada em metros (GDD §10.3/§16: parede de 3 m).
+///
+/// A barreira é um ponto com PV; a metade desta largura é o raio de bloqueio
+/// de passagem (`[HIPÓTESE]` de protótipo, sem orientação de parede).
+pub const LARGURA_BARREIRA_M: f64 = 3.0;
+
 /// Custo em materiais para construir uma ponte provisória.
 pub const CUSTO_PONTE_MATERIAIS: i64 = 15;
 
@@ -6531,6 +6537,20 @@ impl ValidacaoComandos {
                 .values()
                 .any(|linha| segmentos_se_cruzam(jogador.posicao, (x, y), linha.inicio, linha.fim))
             {
+                return Err(CodigoRecusa::CaminhoBloqueado);
+            }
+            // Barricada bloqueia a passagem (GDD §10.3/§16: parede de 3 m).
+            // Quem já está dentro do raio (o construtor a cria sob si) pode
+            // sair; ninguém de fora entra nem atravessa.
+            let meia_largura = LARGURA_BARREIRA_M / 2.0;
+            if mundo.barreiras.values().any(|barreira| {
+                let origem_dentro = (origem_x - barreira.posicao.0)
+                    .hypot(origem_y - barreira.posicao.1)
+                    <= meia_largura;
+                !origem_dentro
+                    && distancia_ponto_segmento(barreira.posicao, (origem_x, origem_y), (x, y))
+                        <= meia_largura
+            }) {
                 return Err(CodigoRecusa::CaminhoBloqueado);
             }
         }
