@@ -404,6 +404,10 @@
     "specs/129-contribuicao/converge.md": {
       "bytes": 363,
       "sha256": "439f771960b5f68fdd1409b78424737a8cfd43d67c5e34825751d9f160f5e60c"
+    },
+    "specs/130-elites/converge.md": {
+      "bytes": 493,
+      "sha256": "7c0d480d13816f8483b00f4cac6e488e76c3002b21595fad2de42a5e50d1d9f3"
     }
   },
   "schema_version": "087.1.0"

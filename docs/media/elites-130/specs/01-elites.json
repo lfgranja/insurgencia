@@ -1,0 +1,32 @@
+{
+  "slug": "01-elites",
+  "title": "Elites semeadas de fábrica",
+  "subtitle": "a mecânica existia; ninguém a encontrava (spec 130)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "mecânica pronta", "text": "elite resiste à metade da confusão de rumores (GDD 622/627)"},
+        {"title": "seed ausente", "text": "adicionar_pnj fixava elite: false; só testes mutavam à mão"}
+      ]
+    },
+    {
+      "heading": "A composição (autorizada pelo SWE)",
+      "items": [
+        {"title": "1 de 4", "text": "exatamente um guarda de boot é elite (PNJS_ELITE_INICIAIS = [1])"},
+        {"title": "API", "text": "Mundo::adicionar_pnj_elite(id, posicao)"},
+        {"title": "efeito", "text": "rumores: 60 ticks na elite vs 120 nos comuns"},
+        {"title": "[HIPÓTESE]", "text": "stats multiplicados ficam fora até haver orçamento de poder"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "lib", "text": "elite_inicial marca exatamente 1 (teste de unidade)"},
+        {"title": "sim", "text": "teste de rumores via a API pública"},
+        {"title": "gate", "text": "./verify.sh no CI do ALVO"}
+      ]
+    }
+  ],
+  "footer": "Pesquisa: HotS mercenary camp · Liquipedia Roshan · Blizzard creep basics · UCM 2019"
+}
