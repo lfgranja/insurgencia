@@ -1540,6 +1540,8 @@ A identidade visual da Ilha Central segue a definição da seção 8; esta seç�
 - A canalização não avança se uma das duas funções morrer ou deixar a Ilha Central; a presença de outros jogadores não a substitui.
 - Interromper a canalização zera o progresso; a vitória é declarada pelo servidor, não pelo cliente.
 
+> **Nota de evolução (2026-12-22) — vigente.** Autorizada pelo SWE neste ciclo. O núcleo Rust implementa a vitória por **Autogestão na Ilha Central** sobre o modelo de **Nós de Controle**: a partida termina quando todos os Nós são convertidos e a resistência ideológica zera (`fase_vitoria`, `crates/sim/src/lib.rs`). Isto **substitui** os critérios da "Condição de vitória (escala do MVP)" acima (três ilhas de rota + 4 s de canalização conjunta por Artesão e Guerreiro vivos e presentes na Ilha Central). Os critérios antigos permanecem como registro histórico **não normativo** do MVP Godot; os demais itens do §16.4 seguem normativos. O fechamento em duas partidas consecutivas (§16.6), uma com cliente modificado, continua valendo e é coberto por `aceite_duas_partidas_consecutivas` (`crates/servidor/tests/rede.rs`). Evidência: `specs/132-canonicalizacao-nos/`. Em caso de divergência, vale esta nota.
+
 ### 16.5 Rastreabilidade da fantasia às mecânicas
 
 Cadeia ancorada nas seções 5 a 7.
