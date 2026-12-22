@@ -4315,6 +4315,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "insurgencia-modulo-cli"
+version = "0.1.0"
+dependencies = [
+ "insurgencia-contratos",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "insurgencia-rede"
 version = "0.1.0"
 dependencies = [

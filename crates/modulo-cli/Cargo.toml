@@ -1,0 +1,16 @@
+[package]
+name = "insurgencia-modulo-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "insurgencia-modulo"
+path = "src/main.rs"
+
+[dependencies]
+# Contrato do Módulo (validar/conferir) - mesma fonte que o servidor usa.
+insurgencia-contratos = { path = "../contratos" }
+# Manifesto JSON e hash canônico do conteúdo.
+serde_json = "=1.0.140"
+sha2 = "=0.10.9"
+thiserror = "=2.0.21"
