@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>O marcador visual da elite</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>O marcador visual da elite</h1>
+<p class="sub">mecânica diferente, agora visível na HUD e na cena (spec 135)</p>
+<section><h2>Antes e depois</h2><ul><li><strong>antes</strong> todo PNJ: cone 9/30 vermelho e rótulo PNJ</li>
+<li><strong>depois</strong> elite: cone 14/48 âmbar e rótulo PNJ elite na HUD</li></ul></section><section><h2>Por que assim</h2><ul><li><strong>nunca só cor</strong> forma, tamanho e texto diferenciam (acessibilidade)</li>
+<li><strong>helpers puros</strong> dimensoes_marcador_pnj e rotulo_objetivo_pnj testados sem janela</li>
+<li><strong>sim intocado</strong> apresentação apenas</li></ul></section><section><h2>Prova</h2><ul><li><strong>testes</strong> dimensões maiores e rótulo nomeado</li>
+<li><strong>captura real</strong> PNG com Objetivo: PNJ elite a 0,0 m</li>
+<li><strong>gate</strong> ./verify.sh no CI do ALVO</li></ul></section>
+<footer>docs/evidencias/ciclo-135-elite/ · AGENTS.md (acessibilidade)</footer>
+</main></body></html>

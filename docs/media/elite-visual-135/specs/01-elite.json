@@ -1,0 +1,31 @@
+{
+  "slug": "01-elite",
+  "title": "O marcador visual da elite",
+  "subtitle": "mecânica diferente, agora visível na HUD e na cena (spec 135)",
+  "sections": [
+    {
+      "heading": "Antes e depois",
+      "items": [
+        {"title": "antes", "text": "todo PNJ: cone 9/30 vermelho e rótulo PNJ"},
+        {"title": "depois", "text": "elite: cone 14/48 âmbar e rótulo PNJ elite na HUD"}
+      ]
+    },
+    {
+      "heading": "Por que assim",
+      "items": [
+        {"title": "nunca só cor", "text": "forma, tamanho e texto diferenciam (acessibilidade)"},
+        {"title": "helpers puros", "text": "dimensoes_marcador_pnj e rotulo_objetivo_pnj testados sem janela"},
+        {"title": "sim intocado", "text": "apresentação apenas"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "testes", "text": "dimensões maiores e rótulo nomeado"},
+        {"title": "captura real", "text": "PNG com Objetivo: PNJ elite a 0,0 m"},
+        {"title": "gate", "text": "./verify.sh no CI do ALVO"}
+      ]
+    }
+  ],
+  "footer": "docs/evidencias/ciclo-135-elite/ · AGENTS.md (acessibilidade)"
+}

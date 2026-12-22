@@ -1005,6 +1005,29 @@ pub fn elite_inicial(id: u64) -> bool {
     PNJS_ELITE_INICIAIS.contains(&id)
 }
 
+/// Dimensões do cone que marca um PNJ no espelho: `(raio, altura)`.
+///
+/// Defensores de elite são maiores **e** de outra cor (nunca só cor, para
+/// acessibilidade): `[HIPÓTESE]` de protótipo da composição autorizada.
+#[must_use]
+pub fn dimensoes_marcador_pnj(elite: bool) -> (f32, f32) {
+    if elite {
+        (14.0, 48.0)
+    } else {
+        (9.0, 30.0)
+    }
+}
+
+/// Rótulo do objetivo de um PNJ na HUD: o defensor de elite é nomeado.
+#[must_use]
+pub fn rotulo_objetivo_pnj(elite: bool) -> &'static str {
+    if elite {
+        "PNJ elite"
+    } else {
+        "PNJ"
+    }
+}
+
 /// Quadro padrão em que a captura é disparada quando `--captura-quadro` falta.
 pub const QUADRO_CAPTURA_PADRAO: u32 = 240;
 
@@ -2063,6 +2086,20 @@ mod testes {
         }
         assert!(!super::elite_inicial(99));
         assert_eq!(super::PNJS_ELITE_INICIAIS.len(), 1);
+    }
+
+    #[test]
+    fn dimensoes_marcador_pnj_destacam_a_elite() {
+        let (raio_comum, altura_comum) = super::dimensoes_marcador_pnj(false);
+        let (raio_elite, altura_elite) = super::dimensoes_marcador_pnj(true);
+        assert!(raio_elite > raio_comum);
+        assert!(altura_elite > altura_comum);
+    }
+
+    #[test]
+    fn rotulo_objetivo_pnj_nomeia_a_elite() {
+        assert_eq!(super::rotulo_objetivo_pnj(true), "PNJ elite");
+        assert_eq!(super::rotulo_objetivo_pnj(false), "PNJ");
     }
 
     #[test]
