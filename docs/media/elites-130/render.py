@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do PR de reconciliação dev/main a partir dos specs declarativos.
+"""Renderiza a mídia do PR de elites a partir dos specs declarativos.
 
 Uso: python3 docs/media/elites-130/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).

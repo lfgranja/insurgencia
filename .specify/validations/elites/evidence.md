@@ -15,3 +15,9 @@
 
 - `adicionar_pnj` manteve o comportamento (elite falso); a API nova é aditiva.
 - A composição (`PNJS_ELITE_INICIAIS = [1]`) vive no espelho do cliente: nenhum golden hash da `sim` mudou.
+
+## 2026-12-22 - suítes completas (achado da ACR do 279)
+
+- `cargo nextest run -p insurgencia-sim` -> `Summary 281 tests run: 281 passed, 0 skipped` (golden hashes estáveis; `adicionar_pnj` inalterado).
+- `cargo nextest run -p insurgencia-cliente --lib` -> `Summary 47 tests run: 47 passed, 0 skipped` (inclui `elite_inicial_marca_exatamente_um_guarda`).
+- O binário do cliente compila (`cargo clippy -p insurgencia-cliente --all-targets` limpo, 8m00s).
