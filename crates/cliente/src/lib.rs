@@ -10,10 +10,35 @@ use std::collections::{BTreeSet, VecDeque};
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
 use insurgencia_rede::rede::FilaComandos;
-use insurgencia_sim::{Comando, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS};
+use insurgencia_sim::{
+    Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS,
+};
 
 /// Meia-largura da área jogável, em unidades de tela.
 pub const LIMITE_X: f32 = 580.0;
+
+/// Modelo GLB do PNJ defensor da milícia (mesmo rig do guerreiro).
+pub const MODELO_PNJ: &str =
+    "modulos/insurgencia-vanilla/personagens/pnj_defensor_milicia.glb#Scene0";
+
+/// Modelo GLB do súdito trabalhador (mesmo rig do camponês).
+pub const MODELO_SUDITO: &str =
+    "modulos/insurgencia-vanilla/personagens/sudito_trabalhador.glb#Scene0";
+
+/// Modelo GLB do avatar para a função do jogador.
+///
+/// Os cinco GLB de `personagens/` compartilham o rig humanoide `RI-HUM-01`;
+/// o sufixo `#Scene0` seleciona a cena única de cada arquivo.
+#[must_use]
+pub fn caminho_personagem(funcao: Funcao) -> &'static str {
+    match funcao {
+        Funcao::Artesao => "modulos/insurgencia-vanilla/personagens/artesao.glb#Scene0",
+        Funcao::Guerreiro => "modulos/insurgencia-vanilla/personagens/guerreiro.glb#Scene0",
+        Funcao::Intelectual => "modulos/insurgencia-vanilla/personagens/intelectual.glb#Scene0",
+        Funcao::Campones => "modulos/insurgencia-vanilla/personagens/campones.glb#Scene0",
+        Funcao::Agitador => "modulos/insurgencia-vanilla/personagens/agitador.glb#Scene0",
+    }
+}
 
 /// Meia-altura da área jogável, em unidades de tela.
 pub const LIMITE_Y: f32 = 310.0;
@@ -1103,6 +1128,28 @@ pub fn parse_captura(args: &[String]) -> Result<Option<CapturaQuadro>, String> {
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn caminho_personagem_cobre_as_cinco_funcoes() {
+        use insurgencia_sim::Funcao;
+        let funcoes = [
+            (Funcao::Artesao, "artesao.glb#Scene0"),
+            (Funcao::Guerreiro, "guerreiro.glb#Scene0"),
+            (Funcao::Intelectual, "intelectual.glb#Scene0"),
+            (Funcao::Campones, "campones.glb#Scene0"),
+            (Funcao::Agitador, "agitador.glb#Scene0"),
+        ];
+        for (funcao, esperado) in funcoes {
+            let caminho = super::caminho_personagem(funcao);
+            assert!(caminho.ends_with(esperado), "{caminho}");
+            assert!(
+                caminho.starts_with("modulos/insurgencia-vanilla/personagens/"),
+                "{caminho}"
+            );
+        }
+        assert!(super::MODELO_PNJ.ends_with("pnj_defensor_milicia.glb#Scene0"));
+        assert!(super::MODELO_SUDITO.ends_with("sudito_trabalhador.glb#Scene0"));
+    }
+
     #[test]
     fn drenar_entrada_transfere_para_a_fila_em_ordem() {
         let mut pendentes = std::collections::VecDeque::new();
