@@ -1018,6 +1018,16 @@ pub fn dimensoes_marcador_pnj(elite: bool) -> (f32, f32) {
     }
 }
 
+/// Posições de boot dos quatro guardas do espelho local, em metros
+/// (`[HIPÓTESE]`/protótipo, não cânone). O guarda de elite nasce sobre a Ilha
+/// Central (a 2,36 m do ponto de partida); os demais ficam junto ao jogador.
+pub const PNJS_INICIAIS: [(u64, (f64, f64)); 4] = [
+    (1, (0.0, 0.0)),
+    (2, (-0.04, -2.36)),
+    (3, (0.0, -2.32)),
+    (4, (0.0, -2.40)),
+];
+
 /// Rótulo do objetivo de um PNJ na HUD: o defensor de elite é nomeado.
 #[must_use]
 pub fn rotulo_objetivo_pnj(elite: bool) -> &'static str {
@@ -2094,6 +2104,23 @@ mod testes {
         let (raio_elite, altura_elite) = super::dimensoes_marcador_pnj(true);
         assert!(raio_elite > raio_comum);
         assert!(altura_elite > altura_comum);
+    }
+
+    #[test]
+    fn guarda_elite_nasce_longe_do_spawn_e_comuns_junto() {
+        let (x, y) = super::POSICAO_INICIAL;
+        let spawn_m = super::pixels_para_metros((x, y));
+        let distancia = |pos: (f64, f64)| (pos.0 - spawn_m.0).hypot(pos.1 - spawn_m.1);
+        let mut elites = 0;
+        for (id, pos) in super::PNJS_INICIAIS {
+            if super::elite_inicial(id) {
+                elites += 1;
+                assert!(distancia(pos) >= 2.0, "elite deve guardar a Ilha Central");
+            } else {
+                assert!(distancia(pos) < 0.2, "comum deve ficar junto ao spawn");
+            }
+        }
+        assert_eq!(elites, 1, "exatamente um guarda de boot e elite");
     }
 
     #[test]
