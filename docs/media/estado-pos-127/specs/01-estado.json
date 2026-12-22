@@ -15,7 +15,7 @@
       "heading": "O que ja funciona [EV]",
       "items": [
         {"title": "rede e cliente", "text": "insurgencia-rede (Lightyear UDP v2), cliente --servidor (28 acoes), --captura PNG e LAN veth"},
-        {"title": "aceite 124", "text": "aceite_duas_partidas_consecutivas passou headless em loopback (2 rodadas ~280 s; 1 comando forjado recusado)"}
+        {"title": "aceite 124", "text": "aceite_duas_partidas_consecutivas passou headless em loopback (2 rodadas ~280 s; 2a partida com cliente modificado sem captura)"}
       ]
     },
     {

@@ -1,6 +1,6 @@
 # STATE.md — Insurgência
 
-## Consolidação documental pós-ciclo 127 (2026-12-22T02:17Z)
+## Consolidação documental pós-ciclo 127 (2026-12-22T02:22Z)
 
 - **Fase / Âncora**: pós-ciclo 127 (`origin/dev = fd02ef1`, `origin/main = 75dc786`; `main` ancestral de `dev`, `dev` 7 commits à frente); **121** specs versionadas (**100** com `converge.md`), **152** assessments, **122** slugs de validation, **120** `release.md` versionados (**0** tags/releases no GitHub), **7** crates, **37** ações, **419** testes (`418` no gate + `1` `#[ignore]`).
 - **Decisões**: atualização datada append-top de `ROADMAP.md` e `OBJETIVO.md` registrando os avanços dos ciclos 103–127 (`insurgencia-rede`, `--servidor`, aceite formal de duas partidas `#[ignore]`, captura interna `--captura`, LAN virtualizada `netns+veth`) e documentando com transparência (Princípio VI) os bugs de integração cliente↔rede e as divergências semânticas remanescentes frente ao GDD §16.4.
