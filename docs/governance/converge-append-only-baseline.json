@@ -408,6 +408,10 @@
     "specs/131-editor/converge.md": {
       "bytes": 472,
       "sha256": "6900ca69ca48e30a0cbbca30a9a95eb11437f4bea37217f052cf278e321611f7"
+    },
+    "specs/132-canonicalizacao-nos/converge.md": {
+      "bytes": 311,
+      "sha256": "2e93d58b4f86382b589450e07b9666347cee812f7c38a3ff5d0bc39cd99426c2"
     }
   },
   "schema_version": "087.1.0"
