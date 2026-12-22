@@ -8,7 +8,7 @@
    -> `PASS insurgencia-sim::simulacao elite_tem_pv_dobrado_e_causa_dano_dobrado`; `Summary 1 test run: 1 passed, 281 skipped`; exit 0.
 2. `cargo nextest run -p insurgencia-sim` -> `Summary 282 tests run: 282 passed, 0 skipped` (regressão de goldens verde).
    `cargo clippy -p insurgencia-sim --all-targets -- -D warnings` -> sem warnings; `cargo fmt --all` aplicado.
-3. Gate completo (`./verify.sh`): no CI do ALVO no head do PR.
+3. Gate completo (`./verify.sh`): [NV] ate o CI do ALVO rodar no head do PR.
 
 ## Observações
 
