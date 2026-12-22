@@ -997,3 +997,15 @@ Critério `impacto × confiança × fechamento × esforço⁻¹ × risco⁻¹`, 
 
 **Governança/R6**: R6 fora da sequência executável; nenhuma issue simulada. PR #76, promoção `dev→main` e deploy permanecem SWE-exclusivos. Venue para compilação pesada: GitHub Actions; captura visual HUD **[NV]**.
 
+## 2026-12-22T21:54Z — barricada bloqueia passagem (fluxo de bug)
+
+**Sessão/título**: `INSURGENCIA - barricada bloqueia passagem`. Âncoras [EV] (verificadas com `git`/`gh` em 2026-12-22): `origin/dev=9b34ca2` (merge do PR #295) e `origin/main=2aa9ee8` (promoção #290); checkout compartilhado em `dev` `43c6302` (321 commits atrás, preservado intocado, 3 arquivos modificados); worktree `.specify/queue/worktrees/barreira-bloqueia-passagem`, branch `fix/barreira-bloqueia-passagem` (já mesclada e apagada). PR #296 (`dev→main`) aberto e verde no head `9b34ca2` (run 51180186392), pendente do SWE.
+
+**Escolha (80/20)**: item derivado da nota de auditoria de 2026-12-22 em `OBJETIVO.md` — `Barreira` não bloqueava `mover`, embora o GDD §10.3/§16 (linha 1534) diga que a barricada de 3 m bloqueia passagem por 12 s. Impacto no jogador, confiança em código, fechamento de um desvio semântico, esforço médio, risco baixo.
+
+**DoD provada**: `mover` recusa (`CaminhoBloqueado`) entrar, cruzar ou raspar o raio de 1,5 m de barreira ativa; sair de dentro é permitido e reentrar é recusado. `LARGURA_BARREIRA_M = 3.0` documentado como `[HIPÓTESE]` (barreira é ponto com PV, sem orientação de parede).
+
+**Verificação [EV]** (2026-12-22): `cargo test -p insurgencia-sim` → 285 passed; `cargo clippy -p insurgencia-sim --all-targets -- -D warnings` → No issues found; `./verify.sh` na worktree → ALL STAGES OK (433 tests run: 433 passed, 1 skipped; check 18 s, clippy 33 s, testes 1445 s, fmt 4 s); CI do PR #295 → 4/4 checks SUCCESS no head `74d307d` (run 51177550394); ACR independente → APPROVE; merge em `dev` → `9b34ca2`. Artefatos: `.specify/bugs/barreira-bloqueia-passagem/{assessment,fix,test}.md`, `docs/media/barreira-bloqueia-passagem/`.
+
+**[NV]**: merge de #296 em `main`, deploy e tag SemVer (SWE); LAN física entre duas máquinas; duas janelas humanas simultâneas.
+
