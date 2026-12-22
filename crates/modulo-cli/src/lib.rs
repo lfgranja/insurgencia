@@ -34,9 +34,64 @@ pub enum ErroModulo {
     /// JSON mal-formado ao reescrever o manifesto.
     #[error("json: {0}")]
     Json(#[from] serde_json::Error),
+    /// Conteúdo do Módulo inválido pelo contrato ou com selo divergente.
+    #[error("invalido: {0}")]
+    Invalido(String),
     /// Uso incorreto da linha de comando.
     #[error("uso: {0}")]
     Uso(String),
+}
+
+/// Resultado da validação de um Módulo, sem gravar nada.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidacaoModulo {
+    /// Identificador lido do manifesto (vazio se o formato for inválido).
+    pub module_id: String,
+    /// Hash declarado no manifesto.
+    pub content_hash: String,
+    /// Hash recalculado do arquivo de regras.
+    pub hash_regras: String,
+    /// Erro do contrato, quando houver.
+    pub erro: Option<String>,
+}
+
+impl ValidacaoModulo {
+    /// `true` quando o manifesto é válido e o selo confere com as regras.
+    #[must_use]
+    pub fn valido(&self) -> bool {
+        self.erro.is_none() && self.content_hash.eq_ignore_ascii_case(&self.hash_regras)
+    }
+}
+
+/// Valida `dir/module.json` contra o contrato e o hash atual do arquivo de
+/// regras, sem gravar nada.
+///
+/// # Errors
+/// Devolve [`ErroModulo::Io`] quando o manifesto ou o arquivo de regras não
+/// puderem ser lidos. Conteúdo inválido é reportado em
+/// [`ValidacaoModulo::erro`], não como erro desta função.
+pub fn validar(dir: &Path) -> Result<ValidacaoModulo, ErroModulo> {
+    let caminho = dir.join("module.json");
+    let texto = fs::read_to_string(&caminho)?;
+    let modulo = validar_modulo(&texto);
+    let (module_id, content_hash, rules) = match &modulo {
+        Ok(m) => (m.module_id.clone(), m.content_hash.clone(), m.rules.clone()),
+        Err(_) => (String::new(), String::new(), REGRAS_PADRAO.to_string()),
+    };
+    let regras = fs::read(dir.join(&rules))?;
+    let (hash_regras, _) = selo_conteudo(&regras);
+    let erro = match &modulo {
+        Ok(_) => conferir_modulo(&texto, PROTOCOL_VERSION, Some(&hash_regras))
+            .err()
+            .map(|erro| erro.to_string()),
+        Err(erro) => Some(erro.to_string()),
+    };
+    Ok(ValidacaoModulo {
+        module_id,
+        content_hash,
+        hash_regras,
+        erro,
+    })
 }
 
 /// Calcula `(sha256 hexadecimal, bytes)` de um conteúdo.
