@@ -6,13 +6,13 @@ Insurgência é um framework de MOBA open-source em pt-BR, licenciado sob MIT (`
 
 - Leia o design canônico: `docs/GDD - Insurgência.md`. Regras de jogo só existem lá; números de combate no código são `[HIPÓTESE]`/protótipo, não cânone.
 - A arquitetura vigente está no `AGENTS.md` da raiz (Rust: `crates/sim` é o núcleo determinístico, `crates/servidor` transporta, `crates/cliente` é o cliente Bevy).
-- Dúvida de conduta: a governança da comunidade está no GDD §15. Ainda não há fundação formal nem código de conduta publicado (GDD §15.9).
+- Dúvida de conduta: a governança da comunidade está no GDD §15 (princípios e anticaptura em §15.7; escopo de MVP em §15.9). Ainda não há fundação formal nem código de conduta publicado.
 
 ## Idioma
 
 - Nomes, comentários, docs e mensagens de erro de código: **pt-BR**.
 - Commits: Conventional Commits **em pt-BR** (`feat(cliente): ...`, `fix(sim): ...`).
-- Texto de PR e de issue: **inglês**, didático, com URLs explícitas quando o leitor precisa agir.
+- Títulos de PR: `tipo(escopo): descrição` - o escopo segue o histórico do repositório (em pt-BR, ex.: `docs(rede)`), a descrição em inglês. Corpo de PR e de issue: **inglês**, didático, com URLs explícitas quando o leitor precisa agir.
 
 ## Fluxo de branch
 
@@ -22,7 +22,7 @@ Insurgência é um framework de MOBA open-source em pt-BR, licenciado sob MIT (`
 
 ## Desenvolvimento guiado por spec (SDD)
 
-Trabalho funcional nasce de uma spec em `specs/NNN-slug/` (a numeração é sequencial em `origin/dev`):
+Trabalho funcional nasce de uma spec em `specs/NNN-slug/` (o número é o maior prefixo em `origin/dev` + 1; buracos na sequência são normais):
 
 1. `intake -> research -> problem -> concept -> decision` em `.specify/assessments/<slug>/`; só um `decision.md` com `Veredito: go` libera o specify.
 2. `spec.md`, `plan.md`, `checklists/`, `tasks.md`, `analyze.md`, `converge.md`.
