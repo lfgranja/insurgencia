@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>O guarda elite em posição própria</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>O guarda elite em posição própria</h1>
+<p class="sub">antes ele nascia sobre o jogador; agora guarda a Ilha Central (spec 137)</p>
+<section><h2>O problema</h2><ul><li><strong>sobreposto</strong> os 4 guardas nasciam a menos de 0,1 m do avatar</li>
+<li><strong>invisível</strong> o cone da elite ficava atrás do modelo do jogador</li>
+<li><strong>HUD</strong> Objetivo: PNJ elite a 0,0 m - provando a sobreposição</li></ul></section><section><h2>A mudança</h2><ul><li><strong>posição</strong> o guarda elite passa a nascer sobre a Ilha Central (0,0), a 2,36 m do spawn</li>
+<li><strong>comuns</strong> os outros três guardas seguem junto ao spawn</li>
+<li><strong>sem regra nova</strong> posições são constantes de protótipo ([HIPÓTESE]), com teste da composição</li></ul></section><section><h2>Prova</h2><ul><li><strong>antes</strong> captura no head original (mesmo quadro e parâmetros)</li>
+<li><strong>depois</strong> captura com a mudança, elite circulada e com seta</li>
+<li><strong>teste</strong> a lib garante: elite a &gt;= 2 m do spawn; comuns a &lt; 0,2 m</li>
+<li><strong>gate</strong> ./verify.sh no CI do ALVO</li></ul></section>
+<footer>Capturas em docs/evidencias/ciclo-137-elite-posicao/ · janela sempre em background</footer>
+</main></body></html>

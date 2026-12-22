@@ -26,15 +26,16 @@ use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
 use insurgencia_cliente::{
     aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
-    destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal,
-    drenar_entrada, elite_inicial, escala_sudito_convertido, estado_inicial,
-    fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
-    geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
-    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    nome_postura_agricola, objetivo_mais_proximo, parse_captura, pixels_para_metros,
-    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, CapturaQuadro, EstadoJogador, Geometria3d,
-    Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE,
+    destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots,
+    dimensoes_marcador_pnj, direcao_caridal, drenar_entrada, elite_inicial,
+    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
+    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
+    parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
+    rotulo_objetivo_pnj, CapturaQuadro, EstadoJogador, Geometria3d, Ilha, ILHAS,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, PNJS_INICIAIS, POSICOES_BOTS_IDLE,
     TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
@@ -76,14 +77,6 @@ const BOTS_PEERS: [u64; 7] = [4, 5, 6, 7, 8, 9, 10];
 
 /// Tolerância máxima, em metros, para alinhar o avatar à posição exata de um Nó.
 const TOLERANCIA_NO_M: f64 = 1.0;
-
-/// Posições fixas dos quatro guardas no protótipo (`[HIPÓTESE]`: sem mapa canônico).
-const PNJS_INICIAIS: [(u64, (f64, f64)); 4] = [
-    (1, (0.04, -2.36)),
-    (2, (-0.04, -2.36)),
-    (3, (0.0, -2.32)),
-    (4, (0.0, -2.40)),
-];
 
 /// Quantidade de vértices no contorno irregular de cada ilha.
 const LADOS_ILHA: u16 = 8;
@@ -1667,13 +1660,19 @@ fn criar_marcadores_estaticos(
     mundo: &Mundo,
 ) {
     for pnj in mundo.pnjs.values() {
+        let (raio, altura_cone) = dimensoes_marcador_pnj(pnj.elite);
+        let cor = if pnj.elite {
+            Color::srgb(0.95, 0.72, 0.16)
+        } else {
+            Color::srgb(0.80, 0.30, 0.22)
+        };
         spawnear_marcador(
             comandos,
             malhas,
             materiais,
             MarcadorPnj(pnj.id),
-            achatar(ConeMeshBuilder::new(9.0, 30.0, 6)),
-            Color::srgb(0.80, 0.30, 0.22),
+            achatar(ConeMeshBuilder::new(raio, altura_cone, 6)),
+            cor,
             pnj.posicao,
             12.0,
         );
@@ -4420,7 +4419,7 @@ fn candidatos_objetivo(simulacao: &Simulacao) -> Vec<(&'static str, (f64, f64))>
         candidatos.push(("Ponto de coleta", ponto.posicao));
     }
     for pnj in simulacao.0.pnjs.values().filter(|pnj| pnj.ativo) {
-        candidatos.push(("PNJ", pnj.posicao));
+        candidatos.push((rotulo_objetivo_pnj(pnj.elite), pnj.posicao));
     }
     candidatos
 }
