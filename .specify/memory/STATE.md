@@ -999,7 +999,7 @@ Critério `impacto × confiança × fechamento × esforço⁻¹ × risco⁻¹`, 
 
 ## 2026-12-22T21:57Z — barricada bloqueia passagem (fluxo de bug)
 
-**Sessão/título**: `INSURGENCIA - barricada bloqueia passagem`. Âncoras [EV] (verificadas com `git`/`gh` em 2026-12-22): `origin/dev=9b34ca2` (merge do PR #295) e `origin/main=2aa9ee8` (promoção #290); checkout compartilhado em `dev` `43c6302` (323 commits atrás de `9b34ca2` no momento da nota; recontar, preservado intocado, 3 arquivos modificados); worktree `.specify/queue/worktrees/barreira-bloqueia-passagem`, branch `fix/barreira-bloqueia-passagem` (já mesclada e apagada). PR #296 (`dev→main`) aberto e verde no head `9b34ca2` (run 51180186392), pendente do SWE.
+**Sessão/título**: `INSURGENCIA - barricada bloqueia passagem`. Âncoras [EV] (verificadas com `git`/`gh` em 2026-12-22): `origin/dev=9b34ca2` (merge do PR #295) e `origin/main=e4bff42` (merge #296 da promoção `dev→main` às 22:17Z); checkout compartilhado em `dev` `43c6302` (323 commits atrás de `9b34ca2` no momento da nota; recontar, preservado intocado, 3 arquivos modificados); worktree `.specify/queue/worktrees/barreira-bloqueia-passagem`, branch `fix/barreira-bloqueia-passagem` (já mesclada e apagada). PR #296 (`dev→main`) verde no head `9b34ca2` (run 51180186392) e mesclado em `main` pelo SWE às 22:17Z (`e4bff42`).
 
 **Escolha (80/20)**: item derivado da nota de auditoria de 2026-12-22 em `OBJETIVO.md` — `Barreira` não bloqueava `mover`, embora o GDD §10.3/§16 (linha 1534) diga que a barricada de 3 m bloqueia passagem por 12 s. Impacto no jogador, confiança em código, fechamento de um desvio semântico, esforço médio, risco baixo.
 

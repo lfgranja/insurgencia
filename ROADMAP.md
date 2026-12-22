@@ -1,15 +1,15 @@
 # ROADMAP.md — Insurgência
 
 > **Nota datada (2026-12-22T22:22Z) — vigente.** Estado sobre `origin/dev=9b34ca2` (merge #295; CI success no head, run `51180186392`):
-> - **Âncoras [EV]**: `origin/dev=9b34ca2`, `origin/main=2aa9ee8` (merge #290, promoção `dev→main` às 17:37Z); **0 PRs abertos antes desta nota** (#296 de promoção e #297 de docs abertos depois); **0 tags/releases no GitHub**; **0 deployments** e sem job de deploy.
+> - **Âncoras [EV]**: `origin/dev=9b34ca2`, `origin/main=e4bff42` (merge #296, promoção `dev→main` às 22:17Z; `dev` contido em `main`); **0 PRs abertos no head anterior**; o #297 (estes docs) segue aberto; **0 tags/releases no GitHub**; **0 deployments** e sem job de deploy.
 > - **Camada 1 (80/20 — CE-1..CE-5)**: equivalentes Rust presentes e verdes em CI contínuo (contratos v1, `sim` determinístico a 30 Hz + SHA-256, servidor CLI headless com `--modulo`, manifesto de Módulo + 6 gates Python, `verify.sh`).
 > - **Camada 2 (MVP GDD §16.4)**: avançou até a spec 135 — `crates/rede` (Lightyear 0.31 UDP, `VERSAO_REDE = 2`), cliente Bevy conectado, aceite headless de duas partidas (`#[ignore]`), LAN virtual, espectador, fila de comandos, elites. Faltam os 18 critérios do §16.4 sobre o jogo completo: 5v5 em 2 equipes, 12 ilhas, funções ativas, reservas, XP/itens, neblina, regras de Módulos em runtime.
 > - **Camada 3 (pós-MVP / Fase 5)**: `sim` com 37 ações; 9 delas ainda sem tecla/HUD no cliente. Faltam editor visual, governança comunitária, federação e release/deploy.
-> - **Quanto do caminho já foi percorrido** (sem percentual — a governança proíbe): Camada 1 consolidada; Camada 2 parcial (rede jogável e aceite headless, sem o jogo completo); Camada 3 no início. O detalhe por item está na nota vigente de `OBJETIVO.md` (2026-12-22T20:26Z).
+> - **Quanto do caminho já foi percorrido** (sem percentual — a governança proíbe): Camada 1 consolidada; Camada 2 parcial (rede jogável e aceite headless, sem o jogo completo); Camada 3 no início. O detalhe por item está na nota vigente de `OBJETIVO.md` (2026-12-22T22:22Z).
 > - **Falta para estar completa e definitivamente implementada**: (a) fechar as lacunas de integração cliente-rede (`PEER_ID` dinâmico, `semear()` nos exemplos, 9 ações sem tecla/HUD) e as regras de Módulos em runtime; (b) cumprir os 18 critérios do GDD §16.4 em duas partidas consecutivas, uma com cliente modificado; (c) Fase 5 (governança, editor, funções restantes); (d) infraestrutura externa (deploy/publicação, federação, portabilidade de conta) e primeira release SemVer, exclusivas do SWE.
 > - **[NV]**: aceite visual humano, LAN física, deploy, federação, reexecução local de `./verify.sh`.
 
-> **Nota datada (2026-12-22T14:55Z) — histórica** (superada pela nota de 2026-12-22T20:26Z). Reconciliação da sessão local de auditoria SDD e inventário de assets sobre a âncora `origin/dev=9fbf880`:
+> **Nota datada (2026-12-22T14:55Z) — histórica** (superada pela nota de 2026-12-22T22:22Z). Reconciliação da sessão local de auditoria SDD e inventário de assets sobre a âncora `origin/dev=9fbf880`:
 > - **Assets validados localmente [EV]**: `python3 scripts/ci/check_asset_manifest.py` -> `PASS (entradas=267 erros=0)` no checkout de trabalho; sem alteração de regras, código Rust ou CI.
 > - **Próximo passo operacional**: acompanhar CI e escalar o PR `#290` (`dev -> main`, exclusivo do SWE).
 
