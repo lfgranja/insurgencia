@@ -1,7 +1,7 @@
 # ROADMAP.md — Insurgência
 
-> **Nota datada (2026-12-22T20:26Z) — vigente.** Estado sobre `origin/dev=e456251` (merge #294; CI success no head, run `51126862975`):
-> - **Âncoras [EV]**: `origin/dev=e456251`, `origin/main=2aa9ee8` (merge #290, promoção `dev→main` às 17:37Z); **0 PRs abertos**; **0 tags/releases no GitHub**; **0 deployments** e sem job de deploy.
+> **Nota datada (2026-12-22T22:22Z) — vigente.** Estado sobre `origin/dev=9b34ca2` (merge #295; CI success no head, run `51180186392`):
+> - **Âncoras [EV]**: `origin/dev=9b34ca2`, `origin/main=2aa9ee8` (merge #290, promoção `dev→main` às 17:37Z); **0 PRs abertos antes desta nota** (#296 de promoção e #297 de docs abertos depois); **0 tags/releases no GitHub**; **0 deployments** e sem job de deploy.
 > - **Camada 1 (80/20 — CE-1..CE-5)**: equivalentes Rust presentes e verdes em CI contínuo (contratos v1, `sim` determinístico a 30 Hz + SHA-256, servidor CLI headless com `--modulo`, manifesto de Módulo + 6 gates Python, `verify.sh`).
 > - **Camada 2 (MVP GDD §16.4)**: avançou até a spec 135 — `crates/rede` (Lightyear 0.31 UDP, `VERSAO_REDE = 2`), cliente Bevy conectado, aceite headless de duas partidas (`#[ignore]`), LAN virtual, espectador, fila de comandos, elites. Faltam os 18 critérios do §16.4 sobre o jogo completo: 5v5 em 2 equipes, 12 ilhas, funções ativas, reservas, XP/itens, neblina, regras de Módulos em runtime.
 > - **Camada 3 (pós-MVP / Fase 5)**: `sim` com 37 ações; 9 delas ainda sem tecla/HUD no cliente. Faltam editor visual, governança comunitária, federação e release/deploy.
