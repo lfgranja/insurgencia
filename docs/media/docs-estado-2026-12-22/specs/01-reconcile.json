@@ -1,0 +1,12 @@
+{
+  "slug": "01-reconcile",
+  "titulo": "Documentação reconciliada com o código",
+  "subtitulo": "AGENTS, OBJETIVO, ROADMAP e STATE - delta verificado em 2026-12-22",
+  "blocos": [
+    ["fato", "AGENTS.md: 8 crates (rede e modulo-cli), 128 specs, 432 testes, fluxo de bug, --captura"],
+    ["delta", "OBJETIVO/ROADMAP: nota datada no topo com o estado de origin/dev e456251"],
+    ["delta", "STATE.md: registro do ciclo da barricada (PR #295 mesclado, #296 pendente do SWE)"],
+    ["limite", "Nenhuma regra, GDD, contrato ou código muda neste PR"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-22 - render determinístico (PIL, sem rede)"
+}
