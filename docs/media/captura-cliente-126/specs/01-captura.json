@@ -1,0 +1,33 @@
+{
+  "slug": "01-captura",
+  "title": "Captura interna do cliente",
+  "subtitle": "prova visual sem depender do servidor grafico (spec 126)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "captura externa", "text": "import/x11grab sob Wayland/XWayland leem preto sobre conteudo Vulkan"},
+        {"title": "venue headless", "text": "a copia descartavel do cliente nao serve como prova versionavel do modo conectado"}
+      ]
+    },
+    {
+      "heading": "A solucao",
+      "items": [
+        {"title": "--captura <arquivo>", "text": "dispara Screenshot::primary_window() no quadro alvo"},
+        {"title": "--captura-quadro N", "text": "padrao 240; le do render target, nao da tela"},
+        {"title": "save_to_disk + AppExit", "text": "grava o PNG e encerra com sucesso"},
+        {"title": "timeout", "text": "sem gravacao em 600 quadros, aborta com erro em vez de pendurar"}
+      ]
+    },
+    {
+      "heading": "O fluxo",
+      "items": [
+        {"title": "cliente conectado", "text": "espelho do servidor renderiza cena e HUD a cada quadro"},
+        {"title": "quadro alvo", "text": "capturar_quadro conta os quadros e dispara uma unica vez"},
+        {"title": "readback", "text": "o renderizador devolve a imagem da janela"},
+        {"title": "evidencia", "text": "PNG em docs/evidencias e anexado ao PR"}
+      ]
+    }
+  ],
+  "footer": "Processo: servidor loopback + cliente --servidor --captura -> PNG -> PR"
+}
