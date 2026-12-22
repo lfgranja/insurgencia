@@ -420,6 +420,10 @@
     "specs/133-elites-stats/converge.md": {
       "bytes": 331,
       "sha256": "1f506813f48e633f18c74f1eccd0a755d3eabbdd5ff937d9d522bf419ea34b7d"
+    },
+    "specs/134-editor-validar/converge.md": {
+      "bytes": 307,
+      "sha256": "34f1f87a5e55098b4e5ba6780e7c987a5344556b8b12680c5303277ac2ed5201"
     }
   },
   "schema_version": "087.1.0"

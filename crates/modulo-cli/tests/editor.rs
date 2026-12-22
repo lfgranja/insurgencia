@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use insurgencia_contratos::manifesto::conferir_modulo;
 use insurgencia_contratos::PROTOCOL_VERSION;
-use insurgencia_modulo_cli::{novo, selar, selo_conteudo, ErroModulo};
+use insurgencia_modulo_cli::{novo, selar, selo_conteudo, validar, ErroModulo};
 
 static CONTADOR: AtomicU64 = AtomicU64::new(0);
 
@@ -99,5 +99,68 @@ fn selar_recusa_diretorio_sem_manifesto() {
     let dir = dir_temporario("vazio");
     fs::create_dir_all(&dir).expect("dir");
     assert!(matches!(selar(&dir), Err(ErroModulo::Io(_))));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn validar_aprova_modulo_selado_e_recusa_hash_divergente() {
+    let dir = dir_temporario("validar");
+    novo(&dir, "insurgencia.teste").expect("novo");
+    let aprovado = validar(&dir).expect("validar");
+    assert!(aprovado.valido());
+    assert_eq!(aprovado.module_id, "insurgencia.teste");
+    assert_eq!(aprovado.content_hash, aprovado.hash_regras);
+
+    let caminho = dir.join("module.json");
+    let mut valor: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&caminho).expect("module.json")).expect("json");
+    valor["content_hash"] = serde_json::json!("0".repeat(64));
+    fs::write(
+        &caminho,
+        serde_json::to_string_pretty(&valor).expect("json"),
+    )
+    .expect("grava");
+    let recusado = validar(&dir).expect("validar");
+    assert!(!recusado.valido());
+    assert!(recusado.erro.is_some());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn validar_pela_linha_de_comando_usa_exit_codes_estaveis() {
+    let dir = dir_temporario("cli");
+    novo(&dir, "insurgencia.teste").expect("novo");
+    let bin = env!("CARGO_BIN_EXE_insurgencia-modulo");
+    let ok = std::process::Command::new(bin)
+        .args(["validar", dir.to_str().expect("utf8")])
+        .status()
+        .expect("roda");
+    assert_eq!(ok.code(), Some(0));
+    let json = std::process::Command::new(bin)
+        .args(["validar", dir.to_str().expect("utf8"), "--json"])
+        .output()
+        .expect("roda");
+    assert_eq!(json.status.code(), Some(0));
+    let saida: serde_json::Value = serde_json::from_slice(&json.stdout).expect("stdout e json");
+    assert_eq!(saida["valid"], true);
+    let uso = std::process::Command::new(bin)
+        .arg("validar")
+        .status()
+        .expect("roda");
+    assert_eq!(uso.code(), Some(2));
+    let caminho = dir.join("module.json");
+    let mut valor: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&caminho).expect("module.json")).expect("json");
+    valor["content_hash"] = serde_json::json!("0".repeat(64));
+    fs::write(
+        &caminho,
+        serde_json::to_string_pretty(&valor).expect("json"),
+    )
+    .expect("grava");
+    let invalido = std::process::Command::new(bin)
+        .args(["validar", dir.to_str().expect("utf8")])
+        .status()
+        .expect("roda");
+    assert_eq!(invalido.code(), Some(1));
     let _ = fs::remove_dir_all(&dir);
 }
