@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do PR de reconciliação dev/main a partir dos specs declarativos.
+"""Renderiza a mídia do PR de canonicalização por Nós a partir dos specs declarativos.
 
 Uso: python3 docs/media/canonicalizacao-132/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
