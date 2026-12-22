@@ -59,9 +59,8 @@ pub fn novo(dir: &Path, module_id: &str) -> Result<ModuloExterno, ErroModulo> {
         return Err(ErroModulo::Uso("module_id nao pode ser vazio".to_string()));
     }
     fs::create_dir_all(dir)?;
-    let regras = format!(
-        "; Regras do Módulo {module_id} - Núcleo MIT, sem serviço externo obrigatório.\n"
-    );
+    let regras =
+        format!("; Regras do Módulo {module_id} - Núcleo MIT, sem serviço externo obrigatório.\n");
     fs::write(dir.join(REGRAS_PADRAO), &regras)?;
     fs::write(dir.join("mapa.json"), "{}\n")?;
     fs::write(dir.join("personagens.json"), "[]\n")?;

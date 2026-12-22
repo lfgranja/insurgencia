@@ -39,7 +39,10 @@ fn executar(args: &[String]) -> Result<(), ErroModulo> {
                 .get(1)
                 .ok_or_else(|| ErroModulo::Uso("selar <DIR>".to_string()))?;
             let modulo = selar(Path::new(dir))?;
-            println!("MODULO {} selado: {}", modulo.module_id, modulo.content_hash);
+            println!(
+                "MODULO {} selado: {}",
+                modulo.module_id, modulo.content_hash
+            );
             Ok(())
         }
         _ => Err(ErroModulo::Uso(
