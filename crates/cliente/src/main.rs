@@ -20,6 +20,7 @@ use bevy::mesh::{
     SphereMeshBuilder,
 };
 use bevy::prelude::*;
+use bevy::render::view::window::screenshot::{save_to_disk, Screenshot, ScreenshotCaptured};
 use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
 use bevy::window::PrimaryWindow;
@@ -30,10 +31,10 @@ use insurgencia_cliente::{
     fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
     metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
-    pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
-    POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
+    parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal, CapturaQuadro,
+    EstadoJogador, Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X,
+    LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -129,6 +130,14 @@ struct ModoJanela(bool);
 /// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
 #[derive(Resource)]
 struct ModoBots(bool);
+
+/// Pedido de captura de tela (`--captura`), quando presente.
+#[derive(Resource, Default)]
+struct CapturaJanela(Option<CapturaQuadro>);
+
+/// Quadros de tolerância entre o disparo da captura e a gravação do arquivo
+/// antes de abortar com erro (a janela pode nunca renderizar, ex.: minimizada).
+const LIMITE_ESPERA_CAPTURA: u32 = 600;
 
 /// Endereço do servidor quando o cliente roda conectado (opção `--servidor`).
 #[derive(Resource, Default)]
@@ -370,13 +379,22 @@ struct MarcadoresDinamicos {
 }
 
 fn main() {
-    let minimizado = std::env::args().any(|arg| arg == "--minimizado");
-    let bots = std::env::args().any(|arg| arg == "--bots");
+    let args: Vec<String> = std::env::args().collect();
+    let minimizado = args.iter().any(|arg| arg == "--minimizado");
+    let bots = args.iter().any(|arg| arg == "--bots");
     let servidor = argumento_servidor();
+    let captura = match parse_captura(&args) {
+        Ok(captura) => captura,
+        Err(erro) => {
+            eprintln!("{erro}");
+            std::process::exit(2);
+        }
+    };
     let mut app = App::new();
     app.insert_resource(ModoJanela(minimizado))
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
+        .insert_resource(CapturaJanela(captura))
         .init_resource::<RedeAtiva>()
         .init_resource::<FilaJogador>()
         .init_resource::<UltimoEnvioMovimento>()
@@ -448,7 +466,8 @@ fn main() {
         .add_systems(Update, solicitar_a_revolta)
         .add_systems(Update, solicitar_plano_mestre)
         .add_systems(PreUpdate, sincronizar_rede)
-        .add_systems(PostUpdate, encaminhar_entrada);
+        .add_systems(PostUpdate, encaminhar_entrada)
+        .add_systems(Update, capturar_quadro);
     if let Some(endereco) = servidor {
         let fila = FilaComandos::nova();
         match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila.clone()) {
@@ -463,6 +482,46 @@ fn main() {
         }
     }
     app.run();
+}
+
+/// Dispara a captura do quadro da janela quando `--captura` foi pedido e
+/// encerra o app depois de gravar o arquivo.
+///
+/// A imagem vem do render target da janela (readback do renderizador), não de
+/// uma captura externa do servidor gráfico: funciona sob Wayland/XWayland, onde
+/// `import`/`x11grab` só enxergam preto sobre conteúdo Vulkan.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "SystemParam Bevy 0.20 exige Res<T> por valor"
+)]
+fn capturar_quadro(
+    mut commands: Commands,
+    captura: Res<CapturaJanela>,
+    mut quadro: Local<u32>,
+    mut saida: MessageWriter<AppExit>,
+) {
+    let Some(pedido) = &captura.0 else {
+        return;
+    };
+    *quadro = quadro.saturating_add(1);
+    if *quadro == pedido.quadro {
+        println!("CAPTURA {} quadro={}", pedido.caminho, pedido.quadro);
+        let caminho = pedido.caminho.clone();
+        commands
+            .spawn(Screenshot::primary_window())
+            .observe(save_to_disk(caminho))
+            .observe(
+                |_: On<ScreenshotCaptured>, mut saida: MessageWriter<AppExit>| {
+                    saida.write(AppExit::Success);
+                },
+            );
+    } else if *quadro > pedido.quadro.saturating_add(LIMITE_ESPERA_CAPTURA) {
+        eprintln!(
+            "CAPTURA FALHOU: sem gravação {} quadros após o alvo {}",
+            LIMITE_ESPERA_CAPTURA, pedido.quadro
+        );
+        saida.write(AppExit::error());
+    }
 }
 
 /// Caminho absoluto da pasta `assets`, sem depender de `BEVY_ASSET_ROOT`.
