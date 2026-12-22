@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Aceite formal - rodada 3</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Aceite formal - rodada 3</h1>
+<p class="sub">duas partidas consecutivas no dev atual, uma com cliente modificado (274,9 s)</p>
+<section><h2>Por que revalidar</h2><ul><li><strong>desde a rodada 2</strong> elites (130), stats (133), visual (135) e posição (137) entraram no dev</li>
+<li><strong>critério</strong> GDD §16.6: o MVP fecha com os critérios em duas partidas consecutivas, uma com cliente modificado</li></ul></section><section><h2>Resultado [EV]</h2><ul><li><strong>PASS</strong> 274,865 s; 1 passed, 51 skipped; exit 0</li>
+<li><strong>partida 1</strong> dois clientes normais -&gt; vitória</li>
+<li><strong>partida 2</strong> cliente modificado (forja sinalizar_alavanca) -&gt; vitória, sem divergência; a forja não captura</li></ul></section><section><h2>Leitura</h2><ul><li><strong>sem regressão</strong> as mudanças recentes não quebraram o fechamento de duas partidas</li>
+<li><strong>limite</strong> o teste é #[ignore] (custo ~5 min) e roda nas rodadas formais, não no gate padrão</li></ul></section>
+<footer>Evidência: .specify/validations/aceite-duas-partidas/evidence.md (rodada 3)</footer>
+</main></body></html>
