@@ -1,0 +1,32 @@
+{
+  "slug": "01-editor",
+  "title": "Editor de conteúdo mínimo",
+  "subtitle": "novo e selar sem recalcular hash à mão (spec 131)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "selo manual", "text": "content_hash = sha256sum regras.cfg, conferido só na carga"},
+        {"title": "risco", "text": "hash divergente descoberto pelo servidor, não pelo autor"}
+      ]
+    },
+    {
+      "heading": "A ferramenta",
+      "items": [
+        {"title": "insurgencia-modulo novo", "text": "cria Módulo mínimo válido e já selado"},
+        {"title": "insurgencia-modulo selar", "text": "recalcula hash/bytes, confere pelo contrato e grava"},
+        {"title": "reuso", "text": "validar_modulo / conferir_modulo / PROTOCOL_VERSION de contratos"},
+        {"title": "ordem canônica", "text": "chaves em BTreeMap; campos desconhecidos preservados"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "fixture real", "text": "selar modulos/exemplo preserva b2c11e6d…d4cd746"},
+        {"title": "5 testes", "text": "novo, recálculo, preservação, exemplo, manifesto ausente"},
+        {"title": "limite", "text": "selo é digest, não assinatura; JCS e validar --json depois"}
+      ]
+    }
+  ],
+  "footer": "Pesquisa: RFC 8785 · OCI descriptor · CLIG · Fabled validate-pack-inspect"
+}
