@@ -1,0 +1,32 @@
+{
+  "slug": "01-nos",
+  "title": "Canonicalização por Nós",
+  "subtitle": "um modelo vigente, o antigo preservado como histórico (spec 132)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "GDD §16.4", "text": "descreve a vitória do MVP Godot: 3 ilhas + 4 s de canalização por Artesão e Guerreiro"},
+        {"title": "código atual", "text": "fase_vitoria declara vitória quando todos os Nós são convertidos"}
+      ]
+    },
+    {
+      "heading": "A nota datada (padrão ADR)",
+      "items": [
+        {"title": "vigente", "text": "Autogestão na Ilha Central sobre o modelo de Nós de Controle"},
+        {"title": "substitui", "text": "apenas a condição de vitória do MVP; o antigo fica como histórico não normativo"},
+        {"title": "segue valendo", "text": "os demais itens do §16.4 e o fechamento em duas partidas (§16.6)"},
+        {"title": "precedência", "text": "em caso de divergência, vale a nota"}
+      ]
+    },
+    {
+      "heading": "Fundo (Ostrom)",
+      "items": [
+        {"title": "limites claros", "text": "Ilha e perímetro"},
+        {"title": "monitoramento", "text": "hash auditável do estado"},
+        {"title": "instituições aninhadas", "text": "Nós -> ilhas -> Ilha Central"}
+      ]
+    }
+  ],
+  "footer": "Ostrom 1990/2009 · AWS prescriptive ADR · Lane-Pushing alternate victory"
+}
