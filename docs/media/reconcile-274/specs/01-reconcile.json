@@ -1,0 +1,24 @@
+{
+  "slug": "01-reconcile",
+  "title": "Reconciliação main -> dev (pós-274)",
+  "subtitle": "o SWE promoveu o roteiro/evidências ao main; dev absorve o merge antes da próxima promoção",
+  "sections": [
+    {
+      "heading": "Estado observado",
+      "items": [
+        {"title": "main", "text": "b58a75e - merge do PR #274"},
+        {"title": "dev", "text": "6c3e15b - head anterior à promoção"},
+        {"title": "regra", "text": "promover dev -> main exige main ancestral de dev"}
+      ]
+    },
+    {
+      "heading": "O que este PR faz",
+      "items": [
+        {"title": "merge", "text": "origin/main entra na branch a partir de dev (só histórico)"},
+        {"title": "efeito", "text": "main volta a ser ancestral de dev"},
+        {"title": "risco", "text": "nenhum: nenhum arquivo de conteúdo do jogo muda (só mídia)"}
+      ]
+    }
+  ],
+  "footer": "Padrão dev/main do HQ: documentos/padrao-topologia-git-dev-main.md"
+}
