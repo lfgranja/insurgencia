@@ -412,6 +412,10 @@
     "specs/132-canonicalizacao-nos/converge.md": {
       "bytes": 311,
       "sha256": "2e93d58b4f86382b589450e07b9666347cee812f7c38a3ff5d0bc39cd99426c2"
+    },
+    "specs/130-elites/converge.md": {
+      "bytes": 493,
+      "sha256": "7c0d480d13816f8483b00f4cac6e488e76c3002b21595fad2de42a5e50d1d9f3"
     }
   },
   "schema_version": "087.1.0"

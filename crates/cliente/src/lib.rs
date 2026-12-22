@@ -991,6 +991,20 @@ pub fn drenar_entrada(pendentes: &mut VecDeque<Comando>, fila: &FilaComandos, pe
     drenados
 }
 
+/// Guardas de boot do espelho local marcados como defensores de elite.
+///
+/// Composição autorizada pelo SWE em 2026-12-22 (`[HIPÓTESE]` de protótipo,
+/// não cânone): exatamente um dos quatro guardas. O GDD afirma que defensores
+/// de elite existem (resistem à metade da confusão de rumores, §10.4), sem
+/// fixar quantidade.
+pub const PNJS_ELITE_INICIAIS: [u64; 1] = [1];
+
+/// `true` quando o guarda de boot `id` é um defensor de elite.
+#[must_use]
+pub fn elite_inicial(id: u64) -> bool {
+    PNJS_ELITE_INICIAIS.contains(&id)
+}
+
 /// Quadro padrão em que a captura é disparada quando `--captura-quadro` falta.
 pub const QUADRO_CAPTURA_PADRAO: u32 = 240;
 
@@ -2039,6 +2053,16 @@ mod testes {
                 quadro: super::QUADRO_CAPTURA_PADRAO,
             }))
         );
+    }
+
+    #[test]
+    fn elite_inicial_marca_exatamente_um_guarda() {
+        assert!(super::elite_inicial(1));
+        for id in 2..=4 {
+            assert!(!super::elite_inicial(id));
+        }
+        assert!(!super::elite_inicial(99));
+        assert_eq!(super::PNJS_ELITE_INICIAIS.len(), 1);
     }
 
     #[test]
