@@ -424,6 +424,10 @@
     "specs/134-editor-validar/converge.md": {
       "bytes": 307,
       "sha256": "34f1f87a5e55098b4e5ba6780e7c987a5344556b8b12680c5303277ac2ed5201"
+    },
+    "specs/135-elite-visual/converge.md": {
+      "bytes": 437,
+      "sha256": "ff19c89a4592c082338cf90c390c68b4d65229d3b06457e0ba823bd2370f6a8d"
     }
   },
   "schema_version": "087.1.0"
