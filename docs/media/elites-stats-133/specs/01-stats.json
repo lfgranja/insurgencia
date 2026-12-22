@@ -1,0 +1,31 @@
+{
+  "slug": "01-stats",
+  "title": "Elites com stats diferenciados",
+  "subtitle": "orçamento de poder mínimo, sem campo novo no hash (spec 133)",
+  "sections": [
+    {
+      "heading": "Antes e depois",
+      "items": [
+        {"title": "antes", "text": "elite = guarda comum, exceto rumores (60 vs 120 ticks)"},
+        {"title": "depois", "text": "elite = 2x PV (48) e 2x dano no ataque"}
+      ]
+    },
+    {
+      "heading": "Por que assim",
+      "items": [
+        {"title": "[HIPÓTESE]", "text": "o GDD não fixa stats de elite; números de combate do sim são de protótipo"},
+        {"title": "sem campo novo", "text": "a marca elite já é serializada; PV/dano derivam dela no uso"},
+        {"title": "recalibrar", "text": "métricas do §17 ajustam depois"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "teste", "text": "dois mundos (comum vs elite): PV e dano comparados"},
+        {"title": "regressão", "text": "suíte do sim 282/282"},
+        {"title": "gate", "text": "./verify.sh no CI do ALVO"}
+      ]
+    }
+  ],
+  "footer": "Orçamento grounded na pesquisa do ciclo 130 (HotS/Liquipedia/Blizzard/UCM)"
+}
