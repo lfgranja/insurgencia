@@ -35,8 +35,8 @@ use insurgencia_cliente::{
     parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
     rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
     rotulo_objetivo_pnj, CapturaQuadro, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
-    VELOCIDADE,
+    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, PNJS_INICIAIS, POSICOES_BOTS_IDLE,
+    TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -77,14 +77,6 @@ const BOTS_PEERS: [u64; 7] = [4, 5, 6, 7, 8, 9, 10];
 
 /// Tolerância máxima, em metros, para alinhar o avatar à posição exata de um Nó.
 const TOLERANCIA_NO_M: f64 = 1.0;
-
-/// Posições fixas dos quatro guardas no protótipo (`[HIPÓTESE]`: sem mapa canônico).
-const PNJS_INICIAIS: [(u64, (f64, f64)); 4] = [
-    (1, (0.04, -2.36)),
-    (2, (-0.04, -2.36)),
-    (3, (0.0, -2.32)),
-    (4, (0.0, -2.40)),
-];
 
 /// Quantidade de vértices no contorno irregular de cada ilha.
 const LADOS_ILHA: u16 = 8;
