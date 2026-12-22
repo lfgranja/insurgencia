@@ -21,7 +21,7 @@ use insurgencia_sim::{
     LARGURA_CORREDOR_CARGA_M, MATERIAIS_POR_CICLO_PONTO, MAX_ARMADILHAS_POR_JOGADOR,
     MAX_BARREIRAS_POR_JOGADOR, MAX_ENFRAQUECIMENTO_NO, MAX_RECONQUISTAS, NIVEL_MAXIMO,
     OURO_MONOPOLIO_POR_SEGUNDO, PARAMILITARES_POR_REVOLTA, PONTOS_AUTOGESTAO_POR_DEFESA,
-    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
+    PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PNJ_ELITE, PV_PONTE, RAIO_ARMADILHA_M, RAIO_RUMORES_M,
     RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
     RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_MONOPOLIO_TICKS,
@@ -3374,6 +3374,27 @@ fn pnj_ataca_jogador_em_alcance() {
     mundo.avancar_tick();
     assert_eq!(mundo.jogadores[&1].vida, 100);
     assert_eq!(mundo.pnjs[&1].ataque_ticks, TICKS_ATAQUE_PNJ - 1);
+}
+
+/// Elite nasce com o dobro de PV e causa o dobro de dano no jogador (spec 133).
+#[test]
+fn elite_tem_pv_dobrado_e_causa_dano_dobrado() {
+    let mut comum = Mundo::new();
+    comum.adicionar_jogador(1);
+    comum.adicionar_pnj(1, (0.0, 0.0));
+    let mut elite = Mundo::new();
+    elite.adicionar_jogador(1);
+    elite.adicionar_pnj_elite(1, (0.0, 0.0));
+    assert_eq!(comum.pnjs[&1].pv, PV_PNJ);
+    assert_eq!(elite.pnjs[&1].pv, PV_PNJ_ELITE);
+    for mundo in [&mut comum, &mut elite] {
+        if let Some(pnj) = mundo.pnjs.get_mut(&1) {
+            pnj.ataque_ticks = TICKS_ATAQUE_PNJ - 1;
+        }
+        mundo.avancar_tick();
+    }
+    assert_eq!(100 - comum.jogadores[&1].vida, DANO_ATAQUE_PNJ);
+    assert_eq!(100 - elite.jogadores[&1].vida, DANO_ATAQUE_PNJ * 2);
 }
 
 /// Dano do jogador reduz os PV até zero, inativando sem remover a entrada.

@@ -227,6 +227,13 @@ pub const TICKS_COMBATE: i64 = 90;
 /// Pontos de vida de um PNJ defensor: `[HIPÓTESE]`/protótipo (8 dmg/s por 3 s).
 pub const PV_PNJ: i64 = 24;
 
+/// Pontos de vida de um defensor de elite (2x o comum; `[HIPÓTESE]`/protótipo,
+/// orçamento de poder mínimo da spec 133, não cânone).
+pub const PV_PNJ_ELITE: i64 = PV_PNJ * 2;
+
+/// Multiplicador de dano de um defensor de elite (`[HIPÓTESE]`/protótipo).
+pub const MULTIPLICADOR_DANO_ELITE: i64 = 2;
+
 /// Dano do PNJ ao jogador: `[HIPÓTESE]`/protótipo, nunca cânone.
 pub const DANO_ATAQUE_PNJ: i64 = 8;
 
@@ -1714,7 +1721,7 @@ impl Mundo {
             Pnj {
                 id,
                 posicao,
-                pv: PV_PNJ,
+                pv: if elite { PV_PNJ_ELITE } else { PV_PNJ },
                 ativo: true,
                 ataque_ticks: 0,
                 marca_ticks: 0,
@@ -3872,6 +3879,12 @@ impl Mundo {
             }
             pnj.ataque_ticks = 0;
             let origem = pnj.posicao;
+            // Defensor de elite bate mais forte (`[HIPÓTESE]`/protótipo, spec 133).
+            let dano = if pnj.elite {
+                dano_pnj.saturating_mul(MULTIPLICADOR_DANO_ELITE)
+            } else {
+                dano_pnj
+            };
             if pnj.confuso_ticks > 0 {
                 let mut melhor: Option<(f64, u64)> = None;
                 for outro in self.pnjs.values() {
@@ -3899,7 +3912,7 @@ impl Mundo {
                 if let Some((_, alvo_pnj)) = melhor {
                     // Via `aplicar_dano_a_pnj`: vítima marcada pela Análise
                     // sofre o bônus de 25% como em qualquer dano ([HIPÓTESE]).
-                    let _ = self.aplicar_dano_a_pnj(alvo_pnj, dano_pnj);
+                    let _ = self.aplicar_dano_a_pnj(alvo_pnj, dano);
                 }
                 continue;
             }
@@ -3914,7 +3927,7 @@ impl Mundo {
                 .min();
             if let Some(peer_id) = alvo {
                 // O absorvido pelo escudo é descartado: a vida já foi debitada.
-                let _ = self.aplicar_dano_a_jogador(peer_id, dano_pnj);
+                let _ = self.aplicar_dano_a_jogador(peer_id, dano);
             }
         }
     }
