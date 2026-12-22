@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Validar Módulos sem gravar</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Validar Módulos sem gravar</h1>
+<p class="sub">verificação read-only com exit codes estáveis (spec 134)</p>
+<section><h2>O problema</h2><ul><li><strong>só selar</strong> conferir um Módulo exigia regravá-lo</li>
+<li><strong>sem teste de CLI</strong> a ACR do #280 pediu exit codes reais</li></ul></section><section><h2>O subcomando</h2><ul><li><strong>validar &lt;DIR&gt;</strong> confere pelo contrato e recalcula o hash, sem escrever</li>
+<li><strong>--json</strong> valid, module_id, content_hash, rules_hash, error em stdout</li>
+<li><strong>exit 0/1/2</strong> válido / conteúdo inválido / uso ou IO</li></ul></section><section><h2>Prova</h2><ul><li><strong>7 testes</strong> lib + binário real (CARGO_BIN_EXE)</li>
+<li><strong>gate</strong> ./verify.sh no CI do ALVO</li></ul></section>
+<footer>Pesquisa: CLIG · Fabled validate-pack-inspect · OCI descriptor</footer>
+</main></body></html>

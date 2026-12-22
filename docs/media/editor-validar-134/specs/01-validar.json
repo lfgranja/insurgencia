@@ -1,0 +1,30 @@
+{
+  "slug": "01-validar",
+  "title": "Validar Módulos sem gravar",
+  "subtitle": "verificação read-only com exit codes estáveis (spec 134)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "só selar", "text": "conferir um Módulo exigia regravá-lo"},
+        {"title": "sem teste de CLI", "text": "a ACR do #280 pediu exit codes reais"}
+      ]
+    },
+    {
+      "heading": "O subcomando",
+      "items": [
+        {"title": "validar <DIR>", "text": "confere pelo contrato e recalcula o hash, sem escrever"},
+        {"title": "--json", "text": "valid, module_id, content_hash, rules_hash, error em stdout"},
+        {"title": "exit 0/1/2", "text": "válido / conteúdo inválido / uso ou IO"}
+      ]
+    },
+    {
+      "heading": "Prova",
+      "items": [
+        {"title": "7 testes", "text": "lib + binário real (CARGO_BIN_EXE)"},
+        {"title": "gate", "text": "./verify.sh no CI do ALVO"}
+      ]
+    }
+  ],
+  "footer": "Pesquisa: CLIG · Fabled validate-pack-inspect · OCI descriptor"
+}
