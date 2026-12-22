@@ -83,7 +83,7 @@ scripts/aceite/lan_virtual.sh
 
 Esperado: o lado B mostra a rota por `veth1`, o ping atravessa o veth e o cliente imprime `CLIENTE ... convergiu=true`.
 
-Isto **não** substitui o cenário 3: prova o caminho de rede entre pilhas isoladas numa máquina, não a NIC física. Requer `unshare -rmn` permitido (user+mount+net namespaces); em kernels restritos o script falha com mensagem clara.
+Isto **não** substitui o cenário 3: prova o caminho de rede entre pilhas isoladas numa máquina, não a NIC física. Requer `unshare -rn` permitido (user+net namespaces); em kernels restritos o script falha com mensagem clara.
 
 ## Cenário 4 - Aceite formal (duas partidas, cliente modificado)
 

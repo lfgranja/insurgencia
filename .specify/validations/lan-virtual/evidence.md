@@ -25,3 +25,10 @@
 - LAN **virtualizada**: prova o caminho de rede entre pilhas isoladas numa máquina; a LAN física (duas máquinas) segue manual no roteiro (cenário 3).
 - Exige `unshare -rn` permitido; o script falha com mensagem clara quando namespaces não estão disponíveis.
 - `ip netns add` exige `/run/netns` gravável; por isso o script usa `unshare -n` aninhado + `ip link set ... netns <pid>`.
+
+## 2026-12-22 - reexecução pós-ACR
+
+Script ajustado (trap de limpeza sem `exec`, mensagem própria quando `unshare -rn` é negado,
+kill do lado B se o servidor falhar, ping sem mascarar falha). Reexecução:
+`sh scripts/aceite/lan_virtual.sh 300` -> rota `dev veth1`, `ok (2 pacotes pelo veth)`,
+`CLIENTE id=1 ticks=300 divergiu=None convergiu=true`, `ACEITE_EXIT=0`.

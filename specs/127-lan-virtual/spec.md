@@ -11,7 +11,7 @@
 
 Um operador (ou agente) roda `scripts/aceite/lan_virtual.sh` e observa servidor e cliente em pilhas de rede separadas ligadas por um segmento Ethernet virtual, com o cliente convergindo para o servidor por 10.213.0.1 (não loopback).
 
-**Independent Test**: `scripts/aceite/lan_virtual.sh` numa máquina com `unshare -rmn` permitido.
+**Independent Test**: `scripts/aceite/lan_virtual.sh` numa máquina com `unshare -rn` permitido.
 
 **Acceptance Scenarios**:
 
@@ -24,7 +24,7 @@ Um operador (ou agente) roda `scripts/aceite/lan_virtual.sh` e observa servidor 
 
 ### Functional Requirements
 
-- **FR-127-001**: O script DEVE montar dois netns ligados por veth sem privilégio (`unshare -rmn`) e rodar servidor num lado e cliente no outro.
+- **FR-127-001**: O script DEVE montar dois netns ligados por veth sem privilégio (`unshare -rn`) e rodar servidor num lado e cliente no outro.
 - **FR-127-002**: O cliente DEVE conectar ao IP 10.213.0.1 (não loopback) e convergir.
 - **FR-127-003**: O script DEVE propagar falha do cliente no código de saída.
 - **FR-127-004**: `docs/ROTEIRO-TESTE-REDE.md` DEVE documentar a LAN virtual e declará-la distinta da LAN física.
@@ -39,4 +39,4 @@ Um operador (ou agente) roda `scripts/aceite/lan_virtual.sh` e observa servidor 
 
 ## Assumptions
 
-- `unshare -rmn` é permitido nesta máquina (verificado em 2026-12-22); kernels restritos falham com mensagem clara.
+- `unshare -rn` é permitido nesta máquina (verificado em 2026-12-22); kernels restritos falham com mensagem clara.

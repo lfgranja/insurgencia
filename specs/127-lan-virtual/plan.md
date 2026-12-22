@@ -2,7 +2,7 @@
 
 ## Abordagem
 
-Dois namespaces de rede (`lan-b` no lado do cliente) ligados por `veth0@veth1`, dentro de `unshare -rmn` (user+mount+net), servidor em 10.213.0.1 e cliente em 10.213.0.2.
+Dois namespaces de rede (`lan-b` no lado do cliente) ligados por `veth0@veth1`, dentro de `unshare -rn` (user+net), servidor em 10.213.0.1 e cliente em 10.213.0.2.
 
 ## Arquivos
 

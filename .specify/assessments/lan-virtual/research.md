@@ -10,4 +10,4 @@
 
 ## Conclusão
 
-Um script `scripts/aceite/lan_virtual.sh` com `unshare -rmn`, dois netns (`lan-b`), servidor em 10.213.0.1 e cliente em 10.213.0.2 prova o caminho não-loopback de forma reproduzível e sem root.
+Um script `scripts/aceite/lan_virtual.sh` com `unshare -rn`, dois netns (`lan-b`), servidor em 10.213.0.1 e cliente em 10.213.0.2 prova o caminho não-loopback de forma reproduzível e sem root.
