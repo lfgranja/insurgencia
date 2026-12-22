@@ -1,0 +1,24 @@
+{
+  "slug": "01-reconcile",
+  "title": "Reconciliação main -> dev",
+  "subtitle": "topologia git antes da próxima promoção (pós-267)",
+  "sections": [
+    {
+      "heading": "Estado observado",
+      "items": [
+        {"title": "main", "text": "f752529 - merge do PR #266 (roteiro de teste em rede)"},
+        {"title": "dev", "text": "fba4ff9 - merge do PR #267 (captura interna do cliente)"},
+        {"title": "regra", "text": "promover dev -> main exige main ancestral de dev"}
+      ]
+    },
+    {
+      "heading": "O que este PR faz",
+      "items": [
+        {"title": "merge", "text": "origin/main entra na branch a partir de dev (um commit de merge, sem mudança de conteúdo)"},
+        {"title": "efeito", "text": "main volta a ser ancestral de dev; a promoção seguinte fica limpa"},
+        {"title": "risco", "text": "nenhum: árvore idêntica a dev (git diff vazio)"}
+      ]
+    }
+  ],
+  "footer": "Mesmo procedimento do padrão dev/main do HQ (documentos/padrao-topologia-git-dev-main.md)"
+}
