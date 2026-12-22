@@ -1,0 +1,34 @@
+{
+  "slug": "01-contribuicao",
+  "title": "Guia de contribuição",
+  "subtitle": "a porta de entrada da governança de comunidade (spec 129)",
+  "sections": [
+    {
+      "heading": "O problema",
+      "items": [
+        {"title": "sem guia", "text": "não existia CONTRIBUTING; o processo real só estava nos documentos internos"},
+        {"title": "Fase 5", "text": "o GDD nomeia governança de comunidade como pendência (linha 1597)"}
+      ]
+    },
+    {
+      "heading": "O fluxo do contribuidor",
+      "items": [
+        {"title": "1 branch", "text": "PR sempre contra dev; main é promoção do mantenedor"},
+        {"title": "2 SDD", "text": "specs/NNN-slug: decision go -> spec/plan/tasks -> converge"},
+        {"title": "3 gate", "text": "cargo fmt --all e ./verify.sh (check -> clippy -> nextest -> fmt)"},
+        {"title": "4 DCO", "text": "git commit -s + scripts/dco-check.sh"},
+        {"title": "5 PR", "text": "título EN, corpo EN com 5 headings, mídia antes deles"},
+        {"title": "6 merge", "text": "CI verde no head exato + roteiro + ACR"}
+      ]
+    },
+    {
+      "heading": "Limites honestos",
+      "items": [
+        {"title": "sem código", "text": "documentação apenas; nenhuma regra de jogo muda"},
+        {"title": "sem sanções", "text": "código de conduta com apelação exige decisão política (GDD §15)"},
+        {"title": "elites/editor", "text": "registrados como decisão pendente do SWE, não inventados"}
+      ]
+    }
+  ],
+  "footer": "CONTRIBUTING.md · GDD §15 · AGENTS.md"
+}
