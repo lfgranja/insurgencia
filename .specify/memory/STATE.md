@@ -1,5 +1,12 @@
 # STATE.md — Insurgência
 
+## Consolidação documental pós-ciclo 127 (2026-12-22T02:17Z)
+
+- **Fase / Âncora**: pós-ciclo 127 (`origin/dev = fd02ef1`, `origin/main = 75dc786`; `main` ancestral de `dev`, `dev` 7 commits à frente); **121** specs versionadas (**100** com `converge.md`), **152** assessments, **122** slugs de validation, **120** `release.md` versionados (**0** tags/releases no GitHub), **7** crates, **37** ações, **419** testes (`418` no gate + `1` `#[ignore]`).
+- **Decisões**: atualização datada append-top de `ROADMAP.md` e `OBJETIVO.md` registrando os avanços dos ciclos 103–127 (`insurgencia-rede`, `--servidor`, aceite formal de duas partidas `#[ignore]`, captura interna `--captura`, LAN virtualizada `netns+veth`) e documentando com transparência (Princípio VI) os bugs de integração cliente↔rede e as divergências semânticas remanescentes frente ao GDD §16.4.
+- **Bloqueios**: (1) promoção `dev → main` (PR #274) e release/deploy são Tier 4 (exclusivos do SWE); (2) R6 (`taskstoissues`) permanece fora da sequência executável (BF-007); (3) partida binária `servidor_rede` + `insurgencia-cliente --servidor` requer `semear()` em ambos os lados e remoção de `PEER_ID = 1` hardcoded.
+- **Próximo passo**: corrigir `semear()` + `PEER_ID` dinâmico no cliente conectado / `EspectadorCompartilhado` e a colisão da barra de 15 slots em `1280×720` antes de validar 2 janelas gráficas humanas e LAN física em 2 máquinas.
+
 ## Aplicação do assess 186 — convenções de desenvolvimento agêntico (2026-12-19)
 
 - **Sessão**: `ses_d73a9e51dffdaKi02O4HOSrtRL` · branch `docs/convencoes-desenvolvimento-agentico` · base `origin/dev = 7020f7e`.

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Estado verificado pos-ciclo 127 (ROADMAP e OBJETIVO)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0e1116; color: #e8ecf2;
+       font: 18px/1.5 "Noto Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 34px; margin: 0 0 6px; }
+.sub { color: #969eaa; margin: 0 0 28px; }
+h2 { color: #0077b6; font-size: 22px; border-bottom: 2px solid #0077b6;
+     padding-bottom: 6px; }
+li { margin: 10px 0; }
+strong { color: #f77f00; }
+footer { color: #969eaa; border-top: 1px solid #2a2f38; margin-top: 32px;
+         padding-top: 12px; }
+</style></head>
+<body><main>
+<h1>Estado verificado pos-ciclo 127 (ROADMAP e OBJETIVO)</h1>
+<p class="sub">7 crates · 121 specs · 37 acoes · rede UDP + captura + LAN netns/veth · lacunas registradas</p>
+<section><h2>Ancoras verificadas</h2><ul><li><strong>refs e PRs</strong> origin/dev=fd02ef1 (#273), origin/main=75dc786 (#271); PR #274 (dev -&gt; main) na fila do SWE</li>
+<li><strong>inventario</strong> 121 specs (100 com converge.md), 152 assessments, 122 validations, 120 release.md, 0 tags GitHub</li>
+<li><strong>workspace</strong> 7 crates Rust, 37 acoes no sim (24 skills base + 3 compras T1), 419 testes (418 no gate + 1 ignore)</li></ul></section><section><h2>O que ja funciona [EV]</h2><ul><li><strong>rede e cliente</strong> insurgencia-rede (Lightyear UDP v2), cliente --servidor (28 acoes), --captura PNG e LAN veth</li>
+<li><strong>aceite 124</strong> aceite_duas_partidas_consecutivas passou headless em loopback (2 rodadas ~280 s; 1 comando forjado recusado)</li></ul></section><section><h2>Bugs e lacunas registradas</h2><ul><li><strong>rede -&gt; cliente</strong> servidor_rede e EspectadorCompartilhado sem semear() (Mundo vazio), PEER_ID=1 fixo e barra 1268 px em 1280x720</li>
+<li><strong>GDD §16.4 e Fase 5</strong> faltam 9 acoes/ouro no cliente, sync&gt;=3 vs 2, Barreira/Ataque/Vitoria, regras de Modulo, 5v5, 12 ilhas e editor</li></ul></section><section><h2>Fronteiras de governanca</h2><ul><li><strong>Tier 4 e R6</strong> promocao dev -&gt; main, tags SemVer e deploy sao exclusivos do SWE; R6 fora da sequencia (BF-007)</li>
+<li><strong>sem percentual</strong> progresso medido nas 3 camadas documentais e por criterios fechados; checkout raiz preservado intocado</li></ul></section>
+<footer>lfgranja/insurgencia · estado pos-127 · specs/*.json -&gt; render.py -&gt; out/</footer>
+</main></body></html>

@@ -1,0 +1,37 @@
+{
+  "slug": "01-estado",
+  "title": "Estado verificado pos-ciclo 127 (ROADMAP e OBJETIVO)",
+  "subtitle": "7 crates · 121 specs · 37 acoes · rede UDP + captura + LAN netns/veth · lacunas registradas",
+  "sections": [
+    {
+      "heading": "Ancoras verificadas",
+      "items": [
+        {"title": "refs e PRs", "text": "origin/dev=fd02ef1 (#273), origin/main=75dc786 (#271); PR #274 (dev -> main) na fila do SWE"},
+        {"title": "inventario", "text": "121 specs (100 com converge.md), 152 assessments, 122 validations, 120 release.md, 0 tags GitHub"},
+        {"title": "workspace", "text": "7 crates Rust, 37 acoes no sim (24 skills base + 3 compras T1), 419 testes (418 no gate + 1 ignore)"}
+      ]
+    },
+    {
+      "heading": "O que ja funciona [EV]",
+      "items": [
+        {"title": "rede e cliente", "text": "insurgencia-rede (Lightyear UDP v2), cliente --servidor (28 acoes), --captura PNG e LAN veth"},
+        {"title": "aceite 124", "text": "aceite_duas_partidas_consecutivas passou headless em loopback (2 rodadas ~280 s; 1 comando forjado recusado)"}
+      ]
+    },
+    {
+      "heading": "Bugs e lacunas registradas",
+      "items": [
+        {"title": "rede -> cliente", "text": "servidor_rede e EspectadorCompartilhado sem semear() (Mundo vazio), PEER_ID=1 fixo e barra 1268 px em 1280x720"},
+        {"title": "GDD §16.4 e Fase 5", "text": "faltam 9 acoes/ouro no cliente, sync>=3 vs 2, Barreira/Ataque/Vitoria, regras de Modulo, 5v5, 12 ilhas e editor"}
+      ]
+    },
+    {
+      "heading": "Fronteiras de governanca",
+      "items": [
+        {"title": "Tier 4 e R6", "text": "promocao dev -> main, tags SemVer e deploy sao exclusivos do SWE; R6 fora da sequencia (BF-007)"},
+        {"title": "sem percentual", "text": "progresso medido nas 3 camadas documentais e por criterios fechados; checkout raiz preservado intocado"}
+      ]
+    }
+  ],
+  "footer": "lfgranja/insurgencia · estado pos-127 · specs/*.json -> render.py -> out/"
+}
