@@ -6,17 +6,35 @@
     {
       "heading": "Estado observado",
       "items": [
-        {"title": "main", "text": "d786183 - merge do PR #269 (captura interna + reconciliação)"},
-        {"title": "dev", "text": "a19fdb8 - head anterior à promoção"},
-        {"title": "regra", "text": "a próxima promoção dev -> main exige main ancestral de dev"}
+        {
+          "title": "main",
+          "text": "d786183 - merge do PR #269 (captura interna + reconciliação)"
+        },
+        {
+          "title": "dev",
+          "text": "a19fdb8 - head anterior à promoção"
+        },
+        {
+          "title": "regra",
+          "text": "a próxima promoção dev -> main exige main ancestral de dev"
+        }
       ]
     },
     {
       "heading": "O que este PR faz",
       "items": [
-        {"title": "merge", "text": "origin/main entra na branch a partir de dev (árvore idêntica; só histórico)"},
-        {"title": "efeito", "text": "main volta a ser ancestral de dev"},
-        {"title": "risco", "text": "nenhum: nenhum arquivo de conteúdo muda"}
+        {
+          "title": "merge",
+          "text": "origin/main entra na branch a partir de dev (árvore idêntica; só histórico)"
+        },
+        {
+          "title": "efeito",
+          "text": "main volta a ser ancestral de dev"
+        },
+        {
+          "title": "risco",
+          "text": "nenhum: nenhum arquivo de conteudo do jogo muda (so midia e evidencia)"
+        }
       ]
     }
   ],
