@@ -3,7 +3,7 @@
   "titulo": "Documentação reconciliada com o código",
   "subtitulo": "AGENTS, OBJETIVO, ROADMAP e STATE - delta verificado em 2026-12-22",
   "blocos": [
-    ["fato", "AGENTS.md: 8 crates (rede e modulo-cli), cliente conectado, --captura, fluxo de bug, tools fora do workspace"],
+    ["fato", "AGENTS.md: 8 crates (rede e modulo-cli), cliente conectado, --captura, tools fora do workspace"],
     ["delta", "OBJETIVO/ROADMAP: nota datada no topo com o estado de origin/dev 9b34ca2"],
     ["delta", "STATE.md: ciclo da barricada (PR #295 mesclado; #296 mesclado em main)"],
     ["limite", "Nenhuma regra, GDD, contrato ou código muda neste PR"]

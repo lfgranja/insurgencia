@@ -1007,5 +1007,5 @@ Critério `impacto × confiança × fechamento × esforço⁻¹ × risco⁻¹`, 
 
 **Verificação [EV]** (2026-12-22): `cargo test -p insurgencia-sim` → 285 passed; `cargo clippy -p insurgencia-sim --all-targets -- -D warnings` → No issues found; `./verify.sh` na worktree → ALL STAGES OK (433 tests run: 433 passed, 1 skipped; check 18 s, clippy 33 s, testes 1445 s, fmt 4 s); CI do PR #295 → 4/4 checks SUCCESS no head `74d307d` (run 51177550394); ACR independente → APPROVE; merge em `dev` → `9b34ca2`. Artefatos: `.specify/bugs/barreira-bloqueia-passagem/{assessment,fix,test}.md`, `docs/media/barreira-bloqueia-passagem/`.
 
-**[NV]**: merge de #296 em `main`, deploy e tag SemVer (SWE); LAN física entre duas máquinas; duas janelas humanas simultâneas.
+**[NV]**: deploy e tag SemVer (SWE); LAN física entre duas máquinas; duas janelas humanas simultâneas.
 
