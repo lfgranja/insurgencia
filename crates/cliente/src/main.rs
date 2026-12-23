@@ -28,8 +28,8 @@ use insurgencia_cliente::{
     aproximar_no, barra_texto, caminho_personagem, comandos_bots, configuracao_janela,
     contar_presentes, deslocar, destino_carga_piquete, destino_movimento_rede,
     deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, drenar_entrada,
-    elite_inicial, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
-    fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    elite_inicial, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
     metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
     parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
@@ -103,8 +103,11 @@ const ALTURA_PNJ_ELITE_PX: f32 = 60.0;
 /// Altura do modelo do súdito em px de tela.
 const ALTURA_SUDITO_PX: f32 = 22.0;
 
-/// Altura do rig humanoide `RI-HUM-01` em metros (bbox dos GLB de `personagens/`).
-const ALTURA_MODELO_M: f32 = 1.85;
+/// Altura de referência do rig humanoide `RI-HUM-01` em metros.
+///
+/// A bbox real varia por modelo (1,87-2,07 m); 1,9 m é a referência nominal
+/// usada para converter altura visual em px.
+const ALTURA_MODELO_M: f32 = 1.9;
 
 /// Escala do GLB para a altura desejada em px (modelo em metros, mundo em px).
 #[expect(
@@ -1704,6 +1707,9 @@ fn spawnear_modelo<M: Component>(
         .spawn((
             posicao_marcador(posicao_m, altura),
             marcador,
+            // Handle semântico (cor de time/convertido/elite) compartilhado com a
+            // base; sem `Mesh3d` na raiz, nada é renderizado por ele.
+            MeshMaterial3d(material.clone()),
             Visibility::default(),
         ))
         .with_children(|filho| {
@@ -3386,8 +3392,8 @@ fn sincronizar_marcadores_estaticos(
         if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
             *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(sudito.posicao, 6.0);
-            let [sx, sy, sz] = escala_sudito_convertido(sudito.convertido);
-            transform.scale = Vec3::new(sx, sy, sz);
+            // Sinal de convertido só na cor: a escala não uniforme distorceria
+            // a cena skinned filha (a base herda a cor pelo mesmo handle).
             let alvo = if sudito.convertido {
                 Color::srgb(0.35, 0.75, 0.40)
             } else {

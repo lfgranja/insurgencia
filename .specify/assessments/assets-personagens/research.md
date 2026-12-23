@@ -16,7 +16,7 @@
 
 ## O que muda
 
-- Reaproveitar GLB versionados via `SceneRoot`; escala derivada de 1,85 m de altura e 100 px/m.
+- Reaproveitar GLB versionados via `WorldAssetRoot`; escala derivada de 1,85 m de altura e 100 px/m.
 
 ## O que não muda
 
