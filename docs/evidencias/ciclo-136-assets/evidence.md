@@ -14,9 +14,16 @@
 ## Testes e gate [EV]
 
 ```text
-verify.sh: stage 1/4 ok (36s) · stage 2/4 ok (28s) · stage 3/4 ok (389s) · stage 4/4 ok (6s)
+verify.sh: stage 1/4 — cargo check
+verify.sh: stage 1 ok (5s)
+verify.sh: stage 2/4 — cargo clippy
+verify.sh: stage 2 ok (1s)
+verify.sh: stage 3/4 — cargo nextest run --workspace
+verify.sh: stage 3 ok (237s)
+verify.sh: stage 4/4 — cargo fmt --all -- --check
+verify.sh: stage 4 ok (1s)
 verify.sh: ALL STAGES OK
-Summary [ 314.481s] 435 tests run: 435 passed (3 slow), 1 skipped
+Summary [ 217.602s] 435 tests run: 435 passed (2 slow), 1 skipped
 ```
 
 - `cargo test -p insurgencia-cliente --lib caminho_personagem` → 1 passed.
