@@ -436,6 +436,10 @@
     "specs/136-assets-personagens/converge.md": {
       "bytes": 764,
       "sha256": "8a4eefdc0d98d7d600ee3e56f8b80870533c35bce796db69fd54ad80b309ac8e"
+    },
+    "specs/138-assets-mundo/converge.md": {
+      "bytes": 646,
+      "sha256": "6e4e3f5bb1283bd25c146bdf7593c0c05fa7a0752a64f4277082e32b297dfbf4"
     }
   },
   "schema_version": "087.1.0"
