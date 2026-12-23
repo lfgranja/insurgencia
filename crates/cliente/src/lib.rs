@@ -25,6 +25,15 @@ pub const MODELO_PNJ: &str =
 pub const MODELO_SUDITO: &str =
     "modulos/insurgencia-vanilla/personagens/sudito_trabalhador.glb#Scene0";
 
+/// Modelo GLB do Nó de Controle central.
+pub const MODELO_NO: &str = "modulos/insurgencia-vanilla/mapas/no_controle_central.glb#Scene0";
+
+/// Modelo GLB da base da alavanca.
+pub const MODELO_ALAVANCA: &str = "modulos/insurgencia-vanilla/mapas/alavanca_base.glb#Scene0";
+
+/// Modelo GLB do ponto de coleta.
+pub const MODELO_PONTO: &str = "modulos/insurgencia-vanilla/mapas/ponto_coleta_caixote.glb#Scene0";
+
 /// Modelo GLB do avatar para a função do jogador.
 ///
 /// Os cinco GLB de `personagens/` compartilham o rig humanoide `RI-HUM-01`;
@@ -1172,6 +1181,21 @@ mod testes {
         }
         assert!(super::MODELO_PNJ.ends_with("pnj_defensor_milicia.glb#Scene0"));
         assert!(super::MODELO_SUDITO.ends_with("sudito_trabalhador.glb#Scene0"));
+    }
+
+    #[test]
+    fn modelo_mundo_aponta_para_os_props() {
+        for (caminho, esperado) in [
+            (super::MODELO_NO, "no_controle_central.glb#Scene0"),
+            (super::MODELO_ALAVANCA, "alavanca_base.glb#Scene0"),
+            (super::MODELO_PONTO, "ponto_coleta_caixote.glb#Scene0"),
+        ] {
+            assert!(
+                caminho.starts_with("modulos/insurgencia-vanilla/mapas/"),
+                "{caminho}"
+            );
+            assert!(caminho.ends_with(esperado), "{caminho}");
+        }
     }
 
     #[test]
