@@ -7,3 +7,7 @@
 
 # Artefatos de build Rust (gerados localmente/worktree).
 /target/
+
+# Bytecode Python (gates e renderers).
+__pycache__/
+*.pyc
