@@ -35,4 +35,4 @@ Um jogador vê Nó de Controle, alavanca e ponto de coleta como os modelos GLB v
 
 ## Assumptions
 
-- Alturas reais dos props vêm da bbox dos GLB (nó 3,58 m; alavanca 0,86 m; ponto 0,70 m); a escala fina se ajusta pela captura.
+- Alturas reais dos props vêm da bbox dos GLB (nó 2,66 m; alavanca 0,86 m; ponto 0,74 m); a escala fina se ajusta pela captura.

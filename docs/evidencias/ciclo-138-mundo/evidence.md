@@ -8,7 +8,7 @@
 - Comando idêntico nas duas: `WAYLAND_DISPLAY= insurgencia-cliente --captura <png> --captura-quadro 240`
 - `antes.png`: `origin/dev` (nó cone, alavanca haste+pomo, ponto cilindro).
 - `depois.png`: branch 138 (`WorldAssetRoot` de `no_controle_central`, `alavanca_base` e `ponto_coleta_caixote`, com base colorida).
-- Diff de pixels: 5 regiões alteradas (maior faixa em `(640,320)-(920,360)`), confirmando os props na cena.
+- Diff de pixels (PIL `ImageChops.difference`, luminância, limiar > 24, tiles de 40 px): 25 tiles, 2656 px (0,288% da tela), bbox `(326,90)-(1137,572)` - os props mudam na cena.
 
 ## Testes e gate [EV]
 
@@ -22,6 +22,6 @@ Summary [ 225.771s] 436 tests run: 436 passed (2 slow), 1 skipped
 
 ## Limitações
 
-- Props sem material embutido usam o material padrão do loader (claros); a base colorida preserva a semântica.
+- Os props têm materiais PBR próprios (sem texturas); a base colorida continua marcando time/estado.
 - Estruturas com estado (`Barreira`/`Ponte`) permanecem primitivas: próxima fatia.
 - `sim`, rede e hash intocados.

@@ -5,7 +5,7 @@
   "blocos": [
     ["fato", "GLB versionados em assets/modulos/insurgencia-vanilla/mapas/ (PBR)"],
     ["delta", "WorldAssetRoot nos três marcadores, mantendo posição/visibilidade"],
-    ["delta", "Escala pela altura real de cada modelo (nó 3,58 m; alavanca 0,86; ponto 0,70)"],
+    ["delta", "Escala pela altura real de cada modelo (nó 2,66 m; alavanca 0,86; ponto 0,74)"],
     ["limite", "sim, rede e hash intocados; barreira/ponte ficam para a próxima fatia"]
   ],
   "rodape": "MDMV - Insurgencia - 2026-12-23 - render determinístico (PIL, sem rede)"

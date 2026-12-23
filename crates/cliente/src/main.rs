@@ -107,9 +107,9 @@ const ALTURA_SUDITO_PX: f32 = 22.0;
 const ALTURA_MODELO_M: f32 = 1.9;
 
 /// Altura real dos props em metros (bbox dos GLB de `mapas/`).
-const ALTURA_MODELO_NO_M: f32 = 3.58;
+const ALTURA_MODELO_NO_M: f32 = 2.66;
 const ALTURA_MODELO_ALAVANCA_M: f32 = 0.86;
-const ALTURA_MODELO_PONTO_M: f32 = 0.7;
+const ALTURA_MODELO_PONTO_M: f32 = 0.74;
 
 /// Altura visual alvo dos props em px de tela.
 const ALTURA_NO_PX: f32 = 45.0;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do ciclo 137 (janela em segundo plano) a partir do spec.
+"""Renderiza a mídia do ciclo 138 (props do mundo) a partir do spec.
 
-Uso: python3 docs/media/ciclo-137-janela/render.py
+Uso: python3 docs/media/ciclo-138-mundo/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.png (PIL, sem rede, determinístico).
 """
