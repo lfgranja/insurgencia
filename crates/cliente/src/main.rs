@@ -30,13 +30,13 @@ use insurgencia_cliente::{
     elite_inicial, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
     geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
-    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
-    parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
-    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
-    rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador, Geometria3d, Ilha,
-    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_ALAVANCA, MODELO_NO,
-    MODELO_PNJ, MODELO_PONTO, MODELO_SUDITO, PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
-    VELOCIDADE,
+    metros_para_pixels, modelo_barreira, modelo_ponte, montar_blocos_hud, nome_postura_agricola,
+    objetivo_mais_proximo, parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao,
+    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_canalizacao_sabotagem,
+    rotulo_evento_sinal, rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador,
+    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
+    MODELO_ALAVANCA, MODELO_NO, MODELO_PNJ, MODELO_PONTO, MODELO_SUDITO, PNJS_INICIAIS,
+    POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -110,6 +110,12 @@ const ALTURA_MODELO_M: f32 = 1.9;
 const ALTURA_MODELO_NO_M: f32 = 2.66;
 const ALTURA_MODELO_ALAVANCA_M: f32 = 0.86;
 const ALTURA_MODELO_PONTO_M: f32 = 0.74;
+
+/// Altura real e alvo dos modelos de estrutura (bbox de `mapas/`).
+const ALTURA_MODELO_BARRICADA_M: f32 = 2.0;
+const ALTURA_MODELO_PONTE_M: f32 = 1.4;
+const ALTURA_BARRICADA_PX: f32 = 45.0;
+const ALTURA_PONTE_PX: f32 = 20.0;
 
 /// Altura visual alvo dos props em px de tela.
 const ALTURA_NO_PX: f32 = 45.0;
@@ -230,6 +236,10 @@ struct MarcadorPonto(u64);
 /// Caminho do GLB de personagem na raiz do marcador, para tocar a animação idle.
 #[derive(Component)]
 struct ModeloAnimado(&'static str);
+
+/// Modelo GLB atual de uma estrutura dinâmica (troca quando o estado muda).
+#[derive(Component)]
+struct EstadoModelo(&'static str);
 
 /// Preenchimento gráfico da barra de vida (painel de recursos).
 #[derive(Component)]
@@ -3453,27 +3463,35 @@ fn sincronizar_marcadores_dinamicos(
     mut materiais: ResMut<Assets<StandardMaterial>>,
     fontes: Res<AssetServer>,
     mut dinamicos: ResMut<MarcadoresDinamicos>,
+    estados: Query<&EstadoModelo>,
 ) {
     for (&id, barreira) in &simulacao.0.barreiras {
+        let modelo = modelo_barreira(barreira.pv);
         if let Some(&entidade) = dinamicos.barreiras.get(&id) {
-            comandos
-                .entity(entidade)
-                .insert(posicao_marcador(barreira.posicao, 11.0));
+            if estados.get(entidade).is_ok_and(|estado| estado.0 != modelo) {
+                // Estado mudou: despawna e deixa o caminho vacante recriar.
+                comandos.entity(entidade).despawn();
+                dinamicos.barreiras.remove(&id);
+            } else {
+                comandos
+                    .entity(entidade)
+                    .insert(posicao_marcador(barreira.posicao, 11.0));
+            }
         }
         if let Entry::Vacant(vaga) = dinamicos.barreiras.entry(id) {
-            let material = materiais.add(StandardMaterial {
-                base_color: Color::srgb(0.45, 0.55, 0.70),
-                perceptual_roughness: 0.85,
-                ..default()
-            });
-            let entidade = comandos
-                .spawn((
-                    posicao_marcador(barreira.posicao, 11.0),
-                    Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(13.0, 28.0, 4)))),
-                    MeshMaterial3d(material),
-                    Visibility::default(),
-                ))
-                .id();
+            let entidade = spawnear_modelo(
+                &mut comandos,
+                &mut malhas,
+                &mut materiais,
+                &fontes,
+                EstadoModelo(modelo),
+                modelo,
+                Color::srgb(0.45, 0.55, 0.70),
+                barreira.posicao,
+                11.0,
+                ALTURA_BARRICADA_PX,
+                ALTURA_MODELO_BARRICADA_M,
+            );
             vaga.insert(entidade);
         }
     }
@@ -3489,29 +3507,31 @@ fn sincronizar_marcadores_dinamicos(
         }
     }
     for (&id, ponte) in &simulacao.0.pontes {
+        let modelo = modelo_ponte(ponte.pv);
         if let Some(&entidade) = dinamicos.pontes.get(&id) {
-            let mut transform = posicao_marcador(ponte.posicao, 6.0);
-            transform.rotation =
-                Quat::from_euler(EulerRot::XYZ, 0.0, 0.0, std::f32::consts::FRAC_PI_2);
-            comandos.entity(entidade).insert(transform);
+            if estados.get(entidade).is_ok_and(|estado| estado.0 != modelo) {
+                comandos.entity(entidade).despawn();
+                dinamicos.pontes.remove(&id);
+            } else {
+                comandos
+                    .entity(entidade)
+                    .insert(posicao_marcador(ponte.posicao, 6.0));
+            }
         }
         if let Entry::Vacant(vaga) = dinamicos.pontes.entry(id) {
-            let material = materiais.add(StandardMaterial {
-                base_color: Color::srgb(0.55, 0.40, 0.25),
-                perceptual_roughness: 0.9,
-                ..default()
-            });
-            let mut transform = posicao_marcador(ponte.posicao, 6.0);
-            transform.rotation =
-                Quat::from_euler(EulerRot::XYZ, 0.0, 0.0, std::f32::consts::FRAC_PI_2);
-            let entidade = comandos
-                .spawn((
-                    transform,
-                    Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(7.0, 34.0, 6)))),
-                    MeshMaterial3d(material),
-                    Visibility::default(),
-                ))
-                .id();
+            let entidade = spawnear_modelo(
+                &mut comandos,
+                &mut malhas,
+                &mut materiais,
+                &fontes,
+                EstadoModelo(modelo),
+                modelo,
+                Color::srgb(0.55, 0.40, 0.25),
+                ponte.posicao,
+                6.0,
+                ALTURA_PONTE_PX,
+                ALTURA_MODELO_PONTE_M,
+            );
             vaga.insert(entidade);
         }
     }
