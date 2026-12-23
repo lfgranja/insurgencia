@@ -1,0 +1,13 @@
+{
+  "slug": "01-reconcile",
+  "titulo": "Reconciliação do revert #302",
+  "subtitulo": "main registrado como ancestral de dev, sem reaplicar a reversão",
+  "blocos": [
+    ["fato", "O #301 foi mesclado e revertido em main pelo #302"],
+    ["fato", "O operador confirmou em 2026-12-23 que a reversão foi engano"],
+    ["delta", "Merge -s ours registra main em dev sem alterar o conteúdo de dev"],
+    ["delta", "A promoção #304 deixa de conflitar e reaplica o conteúdo"],
+    ["limite", "Nenhuma regra, gate ou contrato muda; main não é tocado"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-23 - render determinístico (PIL, sem rede)"
+}
