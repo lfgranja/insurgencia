@@ -1038,6 +1038,30 @@ pub fn rotulo_objetivo_pnj(elite: bool) -> &'static str {
     }
 }
 
+/// Modo de abertura da janela, derivado somente dos argumentos.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConfiguracaoJanela {
+    /// A janela nasce minimizada e não deve roubar foco.
+    pub minimizada: bool,
+    /// `true` somente com `--primeiro-plano` explícito e sem `--minimizado`.
+    pub focada: bool,
+}
+
+/// Deriva o modo da janela: foco em primeiro plano SÓ com `--primeiro-plano`.
+///
+/// `--minimizado` sempre vence (é o padrão dos agentes); sem argumentos a
+/// janela abre minimizada. Nenhum outro argumento habilita foco.
+#[must_use]
+pub fn configuracao_janela(args: &[String]) -> ConfiguracaoJanela {
+    let primeiro_plano = args.iter().any(|arg| arg == "--primeiro-plano");
+    let minimizado = args.iter().any(|arg| arg == "--minimizado");
+    let focada = primeiro_plano && !minimizado;
+    ConfiguracaoJanela {
+        minimizada: !focada,
+        focada,
+    }
+}
+
 /// Quadro padrão em que a captura é disparada quando `--captura-quadro` falta.
 pub const QUADRO_CAPTURA_PADRAO: u32 = 240;
 
@@ -2022,6 +2046,32 @@ mod testes {
         assert_eq!(resultado2, Some(ResultadoPartida::Vitoria));
         assert_eq!(hash2, hash);
         assert_eq!(ticks2, ticks);
+    }
+
+    #[test]
+    fn janela_so_abre_focada_com_primeiro_plano_explicito() {
+        use super::{configuracao_janela, ConfiguracaoJanela};
+        let sem_foco = ConfiguracaoJanela {
+            minimizada: true,
+            focada: false,
+        };
+        assert_eq!(configuracao_janela(&argumentos(&[])), sem_foco);
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--minimizado"])),
+            sem_foco
+        );
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--primeiro-plano", "--minimizado"])),
+            sem_foco
+        );
+        assert_eq!(configuracao_janela(&argumentos(&["--bots"])), sem_foco);
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--primeiro-plano"])),
+            ConfiguracaoJanela {
+                minimizada: false,
+                focada: true,
+            }
+        );
     }
 
     fn argumentos(valores: &[&str]) -> Vec<String> {
