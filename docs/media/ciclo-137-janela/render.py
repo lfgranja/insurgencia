@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renderiza a mídia do PR de reconciliação documental a partir do spec.
+"""Renderiza a mídia do ciclo 137 (janela em segundo plano) a partir do spec.
 
-Uso: python3 docs/media/docs-estado-2026-12-22/render.py
+Uso: python3 docs/media/ciclo-137-janela/render.py
 Fonte: specs/*.json (nunca editar out/ à mão).
 Saída: out/<slug>.png (PIL, sem rede, determinístico).
 """

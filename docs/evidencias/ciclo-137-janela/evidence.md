@@ -15,4 +15,5 @@
 ## Observações
 
 - `--primeiro-plano` não foi executado: abrir janela em primeiro plano exige ordem expressa do SWE; o comportamento é provado pelo teste puro.
-- `focused=false` pode ser ignorado pelo winit em X11/Wayland; a mitigação é minimizar + `AlwaysOnBottom`. Residual `[NV]` por compositor.
+- Limites honestos: o winit pode ignorar `focused=false` em X11/Wayland; a janela é criada e só depois minimizada (Startup), então há um intervalo curto antes da minimização. `AlwaysOnBottom` só vale em X11 e permanece após restaurar a janela (por desenho; use `--primeiro-plano` para trabalhar à frente).
+- O log `JANELA` registra o modo **pedido** (derivado dos argumentos), não o estado do compositor; o PNG prova que o render funciona no modo padrão, não que a janela estava minimizada. O venue desta captura é XWayland (`WAYLAND_DISPLAY=`).
