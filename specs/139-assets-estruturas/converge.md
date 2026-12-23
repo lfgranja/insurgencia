@@ -1,0 +1,8 @@
+# Converge (139) - append-only
+
+- FR-139-001 → `modelo_barreira`/`modelo_ponte` + teste `modelo_estrutura_muda_com_o_pv` (verde).
+- FR-139-002 → `EstadoModelo` + respawn em `sincronizar_marcadores_dinamicos`; spawn confirmado por log: `DEBUG spawn barreira 99 em Vec3(200.0, 29.0, -0.0)`.
+- FR-139-003 → posição/visibilidade/despawn preservados por construção; não verificado visualmente.
+- FR-139-004 → diff sem `sim`/`rede`.
+- FR-139-005 → **NÃO CUMPRIDO**: a cena inicial não tem barreira/ponte, e as tentativas de injeção temporária (barreira grande, até 300 px; cubo vermelho de 50 px no mesmo sistema) **não apareceram na captura**. Evidência visual `[NV]`; hipótese de problema pré-existente no render de marcadores dinâmicos, a investigar em ciclo próprio.
+- Ciclo **preservado** (`preserved-unmerged`): não mergeado por falta de prova visual; branch `feature/139-assets-estruturas` empurrada. Gate local: `ALL STAGES OK` (437 passed, 1 skipped).
