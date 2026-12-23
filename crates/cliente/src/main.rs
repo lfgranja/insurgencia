@@ -16,8 +16,7 @@ use std::path::Path;
 use bevy::asset::{AssetPlugin, RenderAssetUsages};
 use bevy::math::Rot2;
 use bevy::mesh::{
-    ConeMeshBuilder, CuboidMeshBuilder, CylinderMeshBuilder, Mesh, PrimitiveTopology, SphereKind,
-    SphereMeshBuilder,
+    ConeMeshBuilder, CuboidMeshBuilder, CylinderMeshBuilder, Mesh, PrimitiveTopology,
 };
 use bevy::prelude::*;
 use bevy::render::view::window::screenshot::{save_to_disk, Screenshot, ScreenshotCaptured};
@@ -35,8 +34,9 @@ use insurgencia_cliente::{
     parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
     rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
     rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador, Geometria3d, Ilha,
-    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_PNJ, MODELO_SUDITO,
-    PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
+    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_ALAVANCA, MODELO_NO,
+    MODELO_PNJ, MODELO_PONTO, MODELO_SUDITO, PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
+    VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -103,19 +103,26 @@ const ALTURA_PNJ_ELITE_PX: f32 = 60.0;
 /// Altura do modelo do súdito em px de tela.
 const ALTURA_SUDITO_PX: f32 = 22.0;
 
-/// Altura de referência do rig humanoide `RI-HUM-01` em metros.
-///
-/// A bbox real varia por modelo (1,87-2,07 m); 1,9 m é a referência nominal
-/// usada para converter altura visual em px.
+/// Altura do rig humanoide `RI-HUM-01` em metros (bbox dos GLB de `personagens/`).
 const ALTURA_MODELO_M: f32 = 1.9;
+
+/// Altura real dos props em metros (bbox dos GLB de `mapas/`).
+const ALTURA_MODELO_NO_M: f32 = 2.66;
+const ALTURA_MODELO_ALAVANCA_M: f32 = 0.86;
+const ALTURA_MODELO_PONTO_M: f32 = 0.74;
+
+/// Altura visual alvo dos props em px de tela.
+const ALTURA_NO_PX: f32 = 45.0;
+const ALTURA_ALAVANCA_PX: f32 = 26.0;
+const ALTURA_PONTO_PX: f32 = 18.0;
 
 /// Escala do GLB para a altura desejada em px (modelo em metros, mundo em px).
 #[expect(
     clippy::cast_possible_truncation,
     reason = "PIXELS_POR_METRO é 100.0, exato em f32"
 )]
-fn escala_modelo(altura_px: f32) -> f32 {
-    altura_px / (ALTURA_MODELO_M * insurgencia_cliente::PIXELS_POR_METRO as f32)
+fn escala_modelo(altura_px: f32, altura_modelo_m: f32) -> f32 {
+    altura_px / (altura_modelo_m * insurgencia_cliente::PIXELS_POR_METRO as f32)
 }
 
 /// Tons de verde-oliva usados pelas manchas do terreno.
@@ -904,8 +911,10 @@ fn criar_avatar(
         .with_children(|filho| {
             filho.spawn((
                 WorldAssetRoot(fontes.load(caminho)),
-                Transform::from_xyz(0.0, 0.0, 0.0)
-                    .with_scale(Vec3::splat(escala_modelo(ALTURA_AVATAR_PX))),
+                Transform::from_xyz(0.0, 0.0, 0.0).with_scale(Vec3::splat(escala_modelo(
+                    ALTURA_AVATAR_PX,
+                    ALTURA_MODELO_M,
+                ))),
             ));
             let material_fundo = materiais.add(StandardMaterial {
                 base_color: Color::srgb(0.12, 0.12, 0.14),
@@ -1654,37 +1663,6 @@ fn posicao_marcador(posicao_m: (f64, f64), altura: f32) -> Transform {
     Transform::from_xyz(x, ALTURA_ILHA + altura, -y)
 }
 
-/// Spawna um marcador de malha única e devolve a entidade criada.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "helper interno de spawn com malha/material/posicao explicitos"
-)]
-fn spawnear_marcador<M: Component>(
-    comandos: &mut Commands,
-    malhas: &mut Assets<Mesh>,
-    materiais: &mut Assets<StandardMaterial>,
-    marcador: M,
-    malha: Mesh,
-    cor: Color,
-    posicao_m: (f64, f64),
-    altura: f32,
-) -> Entity {
-    let material = materiais.add(StandardMaterial {
-        base_color: cor,
-        perceptual_roughness: 0.85,
-        ..default()
-    });
-    comandos
-        .spawn((
-            posicao_marcador(posicao_m, altura),
-            marcador,
-            Mesh3d(malhas.add(malha)),
-            MeshMaterial3d(material),
-            Visibility::default(),
-        ))
-        .id()
-}
-
 /// Spawna um modelo GLB de personagem no ponto do espelho, com base colorida.
 ///
 /// A raiz carrega o marcador e o `Transform` sincronizado; a cena e a base são
@@ -1704,6 +1682,7 @@ fn spawnear_modelo<M: Component>(
     posicao_m: (f64, f64),
     altura: f32,
     altura_px: f32,
+    altura_modelo_m: f32,
 ) -> Entity {
     let material = materiais.add(StandardMaterial {
         base_color: cor,
@@ -1724,7 +1703,7 @@ fn spawnear_modelo<M: Component>(
             filho.spawn((
                 WorldAssetRoot(fontes.load(caminho)),
                 Transform::from_xyz(0.0, 0.0, 0.0)
-                    .with_scale(Vec3::splat(escala_modelo(altura_px))),
+                    .with_scale(Vec3::splat(escala_modelo(altura_px, altura_modelo_m))),
             ));
             filho.spawn((
                 Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(9.0, 2.0, 8)))),
@@ -1768,6 +1747,7 @@ fn criar_marcadores_estaticos(
             } else {
                 ALTURA_PNJ_PX
             },
+            ALTURA_MODELO_M,
         );
     }
     for sudito in mundo.suditos.values() {
@@ -1787,6 +1767,7 @@ fn criar_marcadores_estaticos(
             sudito.posicao,
             6.0,
             ALTURA_SUDITO_PX,
+            ALTURA_MODELO_M,
         );
     }
     for no in mundo.nos.values() {
@@ -1795,15 +1776,18 @@ fn criar_marcadores_estaticos(
         } else {
             Color::srgb(0.55, 0.35, 0.85)
         };
-        spawnear_marcador(
+        spawnear_modelo(
             comandos,
             malhas,
             materiais,
+            fontes,
             MarcadorNo(no.id),
-            achatar(ConeMeshBuilder::new(11.0, 36.0, 4)),
+            MODELO_NO,
             cor,
             no.posicao,
             14.0,
+            ALTURA_NO_PX,
+            ALTURA_MODELO_NO_M,
         );
     }
     for alavanca in mundo.alavancas.values() {
@@ -1812,11 +1796,6 @@ fn criar_marcadores_estaticos(
             perceptual_roughness: 0.7,
             ..default()
         });
-        let haste = achatar(CylinderMeshBuilder::new(3.0, 24.0, 6));
-        let pomo = achatar(SphereMeshBuilder::new(
-            5.0,
-            SphereKind::Ico { subdivisions: 1 },
-        ));
         comandos
             .spawn((
                 posicao_marcador(alavanca.posicao, 0.0),
@@ -1825,27 +1804,32 @@ fn criar_marcadores_estaticos(
             ))
             .with_children(|filho| {
                 filho.spawn((
-                    Mesh3d(malhas.add(haste)),
-                    MeshMaterial3d(material.clone()),
-                    Transform::from_xyz(0.0, 12.0, 0.0),
+                    WorldAssetRoot(fontes.load(MODELO_ALAVANCA)),
+                    Transform::from_xyz(0.0, 0.0, 0.0).with_scale(Vec3::splat(escala_modelo(
+                        ALTURA_ALAVANCA_PX,
+                        ALTURA_MODELO_ALAVANCA_M,
+                    ))),
                 ));
                 filho.spawn((
-                    Mesh3d(malhas.add(pomo)),
+                    Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(9.0, 2.0, 8)))),
                     MeshMaterial3d(material),
-                    Transform::from_xyz(0.0, 26.0, 0.0),
+                    Transform::from_xyz(0.0, 1.0, 0.0),
                 ));
             });
     }
     for ponto in mundo.pontos_coleta.values() {
-        spawnear_marcador(
+        spawnear_modelo(
             comandos,
             malhas,
             materiais,
+            fontes,
             MarcadorPonto(ponto.id),
-            achatar(CylinderMeshBuilder::new(10.0, 18.0, 8)),
+            MODELO_PONTO,
             Color::srgb(0.95, 0.75, 0.20),
             ponto.posicao,
             8.0,
+            ALTURA_PONTO_PX,
+            ALTURA_MODELO_PONTO_M,
         );
     }
 }
@@ -3657,6 +3641,7 @@ fn sincronizar_marcadores_dinamicos(
                 pnj.posicao,
                 12.0,
                 ALTURA_PNJ_PX,
+                ALTURA_MODELO_M,
             );
             dinamicos.pnjs.insert(id, entidade);
         }
