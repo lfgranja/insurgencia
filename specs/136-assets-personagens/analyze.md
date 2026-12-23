@@ -5,4 +5,5 @@
 - **A3 [BAIXO]**: `target/` compartilhado entre worktrees enganou o fingerprint por mtime (build de 3 s sem recompilar). Regra prática: `touch` nos `.rs` ao alternar worktrees no mesmo target.
 - **A4 [BAIXO]**: `criar_marcadores_estaticos` passou de 100 linhas; resolvido com `#[expect(clippy::too_many_lines)]` justificado (spawn declarativo).
 - **A5 [ADVISORY]**: 9 das 37 ações continuam sem tecla/HUD no cliente - pré-existente, fora do escopo desta fatia.
+- **A6 [BAIXO]**: as 3 animações dos GLB (`idle_teste`/`walk_teste`/`hit_teste`) não são reproduzidas pelo cliente (sem `AnimationPlayer`): os modelos ficam em bind pose. Follow-up registrado, não blocker.
 - Nenhum CRITICAL/HIGH.

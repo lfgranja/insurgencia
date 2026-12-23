@@ -6,7 +6,7 @@
 
 1. Helpers puros na lib do cliente (`caminho_personagem`, `MODELO_PNJ`, `MODELO_SUDITO`) com testes inline.
 2. No `main.rs`: constante de altura do rig (1,85 m), `escala_modelo(altura_px)` e o helper `spawnear_modelo` (raiz sincronizada + cena GLB filha + base colorida).
-3. Trocar as primitivas do avatar, PNJ (estático e dinâmico) e súdito por `spawnear_modelo`/`SceneRoot`; mover a criação do avatar para depois da semeadura do `Mundo`, para ler a `Funcao`.
+3. Trocar as primitivas do avatar, PNJ (estático e dinâmico) e súdito por `spawnear_modelo`/`WorldAssetRoot`; mover a criação do avatar para depois da semeadura do `Mundo`, para ler a `Funcao`.
 4. Evidência: `cargo nextest -p insurgencia-cliente --lib`, `./verify.sh`, captura real `--captura`.
 
 ## Arquivos

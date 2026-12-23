@@ -6,5 +6,5 @@
 - [x] Determinismo preservado: `sim` intocado.
 - [x] Teste puro do helper de caminho.
 - [x] Evidência de captura planejada com venue registrado.
-- [x] Limitações registradas (material padrão no corpo; fatias seguintes).
+- [x] Limitações registradas (escala fina do avatar; animações não reproduzidas; fatias seguintes).
 - [x] Rollback trivial (reverter commit).

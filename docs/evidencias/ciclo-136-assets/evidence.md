@@ -1,21 +1,29 @@
 # Evidence - modelos de personagem (136)
 
-**Data**: 2026-12-23 · **Worktree**: `.specify/queue/worktrees/assets-personagens-136` · **Base**: `origin/dev` `1085949`
-**Venue**: sessão Wayland/XWayland (`DISPLAY=:0`), janela minimizada; captura interna `--captura --captura-quadro 240`.
+**Data**: 2026-12-23 · **Worktree**: `.specify/queue/worktrees/assets-personagens-136` · **Base**: `origin/dev` `4ef90c6` (merge do #299)
+
+**Venue**: sessão Wayland/XWayland (`DISPLAY=:0`); a janela abre minimizada e sem foco por padrão desde a spec 137 (`JANELA minimizada=true focada=false`); captura interna `--captura --captura-quadro 240`.
 
 ## Par antes/depois (mesmo comando, quadro 240)
 
-- Comando (idêntico nas duas): `WAYLAND_DISPLAY= insurgencia-cliente --captura <png> --captura-quadro 240`
-- **antes**: `antes.png` - avatar cone+esfera, PNJ cone, súdito esfera.
-- **depois**: `depois.png` - avatar/PNJ/súdito com os modelos GLB `personagens/` (rig `RI-HUM-01`, PBR, 16 juntas).
-- Limitação visual: no ângulo top-down da câmera o avatar lê como silhueta curta; os marcadores menores leem como humanoides. Ajuste fino de escala/rotação é follow-up.
+- Comando idêntico nas duas: `WAYLAND_DISPLAY= insurgencia-cliente --captura <png> --captura-quadro 240`
+- `antes.png`: código de `origin/dev` (avatar cone+esfera, PNJ cone, súdito esfera).
+- `depois.png`: branch 136 (avatar/PNJ/súdito com os GLB regenerados, rig `RI-HUM-01` com PBR).
+- Limitação visual: no ângulo top-down o avatar lê como silhueta curta; as 3 animações dos GLB não são reproduzidas (follow-up). Ajuste de escala é follow-up.
 
 ## Testes e gate [EV]
 
+```text
+verify.sh: stage 1/4 ok (36s) · stage 2/4 ok (28s) · stage 3/4 ok (389s) · stage 4/4 ok (6s)
+verify.sh: ALL STAGES OK
+Summary [ 314.481s] 435 tests run: 435 passed (3 slow), 1 skipped
+```
+
 - `cargo test -p insurgencia-cliente --lib caminho_personagem` → 1 passed.
-- `python3 scripts/ci/check_asset_manifest.py` → `PASS (entradas=267 erros=0)` com os GLB regenerados.
-- `./verify.sh` nesta worktree → `ALL STAGES OK` (434 tests run: 434 passed, 1 skipped; check 5 s, clippy 4 s, testes 259 s, fmt 1 s).
+- `python3 scripts/ci/check_asset_manifest.py` → `PASS (entradas=267 erros=0)`.
+- `./verify.sh` → `ALL STAGES OK` (435 passed, 1 skipped) em 2026-12-23.
+- Gates Python na árvore: 6/6 PASS após registrar o `converge.md` da 136 no baseline (109 entradas, sem afrouxar o ratchet).
 
 ## Assets
 
-Os 31 GLB regenerados (Blender, PBR) e o `assets/manifest.json` foram copiados do checkout do operador; o original permanece intocado lá.
+Os 31 GLB regenerados (Blender, PBR) e o `assets/manifest.json` foram copiados do checkout do operador sem tocá-lo: lá seguem como mudanças não commitadas dele, byte a byte iguais às versionadas aqui (32/32 sha256). Os geradores (`tools/originals/gen_rig_hum01.py` modificado e `gen_props_p0_p1.py` não versionado) são trabalho não commitado do operador e não foram absorvidos por este PR: a reprodução dos GLB fica limitada até que eles sejam versionados.

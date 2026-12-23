@@ -1,6 +1,6 @@
 # Concept - opções
 
-## Opção A - `SceneRoot` com GLB + base colorida (recomendada)
+## Opção A - `WorldAssetRoot` com GLB + base colorida (recomendada)
 
 - A raiz do marcador mantém `Transform`/`Visibility` sincronizados; a cena GLB e uma base cilíndrica colorida são filhas.
 - Prós: usa o asset como autoral, respeita skinning, sincronização existente continua valendo, sem dependência nova.
