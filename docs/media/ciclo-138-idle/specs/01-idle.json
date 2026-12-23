@@ -1,0 +1,12 @@
+{
+  "slug": "01-idle",
+  "titulo": "Modelos animados: idle em loop",
+  "subtitulo": "GLB de personagem deixam a bind pose (ciclo 138)",
+  "blocos": [
+    ["fato", "O loader da Bevy 0.20 cria AnimationPlayer e AnimationTarget nas cenas"],
+    ["delta", "AnimationGraph por cena toca idle_teste em loop (#Animation1)"],
+    ["delta", "Só o idle; walk_teste e hit_teste ficam para os próximos ciclos"],
+    ["limite", "Avatar segue silhueta curta na câmera top-down; sim e rede intocados"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-23 - render determinístico (PIL, sem rede)"
+}
