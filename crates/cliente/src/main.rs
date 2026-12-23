@@ -220,6 +220,10 @@ struct MarcadorAlavanca(u64);
 #[derive(Component)]
 struct MarcadorPonto(u64);
 
+/// Caminho do GLB de personagem na raiz do marcador, para tocar a animação idle.
+#[derive(Component)]
+struct ModeloAnimado(&'static str);
+
 /// Preenchimento gráfico da barra de vida (painel de recursos).
 #[derive(Component)]
 struct BarraVidaFill;
@@ -478,6 +482,7 @@ fn main() {
                 (
                     responsivo_escala,
                     executar_bots,
+                    tocar_idle,
                     avancar_simulacao,
                     sincronizar_sim,
                     sincronizar_avatar,
@@ -888,15 +893,17 @@ fn criar_avatar(
     funcao: Funcao,
     posicao: (f32, f32),
 ) {
+    let caminho = caminho_personagem(funcao);
     comandos
         .spawn((
             Transform::from_xyz(posicao.0, ALTURA_ILHA + 3.0, -posicao.1),
             Avatar,
+            ModeloAnimado(caminho),
             Visibility::default(),
         ))
         .with_children(|filho| {
             filho.spawn((
-                WorldAssetRoot(fontes.load(caminho_personagem(funcao))),
+                WorldAssetRoot(fontes.load(caminho)),
                 Transform::from_xyz(0.0, 0.0, 0.0)
                     .with_scale(Vec3::splat(escala_modelo(ALTURA_AVATAR_PX))),
             ));
@@ -1707,6 +1714,7 @@ fn spawnear_modelo<M: Component>(
         .spawn((
             posicao_marcador(posicao_m, altura),
             marcador,
+            ModeloAnimado(caminho),
             // Handle semântico (cor de time/convertido/elite) compartilhado com a
             // base; sem `Mesh3d` na raiz, nada é renderizado por ele.
             MeshMaterial3d(material.clone()),
@@ -4165,6 +4173,42 @@ fn sincronizar_avatar(
     for mut transform in &mut avatares {
         transform.translation.x = jogador.0.posicao.0;
         transform.translation.z = -jogador.0.posicao.1;
+    }
+}
+
+/// Toca `idle_teste` em loop nos modelos de personagem recém-instanciados.
+///
+/// O loader do glTF insere `AnimationPlayer` + `AnimationTarget`, mas nenhum
+/// clipe é reproduzido: sobe-se a hierarquia até o marcador com `ModeloAnimado`
+/// para saber qual GLB carregar (`#Animation1` = `idle_teste` nos 7 arquivos).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn tocar_idle(
+    mut comandos: Commands,
+    mut jogadores: Query<(Entity, &mut AnimationPlayer), Added<AnimationPlayer>>,
+    pais: Query<&ChildOf>,
+    modelos: Query<&ModeloAnimado>,
+    mut grafos: ResMut<Assets<AnimationGraph>>,
+    fontes: Res<AssetServer>,
+) {
+    for (entidade, mut jogador) in &mut jogadores {
+        let mut atual = entidade;
+        while let Ok(pai) = pais.get(atual) {
+            atual = pai.0;
+            let Ok(modelo) = modelos.get(atual) else {
+                continue;
+            };
+            let base = modelo.0.trim_end_matches("#Scene0");
+            let clipe = fontes.load(format!("{base}#Animation1"));
+            let (grafo, indice) = AnimationGraph::from_clip(clipe);
+            comandos
+                .entity(entidade)
+                .insert(AnimationGraphHandle(grafos.add(grafo)));
+            jogador.play(indice).repeat();
+            break;
+        }
     }
 }
 
