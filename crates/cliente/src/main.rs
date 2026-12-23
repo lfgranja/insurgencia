@@ -23,20 +23,20 @@ use bevy::prelude::*;
 use bevy::render::view::window::screenshot::{save_to_disk, Screenshot, ScreenshotCaptured};
 use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
-use bevy::window::PrimaryWindow;
+use bevy::window::{PrimaryWindow, WindowLevel, WindowPlugin};
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, comandos_bots, contar_presentes, deslocar, destino_carga_piquete,
-    destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots,
-    dimensoes_marcador_pnj, direcao_caridal, drenar_entrada, elite_inicial,
-    escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
+    aproximar_no, barra_texto, caminho_personagem, comandos_bots, configuracao_janela,
+    contar_presentes, deslocar, destino_carga_piquete, destino_movimento_rede,
+    deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, drenar_entrada,
+    elite_inicial, estado_inicial, fator_escala_responsiva, fracao, fracao_recarga,
     geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
     metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
     parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
     rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
-    rotulo_objetivo_pnj, CapturaQuadro, EstadoJogador, Geometria3d, Ilha, ILHAS,
-    LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, PNJS_INICIAIS, POSICOES_BOTS_IDLE,
-    TOTAL_SLOTS_HUD, VELOCIDADE,
+    rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador, Geometria3d, Ilha,
+    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_PNJ, MODELO_SUDITO,
+    PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -91,6 +91,33 @@ const ALTURA_ILHA: f32 = 18.0;
 /// Raio da base do avatar, em unidades do mundo.
 const RAIO_AVATAR: f32 = 16.0;
 
+/// Altura do modelo do avatar em px de tela.
+const ALTURA_AVATAR_PX: f32 = 70.0;
+
+/// Altura do modelo do PNJ comum em px de tela.
+const ALTURA_PNJ_PX: f32 = 45.0;
+
+/// Altura do modelo do PNJ de elite em px de tela (distingue sem depender só da cor).
+const ALTURA_PNJ_ELITE_PX: f32 = 60.0;
+
+/// Altura do modelo do súdito em px de tela.
+const ALTURA_SUDITO_PX: f32 = 22.0;
+
+/// Altura de referência do rig humanoide `RI-HUM-01` em metros.
+///
+/// A bbox real varia por modelo (1,87-2,07 m); 1,9 m é a referência nominal
+/// usada para converter altura visual em px.
+const ALTURA_MODELO_M: f32 = 1.9;
+
+/// Escala do GLB para a altura desejada em px (modelo em metros, mundo em px).
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "PIXELS_POR_METRO é 100.0, exato em f32"
+)]
+fn escala_modelo(altura_px: f32) -> f32 {
+    altura_px / (ALTURA_MODELO_M * insurgencia_cliente::PIXELS_POR_METRO as f32)
+}
+
 /// Tons de verde-oliva usados pelas manchas do terreno.
 const CORES_TERRENO: [[f32; 3]; 3] = [[0.29, 0.33, 0.18], [0.36, 0.39, 0.22], [0.24, 0.29, 0.16]];
 
@@ -117,9 +144,9 @@ struct ComandoLocal {
 #[derive(Resource)]
 struct AccumuladorTick(f64);
 
-/// Quando verdadeiro, a janela inicia minizada (opção `--minimizado`).
+/// Modo de abertura da janela (padrão: minimizada, sem foco).
 #[derive(Resource)]
-struct ModoJanela(bool);
+struct ModoJanela(ConfiguracaoJanela);
 
 /// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
 #[derive(Resource)]
@@ -372,30 +399,55 @@ struct MarcadoresDinamicos {
     linhas_defesa: BTreeMap<u64, Entity>,
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let minimizado = args.iter().any(|arg| arg == "--minimizado");
-    let bots = args.iter().any(|arg| arg == "--bots");
-    let servidor = argumento_servidor();
-    let captura = match parse_captura(&args) {
+/// Configura a janela primária: foco só quando o modo pede.
+fn plugin_janela(janela: ConfiguracaoJanela) -> WindowPlugin {
+    WindowPlugin {
+        primary_window: Some(Window {
+            focused: janela.focada,
+            window_level: if janela.focada {
+                WindowLevel::Normal
+            } else {
+                WindowLevel::AlwaysOnBottom
+            },
+            ..default()
+        }),
+        ..default()
+    }
+}
+
+/// Lê a captura dos argumentos ou encerra com código 2.
+fn captura_dos_argumentos(args: &[String]) -> Option<CapturaQuadro> {
+    match parse_captura(args) {
         Ok(captura) => captura,
         Err(erro) => {
             eprintln!("{erro}");
             std::process::exit(2);
         }
-    };
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let janela = configuracao_janela(&args);
+    let bots = args.iter().any(|arg| arg == "--bots");
+    let servidor = argumento_servidor();
+    let captura = captura_dos_argumentos(&args);
     let mut app = App::new();
-    app.insert_resource(ModoJanela(minimizado))
+    app.insert_resource(ModoJanela(janela))
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
         .insert_resource(CapturaJanela(captura))
         .init_resource::<RedeAtiva>()
         .init_resource::<FilaJogador>()
         .init_resource::<UltimoEnvioMovimento>()
-        .add_plugins(DefaultPlugins.set(AssetPlugin {
-            file_path: caminho_assets(),
-            ..default()
-        }))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: caminho_assets(),
+                    ..default()
+                })
+                .set(plugin_janela(janela)),
+        )
         .add_systems(Startup, configurar)
         .add_systems(
             Update,
@@ -827,31 +879,15 @@ fn criar_ilha(
     );
 }
 
-/// Cria o avatar com base, corpo cônico e cabeça esférica facetada.
+/// Cria o avatar a partir do modelo GLB da função, mantendo as barras de canalização.
 fn criar_avatar(
     comandos: &mut Commands,
     malhas: &mut Assets<Mesh>,
     materiais: &mut Assets<StandardMaterial>,
+    fontes: &AssetServer,
+    funcao: Funcao,
     posicao: (f32, f32),
 ) {
-    let armadura = materiais.add(StandardMaterial {
-        base_color: Color::srgb(0.94, 0.95, 1.0),
-        perceptual_roughness: 0.7,
-        ..default()
-    });
-    let cabeca = materiais.add(StandardMaterial {
-        base_color: Color::srgb(0.96, 0.76, 0.55),
-        perceptual_roughness: 0.9,
-        ..default()
-    });
-    let base = achatar(CylinderMeshBuilder::new(RAIO_AVATAR, 8.0, 6));
-    let corpo = achatar(ConeMeshBuilder::new(RAIO_AVATAR * 0.82, 30.0, 6));
-    let cranio = achatar(SphereMeshBuilder::new(
-        9.0,
-        SphereKind::Ico { subdivisions: 1 },
-    ));
-    let material_corpo = armadura.clone();
-
     comandos
         .spawn((
             Transform::from_xyz(posicao.0, ALTURA_ILHA + 3.0, -posicao.1),
@@ -860,19 +896,9 @@ fn criar_avatar(
         ))
         .with_children(|filho| {
             filho.spawn((
-                Mesh3d(malhas.add(base)),
-                MeshMaterial3d(material_corpo.clone()),
-                Transform::from_xyz(0.0, 4.0, 0.0),
-            ));
-            filho.spawn((
-                Mesh3d(malhas.add(corpo)),
-                MeshMaterial3d(material_corpo),
-                Transform::from_xyz(0.0, 23.0, 0.0),
-            ));
-            filho.spawn((
-                Mesh3d(malhas.add(cranio)),
-                MeshMaterial3d(cabeca),
-                Transform::from_xyz(0.0, 47.0, 0.0),
+                WorldAssetRoot(fontes.load(caminho_personagem(funcao))),
+                Transform::from_xyz(0.0, 0.0, 0.0)
+                    .with_scale(Vec3::splat(escala_modelo(ALTURA_AVATAR_PX))),
             ));
             let material_fundo = materiais.add(StandardMaterial {
                 base_color: Color::srgb(0.12, 0.12, 0.14),
@@ -1652,29 +1678,88 @@ fn spawnear_marcador<M: Component>(
         .id()
 }
 
+/// Spawna um modelo GLB de personagem no ponto do espelho, com base colorida.
+///
+/// A raiz carrega o marcador e o `Transform` sincronizado; a cena e a base são
+/// filhas, com escala própria para não herdarem a escala do modelo.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "helper interno de spawn com modelo/base/posicao explicitos"
+)]
+fn spawnear_modelo<M: Component>(
+    comandos: &mut Commands,
+    malhas: &mut Assets<Mesh>,
+    materiais: &mut Assets<StandardMaterial>,
+    fontes: &AssetServer,
+    marcador: M,
+    caminho: &'static str,
+    cor: Color,
+    posicao_m: (f64, f64),
+    altura: f32,
+    altura_px: f32,
+) -> Entity {
+    let material = materiais.add(StandardMaterial {
+        base_color: cor,
+        perceptual_roughness: 0.85,
+        ..default()
+    });
+    comandos
+        .spawn((
+            posicao_marcador(posicao_m, altura),
+            marcador,
+            // Handle semântico (cor de time/convertido/elite) compartilhado com a
+            // base; sem `Mesh3d` na raiz, nada é renderizado por ele.
+            MeshMaterial3d(material.clone()),
+            Visibility::default(),
+        ))
+        .with_children(|filho| {
+            filho.spawn((
+                WorldAssetRoot(fontes.load(caminho)),
+                Transform::from_xyz(0.0, 0.0, 0.0)
+                    .with_scale(Vec3::splat(escala_modelo(altura_px))),
+            ));
+            filho.spawn((
+                Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(9.0, 2.0, 8)))),
+                MeshMaterial3d(material),
+                Transform::from_xyz(0.0, 1.0, 0.0),
+            ));
+        })
+        .id()
+}
+
 /// Cria os marcadores estáticos do espelho já semeado (PNJs, súditos, nós, alavancas, ponto).
+#[expect(
+    clippy::too_many_lines,
+    reason = "spawn declarativo repetitivo dos marcadores do mundo"
+)]
 fn criar_marcadores_estaticos(
     comandos: &mut Commands,
     malhas: &mut Assets<Mesh>,
     materiais: &mut Assets<StandardMaterial>,
+    fontes: &AssetServer,
     mundo: &Mundo,
 ) {
     for pnj in mundo.pnjs.values() {
-        let (raio, altura_cone) = dimensoes_marcador_pnj(pnj.elite);
         let cor = if pnj.elite {
             Color::srgb(0.95, 0.72, 0.16)
         } else {
             Color::srgb(0.80, 0.30, 0.22)
         };
-        spawnear_marcador(
+        spawnear_modelo(
             comandos,
             malhas,
             materiais,
+            fontes,
             MarcadorPnj(pnj.id),
-            achatar(ConeMeshBuilder::new(raio, altura_cone, 6)),
+            MODELO_PNJ,
             cor,
             pnj.posicao,
             12.0,
+            if pnj.elite {
+                ALTURA_PNJ_ELITE_PX
+            } else {
+                ALTURA_PNJ_PX
+            },
         );
     }
     for sudito in mundo.suditos.values() {
@@ -1683,18 +1768,17 @@ fn criar_marcadores_estaticos(
         } else {
             Color::srgb(0.85, 0.70, 0.45)
         };
-        spawnear_marcador(
+        spawnear_modelo(
             comandos,
             malhas,
             materiais,
+            fontes,
             MarcadorSudito(sudito.id),
-            achatar(SphereMeshBuilder::new(
-                7.0,
-                SphereKind::Ico { subdivisions: 1 },
-            )),
+            MODELO_SUDITO,
             cor,
             sudito.posicao,
             6.0,
+            ALTURA_SUDITO_PX,
         );
     }
     for no in mundo.nos.values() {
@@ -1817,11 +1901,15 @@ fn configurar(
     modo_bots: Res<ModoBots>,
     fontes: Res<AssetServer>,
 ) {
-    if modo.0 {
+    if modo.0.minimizada {
         if let Some(mut janela) = janelas.iter_mut().next() {
             janela.set_minimized(true);
         }
     }
+    println!(
+        "JANELA minimizada={} focada={}",
+        modo.0.minimizada, modo.0.focada
+    );
 
     let fonte: Handle<Font> = fontes.load("fonts/NotoSans-Regular.ttf");
 
@@ -1851,7 +1939,6 @@ fn configurar(
         let indice_u16 = u16::try_from(indice).unwrap_or(0);
         criar_ilha(&mut commands, &mut meshes, &mut materiais, ilha, indice_u16);
     }
-    criar_avatar(&mut commands, &mut meshes, &mut materiais, jogador.posicao);
     criar_alvo_treino(&mut commands, &mut meshes, &mut materiais);
 
     criar_widgets_hud(&mut commands, &fonte);
@@ -1948,7 +2035,19 @@ fn configurar(
     if let Some(alvo) = sim.jogadores.get_mut(&PEER_ALVO_TREINO) {
         alvo.posicao = ALVO_TREINO_POSICAO;
     }
-    criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &sim);
+    let funcao_avatar = sim
+        .jogadores
+        .get(&PEER_ID)
+        .map_or(Funcao::Guerreiro, |jogador| jogador.funcao);
+    criar_avatar(
+        &mut commands,
+        &mut meshes,
+        &mut materiais,
+        &fontes,
+        funcao_avatar,
+        jogador.posicao,
+    );
+    criar_marcadores_estaticos(&mut commands, &mut meshes, &mut materiais, &fontes, &sim);
     commands.insert_resource(MarcadoresDinamicos::default());
     inserir_estado_hud(&mut commands);
     commands.insert_resource(JogadorLocal(jogador));
@@ -3293,8 +3392,8 @@ fn sincronizar_marcadores_estaticos(
         if let Some(sudito) = simulacao.0.suditos.get(&marcador.0) {
             *visibilidade = Visibility::Visible;
             *transform = posicao_marcador(sudito.posicao, 6.0);
-            let [sx, sy, sz] = escala_sudito_convertido(sudito.convertido);
-            transform.scale = Vec3::new(sx, sy, sz);
+            // Sinal de convertido só na cor: a escala não uniforme distorceria
+            // a cena skinned filha (a base herda a cor pelo mesmo handle).
             let alvo = if sudito.convertido {
                 Color::srgb(0.35, 0.75, 0.40)
             } else {
@@ -3360,6 +3459,7 @@ fn sincronizar_marcadores_dinamicos(
     mut comandos: Commands,
     mut malhas: ResMut<Assets<Mesh>>,
     mut materiais: ResMut<Assets<StandardMaterial>>,
+    fontes: Res<AssetServer>,
     mut dinamicos: ResMut<MarcadoresDinamicos>,
 ) {
     for (&id, barreira) in &simulacao.0.barreiras {
@@ -3538,15 +3638,17 @@ fn sincronizar_marcadores_dinamicos(
     let (a_spawn, a_remover) = marcadores_pnj_a_sincronizar(&presentes, &ativos_dinamicos);
     for id in a_spawn {
         if let Some(pnj) = simulacao.0.pnjs.get(&id) {
-            let entidade = spawnear_marcador(
+            let entidade = spawnear_modelo(
                 &mut comandos,
                 &mut malhas,
                 &mut materiais,
+                &fontes,
                 MarcadorPnj(id),
-                achatar(ConeMeshBuilder::new(9.0, 30.0, 6)),
+                MODELO_PNJ,
                 Color::srgb(0.80, 0.30, 0.22),
                 pnj.posicao,
                 12.0,
+                ALTURA_PNJ_PX,
             );
             dinamicos.pnjs.insert(id, entidade);
         }

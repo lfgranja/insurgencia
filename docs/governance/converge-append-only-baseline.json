@@ -428,6 +428,14 @@
     "specs/135-elite-visual/converge.md": {
       "bytes": 437,
       "sha256": "ff19c89a4592c082338cf90c390c68b4d65229d3b06457e0ba823bd2370f6a8d"
+    },
+    "specs/137-janela-segundo-plano/converge.md": {
+      "bytes": 623,
+      "sha256": "65769af9e553e4cd4ca82788c86b8b6d1180ff0e8fc1635813373edd48e858d2"
+    },
+    "specs/136-assets-personagens/converge.md": {
+      "bytes": 764,
+      "sha256": "8a4eefdc0d98d7d600ee3e56f8b80870533c35bce796db69fd54ad80b309ac8e"
     }
   },
   "schema_version": "087.1.0"
