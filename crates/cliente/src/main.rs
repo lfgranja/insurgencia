@@ -92,16 +92,16 @@ const ALTURA_ILHA: f32 = 18.0;
 const RAIO_AVATAR: f32 = 16.0;
 
 /// Altura do modelo do avatar em px de tela.
-const ALTURA_AVATAR_PX: f32 = 46.0;
+const ALTURA_AVATAR_PX: f32 = 70.0;
 
 /// Altura do modelo do PNJ comum em px de tela.
-const ALTURA_PNJ_PX: f32 = 30.0;
+const ALTURA_PNJ_PX: f32 = 45.0;
 
 /// Altura do modelo do PNJ de elite em px de tela (distingue sem depender só da cor).
-const ALTURA_PNJ_ELITE_PX: f32 = 40.0;
+const ALTURA_PNJ_ELITE_PX: f32 = 60.0;
 
 /// Altura do modelo do súdito em px de tela.
-const ALTURA_SUDITO_PX: f32 = 14.0;
+const ALTURA_SUDITO_PX: f32 = 22.0;
 
 /// Altura do rig humanoide `RI-HUM-01` em metros (bbox dos GLB de `personagens/`).
 const ALTURA_MODELO_M: f32 = 1.85;
@@ -1697,6 +1697,10 @@ fn spawnear_modelo<M: Component>(
 }
 
 /// Cria os marcadores estáticos do espelho já semeado (PNJs, súditos, nós, alavancas, ponto).
+#[expect(
+    clippy::too_many_lines,
+    reason = "spawn declarativo repetitivo dos marcadores do mundo"
+)]
 fn criar_marcadores_estaticos(
     comandos: &mut Commands,
     malhas: &mut Assets<Mesh>,
