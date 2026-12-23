@@ -23,20 +23,20 @@ use bevy::prelude::*;
 use bevy::render::view::window::screenshot::{save_to_disk, Screenshot, ScreenshotCaptured};
 use bevy::text::FontSize;
 use bevy::ui::{BorderColor, UiTransform, Val2};
-use bevy::window::PrimaryWindow;
+use bevy::window::{PrimaryWindow, WindowLevel, WindowPlugin};
 use insurgencia_cliente::{
-    aproximar_no, barra_texto, caminho_personagem, comandos_bots, contar_presentes, deslocar,
-    destino_carga_piquete, destino_movimento_rede, deve_armar_latch_falha, dimensoes_fileira_slots,
-    direcao_caridal, drenar_entrada, elite_inicial, escala_sudito_convertido, estado_inicial,
-    fator_escala_responsiva, fracao, fracao_recarga, geometria_medidor_sincronia,
-    geometria_vertical_janela, hash_curto, ilha_em, jogador_visivel_no_minimapa,
-    linha_sincronia_hud, marcadores_pnj_a_sincronizar, metros_para_pixels, montar_blocos_hud,
-    nome_postura_agricola, objetivo_mais_proximo, parse_captura, pixels_para_metros,
-    posicao_minimapa, prompt_interacao, rotacao_no_convertido, rotulo_canal_interrompido,
-    rotulo_canalizacao_sabotagem, rotulo_evento_sinal, rotulo_objetivo_pnj, CapturaQuadro,
-    EstadoJogador, Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X,
-    LIMITE_Y, MODELO_PNJ, MODELO_SUDITO, PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
-    VELOCIDADE,
+    aproximar_no, barra_texto, caminho_personagem, comandos_bots, configuracao_janela,
+    contar_presentes, deslocar, destino_carga_piquete, destino_movimento_rede,
+    deve_armar_latch_falha, dimensoes_fileira_slots, direcao_caridal, drenar_entrada,
+    elite_inicial, escala_sudito_convertido, estado_inicial, fator_escala_responsiva, fracao,
+    fracao_recarga, geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
+    jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
+    metros_para_pixels, montar_blocos_hud, nome_postura_agricola, objetivo_mais_proximo,
+    parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
+    rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador, Geometria3d, Ilha,
+    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_PNJ, MODELO_SUDITO,
+    PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
 };
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
@@ -141,9 +141,9 @@ struct ComandoLocal {
 #[derive(Resource)]
 struct AccumuladorTick(f64);
 
-/// Quando verdadeiro, a janela inicia minizada (opção `--minimizado`).
+/// Modo de abertura da janela (padrão: minimizada, sem foco).
 #[derive(Resource)]
-struct ModoJanela(bool);
+struct ModoJanela(ConfiguracaoJanela);
 
 /// Quando verdadeiro, bots locais determinísticos dirigem os peers extras (opção `--bots`).
 #[derive(Resource)]
@@ -396,30 +396,55 @@ struct MarcadoresDinamicos {
     linhas_defesa: BTreeMap<u64, Entity>,
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let minimizado = args.iter().any(|arg| arg == "--minimizado");
-    let bots = args.iter().any(|arg| arg == "--bots");
-    let servidor = argumento_servidor();
-    let captura = match parse_captura(&args) {
+/// Configura a janela primária: foco só quando o modo pede.
+fn plugin_janela(janela: ConfiguracaoJanela) -> WindowPlugin {
+    WindowPlugin {
+        primary_window: Some(Window {
+            focused: janela.focada,
+            window_level: if janela.focada {
+                WindowLevel::Normal
+            } else {
+                WindowLevel::AlwaysOnBottom
+            },
+            ..default()
+        }),
+        ..default()
+    }
+}
+
+/// Lê a captura dos argumentos ou encerra com código 2.
+fn captura_dos_argumentos(args: &[String]) -> Option<CapturaQuadro> {
+    match parse_captura(args) {
         Ok(captura) => captura,
         Err(erro) => {
             eprintln!("{erro}");
             std::process::exit(2);
         }
-    };
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let janela = configuracao_janela(&args);
+    let bots = args.iter().any(|arg| arg == "--bots");
+    let servidor = argumento_servidor();
+    let captura = captura_dos_argumentos(&args);
     let mut app = App::new();
-    app.insert_resource(ModoJanela(minimizado))
+    app.insert_resource(ModoJanela(janela))
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
         .insert_resource(CapturaJanela(captura))
         .init_resource::<RedeAtiva>()
         .init_resource::<FilaJogador>()
         .init_resource::<UltimoEnvioMovimento>()
-        .add_plugins(DefaultPlugins.set(AssetPlugin {
-            file_path: caminho_assets(),
-            ..default()
-        }))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: caminho_assets(),
+                    ..default()
+                })
+                .set(plugin_janela(janela)),
+        )
         .add_systems(Startup, configurar)
         .add_systems(
             Update,
@@ -1870,11 +1895,15 @@ fn configurar(
     modo_bots: Res<ModoBots>,
     fontes: Res<AssetServer>,
 ) {
-    if modo.0 {
+    if modo.0.minimizada {
         if let Some(mut janela) = janelas.iter_mut().next() {
             janela.set_minimized(true);
         }
     }
+    println!(
+        "JANELA minimizada={} focada={}",
+        modo.0.minimizada, modo.0.focada
+    );
 
     let fonte: Handle<Font> = fontes.load("fonts/NotoSans-Regular.ttf");
 
