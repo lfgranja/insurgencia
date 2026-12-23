@@ -1,0 +1,27 @@
+# Evidence - props do mundo (138)
+
+**Data**: 2026-12-23 · **Worktree**: `.specify/queue/worktrees/assets-mundo-138` · **Base**: `origin/dev` `ef4f210`
+**Venue**: sessão Wayland/XWayland (`DISPLAY=:0`), janela minimizada e sem foco (`JANELA minimizada=true focada=false`); captura interna `--captura --captura-quadro 240`.
+
+## Par antes/depois (mesmo comando, quadro 240)
+
+- Comando idêntico nas duas: `WAYLAND_DISPLAY= insurgencia-cliente --captura <png> --captura-quadro 240`
+- `antes.png`: `origin/dev` (nó cone, alavanca haste+pomo, ponto cilindro).
+- `depois.png`: branch 138 (`WorldAssetRoot` de `no_controle_central`, `alavanca_base` e `ponto_coleta_caixote`, com base colorida).
+- Diff de pixels: 5 regiões alteradas (maior faixa em `(640,320)-(920,360)`), confirmando os props na cena.
+
+## Testes e gate [EV]
+
+```text
+cargo test -p insurgencia-cliente --lib modelo_mundo -> 1 passed
+cargo clippy -p insurgencia-cliente --all-targets -- -D warnings -> No issues found
+verify.sh: stage 1 ok (16s) · stage 2 ok (9s) · stage 3 ok (295s) · stage 4 ok (3s)
+verify.sh: ALL STAGES OK
+Summary [ 225.771s] 436 tests run: 436 passed (2 slow), 1 skipped
+```
+
+## Limitações
+
+- Props sem material embutido usam o material padrão do loader (claros); a base colorida preserva a semântica.
+- Estruturas com estado (`Barreira`/`Ponte`) permanecem primitivas: próxima fatia.
+- `sim`, rede e hash intocados.
