@@ -10,10 +10,35 @@ use std::collections::{BTreeSet, VecDeque};
 use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
 use insurgencia_rede::rede::FilaComandos;
-use insurgencia_sim::{Comando, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS};
+use insurgencia_sim::{
+    Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS,
+};
 
 /// Meia-largura da área jogável, em unidades de tela.
 pub const LIMITE_X: f32 = 580.0;
+
+/// Modelo GLB do PNJ defensor da milícia (mesmo rig do guerreiro).
+pub const MODELO_PNJ: &str =
+    "modulos/insurgencia-vanilla/personagens/pnj_defensor_milicia.glb#Scene0";
+
+/// Modelo GLB do súdito trabalhador (mesmo rig do camponês).
+pub const MODELO_SUDITO: &str =
+    "modulos/insurgencia-vanilla/personagens/sudito_trabalhador.glb#Scene0";
+
+/// Modelo GLB do avatar para a função do jogador.
+///
+/// Os cinco GLB de `personagens/` compartilham o rig humanoide `RI-HUM-01`;
+/// o sufixo `#Scene0` seleciona a cena única de cada arquivo.
+#[must_use]
+pub fn caminho_personagem(funcao: Funcao) -> &'static str {
+    match funcao {
+        Funcao::Artesao => "modulos/insurgencia-vanilla/personagens/artesao.glb#Scene0",
+        Funcao::Guerreiro => "modulos/insurgencia-vanilla/personagens/guerreiro.glb#Scene0",
+        Funcao::Intelectual => "modulos/insurgencia-vanilla/personagens/intelectual.glb#Scene0",
+        Funcao::Campones => "modulos/insurgencia-vanilla/personagens/campones.glb#Scene0",
+        Funcao::Agitador => "modulos/insurgencia-vanilla/personagens/agitador.glb#Scene0",
+    }
+}
 
 /// Meia-altura da área jogável, em unidades de tela.
 pub const LIMITE_Y: f32 = 310.0;
@@ -1038,6 +1063,30 @@ pub fn rotulo_objetivo_pnj(elite: bool) -> &'static str {
     }
 }
 
+/// Modo de abertura da janela, derivado somente dos argumentos.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConfiguracaoJanela {
+    /// A janela nasce minimizada e não deve roubar foco.
+    pub minimizada: bool,
+    /// `true` somente com `--primeiro-plano` explícito e sem `--minimizado`.
+    pub focada: bool,
+}
+
+/// Deriva o modo da janela: foco em primeiro plano SÓ com `--primeiro-plano`.
+///
+/// `--minimizado` sempre vence (é o padrão dos agentes); sem argumentos a
+/// janela abre minimizada. Nenhum outro argumento habilita foco.
+#[must_use]
+pub fn configuracao_janela(args: &[String]) -> ConfiguracaoJanela {
+    let primeiro_plano = args.iter().any(|arg| arg == "--primeiro-plano");
+    let minimizado = args.iter().any(|arg| arg == "--minimizado");
+    let focada = primeiro_plano && !minimizado;
+    ConfiguracaoJanela {
+        minimizada: !focada,
+        focada,
+    }
+}
+
 /// Quadro padrão em que a captura é disparada quando `--captura-quadro` falta.
 pub const QUADRO_CAPTURA_PADRAO: u32 = 240;
 
@@ -1103,6 +1152,28 @@ pub fn parse_captura(args: &[String]) -> Result<Option<CapturaQuadro>, String> {
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn caminho_personagem_cobre_as_cinco_funcoes() {
+        use insurgencia_sim::Funcao;
+        let funcoes = [
+            (Funcao::Artesao, "artesao.glb#Scene0"),
+            (Funcao::Guerreiro, "guerreiro.glb#Scene0"),
+            (Funcao::Intelectual, "intelectual.glb#Scene0"),
+            (Funcao::Campones, "campones.glb#Scene0"),
+            (Funcao::Agitador, "agitador.glb#Scene0"),
+        ];
+        for (funcao, esperado) in funcoes {
+            let caminho = super::caminho_personagem(funcao);
+            assert!(caminho.ends_with(esperado), "{caminho}");
+            assert!(
+                caminho.starts_with("modulos/insurgencia-vanilla/personagens/"),
+                "{caminho}"
+            );
+        }
+        assert!(super::MODELO_PNJ.ends_with("pnj_defensor_milicia.glb#Scene0"));
+        assert!(super::MODELO_SUDITO.ends_with("sudito_trabalhador.glb#Scene0"));
+    }
+
     #[test]
     fn drenar_entrada_transfere_para_a_fila_em_ordem() {
         let mut pendentes = std::collections::VecDeque::new();
@@ -2022,6 +2093,32 @@ mod testes {
         assert_eq!(resultado2, Some(ResultadoPartida::Vitoria));
         assert_eq!(hash2, hash);
         assert_eq!(ticks2, ticks);
+    }
+
+    #[test]
+    fn janela_so_abre_focada_com_primeiro_plano_explicito() {
+        use super::{configuracao_janela, ConfiguracaoJanela};
+        let sem_foco = ConfiguracaoJanela {
+            minimizada: true,
+            focada: false,
+        };
+        assert_eq!(configuracao_janela(&argumentos(&[])), sem_foco);
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--minimizado"])),
+            sem_foco
+        );
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--primeiro-plano", "--minimizado"])),
+            sem_foco
+        );
+        assert_eq!(configuracao_janela(&argumentos(&["--bots"])), sem_foco);
+        assert_eq!(
+            configuracao_janela(&argumentos(&["--primeiro-plano"])),
+            ConfiguracaoJanela {
+                minimizada: false,
+                focada: true,
+            }
+        );
     }
 
     fn argumentos(valores: &[&str]) -> Vec<String> {

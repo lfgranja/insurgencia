@@ -1,0 +1,12 @@
+{
+  "slug": "01-modelos",
+  "titulo": "Assets aplicados ao jogo",
+  "subtitulo": "modelos GLB de personagem no cliente Bevy (spec 136)",
+  "blocos": [
+    ["fato", "7 GLB em assets/modulos/insurgencia-vanilla/personagens/ (rig RI-HUM-01)"],
+    ["delta", "Avatar usa o modelo da Funcao; PNJ e sudito viram humanoides"],
+    ["delta", "Escala derivada de 1,85 m e 100 px/m; base colorida preserva elite/convertido"],
+    ["limite", "sim, rede e protocolo intocados; escala fina do avatar e follow-up"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-22 - render determinístico (PIL, sem rede)"
+}
