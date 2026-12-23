@@ -6,3 +6,4 @@
 - FR-139-004 → diff sem `sim`/`rede`.
 - FR-139-005 → **NÃO CUMPRIDO**: a cena inicial não tem barreira/ponte, e as tentativas de injeção temporária (barreira grande, até 300 px; cubo vermelho de 50 px no mesmo sistema) **não apareceram na captura**. Evidência visual `[NV]`; hipótese de problema pré-existente no render de marcadores dinâmicos, a investigar em ciclo próprio.
 - Ciclo **preservado** (`preserved-unmerged`): não mergeado por falta de prova visual; branch `feature/139-assets-estruturas` empurrada. Gate local: `ALL STAGES OK` (437 passed, 1 skipped).
+- Retomada (2026-12-23): B1 investigado - a estrutura injetada de vida longa aparece no quadro 240 (`estruturas-visiveis.png`); a ausência anterior era expiração por ticks (360 < ~390), não bug de render. FR-139-005 cumprido com cenário descartável documentado; ciclo volta a ativo para PR.
