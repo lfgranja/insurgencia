@@ -15,9 +15,16 @@
 ```text
 cargo test -p insurgencia-cliente --lib modelo_mundo -> 1 passed
 cargo clippy -p insurgencia-cliente --all-targets -- -D warnings -> No issues found
-verify.sh: stage 1 ok (16s) · stage 2 ok (9s) · stage 3 ok (295s) · stage 4 ok (3s)
+verify.sh: stage 1/4 — cargo check
+verify.sh: stage 1 ok (10s)
+verify.sh: stage 2/4 — cargo clippy
+verify.sh: stage 2 ok (7s)
+verify.sh: stage 3/4 — cargo nextest run --workspace
+verify.sh: stage 3 ok (247s)
+verify.sh: stage 4/4 — cargo fmt --all -- --check
+verify.sh: stage 4 ok (3s)
 verify.sh: ALL STAGES OK
-Summary [ 225.771s] 436 tests run: 436 passed (2 slow), 1 skipped
+Summary [ 224.294s] 436 tests run: 436 passed (2 slow), 1 skipped
 ```
 
 ## Limitações
