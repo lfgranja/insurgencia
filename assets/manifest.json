@@ -5467,11 +5467,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "cc06bb06c37c7eea7fae951b08b9fe6da6f90ffcecc58778411d34813715315a",
-      "bytes": 25628,
+      "sha256": "7f6a2c1026e0d9f69621701f85aeb94011ce114c9d9b698350469d3adadc5571",
+      "bytes": 1492,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 288,
+        "triangulos": 36,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5492,11 +5492,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "f99407b1306f4d6b901abf72809f652f86f58c0c8db1f67a2a7ae61ff22a84a6",
-      "bytes": 12804,
+      "sha256": "b8d559c899c80945b7980946615d53fc053455a2a54341b566f6b38843046fca",
+      "bytes": 1252,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 132,
+        "triangulos": 24,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5517,11 +5517,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "8910fdeae3faff0f950ecf3ba79dcd0e607dab078c9a5b8c0aba4cfae903ecab",
-      "bytes": 16648,
+      "sha256": "7c8d7407cc2e7be1ac4de6faefb2980a69836de93031d96859f7335fac35facc",
+      "bytes": 1492,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 176,
+        "triangulos": 36,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5542,11 +5542,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "4f3dc8c06441a3e47a3fc1dc2d87e96834c3b0c2872199c7d74031e1bce69bb7",
-      "bytes": 20452,
+      "sha256": "29398ddc505b4df3b15c446711906c16d628d0c67cc4f666fcc14187819b4dde",
+      "bytes": 1732,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 220,
+        "triangulos": 48,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5567,11 +5567,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "4b42abc9f3dbdd033993fe7c007da7cf174c290bef04f6e1f3148d63ab11222a",
-      "bytes": 42704,
+      "sha256": "f6a5e92a146c43d2ee49dd5bf4bb1f2676805beab437c26c19fbe08bfa67215e",
+      "bytes": 2876,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 560,
+        "triangulos": 112,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5592,11 +5592,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "4ed1447bb300e9ab53b668b8d22f9c0d93467b2217eb5dddab871cfdc7221662",
-      "bytes": 22304,
+      "sha256": "1986138aed7eca4c9b2086b5e2f6174f74e1fbb41e8714cf3c53e1ffe4f9b128",
+      "bytes": 1008,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 276,
+        "triangulos": 12,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5617,11 +5617,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "d6632ad60725755af3387383789458c296e3fbd7abc1f1164a1be4305de1bf6e",
-      "bytes": 79716,
+      "sha256": "cb8b6c31591429b961e037f21ccbc9b1d0705d29382db6776400ba616c60b619",
+      "bytes": 1732,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 964,
+        "triangulos": 48,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5642,11 +5642,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "715d3d8edb05f4d455362517f12c1ce7266924067e5ecc2f75dbb35e498e15a3",
-      "bytes": 133048,
+      "sha256": "4fad893077a99ca5c6c004cd53adf17a08cd6dcb602c2edc8be35a59bb6354e6",
+      "bytes": 2196,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1552,
+        "triangulos": 72,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5667,11 +5667,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "2642d7cb1ef28bc2babaa1028ec261da76ab1aa9e5977ed5728f2a55d311dfb7",
-      "bytes": 55808,
+      "sha256": "4cd02d3a892fa7b876e1d4889e04d18ca656c36dd5d9ad3a0669003040d5b596",
+      "bytes": 1744,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 620,
+        "triangulos": 48,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5692,11 +5692,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "3ed172b3a45997e7e9d11d6145af655bfe5ef323d42c228d5bfa0a4d8a4d0c9c",
-      "bytes": 162336,
+      "sha256": "c5a29a6e74ce1d0c7eb29b20408abcd517faf574449df42edc53c291becb9989",
+      "bytes": 2164,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1904,
+        "triangulos": 72,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5717,11 +5717,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "1adf140fd55fefec35a1d48ce964a9a033d968d182d6dfadf869ebb1606ce325",
-      "bytes": 38888,
+      "sha256": "9a3707551b1b846991ae1107d15edae743c82118ccdbfe8d86b150da1fc281f8",
+      "bytes": 1460,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 448,
+        "triangulos": 32,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5742,11 +5742,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "c7f9746c983238a5473e1fe7ab28f4e28619ddbd634e935f7b7f9fb59890a20a",
-      "bytes": 57920,
+      "sha256": "1a8049e1e9688505615672e447e9a785b3e2a53e48d3da7cd02ec2e44380e972",
+      "bytes": 3468,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 804,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5767,11 +5767,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "519d1f3262d745b00d0b25ea929c351d86c5485fd30c3e3f1c2161c69fefa281",
-      "bytes": 23168,
+      "sha256": "d18a03c9ec3fe53eef6ab0168347c3944a1abc30405b011b26782ad3654b959d",
+      "bytes": 1412,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 308,
+        "triangulos": 32,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5792,11 +5792,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "6a5f3fa051b24f40ab9dda10510cbe2abfc24e0f9b8cac9f10e25f6b481ac153",
-      "bytes": 20408,
+      "sha256": "27ac533448c0e8b3eb1f60df0764ce8391196d02d3a382473523b716dd78e3dc",
+      "bytes": 988,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 220,
+        "triangulos": 12,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5817,11 +5817,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "8796f9ee8ef2cc8983b0723ae9143f61f738d08357d5b2083c12883a25b13286",
-      "bytes": 39388,
+      "sha256": "5e561297a8ac599cde643d0d483f8e5dce8f96d747ee20bcaa90835b19fa81ad",
+      "bytes": 1668,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 496,
+        "triangulos": 48,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5842,11 +5842,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "24ddca640e88394b17eb42f0d14f6ded7e64e333fa9a5afa0cab559bebc8552c",
-      "bytes": 18320,
+      "sha256": "1130450c8cd1a9063dfaf9a85e0fb498701fb6722cdbe1ede6b2af10c54c2420",
+      "bytes": 1008,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 212,
+        "triangulos": 12,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5867,11 +5867,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "95c21ddf8465157c495acdf8614321648785e3e6dbbab56ecd817e4cc77e0bb7",
-      "bytes": 136792,
+      "sha256": "9c8ea3fb8980392b0f7905e8b8aecc22edfa9b07070edb74d097f1f69dbbdbe0",
+      "bytes": 3912,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1716,
+        "triangulos": 156,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5892,11 +5892,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "e476d2cbb257bac73f3c3b543f689ae2ec5aa4a3ae359cf910540edd03c589ef",
-      "bytes": 26732,
+      "sha256": "8e9e9b6ecee0bcd1e6f6583750e74f39d24fb047f07a0ec57415825fd954e955",
+      "bytes": 1504,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 292,
+        "triangulos": 36,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5917,11 +5917,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "030dee0facc885e2f8d4bb7a6842a3a54d30e8dc211bf266ba297d2144ee601f",
-      "bytes": 76952,
+      "sha256": "bcd83911aff96710765b1f21bdaff5a8023ead0cc424678d3a2dce469a6b05e2",
+      "bytes": 2224,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1016,
+        "triangulos": 72,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5942,11 +5942,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "680cafdb6b826640fad7609b0368e425404963a6b4d24b118646c0954a6395b3",
-      "bytes": 169240,
+      "sha256": "1740c571ca8cb4db0f56c754b5e188e342b935b51a4946379f2803d36376c43e",
+      "bytes": 4632,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 2104,
+        "triangulos": 192,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5967,11 +5967,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "a5f6a95c06240244320a1960c00c6159ecfae20aecca4f709507d5a0b52d59a8",
-      "bytes": 102800,
+      "sha256": "b241830d90f71dd90a0ed3d50796e48790b97fb21f47b27f154e5effbbb8a0fd",
+      "bytes": 2948,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1316,
+        "triangulos": 108,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -5992,11 +5992,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "ef239b8887fdebd781a9a26593bfccdeaf4950a6bd346b1d8ea18f8b42e11942",
-      "bytes": 128008,
+      "sha256": "59ffc8995da6898aca5d52cd22ce89be0fef93db66f75f9c44d6ec7f4d7a21d6",
+      "bytes": 3668,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1616,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6017,11 +6017,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "b274112a7974582d0adc94bbc163c69ee8c5aea35571e1b5c4103c4eef040611",
-      "bytes": 39196,
+      "sha256": "16a7cb0e4b140f9d57c6842aa3f758041fce8ccfae3c08991f6487d26aa02934",
+      "bytes": 1244,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 440,
+        "triangulos": 24,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6042,8 +6042,8 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "6640f9b48cf4d4f666675c4d0ce04bd9c3f0adae4477c130ad90e1a791684d44",
-      "bytes": 9424,
+      "sha256": "58e1d60d728dc20dd0631b0974a057edc2985600f768bbf0b7fd3b046a0d901e",
+      "bytes": 2236,
       "restricoes": [],
       "tecnico": {
         "triangulos": 80,
@@ -6067,11 +6067,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "f44c6bba204ce0721eea9abb5488be3947f991ce72a42a21234de54d693362f1",
-      "bytes": 250664,
+      "sha256": "1d93b7cbcab4a0ba24c8b5fc237a26fa9a0866976d3c2e2979146efe4df16636",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1884,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6092,11 +6092,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "651b26426949b0a3a31ae49dcfed67684abadcfcec6a7037d8400826e9871fdd",
-      "bytes": 263088,
+      "sha256": "921a5107a0596e8880b297a77edefac3cb1b5fb9920aef38e8c6eae413d925d6",
+      "bytes": 42460,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1980,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6117,11 +6117,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "606676e679fa0678ce370722e53476d51c7b31502b5f78a8ca81337a48e1b83a",
-      "bytes": 256692,
+      "sha256": "0c46365004afac918f8d7491ffad2391a7660c9b8eb2787b2d3fb9bae2ea727b",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1952,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6142,11 +6142,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "eb197b70b3f4234134df1055538130fc93e293a6c83b31e6681cc15f18baedd5",
-      "bytes": 268672,
+      "sha256": "f876247a9d1ae1b08074affff119877c8f517f73f62c61d3b217a44ef2760173",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 2036,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6167,11 +6167,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "238403bf8ad87f2454ec504ec26fd7c37f2c7ee2a0f67a67e71afc038c6b7a88",
-      "bytes": 251992,
+      "sha256": "58ad53f332a67c52ae6eccfaf142304df4892f27f5e11142f06464a244114e94",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1900,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6192,11 +6192,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "7ed5ba560464504e5790ee1b5d64e360a5ba14f84e3b7c8eb3c15667dcc05d07",
-      "bytes": 264608,
+      "sha256": "f876247a9d1ae1b08074affff119877c8f517f73f62c61d3b217a44ef2760173",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 2016,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6217,11 +6217,11 @@
       "fonte_url": null,
       "autor": "Insurgencia",
       "data_aquisicao": "2026-12-12",
-      "sha256": "78b92dbaf7f337c22f6258f37fb9fb0c328763e4529c13b050dbd35609238feb",
-      "bytes": 264004,
+      "sha256": "0c46365004afac918f8d7491ffad2391a7660c9b8eb2787b2d3fb9bae2ea727b",
+      "bytes": 42464,
       "restricoes": [],
       "tecnico": {
-        "triangulos": 1988,
+        "triangulos": 144,
         "textura_max": null,
         "alpha": false,
         "loudness": null
@@ -6704,5 +6704,5 @@
   ],
   "modulo_id": "insurgencia-vanilla",
   "schema_version": 1,
-  "sha256_conteudo": "229fb7d448749b2902873d18e9c1d890260e5f705fc0008c3fc138e8d3dacd03"
+  "sha256_conteudo": "ed23e532695b15382f0883b4c23cb464da979dfa65ba3d90c87beeb0a12d78a6"
 }
