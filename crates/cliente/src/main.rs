@@ -131,6 +131,14 @@ fn escala_modelo(altura_px: f32, altura_modelo_m: f32) -> f32 {
     altura_px / (altura_modelo_m * insurgencia_cliente::PIXELS_POR_METRO as f32)
 }
 
+/// Escala de props estáticos: 1 unidade do GLB = 1 unidade do mundo = 1 px.
+///
+/// A cena do prop não passa por skinning, então não há fator oculto: para
+/// `altura_px` de altura visual, a escala é `altura_px / altura_modelo`.
+fn escala_prop(altura_px: f32, altura_modelo: f32) -> f32 {
+    altura_px / altura_modelo
+}
+
 /// Tons de verde-oliva usados pelas manchas do terreno.
 const CORES_TERRENO: [[f32; 3]; 3] = [[0.29, 0.33, 0.18], [0.36, 0.39, 0.22], [0.24, 0.29, 0.16]];
 
@@ -1691,8 +1699,7 @@ fn spawnear_modelo<M: Component>(
     cor: Color,
     posicao_m: (f64, f64),
     altura: f32,
-    altura_px: f32,
-    altura_modelo_m: f32,
+    escala: f32,
 ) -> Entity {
     let material = materiais.add(StandardMaterial {
         base_color: cor,
@@ -1712,8 +1719,7 @@ fn spawnear_modelo<M: Component>(
         .with_children(|filho| {
             filho.spawn((
                 WorldAssetRoot(fontes.load(caminho)),
-                Transform::from_xyz(0.0, 0.0, 0.0)
-                    .with_scale(Vec3::splat(escala_modelo(altura_px, altura_modelo_m))),
+                Transform::from_xyz(0.0, 0.0, 0.0).with_scale(Vec3::splat(escala)),
             ));
             filho.spawn((
                 Mesh3d(malhas.add(achatar(CylinderMeshBuilder::new(9.0, 2.0, 8)))),
@@ -1752,12 +1758,14 @@ fn criar_marcadores_estaticos(
             cor,
             pnj.posicao,
             12.0,
-            if pnj.elite {
-                ALTURA_PNJ_ELITE_PX
-            } else {
-                ALTURA_PNJ_PX
-            },
-            ALTURA_MODELO_M,
+            escala_modelo(
+                if pnj.elite {
+                    ALTURA_PNJ_ELITE_PX
+                } else {
+                    ALTURA_PNJ_PX
+                },
+                ALTURA_MODELO_M,
+            ),
         );
     }
     for sudito in mundo.suditos.values() {
@@ -1776,8 +1784,7 @@ fn criar_marcadores_estaticos(
             cor,
             sudito.posicao,
             6.0,
-            ALTURA_SUDITO_PX,
-            ALTURA_MODELO_M,
+            escala_modelo(ALTURA_SUDITO_PX, ALTURA_MODELO_M),
         );
     }
     for no in mundo.nos.values() {
@@ -1796,8 +1803,7 @@ fn criar_marcadores_estaticos(
             cor,
             no.posicao,
             14.0,
-            ALTURA_NO_PX,
-            ALTURA_MODELO_NO_M,
+            escala_prop(ALTURA_NO_PX, ALTURA_MODELO_NO_M),
         );
     }
     for alavanca in mundo.alavancas.values() {
@@ -1815,7 +1821,7 @@ fn criar_marcadores_estaticos(
             .with_children(|filho| {
                 filho.spawn((
                     WorldAssetRoot(fontes.load(MODELO_ALAVANCA)),
-                    Transform::from_xyz(0.0, 0.0, 0.0).with_scale(Vec3::splat(escala_modelo(
+                    Transform::from_xyz(0.0, 0.0, 0.0).with_scale(Vec3::splat(escala_prop(
                         ALTURA_ALAVANCA_PX,
                         ALTURA_MODELO_ALAVANCA_M,
                     ))),
@@ -1838,8 +1844,7 @@ fn criar_marcadores_estaticos(
             Color::srgb(0.95, 0.75, 0.20),
             ponto.posicao,
             8.0,
-            ALTURA_PONTO_PX,
-            ALTURA_MODELO_PONTO_M,
+            escala_prop(ALTURA_PONTO_PX, ALTURA_MODELO_PONTO_M),
         );
     }
 }
@@ -3489,8 +3494,7 @@ fn sincronizar_marcadores_dinamicos(
                 Color::srgb(0.45, 0.55, 0.70),
                 barreira.posicao,
                 11.0,
-                ALTURA_BARRICADA_PX,
-                ALTURA_MODELO_BARRICADA_M,
+                escala_prop(ALTURA_BARRICADA_PX, ALTURA_MODELO_BARRICADA_M),
             );
             vaga.insert(entidade);
         }
@@ -3529,8 +3533,7 @@ fn sincronizar_marcadores_dinamicos(
                 Color::srgb(0.55, 0.40, 0.25),
                 ponte.posicao,
                 6.0,
-                ALTURA_PONTE_PX,
-                ALTURA_MODELO_PONTE_M,
+                escala_prop(ALTURA_PONTE_PX, ALTURA_MODELO_PONTE_M),
             );
             vaga.insert(entidade);
         }
@@ -3660,8 +3663,7 @@ fn sincronizar_marcadores_dinamicos(
                 Color::srgb(0.80, 0.30, 0.22),
                 pnj.posicao,
                 12.0,
-                ALTURA_PNJ_PX,
-                ALTURA_MODELO_M,
+                escala_modelo(ALTURA_PNJ_PX, ALTURA_MODELO_M),
             );
             dinamicos.pnjs.insert(id, entidade);
         }

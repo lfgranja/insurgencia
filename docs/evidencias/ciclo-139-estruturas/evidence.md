@@ -21,3 +21,9 @@
 - Captura com cenário descartável, não gameplay humano; o par "antes/depois" versionado (`antes.png`/`depois.png`) não contém estruturas por não haver gameplay com construção no boot.
 - `AlwaysOnBottom`/foco: herdado da spec 137, inalterado.
 - `sim`, rede e hash intocados.
+
+## Correção (2026-12-23) - escala dos props
+
+- A ausência visual era escala: `escala_modelo` divide por `PIXELS_POR_METRO`, mas a cena do prop não passa por skinning; 1 unidade do GLB = 1 unidade do mundo. Novo `escala_prop(altura_px, altura_modelo) = altura_px / altura_modelo`.
+- `depois.png` re-capturado no head da correção: os 3 Nós, as 3 alavancas e o ponto de coleta aparecem na cena (diff de 6.299 px contra a base, 22 tiles).
+- A captura `estruturas-visiveis.png` (só bases) fica como registro do estado pré-correção.
