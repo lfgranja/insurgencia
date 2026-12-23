@@ -1,0 +1,13 @@
+{
+  "slug": "01-reapply",
+  "titulo": "Conteúdo reaplicado após o revert #302",
+  "subtitulo": "reversão da reversão em dev, preservando o idle",
+  "blocos": [
+    ["fato", "O #301 foi mesclado e revertido em main pelo #302"],
+    ["fato", "O operador confirmou em 2026-12-23 que a reversão foi engano"],
+    ["delta", "Reversão da reversão na dev: árvore idêntica a ff4e30a"],
+    ["delta", "Conflito do main.rs resolvido como f943e14 + diff do idle"],
+    ["limite", "Nenhuma regra, gate ou contrato muda; main não é tocado"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-22 - render determinístico (PIL, sem rede)"
+}
