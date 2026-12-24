@@ -9,7 +9,7 @@
 //! Bevy dentro do app do cliente é a arquitetura final.
 
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -23,6 +23,8 @@ use crate::rede::{ClienteRede, ErroRede, FilaComandos};
 pub struct EspectadorCompartilhado {
     mundo: Arc<Mutex<Mundo>>,
     encerrar: Arc<AtomicBool>,
+    /// Último `peer_id` atribuído pelo servidor ao link; zero antes do `BemVindo`.
+    id: Arc<AtomicU64>,
     handle: Option<JoinHandle<()>>,
 }
 
@@ -58,8 +60,10 @@ impl EspectadorCompartilhado {
     ) -> Result<Self, ErroRede> {
         let mundo = Arc::new(Mutex::new(Mundo::new()));
         let encerrar = Arc::new(AtomicBool::new(false));
+        let id = Arc::new(AtomicU64::new(0));
         let mundo_thread = Arc::clone(&mundo);
         let encerrar_thread = Arc::clone(&encerrar);
+        let id_thread = Arc::clone(&id);
         let (pronto, aviso) = mpsc::channel::<Result<(), ErroRede>>();
         let handle = thread::spawn(move || {
             let conexao = match fila {
@@ -76,8 +80,13 @@ impl EspectadorCompartilhado {
             pronto.send(Ok(())).ok();
             loop {
                 let terminou = cliente.passo().is_some();
+                // Publica o espelho antes do id: o cliente só troca `PeerLocal`
+                // quando o snapshot já contém o jogador atribuído (spec 141).
                 if let Ok(mut destino) = mundo_thread.lock() {
                     *destino = cliente.mundo().clone();
+                }
+                if let Some(atual) = cliente.id() {
+                    id_thread.store(atual, Ordering::Relaxed);
                 }
                 if terminou || encerrar_thread.load(Ordering::Relaxed) {
                     break;
@@ -90,6 +99,7 @@ impl EspectadorCompartilhado {
             Ok(()) => Ok(Self {
                 mundo,
                 encerrar,
+                id,
                 handle: Some(handle),
             }),
             Err(erro) => {
@@ -97,6 +107,13 @@ impl EspectadorCompartilhado {
                 Err(erro)
             }
         }
+    }
+
+    /// `peer_id` atribuído pelo servidor ao link deste cliente (zero antes do
+    /// primeiro `BemVindo`).
+    #[must_use]
+    pub fn id(&self) -> u64 {
+        self.id.load(Ordering::Relaxed)
     }
 
     /// Espelho mais recente (clone consistente sob lock; `None` só com lock
