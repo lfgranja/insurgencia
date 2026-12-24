@@ -92,6 +92,24 @@ fn handshake_de_modulo_recusa_hash_divergente_ou_ausente() {
 }
 
 #[test]
+fn espectador_com_hash_de_modulo_dirige_servidor_que_exige() {
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    servidor.exigir_hash_modulo(Some("hash-cliente".to_string()));
+    let fila = insurgencia_rede::rede::FilaComandos::nova();
+    let espectador = insurgencia_rede::espectador::EspectadorCompartilhado::novo_com_fila_hash(
+        endereco,
+        TICKS,
+        fila,
+        Some("hash-cliente".to_string()),
+    )
+    .expect("espectador em loopback");
+    rodar_servidor(&mut servidor);
+    let espelho = espectador.aguardar().expect("espelho disponivel");
+    assert_eq!(espelho.tick, TICKS);
+    assert_eq!(servidor.ticks_enviados(), TICKS);
+}
+
+#[test]
 fn dois_clientes_convergem_em_loopback() {
     let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
     let clientes = [

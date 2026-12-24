@@ -477,6 +477,7 @@ fn main() {
     let janela = configuracao_janela(&args);
     let bots = args.iter().any(|arg| arg == "--bots");
     let servidor = argumento_servidor();
+    let hash_modulo = argumento_hash_modulo();
     let captura = captura_dos_argumentos(&args);
     let mut app = App::new();
     app.insert_resource(ModoJanela(janela))
@@ -562,20 +563,35 @@ fn main() {
         .add_systems(PreUpdate, sincronizar_rede)
         .add_systems(PostUpdate, encaminhar_entrada)
         .add_systems(Update, capturar_quadro);
-    if let Some(endereco) = servidor {
-        let fila = FilaComandos::nova();
-        match EspectadorCompartilhado::novo_com_fila(endereco, i64::MAX, fila.clone()) {
-            Ok(espectador) => {
-                app.insert_resource(EspectadorRede(espectador));
-                app.insert_resource(FilaJogador(Some(fila)));
-            }
-            Err(erro) => {
-                eprintln!("servidor {endereco}: {erro}");
-                return;
-            }
-        }
+    if !conectar_servidor(&mut app, servidor, hash_modulo) {
+        return;
     }
     app.run();
+}
+
+/// Conecta ao servidor autoritativo, quando pedido, e registra o espectador no
+/// app; devolve `false` em falha de conexão (quando `main` deve encerrar).
+fn conectar_servidor(
+    app: &mut App,
+    servidor: Option<std::net::SocketAddr>,
+    hash_modulo: Option<String>,
+) -> bool {
+    let Some(endereco) = servidor else {
+        return true;
+    };
+    let fila = FilaComandos::nova();
+    match EspectadorCompartilhado::novo_com_fila_hash(endereco, i64::MAX, fila.clone(), hash_modulo)
+    {
+        Ok(espectador) => {
+            app.insert_resource(EspectadorRede(espectador));
+            app.insert_resource(FilaJogador(Some(fila)));
+            true
+        }
+        Err(erro) => {
+            eprintln!("servidor {endereco}: {erro}");
+            false
+        }
+    }
 }
 
 /// Dispara a captura do quadro da janela quando `--captura` foi pedido e
@@ -4402,6 +4418,35 @@ fn argumento_servidor() -> Option<std::net::SocketAddr> {
     argumento_servidor_de(&std::env::args().skip(1).collect::<Vec<_>>())
 }
 
+/// Hash de Módulo a apresentar na `Ola` (`--hash-modulo <hash>` ou `--hash-modulo=<hash>`).
+fn argumento_hash_modulo() -> Option<String> {
+    argumento_hash_modulo_de(&std::env::args().skip(1).collect::<Vec<_>>())
+}
+
+/// Interpreta o hash de Módulo na lista de argumentos (spec 143).
+fn argumento_hash_modulo_de(args: &[String]) -> Option<String> {
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        let valor = if arg == "--hash-modulo" {
+            let Some(valor) = args.next() else {
+                eprintln!("--hash-modulo exige um valor");
+                return None;
+            };
+            valor.clone()
+        } else if let Some(valor) = arg.strip_prefix("--hash-modulo=") {
+            valor.to_owned()
+        } else {
+            continue;
+        };
+        if valor.is_empty() || valor.starts_with("--") {
+            eprintln!("--hash-modulo: valor invalido: {valor:?}");
+            return None;
+        }
+        return Some(valor);
+    }
+    None
+}
+
 /// Interpreta o endereço do servidor na lista de argumentos.
 fn argumento_servidor_de(args: &[String]) -> Option<std::net::SocketAddr> {
     let mut args = args.iter();
@@ -5345,6 +5390,18 @@ mod testes {
     #[test]
     fn peer_local_default_e_um() {
         assert_eq!(super::PeerLocal::default(), super::PeerLocal(1));
+    }
+
+    #[test]
+    fn hash_modulo_aceita_as_duas_formas() {
+        let h = |s: &[&str]| super::argumento_hash_modulo_de(&args(s));
+        assert_eq!(h(&["--hash-modulo", "abc"]), Some("abc".to_owned()));
+        assert_eq!(h(&["--hash-modulo=abc"]), Some("abc".to_owned()));
+        assert_eq!(h(&["--bots", "--hash-modulo=abc"]), Some("abc".to_owned()));
+        assert_eq!(h(&[]), None);
+        assert_eq!(h(&["--hash-modulo"]), None);
+        assert_eq!(h(&["--hash-modulo", "--bots"]), None);
+        assert_eq!(h(&["--hash-modulo="]), None);
     }
 
     #[test]
