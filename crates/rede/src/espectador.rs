@@ -80,11 +80,13 @@ impl EspectadorCompartilhado {
             pronto.send(Ok(())).ok();
             loop {
                 let terminou = cliente.passo().is_some();
-                if let Some(atual) = cliente.id() {
-                    id_thread.store(atual, Ordering::Relaxed);
-                }
+                // Publica o espelho antes do id: o cliente só troca `PeerLocal`
+                // quando o snapshot já contém o jogador atribuído (spec 141).
                 if let Ok(mut destino) = mundo_thread.lock() {
                     *destino = cliente.mundo().clone();
+                }
+                if let Some(atual) = cliente.id() {
+                    id_thread.store(atual, Ordering::Relaxed);
                 }
                 if terminou || encerrar_thread.load(Ordering::Relaxed) {
                     break;

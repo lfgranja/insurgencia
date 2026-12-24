@@ -10,7 +10,7 @@
 `ClienteRede::id()` devolve `Some(id)` após o `BemVindo`; `EspectadorCompartilhado::id()` publica o último id atribuído (0 antes do primeiro `BemVindo`).
 
 ### US2 — Cliente usa o id local dinâmico (P1)
-No modo conectado, `sincronizar_rede` atualiza o recurso `PeerLocal` com o id do servidor; todos os comandos, `mover`, HUD e sincronização de `seq`/`request_id` usam `peer.0`. No modo solo, `PeerLocal` permanece `PEER_ID_PADRAO = 1`.
+No modo conectado, `sincronizar_rede` atualiza o recurso `PeerLocal` com o id do servidor quando o snapshot já contém o jogador; todos os comandos, `mover`, HUD, `Espaço` (`sinalizar_sincronia`), rótulos de moldura, presença e sincronização de `seq`/`request_id` usam `peer.0`. No modo solo, `PeerLocal` permanece `PEER_ID_PADRAO = 1` e o rodízio de scaffold 1→2→3 segue.
 
 ### US3 — Fila de rede encaminha com o id local (P2)
 `encaminhar_entrada` drena a fila de comandos com o `peer.0`; `sincronizar_sim` espelha a posição do jogador com o id local (2ª janela conectada enxerga o próprio jogador).
@@ -20,7 +20,7 @@ No modo conectado, `sincronizar_rede` atualiza o recurso `PeerLocal` com o id do
 - **FR-141-001**: `ClienteRede::id()` retorna `Option<u64>` lido de `EstadoCliente.id`.
 - **FR-141-002**: `EspectadorCompartilhado` armazena `AtomicU64` e expõe `id() -> u64`.
 - **FR-141-003**: `crates/cliente` define o recurso `PeerLocal` (default 1) e o atualiza em `sincronizar_rede` quando o id do servidor é > 0.
-- **FR-141-004**: todos os usos de `PEER_ID` em sistemas Bevy passam por `peer: Res<PeerLocal>`; helpers puros recebem `peer_id: u64`.
+- **FR-141-004**: todos os usos de `PEER_ID` em sistemas Bevy passam por `peer: Res<PeerLocal>`; helpers puros recebem `peer_id: u64`. No conectado, `sinalizar_sincronia` (`Espaço`) sinaliza como `peer.0`; sole no solo mantém o rodízio de scaffold. Rótulos das molduras (`você`/`peer`), presença e marcadores 1/2 do minimapa seguem o peer local/snapshot real.
 - **FR-141-005**: comportamento solo inalterado (`PeerLocal` = 1, mesma semeadura e hashes).
 
 ## Success Criteria

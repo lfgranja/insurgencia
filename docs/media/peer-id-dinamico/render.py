@@ -92,7 +92,7 @@ def visao_geral() -> None:
             "2ª janela conectada recebe id 2",
             "mas lê/move o jogador 1",
             "câmera e HUD do peer errado",
-            "Espaço valida contra o peer 1",
+            "Espaço/sincronia travado",
         ],
         SUAVE,
     )
@@ -106,7 +106,7 @@ def visao_geral() -> None:
             "EspectadorCompartilhado::id()",
             "recurso Bevy PeerLocal(u64)",
             "solo = 1; conectado = BemVindo",
-            "comandos/mover/HUD usam peer.0",
+            "comandos/mover/HUD/Space: peer.0",
         ],
         VERDE,
     )

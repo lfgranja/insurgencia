@@ -57,7 +57,6 @@ use insurgencia_sim::{
     VIDA_MAXIMA,
 };
 
-/// Identificador do jogador local no espelho da simulação.
 /// Identificador padrão do jogador local no espelho solo.
 const PEER_ID_PADRAO: u64 = 1;
 
@@ -431,6 +430,10 @@ struct RotuloVidaMoldura(u64);
 /// Rótulo de estado (Fôlego/gás/imobilizado/silêncio) na moldura de um peer.
 #[derive(Component)]
 struct RotuloStatusMoldura(u64);
+
+/// Rótulo do cabeçalho (`P1 · você (espelho)`) de uma moldura de peer.
+#[derive(Component)]
+struct RotuloPeerMoldura(u64);
 
 /// Entidades dinâmicas reconciliadas por id contra o espelho a cada frame.
 #[derive(Resource, Default)]
@@ -1625,6 +1628,7 @@ fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>, peer_id: 
                                 ..default()
                             },
                             TextColor(Color::srgb(0.92, 0.94, 1.0)),
+                            RotuloPeerMoldura(peer),
                         ));
                         moldura.spawn((
                             Text::new("Vida —".to_owned()),
@@ -3291,14 +3295,18 @@ fn solicitar_sincronia(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    modo_rede: Res<ModoRede>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Space) {
         return;
     }
-    let peer = local.proximo_peer_sinal;
+    // Conectado, cada cliente só pode sinalizar como o próprio peer do link;
+    // no solo, o rodízio de scaffold simula os 3 sinalizadores.
+    let alvo = alvo_sincronia(modo_rede.0.is_some(), peer.0, local.proximo_peer_sinal);
     if ValidacaoComandos::validar(
         &simulacao.0,
-        peer,
+        alvo,
         "sinalizar_sincronia",
         local.seq + 1,
         local.request_id + 1,
@@ -3310,13 +3318,15 @@ fn solicitar_sincronia(
     }
     local.seq += 1;
     local.request_id += 1;
-    local.proximo_peer_sinal = match peer {
-        PEER_ID_PADRAO => PEER_ALVO_TREINO,
-        PEER_ALVO_TREINO => PEER_SINAL_3,
-        _ => PEER_ID_PADRAO,
-    };
+    if modo_rede.0.is_none() {
+        local.proximo_peer_sinal = match alvo {
+            PEER_ID_PADRAO => PEER_ALVO_TREINO,
+            PEER_ALVO_TREINO => PEER_SINAL_3,
+            _ => PEER_ID_PADRAO,
+        };
+    }
     simulacao.0.agendar_comando(Comando {
-        peer_id: peer,
+        peer_id: alvo,
         acao: "sinalizar_sincronia".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3780,6 +3790,7 @@ fn sincronizar_barras_hud(
 fn sincronizar_rotulos_hud(
     simulacao: Res<Simulacao>,
     jogador: Res<JogadorLocal>,
+    modo_rede: Res<ModoRede>,
     mut consultas: ParamSet<(
         Query<&mut Text, With<RotuloMateriais>>,
         Query<&mut Text, With<RotuloSuprimentos>>,
@@ -3842,7 +3853,7 @@ fn sincronizar_rotulos_hud(
             .0
             .jogadores
             .iter()
-            .filter(|(&peer_id, _)| peer_id != PEER_ALVO_TREINO && peer_id != PEER_SINAL_3)
+            .filter(|(&peer_id, _)| conta_peer_na_presenca(peer_id, modo_rede.0.is_some()))
             .map(|(_, j)| metros_para_pixels(j.posicao)),
     );
     let posicoes = &estado.posicoes;
@@ -4348,13 +4359,15 @@ fn sincronizar_rede(
         return;
     };
     // A identidade do peer vem do link: o `BemVindo` do servidor a atribui.
+    // Só troca `peer.0` quando o espelho já contém o jogador atribuído, para
+    // não ler o scaffold local (ids 2/3) antes do primeiro snapshot.
     let atribuido = espectador.0.id();
-    if atribuido > 0 {
-        peer.0 = atribuido;
-    }
     let Some(espelho) = espectador.0.espelho() else {
         return;
     };
+    if atribuido > 0 && espelho.jogadores.contains_key(&atribuido) {
+        peer.0 = atribuido;
+    }
     // O primeiro tick recebido assume o mundo; depois só ticks à frente.
     if !rede_ativa.0 || espelho.tick > simulacao.0.tick {
         simulacao.0 = espelho;
@@ -4975,6 +4988,15 @@ fn sincronizar_minimapa(
         }
     }
     let pos_jogadores = |peer: u64| simulacao.0.jogadores.get(&peer).map(|j| j.posicao);
+    // Os marcadores 1/2 do minimapa mostram os dois primeiros outros peers do
+    // espelho (no solo, os scaffolds 2 e 3; conectado, os peers reais; spec 141).
+    let outros: Vec<u64> = simulacao
+        .0
+        .jogadores
+        .keys()
+        .copied()
+        .filter(|&id| id != peer.0 && id < 100)
+        .collect();
     let pos_remoto_visivel = |peer: u64| {
         simulacao.0.jogadores.get(&peer).and_then(|jogador| {
             jogador_visivel_no_minimapa(jogador.invisivel_ticks, jogador.revelado_ticks)
@@ -4990,8 +5012,8 @@ fn sincronizar_minimapa(
         let mut alvo_pos: Option<(f64, f64)> = None;
         match ponto.0 {
             0 => alvo_pos = pos_jogadores(peer.0),
-            1 => alvo_pos = pos_remoto_visivel(PEER_ALVO_TREINO),
-            2 => alvo_pos = pos_remoto_visivel(PEER_SINAL_3),
+            1 => alvo_pos = outros.first().and_then(|&id| pos_remoto_visivel(id)),
+            2 => alvo_pos = outros.get(1).and_then(|&id| pos_remoto_visivel(id)),
             3 => alvo_pos = objetivo_pos,
             4 => {
                 alvo_pos = simulacao
@@ -5166,7 +5188,9 @@ fn sincronizar_molduras(
         Query<(&BarraFolegoMoldura, &mut Node)>,
         Query<(&RotuloVidaMoldura, &mut Text)>,
         Query<(&RotuloStatusMoldura, &mut Text)>,
+        Query<(&RotuloPeerMoldura, &mut Text)>,
     )>,
+    peer: Res<PeerLocal>,
 ) {
     for (moldura, mut node) in &mut consultas.p0() {
         let largura = Val::Percent(
@@ -5211,6 +5235,13 @@ fn sincronizar_molduras(
                 )
             },
         );
+        if **texto != rotulo {
+            (**texto).clone_from(&rotulo);
+        }
+    }
+    // O rótulo de "você" segue a identidade atribuída pelo link (spec 141).
+    for (moldura, mut texto) in &mut consultas.p4() {
+        let rotulo = rotulo_peer_moldura(moldura.0, peer.0);
         if **texto != rotulo {
             (**texto).clone_from(&rotulo);
         }
@@ -5275,9 +5306,37 @@ fn atualizar_texto(
     }
 }
 
+/// Peer da sinalização de sincronia: no conectado, o próprio peer do link;
+/// no solo, o rodízio de scaffold (`1 -> 2 -> 3`).
+fn alvo_sincronia(conectado: bool, peer_local: u64, proximo_scaffold: u64) -> u64 {
+    if conectado {
+        peer_local
+    } else {
+        proximo_scaffold
+    }
+}
+
+/// `true` quando o peer entra na contagem de presença da ilha: no conectado
+/// todos contam; no solo os scaffolds 2/3 (alvo/sinal) ficam de fora.
+fn conta_peer_na_presenca(peer_id: u64, conectado: bool) -> bool {
+    conectado || (peer_id != PEER_ALVO_TREINO && peer_id != PEER_SINAL_3)
+}
+
+/// Rótulo do cabeçalho da moldura de peer: marca "você" no peer local atual.
+fn rotulo_peer_moldura(moldura: u64, peer_local: u64) -> String {
+    let papel = if moldura == peer_local {
+        "você"
+    } else {
+        "peer"
+    };
+    format!("P{moldura} · {papel} (espelho)")
+}
+
 #[cfg(test)]
 mod testes {
-    use super::argumento_servidor_de;
+    use super::{
+        alvo_sincronia, argumento_servidor_de, conta_peer_na_presenca, rotulo_peer_moldura,
+    };
 
     fn args(partes: &[&str]) -> Vec<String> {
         partes.iter().map(|parte| (*parte).to_string()).collect()
@@ -5286,6 +5345,28 @@ mod testes {
     #[test]
     fn peer_local_default_e_um() {
         assert_eq!(super::PeerLocal::default(), super::PeerLocal(1));
+    }
+
+    #[test]
+    fn sincronia_conectada_usa_o_peer_do_link_e_solo_rotaciona() {
+        assert_eq!(alvo_sincronia(true, 2, 1), 2);
+        assert_eq!(alvo_sincronia(false, 2, 1), 1);
+        assert_eq!(alvo_sincronia(false, 2, 3), 3);
+    }
+
+    #[test]
+    fn presenca_conectada_conta_peers_2_e_3_e_solo_exclui_scaffolds() {
+        assert!(!conta_peer_na_presenca(2, false));
+        assert!(!conta_peer_na_presenca(3, false));
+        assert!(conta_peer_na_presenca(1, false));
+        assert!(conta_peer_na_presenca(2, true));
+        assert!(conta_peer_na_presenca(3, true));
+    }
+
+    #[test]
+    fn rotulo_da_moldura_marca_voce_no_peer_local() {
+        assert_eq!(rotulo_peer_moldura(2, 2), "P2 · você (espelho)");
+        assert_eq!(rotulo_peer_moldura(1, 2), "P1 · peer (espelho)");
     }
 
     #[test]
