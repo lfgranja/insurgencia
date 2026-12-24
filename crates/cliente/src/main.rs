@@ -5401,6 +5401,7 @@ mod testes {
         assert_eq!(h(&[]), None);
         assert_eq!(h(&["--hash-modulo"]), None);
         assert_eq!(h(&["--hash-modulo", "--bots"]), None);
+        assert_eq!(h(&["--hash-modulo=--bots"]), None);
         assert_eq!(h(&["--hash-modulo="]), None);
     }
 
