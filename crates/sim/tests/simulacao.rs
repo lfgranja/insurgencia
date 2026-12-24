@@ -2213,6 +2213,105 @@ fn ataque_forte_canaliza_recarrega_e_cancela_ao_mover() {
 }
 
 #[test]
+fn ataque_forte_cancela_por_dano_morte_do_alvo_e_atacante_morto() {
+    let ponto = (0.5, 0.0);
+
+    // Dano no atacante cancela a canalização sem dano nem recarga.
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    agendar_mover(&mut mundo, 1, 1, 1, ponto);
+    agendar_mover(&mut mundo, 2, 1, 1, ponto);
+    mundo.avancar_tick();
+    agendar_ataque(&mut mundo, 1, 2, 2, ponto);
+    mundo.avancar_tick();
+    mundo.aplicar_dano_a_jogador(1, 1);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_alvo, None);
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&2].vida, 100);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_recarga_ticks, 0);
+
+    // Atacante morto não valida, não inicia canalização e tem a canalização cancelada.
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "atacar_forte", 3, 3, Some(ponto)),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    mundo.agendar_comando(comando_ataque(1, 4, 4, ponto));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].ataque_forte_alvo, None);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_ticks, 0);
+
+    // Alvo morto cancela a canalização em curso.
+    let mut alvo_morto = Mundo::new();
+    alvo_morto.adicionar_jogador(1);
+    alvo_morto.adicionar_jogador(2);
+    agendar_mover(&mut alvo_morto, 1, 1, 1, ponto);
+    agendar_mover(&mut alvo_morto, 2, 1, 1, ponto);
+    alvo_morto.avancar_tick();
+    agendar_ataque(&mut alvo_morto, 1, 2, 2, ponto);
+    alvo_morto.avancar_tick();
+    if let Some(alvo) = alvo_morto.jogadores.get_mut(&2) {
+        alvo.vida = 0;
+    }
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        alvo_morto.avancar_tick();
+    }
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_alvo, None);
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_recarga_ticks, 0);
+    assert_eq!(alvo_morto.jogadores[&2].vida, 0);
+
+    // Alvo fora de alcance cancela a canalização.
+    let mut fora = Mundo::new();
+    fora.adicionar_jogador(1);
+    fora.adicionar_jogador(2);
+    agendar_mover(&mut fora, 1, 1, 1, ponto);
+    agendar_mover(&mut fora, 2, 1, 1, ponto);
+    fora.avancar_tick();
+    agendar_ataque(&mut fora, 1, 2, 2, ponto);
+    fora.avancar_tick();
+    if let Some(alvo) = fora.jogadores.get_mut(&2) {
+        alvo.posicao = (5.0, 0.0);
+    }
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        fora.avancar_tick();
+    }
+    assert_eq!(fora.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(fora.jogadores[&2].vida, 100);
+}
+
+#[test]
+fn ataque_forte_hash_cobre_campos() {
+    let mut base = Mundo::new();
+    base.adicionar_jogador(1);
+    let original = base.hash_estado();
+
+    let mut ticks = base.clone();
+    if let Some(jogador) = ticks.jogadores.get_mut(&1) {
+        jogador.ataque_forte_ticks = 1;
+    }
+    assert_ne!(ticks.hash_estado(), original);
+
+    let mut alvo = base.clone();
+    if let Some(jogador) = alvo.jogadores.get_mut(&1) {
+        jogador.ataque_forte_alvo = Some(2);
+    }
+    assert_ne!(alvo.hash_estado(), original);
+
+    let mut recarga = base.clone();
+    if let Some(jogador) = recarga.jogadores.get_mut(&1) {
+        jogador.ataque_forte_recarga_ticks = 1;
+    }
+    assert_ne!(recarga.hash_estado(), original);
+}
+
+#[test]
 fn ataque_fora_de_alcance_recusado() {
     let mut mundo = Mundo::new();
     mundo.adicionar_jogador(1);

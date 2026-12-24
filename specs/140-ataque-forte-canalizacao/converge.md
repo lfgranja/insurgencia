@@ -5,3 +5,4 @@
 - FR-140-003 → `validar_ataque_forte` retorna `CodigoRecusa::AtaqueForteEmRecarga`; asserção no teste novo (verde).
 - FR-140-004 → `mover` limpa `ataque_forte_ticks`/`ataque_forte_alvo`; alvo inválido cancela em `avancar_ataques_fortes`; asserção no teste novo (verde).
 - FR-140-005 → três campos adicionados a `serializar_jogadores`; hash relativo validado pela suíte `sim`.
+- Correção ACR rodada 1: dano no atacante, morte do atacante/alvo, alvo fora de alcance e partida encerrada cancelam a canalização; `ataque_forte_cancela_por_dano_morte_do_alvo_e_atacante_morto` e `ataque_forte_hash_cobre_campos` (verdes, 288 passed); mídia sem U+2192 (`->`).

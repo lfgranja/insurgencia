@@ -32,7 +32,7 @@ Mover cancela a canalização sem dano nem recarga; os três campos novos entram
 - **FR-140-001**: `atacar_forte` inicia canalização de `TICKS_CANALIZACAO_ATAQUE_FORTE` (36) ticks no alvo; dano somente na conclusão.
 - **FR-140-002**: conclusão aplica `DANO_ATAQUE`, marca combate e liga `RECARGA_ATAQUE_FORTE_TICKS` (180).
 - **FR-140-003**: `validar_ataque_forte` recusa durante a recarga com `CodigoRecusa::AtaqueForteEmRecarga`.
-- **FR-140-004**: mover cancela a canalização; alvo morto ou fora de alcance também cancela.
+- **FR-140-004**: mover, dano no atacante, morte do atacante ou do alvo, alvo fora de alcance e partida encerrada cancelam a canalização; atacante morto não valida nem inicia.
 - **FR-140-005**: os novos campos são serializados em `serializar_jogadores`.
 
 ## Success Criteria

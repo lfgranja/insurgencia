@@ -1797,6 +1797,9 @@ impl Mundo {
         jogador.boicote_destino = None;
         jogador.oficina_ticks = 0;
         jogador.oficina_destino = None;
+        // Dano também cancela a canalização do Ataque Forte (GDD §16.4).
+        jogador.ataque_forte_ticks = 0;
+        jogador.ataque_forte_alvo = None;
         absorvido
     }
 
@@ -2648,11 +2651,12 @@ impl Mundo {
             .map(|(&peer_id, _)| peer_id)
             .collect();
         for peer_id in canalizadores {
-            let Some((alvo, posicao, enxada)) = self.jogadores.get(&peer_id).map(|jogador| {
+            let Some((alvo, posicao, enxada, vida)) = self.jogadores.get(&peer_id).map(|jogador| {
                 (
                     jogador.ataque_forte_alvo,
                     jogador.posicao,
                     jogador.postura == Some(PosturaAgricola::Enxada),
+                    jogador.vida,
                 )
             }) else {
                 continue;
@@ -2665,7 +2669,7 @@ impl Mundo {
                     && (vitima.posicao.0 - posicao.0).hypot(vitima.posicao.1 - posicao.1)
                         <= ALCANCE_CONTATO_M
             });
-            if !valido {
+            if self.resultado.is_some() || vida <= 0 || !valido {
                 if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
                     jogador.ataque_forte_ticks = 0;
                     jogador.ataque_forte_alvo = None;
@@ -2714,19 +2718,20 @@ impl Mundo {
         let Some(destino) = comando.destino else {
             return;
         };
-        let Some((origem, folego, recarga, ocupado)) =
+        let Some((origem, folego, recarga, ocupado, vida)) =
             self.jogadores.get(&comando.peer_id).map(|jogador| {
                 (
                     jogador.posicao,
                     jogador.folego,
                     jogador.ataque_forte_recarga_ticks,
                     jogador.ataque_forte_alvo.is_some(),
+                    jogador.vida,
                 )
             })
         else {
             return;
         };
-        if recarga > 0 || ocupado {
+        if self.resultado.is_some() || vida <= 0 || recarga > 0 || ocupado {
             return;
         }
         let alvo = self
@@ -6089,6 +6094,9 @@ fn validar_ataque_forte(
     jogador: &Jogador,
     destino: Option<(f64, f64)>,
 ) -> Result<(), CodigoRecusa> {
+    if mundo.resultado.is_some() || jogador.vida <= 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
     let ponto = destino.ok_or(CodigoRecusa::AlvoInvalido)?;
     let alvo_no_ponto = mundo
         .jogadores

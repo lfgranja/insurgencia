@@ -7,6 +7,8 @@
 - `avancar_ataques_fortes` decrementa recarga e avança canalizações antes de `fase_skills`; ao completar aplica `DANO_ATAQUE`, marca combate, liga a recarga e limpa a canalização.
 - `mover` cancela a canalização; alvo morto/fora de alcance também.
 - `validar_ataque_forte` recusa com `CodigoRecusa::AtaqueForteEmRecarga` durante a recarga.
+- O Fôlego (30) é debitado no início da canalização e **não é reembolsado** se a canalização for cancelada por movimento, dano, morte ou alvo inválido (decisão de protótipo, `[HIPÓTESE]`).
+- Dano no atacante, morte do atacante ou do alvo, alvo fora de alcance e partida encerrada cancelam a canalização.
 
 ## Opção B — canalização por comandos repetidos
 

@@ -235,7 +235,7 @@ def fluxo() -> None:
         d,
         (460, 500, 820, 630),
         "5. Recarga",
-        ["validar → AtaqueForteEmRecarga", "por 180 ticks (6 s)"],
+        ["validar -> AtaqueForteEmRecarga", "por 180 ticks (6 s)"],
         SUAVE,
     )
     seta(d, (460, 565), (400, 565))
