@@ -58,7 +58,8 @@ use insurgencia_sim::{
 };
 
 /// Identificador do jogador local no espelho da simulação.
-const PEER_ID: u64 = 1;
+/// Identificador padrão do jogador local no espelho solo.
+const PEER_ID_PADRAO: u64 = 1;
 
 /// Identificador do alvo de treino no espelho da simulação (scaffolding não-canônico).
 const PEER_ALVO_TREINO: u64 = 2;
@@ -186,6 +187,17 @@ const LIMITE_ESPERA_CAPTURA: u32 = 600;
 /// Endereço do servidor quando o cliente roda conectado (opção `--servidor`).
 #[derive(Resource, Default)]
 struct ModoRede(Option<std::net::SocketAddr>);
+
+/// Identidade local do peer no espelho: 1 no modo solo; conectado, o `peer_id`
+/// atribuído pelo servidor ao link (nunca escolhido pelo payload).
+#[derive(Resource, Clone, Copy, Debug, Eq, PartialEq)]
+struct PeerLocal(u64);
+
+impl Default for PeerLocal {
+    fn default() -> Self {
+        Self(PEER_ID_PADRAO)
+    }
+}
 
 /// Espelho da rede publicado por thread, quando conectado.
 #[derive(Resource)]
@@ -465,6 +477,7 @@ fn main() {
     let captura = captura_dos_argumentos(&args);
     let mut app = App::new();
     app.insert_resource(ModoJanela(janela))
+        .insert_resource(PeerLocal::default())
         .insert_resource(ModoBots(bots))
         .insert_resource(ModoRede(servidor))
         .insert_resource(CapturaJanela(captura))
@@ -1339,14 +1352,14 @@ fn criar_mapa_rotas(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Cria todos os widgets da HUD gráfica (recursos, sincronia, mapa).
-fn criar_widgets_hud(comandos: &mut Commands, fonte: &Handle<Font>) {
+fn criar_widgets_hud(comandos: &mut Commands, fonte: &Handle<Font>, peer_id: u64) {
     criar_painel_recursos(comandos, fonte);
     criar_medidor_sincronia(comandos, fonte);
     criar_mapa_rotas(comandos, fonte);
     criar_minimapa(comandos, fonte);
     criar_feed_eventos(comandos, fonte);
     criar_slots_acao(comandos, fonte);
-    criar_molduras_peers(comandos, fonte);
+    criar_molduras_peers(comandos, fonte, peer_id);
 }
 
 /// Painel persistente do minimapa schematic (inferior esquerdo), sempre visível.
@@ -1574,9 +1587,9 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
 }
 
 /// Molduras dos peers do espelho local (rotuladas como espelho/scaffold).
-fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>) {
+fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>, peer_id: u64) {
     let peers: [(u64, &str); 3] = [
-        (PEER_ID, "P1 · você (espelho)"),
+        (peer_id, "P1 · você (espelho)"),
         (PEER_ALVO_TREINO, "P2 · alvo (espelho)"),
         (PEER_SINAL_3, "P3 · sinal (espelho)"),
     ];
@@ -1898,6 +1911,7 @@ fn inserir_estado_hud(comandos: &mut Commands) {
 
 #[expect(
     clippy::needless_pass_by_value,
+    clippy::too_many_arguments,
     clippy::too_many_lines,
     reason = "SystemParam Bevy 0.20 exige Res<T> por valor; startup declarativo: cena + HUD completa"
 )]
@@ -1909,6 +1923,7 @@ fn configurar(
     modo: Res<ModoJanela>,
     modo_bots: Res<ModoBots>,
     fontes: Res<AssetServer>,
+    peer: Res<PeerLocal>,
 ) {
     if modo.0.minimizada {
         if let Some(mut janela) = janelas.iter_mut().next() {
@@ -1950,7 +1965,7 @@ fn configurar(
     }
     criar_alvo_treino(&mut commands, &mut meshes, &mut materiais);
 
-    criar_widgets_hud(&mut commands, &fonte);
+    criar_widgets_hud(&mut commands, &fonte, peer.0);
     // Container com teto de altura + overflow hidden: clipa o texto filho
     // (Overflow na própria entidade de texto não clipa os próprios glifos).
     commands
@@ -2005,8 +2020,8 @@ fn configurar(
     ));
 
     let mut sim = Mundo::new();
-    sim.adicionar_jogador(PEER_ID);
-    if let Some(local) = sim.jogadores.get_mut(&PEER_ID) {
+    sim.adicionar_jogador(peer.0);
+    if let Some(local) = sim.jogadores.get_mut(&peer.0) {
         local.posicao = pixels_para_metros(jogador.posicao);
     }
     sim.adicionar_jogador(PEER_ALVO_TREINO);
@@ -2046,7 +2061,7 @@ fn configurar(
     }
     let funcao_avatar = sim
         .jogadores
-        .get(&PEER_ID)
+        .get(&peer.0)
         .map_or(Funcao::Guerreiro, |jogador| jogador.funcao);
     criar_avatar(
         &mut commands,
@@ -2064,7 +2079,7 @@ fn configurar(
         seq: 0,
         request_id: 0,
         intencao: jogador.posicao,
-        proximo_peer_sinal: PEER_ID,
+        proximo_peer_sinal: peer.0,
     });
     commands.insert_resource(Simulacao(sim));
     commands.insert_resource(AccumuladorTick(0.0));
@@ -2082,11 +2097,12 @@ fn mover_jogador(
     mut simulacao: ResMut<Simulacao>,
     fila: Res<FilaJogador>,
     mut ultimo_envio: ResMut<UltimoEnvioMovimento>,
+    peer: Res<PeerLocal>,
 ) {
     if simulacao
         .0
         .jogadores
-        .get(&PEER_ID)
+        .get(&peer.0)
         .is_some_and(|remoto| remoto.imobilizado_ticks > 0)
     {
         return;
@@ -2123,7 +2139,7 @@ fn mover_jogador(
         let base = simulacao
             .0
             .jogadores
-            .get(&PEER_ID)
+            .get(&peer.0)
             .map_or((0.0, 0.0), |jogador| jogador.posicao);
         if let Some(destino) = destino_movimento_rede(base, (direcao.x, direcao.y), 0.4) {
             let _ = fila.enviar("mover", Some(destino));
@@ -2140,7 +2156,7 @@ fn mover_jogador(
     let destino_m = pixels_para_metros(deslocado.posicao);
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "mover",
         local.seq + 1,
         local.request_id + 1,
@@ -2154,7 +2170,7 @@ fn mover_jogador(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "mover".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2172,6 +2188,7 @@ fn solicitar_barreira(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyB) {
         return;
@@ -2180,7 +2197,7 @@ fn solicitar_barreira(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "construir_barreira".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2198,6 +2215,7 @@ fn solicitar_coleta(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyC) {
         return;
@@ -2206,7 +2224,7 @@ fn solicitar_coleta(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "coletar_materiais".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2227,6 +2245,7 @@ fn solicitar_coleta_ponto(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyJ) {
         return;
@@ -2234,7 +2253,7 @@ fn solicitar_coleta_ponto(
 
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "coletar_ponto",
         local.seq + 1,
         local.request_id + 1,
@@ -2248,7 +2267,7 @@ fn solicitar_coleta_ponto(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "coletar_ponto".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2266,6 +2285,7 @@ fn solicitar_coleta_eficiente(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyK) {
         return;
@@ -2274,7 +2294,7 @@ fn solicitar_coleta_eficiente(
     let destino = pixels_para_metros(jogador.0.posicao);
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "coleta_eficiente",
         local.seq + 1,
         local.request_id + 1,
@@ -2288,7 +2308,7 @@ fn solicitar_coleta_eficiente(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "coleta_eficiente".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2306,6 +2326,7 @@ fn solicitar_ponte(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyP) {
         return;
@@ -2314,7 +2335,7 @@ fn solicitar_ponte(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "construir_ponte".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2332,6 +2353,7 @@ fn solicitar_propaganda(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyG) {
         return;
@@ -2340,7 +2362,7 @@ fn solicitar_propaganda(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "propaganda".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2360,6 +2382,7 @@ fn solicitar_ataque(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyQ) {
         return;
@@ -2368,7 +2391,7 @@ fn solicitar_ataque(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "atacar_forte".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2388,6 +2411,7 @@ fn solicitar_vandalismo(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyH) {
         return;
@@ -2395,7 +2419,7 @@ fn solicitar_vandalismo(
 
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "vandalismo",
         local.seq + 1,
         local.request_id + 1,
@@ -2408,7 +2432,7 @@ fn solicitar_vandalismo(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "vandalismo".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2445,6 +2469,7 @@ fn solicitar_propaganda_no(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyR) {
         return;
@@ -2464,7 +2489,7 @@ fn solicitar_propaganda_no(
     local.intencao = metros_para_pixels(ancorado);
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "mover",
         local.seq + 1,
         local.request_id + 1,
@@ -2477,7 +2502,7 @@ fn solicitar_propaganda_no(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "mover".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2486,7 +2511,7 @@ fn solicitar_propaganda_no(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "propaganda_no".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2504,6 +2529,7 @@ fn solicitar_atacar_no(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyF) {
         return;
@@ -2523,7 +2549,7 @@ fn solicitar_atacar_no(
     local.intencao = metros_para_pixels(ancorado);
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "mover",
         local.seq + 1,
         local.request_id + 1,
@@ -2536,7 +2562,7 @@ fn solicitar_atacar_no(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "mover".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2545,7 +2571,7 @@ fn solicitar_atacar_no(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "atacar_no".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2621,6 +2647,7 @@ fn solicitar_atacar_pnj(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyT) {
         return;
@@ -2633,7 +2660,7 @@ fn solicitar_atacar_pnj(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "atacar_pnj".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2643,10 +2670,10 @@ fn solicitar_atacar_pnj(
 
 /// Informa se o papel do jogador local é Artesão no espelho autoritativo.
 #[must_use]
-fn jogador_e_artesao(mundo: &Mundo) -> bool {
+fn jogador_e_artesao(mundo: &Mundo, peer_id: u64) -> bool {
     mundo
         .jogadores
-        .get(&PEER_ID)
+        .get(&peer_id)
         .is_none_or(|jogador| jogador.funcao == Funcao::Artesao)
 }
 
@@ -2663,14 +2690,15 @@ fn solicitar_armadilha(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
-    if !teclado.just_pressed(KeyCode::KeyE) || !jogador_e_artesao(&simulacao.0) {
+    if !teclado.just_pressed(KeyCode::KeyE) || !jogador_e_artesao(&simulacao.0, peer.0) {
         return;
     }
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "armadilha".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2691,6 +2719,7 @@ fn solicitar_sinalizar_alavanca(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyL) {
         return;
@@ -2698,7 +2727,7 @@ fn solicitar_sinalizar_alavanca(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "sinalizar_alavanca".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2722,8 +2751,10 @@ fn solicitar_analise_materialista(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
-    let contextual = teclado.just_pressed(KeyCode::KeyE) && !jogador_e_artesao(&simulacao.0);
+    let contextual =
+        teclado.just_pressed(KeyCode::KeyE) && !jogador_e_artesao(&simulacao.0, peer.0);
     if !contextual && !teclado.just_pressed(KeyCode::KeyY) {
         return;
     }
@@ -2735,7 +2766,7 @@ fn solicitar_analise_materialista(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "analise_materialista".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2756,6 +2787,7 @@ fn solicitar_espalhar_rumores(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyZ) {
         return;
@@ -2768,7 +2800,7 @@ fn solicitar_espalhar_rumores(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "espalhar_rumores".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2789,6 +2821,7 @@ fn solicitar_greve_geral(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyU) {
         return;
@@ -2800,7 +2833,7 @@ fn solicitar_greve_geral(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "greve_geral".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2822,11 +2855,12 @@ fn solicitar_carga_piquete(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyX) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_carga(atual) {
@@ -2854,7 +2888,7 @@ fn solicitar_carga_piquete(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "carga_piquete".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2882,11 +2916,12 @@ fn solicitar_ferramentas_agricolas(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyO) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_ferramentas(atual) {
@@ -2895,7 +2930,7 @@ fn solicitar_ferramentas_agricolas(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "ferramentas_agricolas".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2925,11 +2960,12 @@ fn solicitar_sabotagem_estrutural(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Digit1) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_sabotagem(atual) {
@@ -2954,7 +2990,7 @@ fn solicitar_sabotagem_estrutural(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "sabotagem_estrutural".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -2986,11 +3022,12 @@ fn solicitar_linha_defesa(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Digit2) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_linha(atual) {
@@ -3018,7 +3055,7 @@ fn solicitar_linha_defesa(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "linha_defesa".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3048,11 +3085,12 @@ fn solicitar_discurso_inspirador(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Digit3) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_discurso(atual) {
@@ -3061,7 +3099,7 @@ fn solicitar_discurso_inspirador(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "discurso_inspirador".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3089,11 +3127,12 @@ fn solicitar_a_revolta(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Digit4) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_revolta(atual) {
@@ -3102,7 +3141,7 @@ fn solicitar_a_revolta(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "a_revolta".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3134,11 +3173,12 @@ fn solicitar_plano_mestre(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::Digit5) {
         return;
     }
-    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(atual) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     if atualizado_invalido_plano(atual) {
@@ -3154,7 +3194,7 @@ fn solicitar_plano_mestre(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "plano_mestre".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3178,8 +3218,8 @@ fn atualizado_invalido_plano(jogador: &insurgencia_sim::Jogador) -> bool {
 /// sem o próprio jogador ativo no espelho, não há alvo. A comparação usa
 /// distância ao quadrado e `total_cmp` para permanecer determinística.
 #[must_use]
-fn destino_escudo(mundo: &Mundo, posicao_m: (f64, f64)) -> Option<(f64, f64)> {
-    let origem = mundo.jogadores.get(&PEER_ID)?;
+fn destino_escudo(mundo: &Mundo, posicao_m: (f64, f64), peer_id: u64) -> Option<(f64, f64)> {
+    let origem = mundo.jogadores.get(&peer_id)?;
     if origem.vida <= 0 {
         return None;
     }
@@ -3188,8 +3228,8 @@ fn destino_escudo(mundo: &Mundo, posicao_m: (f64, f64)) -> Option<(f64, f64)> {
     let aliado = mundo
         .jogadores
         .iter()
-        .filter(|(&peer_id, jogador)| {
-            if peer_id == PEER_ID || jogador.vida <= 0 {
+        .filter(|(&outro, jogador)| {
+            if outro == peer_id || jogador.vida <= 0 {
                 return false;
             }
             let dx = jogador.posicao.0 - x;
@@ -3222,17 +3262,19 @@ fn solicitar_escudo(
     jogador: Res<JogadorLocal>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyV) {
         return;
     }
-    let Some(destino) = destino_escudo(&simulacao.0, pixels_para_metros(jogador.0.posicao)) else {
+    let Some(destino) = destino_escudo(&simulacao.0, pixels_para_metros(jogador.0.posicao), peer.0)
+    else {
         return;
     };
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "escudo".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3269,9 +3311,9 @@ fn solicitar_sincronia(
     local.seq += 1;
     local.request_id += 1;
     local.proximo_peer_sinal = match peer {
-        PEER_ID => PEER_ALVO_TREINO,
+        PEER_ID_PADRAO => PEER_ALVO_TREINO,
         PEER_ALVO_TREINO => PEER_SINAL_3,
-        _ => PEER_ID,
+        _ => PEER_ID_PADRAO,
     };
     simulacao.0.agendar_comando(Comando {
         peer_id: peer,
@@ -3294,13 +3336,14 @@ fn solicitar_critico(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyN) {
         return;
     }
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "intentar_critico_ilha_meio",
         local.seq + 1,
         local.request_id + 1,
@@ -3313,7 +3356,7 @@ fn solicitar_critico(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "intentar_critico_ilha_meio".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3333,13 +3376,14 @@ fn solicitar_fuga(
     teclado: Res<ButtonInput<KeyCode>>,
     mut local: ResMut<ComandoLocal>,
     mut simulacao: ResMut<Simulacao>,
+    peer: Res<PeerLocal>,
 ) {
     if !teclado.just_pressed(KeyCode::KeyI) {
         return;
     }
     if ValidacaoComandos::validar(
         &simulacao.0,
-        PEER_ID,
+        peer.0,
         "fuga_pelas_sombras",
         local.seq + 1,
         local.request_id + 1,
@@ -3352,7 +3396,7 @@ fn solicitar_fuga(
     local.seq += 1;
     local.request_id += 1;
     simulacao.0.agendar_comando(Comando {
-        peer_id: PEER_ID,
+        peer_id: peer.0,
         acao: "fuga_pelas_sombras".to_owned(),
         seq: local.seq,
         request_id: local.request_id,
@@ -3702,8 +3746,9 @@ fn sincronizar_barras_hud(
         Query<&mut Text, With<RotuloVida>>,
         Query<&mut Text, With<RotuloFolego>>,
     )>,
+    peer: Res<PeerLocal>,
 ) {
-    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let remoto = simulacao.0.jogadores.get(&peer.0);
     let vida = remoto.map_or(0, |j| j.vida);
     let folego = remoto.map_or(0, |j| j.folego);
     for mut node in &mut consultas.p0() {
@@ -3743,8 +3788,9 @@ fn sincronizar_rotulos_hud(
         Query<&mut BackgroundColor, With<LinhaSuprimentos>>,
     )>,
     mut estado: Local<EstadoRecursos>,
+    peer: Res<PeerLocal>,
 ) {
-    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let remoto = simulacao.0.jogadores.get(&peer.0);
     let materiais = remoto.map_or(0, |j| j.materiais);
     let suprimentos = remoto.map_or(0, |j| j.suprimentos);
     for mut texto in &mut consultas.p0() {
@@ -3982,8 +4028,8 @@ fn sincronizar_mapa(
 }
 
 /// Canalização corrente do jogador local: (kind, ticks atuais, total).
-fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
-    let jogador = simulacao.0.jogadores.get(&PEER_ID)?;
+fn canalizacao_atual(simulacao: &Simulacao, peer_id: u64) -> Option<(u8, i64, i64)> {
+    let jogador = simulacao.0.jogadores.get(&peer_id)?;
     if jogador.construcao_ponto.is_some() {
         return Some((0, jogador.construcao_ticks, TICKS_CONSTRUCAO_BARREIRA));
     }
@@ -3997,7 +4043,7 @@ fn canalizacao_atual(simulacao: &Simulacao) -> Option<(u8, i64, i64)> {
         .0
         .pontos_coleta
         .values()
-        .find(|ponto| ponto.coletor == Some(PEER_ID) && ponto.ciclo_ticks > 0)
+        .find(|ponto| ponto.coletor == Some(peer_id) && ponto.ciclo_ticks > 0)
     {
         return Some((3, ponto.ciclo_ticks, TICKS_CICLO_PONTO_COLETA));
     }
@@ -4050,8 +4096,9 @@ fn sincronizar_canalizacao(
     )>,
     mut canal_interrompido: ResMut<CanalInterrompido>,
     mut estado: Local<EstadoCanalizacao>,
+    peer: Res<PeerLocal>,
 ) {
-    let atual = canalizacao_atual(&simulacao);
+    let atual = canalizacao_atual(&simulacao, peer.0);
     let delta = (simulacao.0.tick - estado.tick_prev).max(0);
     estado.tick_prev = simulacao.0.tick;
     if atual.is_none() {
@@ -4226,8 +4273,12 @@ fn tocar_idle(
     clippy::needless_pass_by_value,
     reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
 )]
-fn sincronizar_sim(mut jogador: ResMut<JogadorLocal>, simulacao: Res<Simulacao>) {
-    let Some(remoto) = simulacao.0.jogadores.get(&PEER_ID) else {
+fn sincronizar_sim(
+    mut jogador: ResMut<JogadorLocal>,
+    simulacao: Res<Simulacao>,
+    peer: Res<PeerLocal>,
+) {
+    let Some(remoto) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     jogador.0.posicao = metros_para_pixels(remoto.posicao);
@@ -4288,6 +4339,7 @@ fn sincronizar_rede(
     mut simulacao: ResMut<Simulacao>,
     mut rede_ativa: ResMut<RedeAtiva>,
     mut local: ResMut<ComandoLocal>,
+    mut peer: ResMut<PeerLocal>,
 ) {
     if modo_rede.0.is_none() {
         return;
@@ -4295,6 +4347,11 @@ fn sincronizar_rede(
     let Some(espectador) = espectador else {
         return;
     };
+    // A identidade do peer vem do link: o `BemVindo` do servidor a atribui.
+    let atribuido = espectador.0.id();
+    if atribuido > 0 {
+        peer.0 = atribuido;
+    }
     let Some(espelho) = espectador.0.espelho() else {
         return;
     };
@@ -4305,7 +4362,7 @@ fn sincronizar_rede(
     }
     // O seq do servidor é a autoridade: sem isso a validação local descartaria
     // as habilidades com `SeqOuRequestReplay` antes de chegarem à fila.
-    if let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) {
+    if let Some(jogador) = simulacao.0.jogadores.get(&peer.0) {
         local.seq = jogador.seq;
         local.request_id = jogador.request_id;
     }
@@ -4316,11 +4373,15 @@ fn sincronizar_rede(
     clippy::needless_pass_by_value,
     reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
 )]
-fn encaminhar_entrada(mut simulacao: ResMut<Simulacao>, fila: Res<FilaJogador>) {
+fn encaminhar_entrada(
+    mut simulacao: ResMut<Simulacao>,
+    fila: Res<FilaJogador>,
+    peer: Res<PeerLocal>,
+) {
     let Some(fila) = fila.0.as_ref() else {
         return;
     };
-    drenar_entrada(&mut simulacao.0.comandos_pendentes, fila, PEER_ID);
+    drenar_entrada(&mut simulacao.0.comandos_pendentes, fila, peer.0);
 }
 
 /// Endereço do servidor a partir de `--servidor <endereco>` ou `--servidor=<endereco>`.
@@ -4367,8 +4428,8 @@ fn texto_resultado(simulacao: &Simulacao) -> String {
 
 /// Textos de progresso de construção e coleta exibidos no painel.
 #[must_use]
-fn texto_progresso(simulacao: &Simulacao) -> (String, String) {
-    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+fn texto_progresso(simulacao: &Simulacao, peer_id: u64) -> (String, String) {
+    let remoto = simulacao.0.jogadores.get(&peer_id);
     let construindo = match remoto {
         Some(j) if j.construcao_ponto.is_some() => format!(
             "{} {}/{}",
@@ -4466,14 +4527,15 @@ fn coletar_dados_hud(
     jogador: &JogadorLocal,
     simulacao: &Simulacao,
     apresentacao: ApresentacaoHud,
+    peer_id: u64,
 ) -> DadosHud {
     let (x, y) = jogador.0.posicao;
-    let remoto = simulacao.0.jogadores.get(&PEER_ID);
+    let remoto = simulacao.0.jogadores.get(&peer_id);
     let pos_m = remoto.map_or_else(
         || pixels_para_metros(jogador.0.posicao),
         |jogador_remoto| jogador_remoto.posicao,
     );
-    let (construindo, coletando) = texto_progresso(simulacao);
+    let (construindo, coletando) = texto_progresso(simulacao, peer_id);
     DadosHud {
         ilha: ilha_em((x, y)).map_or("nenhuma", |atual| atual.nome),
         funcao: remoto.map_or("Artesão", |j| j.funcao.nome()),
@@ -4487,19 +4549,19 @@ fn coletar_dados_hud(
             .0
             .barreiras
             .values()
-            .filter(|barreira| barreira.dono == PEER_ID)
+            .filter(|barreira| barreira.dono == peer_id)
             .count(),
         pontes: simulacao
             .0
             .pontes
             .values()
-            .filter(|ponte| ponte.dono == PEER_ID)
+            .filter(|ponte| ponte.dono == peer_id)
             .count(),
         armadilhas: simulacao
             .0
             .armadilhas
             .values()
-            .filter(|armadilha| armadilha.dono == PEER_ID)
+            .filter(|armadilha| armadilha.dono == peer_id)
             .count(),
         alavancas: texto_desafio_alavanca(simulacao),
         suditos: simulacao
@@ -4527,7 +4589,7 @@ fn coletar_dados_hud(
         construindo,
         coletando,
         ponto_coleta: texto_ponto_coleta(simulacao),
-        critico: texto_critico(simulacao),
+        critico: texto_critico(simulacao, peer_id),
         invisivel_ticks: remoto.map_or(0, |j| j.invisivel_ticks),
         prompt: texto_prompt(simulacao, pos_m),
         objetivo: texto_objetivo(simulacao, pos_m),
@@ -4626,11 +4688,11 @@ fn texto_prompt(simulacao: &Simulacao, origem: (f64, f64)) -> String {
 
 /// Descreve o registro do crítico da Ilha Meio do jogador local para a HUD.
 #[must_use]
-fn texto_critico(simulacao: &Simulacao) -> String {
+fn texto_critico(simulacao: &Simulacao, peer_id: u64) -> String {
     simulacao
         .0
         .jogadores
-        .get(&PEER_ID)
+        .get(&peer_id)
         .and_then(|jogador| jogador.critico_ilha_meio)
         .map_or_else(
             || "nao registrado".to_owned(),
@@ -4676,8 +4738,9 @@ fn texto_hud(
     jogador: &JogadorLocal,
     simulacao: &Simulacao,
     apresentacao: ApresentacaoHud,
+    peer_id: u64,
 ) -> (String, String) {
-    let dados = coletar_dados_hud(jogador, simulacao, apresentacao);
+    let dados = coletar_dados_hud(jogador, simulacao, apresentacao, peer_id);
     let linha_bots = if dados.bots > 0 {
         format!("Bots locais: {} (espelho, sem rede)\n", dados.bots)
     } else {
@@ -4895,6 +4958,7 @@ fn sincronizar_minimapa(
         )>,
         Query<(&IlhaMinimap, &mut BackgroundColor)>,
     )>,
+    peer: Res<PeerLocal>,
 ) {
     for (ilha, mut fundo) in &mut consultas.p1() {
         let id = u64::try_from(ilha.0).unwrap_or(0) + 1;
@@ -4917,7 +4981,7 @@ fn sincronizar_minimapa(
                 .then_some(jogador.posicao)
         })
     };
-    let objetivo_pos = pos_jogadores(PEER_ID).and_then(|origem| {
+    let objetivo_pos = pos_jogadores(peer.0).and_then(|origem| {
         let candidatos = candidatos_objetivo(&simulacao);
         let posicoes: Vec<(f64, f64)> = candidatos.iter().map(|&(_, pos)| pos).collect();
         objetivo_mais_proximo(origem, &posicoes).map(|(indice, _, _)| posicoes[indice])
@@ -4925,7 +4989,7 @@ fn sincronizar_minimapa(
     for (ponto, mut node, mut transform, mut visibilidade, mut fundo) in &mut consultas.p0() {
         let mut alvo_pos: Option<(f64, f64)> = None;
         match ponto.0 {
-            0 => alvo_pos = pos_jogadores(PEER_ID),
+            0 => alvo_pos = pos_jogadores(peer.0),
             1 => alvo_pos = pos_remoto_visivel(PEER_ALVO_TREINO),
             2 => alvo_pos = pos_remoto_visivel(PEER_SINAL_3),
             3 => alvo_pos = objetivo_pos,
@@ -5021,8 +5085,9 @@ fn sincronizar_slots_acao(
         Query<(&SlotAcao, &mut Node), With<BarraSlotFill>>,
         Query<(&SlotAcao, &mut Text), With<RotuloSlot>>,
     )>,
+    peer: Res<PeerLocal>,
 ) {
-    let Some(jogador) = simulacao.0.jogadores.get(&PEER_ID) else {
+    let Some(jogador) = simulacao.0.jogadores.get(&peer.0) else {
         return;
     };
     let dados: [(i64, i64); TOTAL_SLOTS_HUD] = [
@@ -5155,6 +5220,7 @@ fn sincronizar_molduras(
 /// Atualiza o painel principal e o bloco de debug com o texto montado por [`texto_hud`].
 #[expect(
     clippy::needless_pass_by_value,
+    clippy::too_many_arguments,
     clippy::type_complexity,
     reason = "Bevy 0.20 SystemParam exige Res<T> por valor; ParamSet separa principal/debug"
 )]
@@ -5169,6 +5235,7 @@ fn atualizar_texto(
         Query<&mut Text, With<TextoEstado>>,
         Query<&mut Text, With<TextoDebug>>,
     )>,
+    peer: Res<PeerLocal>,
 ) {
     let aberta = simulacao.0.sincronia_ticks_restantes > 0;
     let escalonada = simulacao.0.escalonada_ticks_restantes > 0;
@@ -5194,6 +5261,7 @@ fn atualizar_texto(
                 0
             },
         },
+        peer.0,
     );
     for mut texto in &mut consultas.p0() {
         if **texto != principal {
@@ -5213,6 +5281,11 @@ mod testes {
 
     fn args(partes: &[&str]) -> Vec<String> {
         partes.iter().map(|parte| (*parte).to_string()).collect()
+    }
+
+    #[test]
+    fn peer_local_default_e_um() {
+        assert_eq!(super::PeerLocal::default(), super::PeerLocal(1));
     }
 
     #[test]
