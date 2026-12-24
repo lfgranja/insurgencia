@@ -23,25 +23,25 @@ use insurgencia_sim::{
     NIVEL_MAXIMO, OURO_MONOPOLIO_POR_SEGUNDO, PARAMILITARES_POR_REVOLTA,
     PONTOS_AUTOGESTAO_POR_DEFESA, PV_BARREIRA, PV_PARAMILITAR, PV_PNJ, PV_PNJ_ELITE, PV_PONTE,
     RAIO_ARMADILHA_M, RAIO_RUMORES_M, RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS,
-    RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS,
-    RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS,
-    RECARGA_MONOPOLIO_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS,
-    RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS, REDUCAO_PNJ_POR_ENFRAQUECIMENTO,
-    RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL, TICKS_ANALISE_MATERIALISTA,
-    TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ, TICKS_AUTOGESTAO_POR_PONTO,
-    TICKS_BUFF_COLETA_EFICIENTE, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA,
-    TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA, TICKS_DURACAO_ESCUDO,
-    TICKS_DURACAO_LINHA_DEFESA, TICKS_DURACAO_PONTE, TICKS_FUGA_BASE, TICKS_FUGA_ESTRUTURA,
-    TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA, TICKS_INATIVIDADE_NO,
-    TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA, TICKS_JANELA_SINCRONIA,
-    TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA, TICKS_LIMITE_PARTIDA,
-    TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_PLANO, TICKS_POR_NIVEL,
-    TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA, TICKS_REGENERACAO_COMBATE,
-    TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA, TICKS_RESILIENCIA_AURA,
-    TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO, TICKS_RUMORES,
-    TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO, TOTAL_ALAVANCAS,
-    TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
+    RECARGA_ATAQUE_FORTE_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
+    RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS,
+    RECARGA_GREVE_TICKS, RECARGA_MONOPOLIO_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS,
+    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    REDUCAO_PNJ_POR_ENFRAQUECIMENTO, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
+    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CANALIZACAO_ATAQUE_FORTE,
+    TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA,
+    TICKS_DURACAO_ESCUDO, TICKS_DURACAO_LINHA_DEFESA, TICKS_DURACAO_PONTE, TICKS_FUGA_BASE,
+    TICKS_FUGA_ESTRUTURA, TICKS_GAS_LACRIMOGENEO, TICKS_IMOBILIZACAO_ARMADILHA,
+    TICKS_INATIVIDADE_NO, TICKS_INOPERANCIA_SABOTAGEM, TICKS_INOPERANTE, TICKS_JANELA_ALAVANCA,
+    TICKS_JANELA_SINCRONIA, TICKS_LENTIDAO, TICKS_LENTIDAO_ENXADA, TICKS_LIMITE_ALAVANCA,
+    TICKS_LIMITE_PARTIDA, TICKS_MEMORIA_ESCALONADA, TICKS_MORAL, TICKS_PARAMILITAR, TICKS_PLANO,
+    TICKS_POR_NIVEL, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO, TICKS_RECARGA_PONTO_COLETA,
+    TICKS_REGENERACAO_COMBATE, TICKS_REGENERACAO_FORA_COMBATE, TICKS_REINICIO_ALAVANCA,
+    TICKS_RESILIENCIA_AURA, TICKS_RESILIENCIA_BASE, TICKS_REVELADO, TICKS_REVERSAO_SUDITO,
+    TICKS_RUMORES, TICKS_RUMORES_ELITE, TICKS_SABOTAGEM, TICKS_SILENCIO_VANDALISMO,
+    TOTAL_ALAVANCAS, TOTAL_PNJS_PADRAO, VIDA_MAXIMA,
 };
 use insurgencia_sim::{
     CUSTO_ESCAMBO_FOLEGO, CUSTO_ESCAMBO_OURO, ESCAMBO_MATERIAIS, ESCAMBO_SUPRIMENTOS,
@@ -173,6 +173,16 @@ fn agendar_ataque(mundo: &mut Mundo, peer_id: u64, seq: i64, request_id: i64, de
     )
     .is_ok());
     mundo.agendar_comando(comando_ataque(peer_id, seq, request_id, destino));
+}
+
+/// Avança a canalização de `atacar_forte` até o dano ser aplicado.
+///
+/// O tick do comando já contou 1; faltam `TICKS_CANALIZACAO_ATAQUE_FORTE - 1`
+/// ticks para completar a canalização (`[HIPÓTESE]`/GDD §16.4).
+fn concluir_ataque_forte(mundo: &mut Mundo) {
+    for _ in 1..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        mundo.avancar_tick();
+    }
 }
 
 /// Monta um comando `atacar_pnj` com os monotônicos já preenchidos.
@@ -2114,29 +2124,191 @@ fn ataque_custa_30_e_causa_10_dano() {
 
     agendar_ataque(&mut mundo, 1, 2, 2, ponto);
     mundo.avancar_tick();
+    // A canalização começa debitando Fôlego; o dano só sai ao completar 1,2 s.
     assert_eq!(
         mundo.jogadores[&1].folego,
         FOLEGO_MAXIMO - CUSTO_ATAQUE_FOLEGO
     );
+    assert_eq!(mundo.jogadores[&1].ataque_forte_ticks, 1);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_alvo, Some(2));
+    assert_eq!(mundo.jogadores[&2].vida, 100);
+    assert_eq!(mundo.jogadores[&1].combate_ticks, TICKS_COMBATE);
+    assert_eq!(mundo.jogadores[&2].combate_ticks, 0);
+
+    concluir_ataque_forte(&mut mundo);
     assert_eq!(mundo.jogadores[&2].vida, 100 - DANO_ATAQUE);
     assert_eq!(mundo.jogadores[&1].combate_ticks, TICKS_COMBATE);
     assert_eq!(mundo.jogadores[&2].combate_ticks, TICKS_COMBATE);
-    // O tick de `mover` e o do ataque acumulam 2; em combate só regenera no 6.º tick.
-    assert_eq!(mundo.jogadores[&1].folego_ticks, 2);
+    assert_eq!(
+        mundo.jogadores[&1].ataque_forte_recarga_ticks,
+        RECARGA_ATAQUE_FORTE_TICKS
+    );
 
     if let Some(alvo) = mundo.jogadores.get_mut(&2) {
         alvo.vida = 5;
     }
     if let Some(atacante) = mundo.jogadores.get_mut(&1) {
         atacante.folego = FOLEGO_MAXIMO;
+        atacante.ataque_forte_recarga_ticks = 0;
     }
     agendar_ataque(&mut mundo, 1, 3, 3, ponto);
     mundo.avancar_tick();
-    assert_eq!(mundo.jogadores[&2].vida, 0);
     assert_eq!(
         mundo.jogadores[&1].folego,
         FOLEGO_MAXIMO - CUSTO_ATAQUE_FOLEGO
     );
+    concluir_ataque_forte(&mut mundo);
+    assert_eq!(mundo.jogadores[&2].vida, 0);
+}
+
+#[test]
+fn ataque_forte_canaliza_recarrega_e_cancela_ao_mover() {
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    let ponto = (0.5, 0.0);
+    agendar_mover(&mut mundo, 1, 1, 1, ponto);
+    agendar_mover(&mut mundo, 2, 1, 1, ponto);
+    mundo.avancar_tick();
+
+    // A canalização de 1,2 s (36 ticks) só aplica o dano no último tick.
+    agendar_ataque(&mut mundo, 1, 2, 2, ponto);
+    mundo.avancar_tick();
+    for _ in 1..TICKS_CANALIZACAO_ATAQUE_FORTE - 1 {
+        mundo.avancar_tick();
+        assert_eq!(mundo.jogadores[&2].vida, 100);
+    }
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&2].vida, 100 - DANO_ATAQUE);
+
+    // A recarga de 6 s (180 ticks) recusa `atacar_forte` pela validação.
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "atacar_forte", 3, 3, Some(ponto)),
+        Err(CodigoRecusa::AtaqueForteEmRecarga)
+    );
+    for _ in 0..RECARGA_ATAQUE_FORTE_TICKS {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&1].ataque_forte_recarga_ticks, 0);
+    assert!(ValidacaoComandos::validar(&mundo, 1, "atacar_forte", 3, 3, Some(ponto)).is_ok());
+
+    // Mover cancela a canalização sem aplicar dano nem ligar recarga.
+    let mut cancelado = Mundo::new();
+    cancelado.adicionar_jogador(1);
+    cancelado.adicionar_jogador(2);
+    agendar_mover(&mut cancelado, 1, 1, 1, ponto);
+    agendar_mover(&mut cancelado, 2, 1, 1, ponto);
+    cancelado.avancar_tick();
+    agendar_ataque(&mut cancelado, 1, 2, 2, ponto);
+    cancelado.avancar_tick();
+    agendar_mover(&mut cancelado, 1, 3, 3, (0.0, 0.0));
+    cancelado.avancar_tick();
+    assert_eq!(cancelado.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(cancelado.jogadores[&1].ataque_forte_alvo, None);
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        cancelado.avancar_tick();
+    }
+    assert_eq!(cancelado.jogadores[&2].vida, 100);
+    assert_eq!(cancelado.jogadores[&1].ataque_forte_recarga_ticks, 0);
+}
+
+#[test]
+fn ataque_forte_cancela_por_dano_morte_do_alvo_e_atacante_morto() {
+    let ponto = (0.5, 0.0);
+
+    // Dano no atacante cancela a canalização sem dano nem recarga.
+    let mut mundo = Mundo::new();
+    mundo.adicionar_jogador(1);
+    mundo.adicionar_jogador(2);
+    agendar_mover(&mut mundo, 1, 1, 1, ponto);
+    agendar_mover(&mut mundo, 2, 1, 1, ponto);
+    mundo.avancar_tick();
+    agendar_ataque(&mut mundo, 1, 2, 2, ponto);
+    mundo.avancar_tick();
+    mundo.aplicar_dano_a_jogador(1, 1);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_alvo, None);
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        mundo.avancar_tick();
+    }
+    assert_eq!(mundo.jogadores[&2].vida, 100);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_recarga_ticks, 0);
+
+    // Atacante morto não valida, não inicia canalização e tem a canalização cancelada.
+    if let Some(jogador) = mundo.jogadores.get_mut(&1) {
+        jogador.vida = 0;
+    }
+    assert_eq!(
+        ValidacaoComandos::validar(&mundo, 1, "atacar_forte", 3, 3, Some(ponto)),
+        Err(CodigoRecusa::AcaoBloqueada)
+    );
+    mundo.agendar_comando(comando_ataque(1, 4, 4, ponto));
+    mundo.avancar_tick();
+    assert_eq!(mundo.jogadores[&1].ataque_forte_alvo, None);
+    assert_eq!(mundo.jogadores[&1].ataque_forte_ticks, 0);
+
+    // Alvo morto cancela a canalização em curso.
+    let mut alvo_morto = Mundo::new();
+    alvo_morto.adicionar_jogador(1);
+    alvo_morto.adicionar_jogador(2);
+    agendar_mover(&mut alvo_morto, 1, 1, 1, ponto);
+    agendar_mover(&mut alvo_morto, 2, 1, 1, ponto);
+    alvo_morto.avancar_tick();
+    agendar_ataque(&mut alvo_morto, 1, 2, 2, ponto);
+    alvo_morto.avancar_tick();
+    if let Some(alvo) = alvo_morto.jogadores.get_mut(&2) {
+        alvo.vida = 0;
+    }
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        alvo_morto.avancar_tick();
+    }
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_alvo, None);
+    assert_eq!(alvo_morto.jogadores[&1].ataque_forte_recarga_ticks, 0);
+    assert_eq!(alvo_morto.jogadores[&2].vida, 0);
+
+    // Alvo fora de alcance cancela a canalização.
+    let mut fora = Mundo::new();
+    fora.adicionar_jogador(1);
+    fora.adicionar_jogador(2);
+    agendar_mover(&mut fora, 1, 1, 1, ponto);
+    agendar_mover(&mut fora, 2, 1, 1, ponto);
+    fora.avancar_tick();
+    agendar_ataque(&mut fora, 1, 2, 2, ponto);
+    fora.avancar_tick();
+    if let Some(alvo) = fora.jogadores.get_mut(&2) {
+        alvo.posicao = (5.0, 0.0);
+    }
+    for _ in 0..TICKS_CANALIZACAO_ATAQUE_FORTE {
+        fora.avancar_tick();
+    }
+    assert_eq!(fora.jogadores[&1].ataque_forte_ticks, 0);
+    assert_eq!(fora.jogadores[&2].vida, 100);
+}
+
+#[test]
+fn ataque_forte_hash_cobre_campos() {
+    let mut base = Mundo::new();
+    base.adicionar_jogador(1);
+    let original = base.hash_estado();
+
+    let mut ticks = base.clone();
+    if let Some(jogador) = ticks.jogadores.get_mut(&1) {
+        jogador.ataque_forte_ticks = 1;
+    }
+    assert_ne!(ticks.hash_estado(), original);
+
+    let mut alvo = base.clone();
+    if let Some(jogador) = alvo.jogadores.get_mut(&1) {
+        jogador.ataque_forte_alvo = Some(2);
+    }
+    assert_ne!(alvo.hash_estado(), original);
+
+    let mut recarga = base.clone();
+    if let Some(jogador) = recarga.jogadores.get_mut(&1) {
+        jogador.ataque_forte_recarga_ticks = 1;
+    }
+    assert_ne!(recarga.hash_estado(), original);
 }
 
 #[test]
@@ -2317,6 +2489,8 @@ fn um_ataque_por_jogador_por_tick() {
         mundo.jogadores[&1].folego,
         FOLEGO_MAXIMO - CUSTO_ATAQUE_FOLEGO
     );
+    assert_eq!(mundo.jogadores[&2].vida, 100);
+    concluir_ataque_forte(&mut mundo);
     assert_eq!(mundo.jogadores[&2].vida, 100 - DANO_ATAQUE);
 
     let outro_ponto = (1.5, 0.0);
@@ -2342,6 +2516,7 @@ fn um_ataque_por_jogador_por_tick() {
         outro.jogadores[&2].folego,
         FOLEGO_MAXIMO - CUSTO_ATAQUE_FOLEGO
     );
+    concluir_ataque_forte(&mut outro);
     assert_eq!(outro.jogadores[&3].vida, 100 - 2 * DANO_ATAQUE);
     for peer_id in 1..=3 {
         assert_eq!(outro.jogadores[&peer_id].combate_ticks, TICKS_COMBATE);
@@ -2362,11 +2537,13 @@ fn comando_invalido_nao_suprime_ataque_valido_no_mesmo_tick() {
     mundo.agendar_comando(comando_ataque(1, 2, 2, (9.0, 9.0)));
     agendar_ataque(&mut mundo, 1, 3, 3, ponto);
     mundo.avancar_tick();
-
     assert_eq!(
         mundo.jogadores[&1].folego,
         FOLEGO_MAXIMO - CUSTO_ATAQUE_FOLEGO
     );
+    assert_eq!(mundo.jogadores[&2].vida, 100);
+    concluir_ataque_forte(&mut mundo);
+
     assert_eq!(mundo.jogadores[&2].vida, 100 - DANO_ATAQUE);
     assert_eq!(mundo.jogadores[&1].combate_ticks, TICKS_COMBATE);
     assert_eq!(mundo.jogadores[&2].combate_ticks, TICKS_COMBATE);
@@ -4376,6 +4553,7 @@ fn escudo_absorve_ate_250_dano() {
     pvp.avancar_tick();
     agendar_ataque(&mut pvp, 2, 1, 1, (0.0, 0.0));
     pvp.avancar_tick();
+    concluir_ataque_forte(&mut pvp);
     assert_eq!(pvp.jogadores[&1].escudo_pv, ABSORCAO_ESCUDO - DANO_ATAQUE);
     assert_eq!(pvp.jogadores[&1].vida, 100);
     assert_eq!(pvp.jogadores[&1].combate_ticks, TICKS_COMBATE);
@@ -6677,6 +6855,7 @@ fn fuga_quebra_ao_atacar_e_a_outra_acao_mas_nao_ao_mover() {
     });
     atacando.avancar_tick();
     assert_eq!(atacando.jogadores[&1].invisivel_ticks, 0);
+    concluir_ataque_forte(&mut atacando);
     assert!(atacando.jogadores[&2].vida < 100, "o ataque foi aplicado");
 }
 
@@ -7496,6 +7675,7 @@ fn enxada_lentidao_em_jogador_via_atacar_forte() {
         destino: Some((1.0, 0.0)),
     });
     mundo.avancar_tick();
+    concluir_ataque_forte(&mut mundo);
     assert!(mundo.jogadores[&2].vida < VIDA_MAXIMA);
     assert_eq!(mundo.jogadores[&2].lentidao_ticks, TICKS_LENTIDAO_ENXADA);
     // Vítima lenta: 0,9 m recusado (>1,0×0,85), como na lentidão da Carga.
@@ -7517,6 +7697,7 @@ fn enxada_lentidao_em_jogador_via_atacar_forte() {
         destino: Some((1.0, 0.0)),
     });
     controle.avancar_tick();
+    concluir_ataque_forte(&mut controle);
     assert!(controle.jogadores[&2].vida < VIDA_MAXIMA);
     assert_eq!(controle.jogadores[&2].lentidao_ticks, 0);
 }

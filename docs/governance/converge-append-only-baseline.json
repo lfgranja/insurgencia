@@ -444,6 +444,10 @@
     "specs/139-assets-estruturas/converge.md": {
       "bytes": 983,
       "sha256": "9156f12bda6248fb43e201df21cd13ee8cfe1d68254f2a831cb4413ae27b56ef"
+    },
+    "specs/140-ataque-forte-canalizacao/converge.md": {
+      "bytes": 1081,
+      "sha256": "e81a553c43c94ee5107f16f27e6e9ab485797f8642498e6fa28d23ccdf600f9f"
     }
   },
   "schema_version": "087.1.0"
