@@ -224,6 +224,12 @@ pub const CUSTO_ATAQUE_FOLEGO: i64 = 30;
 /// Dano de `atacar_forte`: `[HIPÓTESE]` de protótipo, não cânone.
 pub const DANO_ATAQUE: i64 = 10;
 
+/// Ticks de canalização de `atacar_forte` (1,2 s a 30 Hz; GDD §16.3/§16.4, `[HIPÓTESE]`).
+pub const TICKS_CANALIZACAO_ATAQUE_FORTE: i64 = 36;
+
+/// Ticks de recarga de `atacar_forte` (6 s a 30 Hz; GDD §16.3/§16.4, `[HIPÓTESE]`).
+pub const RECARGA_ATAQUE_FORTE_TICKS: i64 = 180;
+
 /// Alcance de contato do ataque, em metros: `[HIPÓTESE]`/protótipo, não cânone.
 pub const ALCANCE_CONTATO_M: f64 = 2.0;
 
@@ -1032,6 +1038,12 @@ pub struct Jogador {
     pub silenciado_ticks: i64,
     /// Ticks restantes de recarga de `vandalismo`; zero quando disponível.
     pub vandalismo_recarga_ticks: i64,
+    /// Ticks de canalização acumulados de `atacar_forte`; zero quando parado.
+    pub ataque_forte_ticks: i64,
+    /// Alvo da canalização de `atacar_forte`; `None` quando parado.
+    pub ataque_forte_alvo: Option<u64>,
+    /// Ticks restantes de recarga de `atacar_forte`; zero quando disponível.
+    pub ataque_forte_recarga_ticks: i64,
     /// Ticks restantes do buff de `coleta_eficiente`; zero quando inativo.
     pub coleta_eficiente_ticks: i64,
     /// Ticks restantes de recarga de `coleta_eficiente`; zero quando disponível.
@@ -1624,6 +1636,9 @@ impl Mundo {
                 imobilizado_ticks: 0,
                 silenciado_ticks: 0,
                 vandalismo_recarga_ticks: 0,
+                ataque_forte_ticks: 0,
+                ataque_forte_alvo: None,
+                ataque_forte_recarga_ticks: 0,
                 coleta_eficiente_ticks: 0,
                 coleta_eficiente_recarga_ticks: 0,
                 gas_lacrimogeneo_ticks: 0,
@@ -1782,6 +1797,9 @@ impl Mundo {
         jogador.boicote_destino = None;
         jogador.oficina_ticks = 0;
         jogador.oficina_destino = None;
+        // Dano também cancela a canalização do Ataque Forte (GDD §16.4).
+        jogador.ataque_forte_ticks = 0;
+        jogador.ataque_forte_alvo = None;
         absorvido
     }
 
@@ -2187,6 +2205,7 @@ impl Mundo {
         self.avancar_vandalismos();
         self.avancar_coleta_eficiente();
         self.avancar_desafios_alavanca();
+        self.avancar_ataques_fortes();
         self.fase_skills();
         self.fase_defesa();
         self.fase_ataque_pnjs();
@@ -2306,6 +2325,9 @@ impl Mundo {
                             jogador.boicote_destino = None;
                             jogador.oficina_ticks = 0;
                             jogador.oficina_destino = None;
+                            // Mover cancela a canalização do Ataque Forte (GDD §16.4).
+                            jogador.ataque_forte_ticks = 0;
+                            jogador.ataque_forte_alvo = None;
                             jogador.posicao = destino;
                         }
                     }
@@ -2611,20 +2633,107 @@ impl Mundo {
         true
     }
 
-    /// Aplica no máximo um `atacar_forte` por atacante a cada tick.
+    /// Decrementa a recarga de `atacar_forte` e avança as canalizações em curso.
+    ///
+    /// Ao completar `TICKS_CANALIZACAO_ATAQUE_FORTE`, aplica `DANO_ATAQUE` ao
+    /// alvo, marca combate, liga a recarga de `RECARGA_ATAQUE_FORTE_TICKS` e
+    /// limpa a canalização. Alvo morto, fora de alcance ou movimento cancelam a
+    /// canalização (`[HIPÓTESE]`/GDD §16.3/§16.4).
+    fn avancar_ataques_fortes(&mut self) {
+        for jogador in self.jogadores.values_mut() {
+            jogador.ataque_forte_recarga_ticks =
+                jogador.ataque_forte_recarga_ticks.saturating_sub(1).max(0);
+        }
+        let canalizadores: Vec<u64> = self
+            .jogadores
+            .iter()
+            .filter(|(_, jogador)| jogador.ataque_forte_alvo.is_some())
+            .map(|(&peer_id, _)| peer_id)
+            .collect();
+        for peer_id in canalizadores {
+            let Some((alvo, posicao, enxada, vida)) = self.jogadores.get(&peer_id).map(|jogador| {
+                (
+                    jogador.ataque_forte_alvo,
+                    jogador.posicao,
+                    jogador.postura == Some(PosturaAgricola::Enxada),
+                    jogador.vida,
+                )
+            }) else {
+                continue;
+            };
+            let Some(alvo) = alvo else {
+                continue;
+            };
+            let valido = self.jogadores.get(&alvo).is_some_and(|vitima| {
+                vitima.vida > 0
+                    && (vitima.posicao.0 - posicao.0).hypot(vitima.posicao.1 - posicao.1)
+                        <= ALCANCE_CONTATO_M
+            });
+            if self.resultado.is_some() || vida <= 0 || !valido {
+                if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                    jogador.ataque_forte_ticks = 0;
+                    jogador.ataque_forte_alvo = None;
+                }
+                continue;
+            }
+            let completou = if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                jogador.ataque_forte_ticks += 1;
+                jogador.ataque_forte_ticks >= TICKS_CANALIZACAO_ATAQUE_FORTE
+            } else {
+                false
+            };
+            if !completou {
+                continue;
+            }
+            if let Some(jogador) = self.jogadores.get_mut(&peer_id) {
+                jogador.ataque_forte_ticks = 0;
+                jogador.ataque_forte_alvo = None;
+                jogador.ataque_forte_recarga_ticks = RECARGA_ATAQUE_FORTE_TICKS;
+                // Atacar quebra a Fuga pelas Sombras (GDD §10.4).
+                jogador.invisivel_ticks = 0;
+                // A unidade extra é consumida por `fase_finish` no próprio tick.
+                jogador.combate_ticks = TICKS_COMBATE + 1;
+            }
+            // Toda incidência de dano ao jogador passa pela rota única, que aplica
+            // a absorção do escudo e mantém o piso zero da spec 047.
+            let _ = self.aplicar_dano_a_jogador(alvo, DANO_ATAQUE);
+            if let Some(vitima) = self.jogadores.get_mut(&alvo) {
+                vitima.combate_ticks = TICKS_COMBATE + 1;
+                // Enxada (GDD §10.5): o ataque básico aplicado inflige lentidão.
+                if enxada {
+                    vitima.lentidao_ticks = TICKS_LENTIDAO_ENXADA;
+                }
+            }
+        }
+    }
+
+    /// Inicia a canalização de `atacar_forte` (1,2 s) no alvo do destino.
+    ///
+    /// A cota de um ataque por atacante por tick só é consumida por um comando
+    /// válido: um comando recusado não suprime um válido do mesmo atacante no
+    /// mesmo tick. O Fôlego é debitado no início da canalização; a recarga só
+    /// liga ao completar `TICKS_CANALIZACAO_ATAQUE_FORTE`
+    /// (`[HIPÓTESE]`/GDD §16.3/§16.4).
     fn aplicar_ataque(&mut self, comando: &Comando, ataques: &mut BTreeSet<u64>) {
         let Some(destino) = comando.destino else {
             return;
         };
-        let Some((origem, folego, enxada)) = self.jogadores.get(&comando.peer_id).map(|jogador| {
-            (
-                jogador.posicao,
-                jogador.folego,
-                jogador.postura == Some(PosturaAgricola::Enxada),
-            )
-        }) else {
+        let Some((origem, folego, recarga, ocupado, vida)) =
+            self.jogadores.get(&comando.peer_id).map(|jogador| {
+                (
+                    jogador.posicao,
+                    jogador.folego,
+                    jogador.ataque_forte_recarga_ticks,
+                    jogador.ataque_forte_alvo.is_some(),
+                    jogador.vida,
+                )
+            })
+        else {
             return;
         };
+        if self.resultado.is_some() || vida <= 0 || recarga > 0 || ocupado {
+            return;
+        }
         let alvo = self
             .jogadores
             .iter()
@@ -2650,19 +2759,10 @@ impl Mundo {
             atacante.folego = atacante.folego.saturating_sub(CUSTO_ATAQUE_FOLEGO);
             // Atacar quebra a Fuga pelas Sombras (GDD §10.4).
             atacante.invisivel_ticks = 0;
-            // A unidade extra é consumida por `fase_finish` no próprio tick do ataque.
+            // Iniciar a canalização já entra em combate (regeneração reduzida).
             atacante.combate_ticks = TICKS_COMBATE + 1;
-        }
-        // Toda incidência de dano ao jogador passa pela rota única, que aplica
-        // a absorção do escudo e mantém o piso zero da spec 047. O retorno é o
-        // absorvido pelo escudo; o dano à vida já foi aplicado pela rota.
-        let _ = self.aplicar_dano_a_jogador(alvo, DANO_ATAQUE);
-        if let Some(vitima) = self.jogadores.get_mut(&alvo) {
-            vitima.combate_ticks = TICKS_COMBATE + 1;
-            // Enxada (GDD §10.5): o ataque básico aplicado inflige lentidão.
-            if enxada {
-                vitima.lentidao_ticks = TICKS_LENTIDAO_ENXADA;
-            }
+            atacante.ataque_forte_ticks = 1;
+            atacante.ataque_forte_alvo = Some(alvo);
         }
     }
 
@@ -5425,7 +5525,7 @@ impl Mundo {
                         "{vandalismo_recarga_ticks}:{coleta_eficiente_ticks}:",
                         "{coleta_eficiente_recarga_ticks}:{gas_lacrimogeneo_ticks}:",
                         "{gas_lacrimogeneo_decimos}:{critico_ilha_meio:?}:",
-                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}:{boicote_ticks}:{boicote_destino:?}:{boicote_recarga_ticks}:{oficina_ticks}:{oficina_destino:?}:{oficina_recarga_ticks}:{alavanca_ticks}:{racao_ticks}"
+                        "{invisivel_ticks}:{fuga_recarga_ticks}:{resiliencia_ticks}:{rumores_recarga_ticks}:{greve_recarga_ticks}:{revelado_ticks}:{carga_recarga_ticks}:{lentidao_ticks}:{ferramentas_recarga_ticks}:{escambo_recarga_ticks}:{postura:?}:{sabotagem_recarga_ticks}:{sabotagem_ticks}:{sabotagem_no_alvo:?}:{linha_defesa_recarga_ticks}:{discurso_recarga_ticks}:{moral_ticks}:{revolta_recarga_ticks}:{plano_recarga_ticks}:{plano_ticks}:{plano_no_alvo:?}:{monopolio_recarga_ticks}:{rota_ticks}:{rota_destino:?}:{rota_recarga_ticks}:{boicote_ticks}:{boicote_destino:?}:{boicote_recarga_ticks}:{oficina_ticks}:{oficina_destino:?}:{oficina_recarga_ticks}:{alavanca_ticks}:{racao_ticks}:{ataque_forte_ticks}:{ataque_forte_alvo:?}:{ataque_forte_recarga_ticks}"
                     ),
                     peer_id = peer_id,
                     x = x,
@@ -5461,6 +5561,9 @@ impl Mundo {
                     imobilizado_ticks = jogador.imobilizado_ticks,
                     silenciado_ticks = jogador.silenciado_ticks,
                     vandalismo_recarga_ticks = jogador.vandalismo_recarga_ticks,
+                    ataque_forte_ticks = jogador.ataque_forte_ticks,
+                    ataque_forte_alvo = jogador.ataque_forte_alvo,
+                    ataque_forte_recarga_ticks = jogador.ataque_forte_recarga_ticks,
                     coleta_eficiente_ticks = jogador.coleta_eficiente_ticks,
                     coleta_eficiente_recarga_ticks = jogador.coleta_eficiente_recarga_ticks,
                     gas_lacrimogeneo_ticks = jogador.gas_lacrimogeneo_ticks,
@@ -5951,6 +6054,9 @@ pub enum CodigoRecusa {
     /// `vandalismo` durante a recarga de 210 ticks (`[HIPÓTESE]`/protótipo).
     #[error("vandalismo em recarga")]
     VandalismoEmRecarga,
+    /// `atacar_forte` durante a recarga de 180 ticks (GDD §16.4, `[HIPÓTESE]`).
+    #[error("ataque forte em recarga")]
+    AtaqueForteEmRecarga,
     /// `coleta_eficiente` durante a recarga de 300 ticks (`[HIPÓTESE]`/GDD §10.2:646).
     #[error("coleta eficiente em recarga")]
     ColetaEficienteEmRecarga,
@@ -5988,6 +6094,9 @@ fn validar_ataque_forte(
     jogador: &Jogador,
     destino: Option<(f64, f64)>,
 ) -> Result<(), CodigoRecusa> {
+    if mundo.resultado.is_some() || jogador.vida <= 0 {
+        return Err(CodigoRecusa::AcaoBloqueada);
+    }
     let ponto = destino.ok_or(CodigoRecusa::AlvoInvalido)?;
     let alvo_no_ponto = mundo
         .jogadores
@@ -6002,6 +6111,9 @@ fn validar_ataque_forte(
     }
     if jogador.folego < CUSTO_ATAQUE_FOLEGO {
         return Err(CodigoRecusa::FolegoInsuficiente);
+    }
+    if jogador.ataque_forte_recarga_ticks > 0 {
+        return Err(CodigoRecusa::AtaqueForteEmRecarga);
     }
     Ok(())
 }
