@@ -1237,6 +1237,11 @@ mod testes {
         assert!(super::modelo_barreira(133).ends_with("barricada_danificada.glb#Scene0"));
         assert!(super::modelo_barreira(1).ends_with("barricada_danificada.glb#Scene0"));
         assert!(super::modelo_barreira(0).ends_with("barricada_destruida.glb#Scene0"));
+        // Saturação fora do intervalo do sim: negativo destrói, acima do máximo intacta.
+        assert!(super::modelo_barreira(-1).ends_with("barricada_destruida.glb#Scene0"));
+        assert!(
+            super::modelo_barreira(PV_BARREIRA + 1_000).ends_with("barricada_intacta.glb#Scene0")
+        );
         // Com PV_PONTE=60: pronta em 40, terço 2 em 20-39, terço 1 em 1-19.
         assert!(super::modelo_ponte(PV_PONTE).ends_with("ponte_pronta.glb#Scene0"));
         assert!(super::modelo_ponte(40).ends_with("ponte_pronta.glb#Scene0"));
@@ -1245,6 +1250,8 @@ mod testes {
         assert!(super::modelo_ponte(19).ends_with("ponte_terco_1.glb#Scene0"));
         assert!(super::modelo_ponte(1).ends_with("ponte_terco_1.glb#Scene0"));
         assert!(super::modelo_ponte(0).ends_with("ponte_esqueleto.glb#Scene0"));
+        assert!(super::modelo_ponte(-1).ends_with("ponte_esqueleto.glb#Scene0"));
+        assert!(super::modelo_ponte(PV_PONTE + 100).ends_with("ponte_pronta.glb#Scene0"));
     }
 
     #[test]

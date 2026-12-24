@@ -112,8 +112,10 @@ const ALTURA_MODELO_ALAVANCA_M: f32 = 0.86;
 const ALTURA_MODELO_PONTO_M: f32 = 0.74;
 
 /// Altura real e alvo dos modelos de estrutura (bbox de `mapas/`).
-const ALTURA_MODELO_BARRICADA_M: f32 = 2.0;
-const ALTURA_MODELO_PONTE_M: f32 = 1.4;
+/// Ponte: `ponte_pronta` tem Y=1,77; terços/esqueleto têm 1,55 e renderizam
+/// proporcionalmente mais baixos com a escala da pronta.
+const ALTURA_MODELO_BARRICADA_M: f32 = 2.03;
+const ALTURA_MODELO_PONTE_M: f32 = 1.77;
 const ALTURA_BARRICADA_PX: f32 = 45.0;
 const ALTURA_PONTE_PX: f32 = 20.0;
 

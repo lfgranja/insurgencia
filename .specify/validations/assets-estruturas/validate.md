@@ -8,8 +8,8 @@
 | FR-139-002 | `EstadoModelo` + respawn; captura | [EV] ver evidence |
 | FR-139-003 | raízes `Marcador*` e despawn | [EV] por construção; visual no cenário descartável |
 | FR-139-004 | diff sem `sim`/`rede` | [EV] |
-| FR-139-005 | PNG `estruturas-visiveis.png` | [EV] cenário descartável documentado |
-| SC-139-003 | `./verify.sh` | [EV] local; CI do ALVO `[NV]` até o run |
+| FR-139-005 | PNG `estruturas-corrigidas.png` (barricada 65×35 px, ponte 48×29 px vs `depois.png`) | [EV] cenário descartável documentado |
+| SC-139-003 | `./verify.sh` | [EV] local; CI do ALVO observado no PR #310 |
 
 ## Aprovação
 

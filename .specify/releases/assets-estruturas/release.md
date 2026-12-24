@@ -6,7 +6,7 @@
 
 ## Changelog
 
-- `cliente`: barreira e ponte passam a usar os GLB de `mapas/` conforme o PV (`modelo_barreira`/`modelo_ponte`), com respawn da raiz quando o estado muda.
+- `cliente`: barreira e ponte passam a usar os GLB de `mapas/` conforme o PV (`modelo_barreira`/`modelo_ponte`), com respawn da raiz quando o estado muda. Props estáticos (Nó, alavanca, ponto) passam a usar `escala_prop` (1 unidade do GLB = 1 unidade do mundo), corrigindo a redução de 100× que os tornava invisíveis.
 
 ## Rastreabilidade
 
