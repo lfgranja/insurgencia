@@ -456,6 +456,10 @@
     "specs/142-modulo-handshake/converge.md": {
       "bytes": 679,
       "sha256": "e004dcf0f4573008067e746eaee836f5019081468df21be94bba4a2cd91e0842"
+    },
+    "specs/143-hash-modulo-cliente/converge.md": {
+      "bytes": 524,
+      "sha256": "da8213eef83c6cb4ca4cd7dec5586ae0a7c78ba18882720ba8a41d936e8b6193"
     }
   },
   "schema_version": "087.1.0"

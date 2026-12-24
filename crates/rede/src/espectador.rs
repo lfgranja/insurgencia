@@ -36,7 +36,7 @@ impl EspectadorCompartilhado {
     ///
     /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
     pub fn novo(servidor: SocketAddr, ticks_alvo: i64) -> Result<Self, ErroRede> {
-        Self::com_fila(servidor, ticks_alvo, None)
+        Self::com_fila(servidor, ticks_alvo, None, None)
     }
 
     /// Como [`Self::novo`], mas o cliente de rede consome `fila`: a entrada
@@ -50,13 +50,30 @@ impl EspectadorCompartilhado {
         ticks_alvo: i64,
         fila: FilaComandos,
     ) -> Result<Self, ErroRede> {
-        Self::com_fila(servidor, ticks_alvo, Some(fila))
+        Self::com_fila(servidor, ticks_alvo, Some(fila), None)
+    }
+
+    /// Como [`Self::novo_com_fila`], mas apresenta `hash_modulo` na `Ola`
+    /// (spec 142); servidor com `exigir_hash_modulo` só aceita o link com o
+    /// mesmo hash.
+    ///
+    /// # Errors
+    ///
+    /// Retorna o [`ErroRede`] real da conexão (endereço inválido ou bind).
+    pub fn novo_com_fila_hash(
+        servidor: SocketAddr,
+        ticks_alvo: i64,
+        fila: FilaComandos,
+        hash_modulo: Option<String>,
+    ) -> Result<Self, ErroRede> {
+        Self::com_fila(servidor, ticks_alvo, Some(fila), hash_modulo)
     }
 
     fn com_fila(
         servidor: SocketAddr,
         ticks_alvo: i64,
         fila: Option<FilaComandos>,
+        hash_modulo: Option<String>,
     ) -> Result<Self, ErroRede> {
         let mundo = Arc::new(Mutex::new(Mundo::new()));
         let encerrar = Arc::new(AtomicBool::new(false));
@@ -77,6 +94,8 @@ impl EspectadorCompartilhado {
                     return;
                 }
             };
+            // Antes do primeiro `passo`: a `Ola` leva o hash do Módulo (spec 143).
+            cliente.definir_hash_modulo(hash_modulo);
             pronto.send(Ok(())).ok();
             loop {
                 let terminou = cliente.passo().is_some();
