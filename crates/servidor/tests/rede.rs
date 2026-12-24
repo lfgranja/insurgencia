@@ -39,6 +39,58 @@ fn cliente_em_thread(
     })
 }
 
+/// Cliente loopback que apresenta `hash_modulo` na `Ola` (spec 142).
+fn cliente_com_hash_em_thread(
+    servidor: std::net::SocketAddr,
+    hash_modulo: Option<&str>,
+) -> thread::JoinHandle<ResultadoCliente> {
+    let hash = hash_modulo.map(str::to_string);
+    thread::spawn(move || {
+        let mut cliente = ClienteRede::novo(servidor, TICKS, false).expect("cliente em loopback");
+        cliente.definir_hash_modulo(hash);
+        loop {
+            if let Some(resultado) = cliente.passo() {
+                return resultado;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    })
+}
+
+#[test]
+fn handshake_de_modulo_aceita_hash_igual() {
+    let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+    servidor.exigir_hash_modulo(Some("hash-do-modulo".to_string()));
+    let cliente = cliente_com_hash_em_thread(endereco, Some("hash-do-modulo"));
+    rodar_servidor(&mut servidor);
+    let resultado = cliente.join().expect("thread do cliente");
+    assert!(resultado.convergiu(), "{resultado:?}");
+    assert_eq!(resultado.id, 1, "{resultado:?}");
+}
+
+#[test]
+fn handshake_de_modulo_recusa_hash_divergente_ou_ausente() {
+    for hash_cliente in [Some("outro-hash"), None] {
+        let (mut servidor, endereco) = ServidorRede::novo(1, TICKS).expect("servidor em loopback");
+        servidor.exigir_hash_modulo(Some("hash-esperado".to_string()));
+        let cliente = cliente_com_hash_em_thread(endereco, hash_cliente);
+        let mut passos = 0;
+        while !cliente.is_finished() && passos < 2_000 {
+            let _ = servidor.passo();
+            passos += 1;
+            thread::sleep(Duration::from_millis(1));
+        }
+        let resultado = cliente.join().expect("thread do cliente");
+        assert_eq!(resultado.id, 0, "{resultado:?}");
+        assert!(
+            resultado.recusas.iter().any(|c| c == "modulo divergente"),
+            "{resultado:?}"
+        );
+        assert_eq!(resultado.ticks, 0, "{resultado:?}");
+        assert_eq!(servidor.ticks_enviados(), 0);
+    }
+}
+
 #[test]
 fn dois_clientes_convergem_em_loopback() {
     let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");

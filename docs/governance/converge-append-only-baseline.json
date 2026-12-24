@@ -452,6 +452,10 @@
     "specs/141-peer-id-dinamico/converge.md": {
       "bytes": 934,
       "sha256": "2f20810ba9dbf202e1d1f9e389dfc54a9f2d68c417b44439cc9158328463ea30"
+    },
+    "specs/142-modulo-handshake/converge.md": {
+      "bytes": 679,
+      "sha256": "e004dcf0f4573008067e746eaee836f5019081468df21be94bba4a2cd91e0842"
     }
   },
   "schema_version": "087.1.0"

@@ -141,9 +141,16 @@ pub enum MensagemServidor {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum MensagemCliente {
     /// Saudação inicial: cria o link no endpoint antes de haver identidade.
+    ///
+    /// `hash_modulo` é o `content_hash` do Módulo carregado pelo cliente
+    /// (`None` quando joga sem Módulo); o servidor só aceita o link quando o
+    /// hash esperado coincide (spec 142).
     Ola {
         /// Versão do protocolo do cliente.
         versao: u8,
+        /// Hash do Módulo apresentado pelo cliente; ausente em clientes antigos.
+        #[serde(default)]
+        hash_modulo: Option<String>,
     },
     /// Pedido de reenvio dos ticks a partir de `de` (após perda detectada).
     PedirReplay {

@@ -26,6 +26,10 @@ use crate::protocolo::{
 /// Código estável da recusa de autenticação.
 pub const RECUSA_AUTENTICACAO: &str = "autenticacao invalida";
 
+/// Recusa do handshake quando o cliente apresenta hash de Módulo diferente do
+/// esperado pelo servidor (`[HIPÓTESE]`/spec 142).
+pub const RECUSA_MODULO_DIVERGENTE: &str = "modulo divergente";
+
 /// Duração nominal de um tick (30 Hz), usada pelos apps Lightyear e pela
 /// cadência do servidor.
 pub const DURACAO_TICK: Duration = Duration::from_nanos(33_333_333);
@@ -100,6 +104,9 @@ struct EstadoServidor {
     encerrado: bool,
     /// Token exigido dos clientes; `None` mantém a rede aberta (loopback).
     token: Option<String>,
+    /// `content_hash` do Módulo exigido na `Ola`; `None` aceita qualquer hash
+    /// (ou ausência) para compatibilidade com a rede aberta (spec 142).
+    hash_modulo: Option<String>,
     /// Nonce do desafio pendente por link.
     desafios: BTreeMap<Entity, u64>,
     /// Links que falharam a autenticação e são ignorados.
@@ -216,7 +223,10 @@ fn passo_servidor(
             };
             let peer = estado.peers.get(&entidade).copied();
             match mensagem {
-                MensagemCliente::Ola { versao } => {
+                MensagemCliente::Ola {
+                    versao,
+                    hash_modulo,
+                } => {
                     if peer.is_some() {
                         continue;
                     }
@@ -226,6 +236,23 @@ fn passo_servidor(
                             entidade,
                             &MensagemServidor::Recusa {
                                 codigo: "versao de rede incompativel".to_string(),
+                            },
+                        );
+                        continue;
+                    }
+                    // Handshake de Módulo (spec 142): o servidor só aceita o
+                    // link quando o hash esperado coincide com o apresentado.
+                    let modulo_ok = estado
+                        .hash_modulo
+                        .as_deref()
+                        .is_none_or(|esperado| hash_modulo.as_deref() == Some(esperado));
+                    if !modulo_ok {
+                        estado.recusados.insert(entidade);
+                        responder(
+                            &mut links,
+                            entidade,
+                            &MensagemServidor::Recusa {
+                                codigo: RECUSA_MODULO_DIVERGENTE.to_string(),
                             },
                         );
                         continue;
@@ -543,6 +570,7 @@ impl ServidorRede {
             ultimo_tick: None,
             encerrado: false,
             token: token.map(str::to_string),
+            hash_modulo: None,
             desafios: BTreeMap::new(),
             recusados: BTreeSet::new(),
             contador_desafios: 0,
@@ -563,6 +591,15 @@ impl ServidorRede {
         .ok_or(ErroRede::EnderecoAusente)?;
         app.add_systems(Update, passo_servidor);
         Ok((Self { app }, ligado))
+    }
+
+    /// Exige que os clientes apresentem o hash de Módulo `hash` na `Ola`
+    /// (`None` desliga a exigência; chame antes de aceitar links).
+    pub fn exigir_hash_modulo(&mut self, hash: Option<String>) {
+        self.app
+            .world_mut()
+            .resource_mut::<EstadoServidor>()
+            .hash_modulo = hash;
     }
 
     /// Avança um passo; `false` quando o servidor encerrou.
@@ -735,6 +772,8 @@ struct EstadoCliente {
     descartar_tick: Option<i64>,
     /// Token apresentado ao servidor, quando exigido.
     token: Option<String>,
+    /// Hash do Módulo apresentado na `Ola` (spec 142); `None` joga sem Módulo.
+    hash_modulo: Option<String>,
     /// Resultado da autenticação: `None` pendente/sem desafio, `Some(true)` aceito.
     autenticado: Option<bool>,
     /// Chegou um desafio de autenticação.
@@ -753,6 +792,7 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
     if !estado.ola_enviada {
         let ola = MensagemCliente::Ola {
             versao: VERSAO_REDE,
+            hash_modulo: estado.hash_modulo.clone(),
         };
         if let Ok(bytes) = codificar_cliente(&ola) {
             for mut link in links.iter_mut() {
@@ -854,6 +894,9 @@ fn passo_cliente(mut estado: ResMut<EstadoCliente>, mut links: Query<&mut Link, 
             MensagemServidor::Recusa { codigo } => {
                 if codigo == RECUSA_AUTENTICACAO && estado.autenticado.is_none() {
                     estado.autenticado = Some(false);
+                    estado.terminou = true;
+                } else if codigo == RECUSA_MODULO_DIVERGENTE {
+                    estado.recusas.push(codigo);
                     estado.terminou = true;
                 } else {
                     estado.recusas.push(codigo);
@@ -1051,6 +1094,15 @@ impl ClienteRede {
         )
     }
 
+    /// Define o hash de Módulo apresentado na `Ola` (spec 142). Deve ser
+    /// chamado antes do primeiro [`Self::passo`].
+    pub fn definir_hash_modulo(&mut self, hash: Option<String>) {
+        self.app
+            .world_mut()
+            .resource_mut::<EstadoCliente>()
+            .hash_modulo = hash;
+    }
+
     /// Semeia o mundo-semente do protótipo no espelho antes do primeiro tick.
     pub fn semear(&mut self) {
         let mut estado = self.app.world_mut().resource_mut::<EstadoCliente>();
@@ -1213,6 +1265,7 @@ impl ClienteRede {
             pendentes: BTreeMap::new(),
             descartar_tick,
             token,
+            hash_modulo: None,
             autenticado: None,
             desafiado: false,
             replay_pedido_em: 0,
