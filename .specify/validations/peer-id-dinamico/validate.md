@@ -9,7 +9,7 @@
 | FR-141-003 | `PeerLocal` + `sincronizar_rede` | [EV] compilação + revisão |
 | FR-141-004 | `grep PEER_ID` restante só `PEER_ID_PADRAO` | [EV] |
 | FR-141-005 | modo solo default 1 | [EV] testes do workspace |
-| SC-141-002 | `./verify.sh` | [EV] ALL STAGES OK |
+| SC-141-002 | `./verify.sh` | [EV] ALL STAGES OK (441 passed, 1 skipped) |
 | SC-141-003 | CI do ALVO no PR | [EV] |
 
 ## Aprovação
