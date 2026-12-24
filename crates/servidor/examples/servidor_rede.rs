@@ -16,6 +16,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .map_or("0.0.0.0:0", String::as_str)
         .parse()?;
     let (mut servidor, ligado) = ServidorRede::novo_em(endereco, jogadores, ticks)?;
+    servidor.semear();
     println!("SERVIDOR {ligado}");
     while servidor.passo() {
         std::thread::sleep(Duration::from_millis(1));
