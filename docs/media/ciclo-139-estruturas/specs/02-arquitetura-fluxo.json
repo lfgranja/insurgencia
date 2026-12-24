@@ -1,0 +1,14 @@
+{
+  "slug": "02-arquitetura-fluxo",
+  "titulo": "Arquitetura e fluxo tocados pela spec 139",
+  "subtitulo": "do PV no sim ate o GLB na cena, com a escala certa (mundo = 1 px por unidade)",
+  "blocos": [
+    ["fato", "sim: barreiras/pontes guardam pv e posicao -> cliente le o espelho Simulacao(Mundo)"],
+    ["fato", "helpers puros (lib.rs): modelo_barreira(pv) e modelo_ponte(pv) escolhem o GLB"],
+    ["delta", "EstadoModelo: quando o PV muda, a raiz do marcador e despawnada e recriada"],
+    ["delta", "spawnear_modelo: cena GLB + base colorida; escala_prop = altura_px / altura_modelo"],
+    ["fato", "props estaticos (No, alavanca, ponto): escala_prop; personagens skinned: escala_modelo"],
+    ["limite", "Sem mudanca em sim/rede/hash; GLB em mapas/ e escala visual documentada"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-23 - render deterministico (PIL, sem rede)"
+}

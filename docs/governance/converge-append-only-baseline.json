@@ -440,6 +440,10 @@
     "specs/138-assets-mundo/converge.md": {
       "bytes": 646,
       "sha256": "6e4e3f5bb1283bd25c146bdf7593c0c05fa7a0752a64f4277082e32b297dfbf4"
+    },
+    "specs/139-assets-estruturas/converge.md": {
+      "bytes": 983,
+      "sha256": "9156f12bda6248fb43e201df21cd13ee8cfe1d68254f2a831cb4413ae27b56ef"
     }
   },
   "schema_version": "087.1.0"

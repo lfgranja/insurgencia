@@ -1,0 +1,12 @@
+{
+  "slug": "01-estruturas",
+  "titulo": "Estruturas com estado dos assets",
+  "subtitulo": "barreira e ponte por PV no cliente (spec 139)",
+  "blocos": [
+    ["fato", "GLB por estado em mapas/: barricada intacta/danificada, ponte pronta/terços/esqueleto"],
+    ["delta", "O modelo troca com o PV; a raiz é ressincronizada por respawn"],
+    ["delta", "Base colorida e escala pela altura real de cada modelo"],
+    ["limite", "Limiares são visuais (HIPÓTESE); sim, rede e hash intocados"]
+  ],
+  "rodape": "MDMV - Insurgencia - 2026-12-23 - render determinístico (PIL, sem rede)"
+}

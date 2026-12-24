@@ -11,7 +11,8 @@ use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
 use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
-    Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS,
+    Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS, PV_BARREIRA,
+    PV_PONTE,
 };
 
 /// Meia-largura da área jogável, em unidades de tela.
@@ -33,6 +34,35 @@ pub const MODELO_ALAVANCA: &str = "modulos/insurgencia-vanilla/mapas/alavanca_ba
 
 /// Modelo GLB do ponto de coleta.
 pub const MODELO_PONTO: &str = "modulos/insurgencia-vanilla/mapas/ponto_coleta_caixote.glb#Scene0";
+
+/// Modelo GLB da barreira conforme o PV (`[HIPÓTESE]` visual, não cânone).
+///
+/// Limiares em fração do PV máximo do `sim`: 2/3 ou mais, intacta; acima de
+/// zero, danificada; zerada, destruída (o `sim` normalmente já a removeu).
+#[must_use]
+pub fn modelo_barreira(pv: i64) -> &'static str {
+    if pv.saturating_mul(3) >= PV_BARREIRA.saturating_mul(2) {
+        "modulos/insurgencia-vanilla/mapas/barricada_intacta.glb#Scene0"
+    } else if pv > 0 {
+        "modulos/insurgencia-vanilla/mapas/barricada_danificada.glb#Scene0"
+    } else {
+        "modulos/insurgencia-vanilla/mapas/barricada_destruida.glb#Scene0"
+    }
+}
+
+/// Modelo GLB da ponte conforme o PV (`[HIPÓTESE]` visual, não cânone).
+#[must_use]
+pub fn modelo_ponte(pv: i64) -> &'static str {
+    if pv.saturating_mul(3) >= PV_PONTE.saturating_mul(2) {
+        "modulos/insurgencia-vanilla/mapas/ponte_pronta.glb#Scene0"
+    } else if pv.saturating_mul(3) >= PV_PONTE {
+        "modulos/insurgencia-vanilla/mapas/ponte_terco_2.glb#Scene0"
+    } else if pv > 0 {
+        "modulos/insurgencia-vanilla/mapas/ponte_terco_1.glb#Scene0"
+    } else {
+        "modulos/insurgencia-vanilla/mapas/ponte_esqueleto.glb#Scene0"
+    }
+}
 
 /// Modelo GLB do avatar para a função do jogador.
 ///
@@ -1196,6 +1226,32 @@ mod testes {
             );
             assert!(caminho.ends_with(esperado), "{caminho}");
         }
+    }
+
+    #[test]
+    fn modelo_estrutura_muda_com_o_pv() {
+        use insurgencia_sim::{PV_BARREIRA, PV_PONTE};
+        // Fronteiras de 2/3: com PV_BARREIRA=200, 134 fica intacta e 133 danificada.
+        assert!(super::modelo_barreira(PV_BARREIRA).ends_with("barricada_intacta.glb#Scene0"));
+        assert!(super::modelo_barreira(134).ends_with("barricada_intacta.glb#Scene0"));
+        assert!(super::modelo_barreira(133).ends_with("barricada_danificada.glb#Scene0"));
+        assert!(super::modelo_barreira(1).ends_with("barricada_danificada.glb#Scene0"));
+        assert!(super::modelo_barreira(0).ends_with("barricada_destruida.glb#Scene0"));
+        // Saturação fora do intervalo do sim: negativo destrói, acima do máximo intacta.
+        assert!(super::modelo_barreira(-1).ends_with("barricada_destruida.glb#Scene0"));
+        assert!(
+            super::modelo_barreira(PV_BARREIRA + 1_000).ends_with("barricada_intacta.glb#Scene0")
+        );
+        // Com PV_PONTE=60: pronta em 40, terço 2 em 20-39, terço 1 em 1-19.
+        assert!(super::modelo_ponte(PV_PONTE).ends_with("ponte_pronta.glb#Scene0"));
+        assert!(super::modelo_ponte(40).ends_with("ponte_pronta.glb#Scene0"));
+        assert!(super::modelo_ponte(39).ends_with("ponte_terco_2.glb#Scene0"));
+        assert!(super::modelo_ponte(20).ends_with("ponte_terco_2.glb#Scene0"));
+        assert!(super::modelo_ponte(19).ends_with("ponte_terco_1.glb#Scene0"));
+        assert!(super::modelo_ponte(1).ends_with("ponte_terco_1.glb#Scene0"));
+        assert!(super::modelo_ponte(0).ends_with("ponte_esqueleto.glb#Scene0"));
+        assert!(super::modelo_ponte(-1).ends_with("ponte_esqueleto.glb#Scene0"));
+        assert!(super::modelo_ponte(PV_PONTE + 100).ends_with("ponte_pronta.glb#Scene0"));
     }
 
     #[test]
