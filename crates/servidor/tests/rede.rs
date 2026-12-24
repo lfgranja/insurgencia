@@ -1122,6 +1122,16 @@ fn espectador_compartilhado_espelha_em_thread() {
     let espectador = insurgencia_rede::espectador::EspectadorCompartilhado::novo(endereco, TICKS)
         .expect("espectador em loopback");
     rodar_servidor(&mut servidor);
+    // O `BemVindo` atribui a identidade pelo link; o getter expõe o id (spec 141).
+    let mut id = 0;
+    for _ in 0..1000 {
+        id = espectador.id();
+        if id > 0 {
+            break;
+        }
+        thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!(id, 1);
     // A thread termina sozinha ao atingir o alvo: sem corrida com o encerramento.
     let espelho = espectador.aguardar().expect("espelho disponivel");
     assert_eq!(espelho.tick, TICKS);

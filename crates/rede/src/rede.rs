@@ -1240,6 +1240,12 @@ impl ClienteRede {
         Ok(Self { app })
     }
 
+    /// Identidade atribuída pelo servidor ao link; `None` antes do `BemVindo`.
+    #[must_use]
+    pub fn id(&self) -> Option<u64> {
+        self.app.world().resource::<EstadoCliente>().id
+    }
+
     /// Avança um passo; `Some` quando o cliente terminou (alvo, divergência
     /// ou limite de passos).
     pub fn passo(&mut self) -> Option<ResultadoCliente> {
