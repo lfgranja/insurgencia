@@ -28,7 +28,7 @@ use insurgencia_sim::{
     RECARGA_GREVE_TICKS, RECARGA_MONOPOLIO_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS,
     RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
     REDUCAO_PNJ_POR_ENFRAQUECIMENTO, RESISTENCIA_CONTINUA_ESCUDO_PERCENT, RESISTENCIA_INICIAL,
-    TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
+    SINALIZADORES_SINCRONIA, TICKS_ANALISE_MATERIALISTA, TICKS_ARMAR_ARMADILHA, TICKS_ATAQUE_PNJ,
     TICKS_AUTOGESTAO_POR_PONTO, TICKS_BUFF_COLETA_EFICIENTE, TICKS_CANALIZACAO_ATAQUE_FORTE,
     TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_COMBATE, TICKS_CONSTRUCAO_BARREIRA,
     TICKS_CONSTRUCAO_PONTE, TICKS_CONTROLE_ILHA, TICKS_DURACAO_ARMADILHA, TICKS_DURACAO_BARREIRA,
@@ -5111,46 +5111,24 @@ fn espelho_local_seed_viabiliza_vitoria_e_reflete_hash() {
 }
 
 #[test]
-fn tres_sinais_de_sincronia_iniciam_desafio() {
+fn dois_sinais_de_sincronia_iniciam_desafio() {
+    assert_eq!(SINALIZADORES_SINCRONIA, 2);
     let mut mundo = Mundo::new();
     for peer_id in 1..=3 {
         mundo.adicionar_jogador(peer_id);
     }
-    let agendar_sinal = |mundo: &mut Mundo, peer_id: u64, seq: i64| {
-        assert!(
-            ValidacaoComandos::validar(mundo, peer_id, "sinalizar_sincronia", seq, seq, None,)
-                .is_ok()
-        );
-        mundo.agendar_comando(Comando {
-            peer_id,
-            acao: "sinalizar_sincronia".to_string(),
-            seq,
-            request_id: seq,
-            destino: None,
-        });
-    };
 
     assert_eq!(mundo.sincronias_iniciadas, 0);
     assert!(mundo.sinalizadores_sincronia.is_empty());
     assert_eq!(mundo.sincronia_ticks_restantes, 0);
 
-    agendar_sinal(&mut mundo, 1, 1);
+    sinalizar(&mut mundo, 1, 1);
     mundo.avancar_tick();
     assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA);
     assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
     assert!(mundo.sinalizadores_sincronia.contains(&1));
 
-    agendar_sinal(&mut mundo, 2, 2);
-    mundo.avancar_tick();
-    assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA - 1);
-    assert_eq!(mundo.sinalizadores_sincronia.len(), 2);
-
-    // Um peer já sinalizado não entra duas vezes na mesma janela.
-    agendar_sinal(&mut mundo, 1, 3);
-    mundo.avancar_tick();
-    assert_eq!(mundo.sinalizadores_sincronia.len(), 2);
-
-    agendar_sinal(&mut mundo, 3, 4);
+    sinalizar(&mut mundo, 2, 2);
     mundo.avancar_tick();
     assert_eq!(mundo.sincronias_iniciadas, 1);
     assert!(mundo.sinalizadores_sincronia.is_empty());
@@ -5158,8 +5136,70 @@ fn tres_sinais_de_sincronia_iniciam_desafio() {
     assert_eq!(mundo.sinais.len(), 1);
     assert_eq!(
         mundo.sinais.front().map(String::as_str),
-        Some("sincronia_iniciada:3")
+        Some("sincronia_iniciada:1")
     );
+}
+
+#[test]
+fn peer_repetido_nao_inicia_sincronia() {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=2 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    sinalizar(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    sinalizar(&mut mundo, 1, 2);
+    mundo.avancar_tick();
+
+    assert_eq!(mundo.sincronias_iniciadas, 0);
+    assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
+    assert!(mundo.sinalizadores_sincronia.contains(&1));
+    assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA - 1);
+}
+
+#[test]
+fn segundo_sinal_espacado_dentro_da_janela_inicia() {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=2 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    sinalizar(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    for _ in 0..100 {
+        mundo.avancar_tick();
+    }
+    assert_eq!(
+        mundo.sincronia_ticks_restantes,
+        TICKS_JANELA_SINCRONIA - 100
+    );
+    assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
+
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronias_iniciadas, 1);
+    assert!(mundo.sinalizadores_sincronia.is_empty());
+    assert_eq!(mundo.sincronia_ticks_restantes, 0);
+}
+
+#[test]
+fn terceiro_peer_apos_inicio_nao_inicia_nova_sincronia() {
+    let mut mundo = Mundo::new();
+    for peer_id in 1..=3 {
+        mundo.adicionar_jogador(peer_id);
+    }
+    sinalizar(&mut mundo, 1, 1);
+    mundo.avancar_tick();
+    sinalizar(&mut mundo, 2, 2);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronias_iniciadas, 1);
+
+    // O terceiro peer só abre uma nova janela sozinho; não há segundo desafio.
+    sinalizar(&mut mundo, 3, 3);
+    mundo.avancar_tick();
+    assert_eq!(mundo.sincronias_iniciadas, 1);
+    assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
+    assert!(mundo.sinalizadores_sincronia.contains(&3));
+    assert_eq!(mundo.sincronia_ticks_restantes, TICKS_JANELA_SINCRONIA);
 }
 
 /// Sinaliza um peer já registrado, validando antes de enfileirar.
@@ -5783,13 +5823,13 @@ fn jogador_silenciado_nao_sinaliza_sincronia() {
         destino: None,
     });
     agendar_sinal(&mut mundo, 2, 1);
-    agendar_sinal(&mut mundo, 3, 1);
     mundo.avancar_tick();
 
     assert_eq!(mundo.sincronias_iniciadas, 0);
     assert!(mundo.sinais.is_empty());
-    assert_eq!(mundo.sinalizadores_sincronia.len(), 2);
+    assert_eq!(mundo.sinalizadores_sincronia.len(), 1);
     assert!(!mundo.sinalizadores_sincronia.contains(&1));
+    assert!(mundo.sinalizadores_sincronia.contains(&2));
     assert_eq!(mundo.jogadores[&1].seq, 0);
     assert_eq!(mundo.jogadores[&1].request_id, 0);
     assert_eq!(mundo.ultima_recusa, Some(CodigoRecusa::AcaoBloqueada));

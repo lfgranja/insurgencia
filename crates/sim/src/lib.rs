@@ -94,9 +94,15 @@ pub const TICKS_REVERSAO_SUDITO: i64 = 90;
 /// (10 s a 30 Hz; derivação de protótipo, não número canônico).
 pub const TICKS_CONTROLE_ILHA: i64 = 300;
 
+/// Peers distintos que devem sinalizar na janela de sincronia cooperativa para
+/// iniciar o desafio (`[HIPÓTESE]`/GDD §16.3/§16.4: o MVP/protótipo usa dois
+/// jogadores nas duas placas em 5 s; o Módulo de produção mantém três em
+/// `modulos/base/regras.cfg`, que o motor ainda não executa).
+pub const SINALIZADORES_SINCRONIA: usize = 2;
+
 /// Ticks da janela de sincronia cooperativa (5 s × 30 Hz; `[HIPÓTESE]`/GDD
-/// §8/§12, protótipo, não cânone): três peers distintos devem sinalizar dentro
-/// da janela para iniciar o desafio.
+/// §8/§12/§16.3, protótipo, não cânone): `SINALIZADORES_SINCRONIA` peers
+/// distintos devem sinalizar dentro da janela para iniciar o desafio.
 pub const TICKS_JANELA_SINCRONIA: u64 = 150;
 
 /// Ticks em que uma tentativa incompleta de sincronia ainda pune a próxima
@@ -1954,10 +1960,11 @@ impl Mundo {
 
     /// Decrementa em um tick a janela de sincronia, quando aberta.
     ///
-    /// Uma janela que expira com um ou dois sinalizadores distintos guarda a
-    /// tentativa incompleta em `sinalizadores_escalonados`: a próxima
-    /// sinalização dentro de `TICKS_MEMORIA_ESCALONADA` é tratada como entrada
-    /// escalonada e recebe gás lacrimogêneo (`[HIPÓTESE]`/GDD §7:311).
+    /// Uma janela que expira com menos de `SINALIZADORES_SINCRONIA`
+    /// sinalizadores distintos guarda a tentativa incompleta em
+    /// `sinalizadores_escalonados`: a próxima sinalização dentro de
+    /// `TICKS_MEMORIA_ESCALONADA` é tratada como entrada escalonada e recebe
+    /// gás lacrimogêneo (`[HIPÓTESE]`/GDD §7:311).
     fn avancar_sincronias(&mut self) {
         // A memória decresce antes de a janela expirar para que a tentativa
         // gravada neste mesmo tick não perca um tick de validade.
@@ -2072,11 +2079,11 @@ impl Mundo {
     /// Registra o sinal de um par na janela corrente de sincronia.
     ///
     /// A primeira sinalização com a janela zerada abre uma nova janela e
-    /// descarta os sinais anteriores. Três peers distintos na mesma janela
-    /// iniciam o desafio, emitem o sinal e reiniciam a janela. Se houver uma
-    /// tentativa incompleta recente, a sinalização é uma entrada escalonada:
-    /// todos os participantes e o retardatário recebem gás e nada é contado
-    /// (`[HIPÓTESE]`/GDD §7:311 e §16.4, critério da Ilha Meio).
+    /// descarta os sinais anteriores. `SINALIZADORES_SINCRONIA` peers distintos
+    /// na mesma janela iniciam o desafio, emitem o sinal e reiniciam a janela.
+    /// Se houver uma tentativa incompleta recente, a sinalização é uma entrada
+    /// escalonada: todos os participantes e o retardatário recebem gás e nada é
+    /// contado (`[HIPÓTESE]`/GDD §7:311 e §16.4, critério da Ilha Meio).
     fn registrar_sinalizacao_sincronia(&mut self, peer_id: u64) {
         // Peer inexistente ou sem vida não sinaliza, como em
         // `aplicar_sinalizar_alavanca`; sem esta guarda um peer já derrotado
@@ -2105,7 +2112,7 @@ impl Mundo {
             self.sinalizadores_sincronia.clear();
         }
         self.sinalizadores_sincronia.insert(peer_id);
-        if self.sinalizadores_sincronia.len() >= 3 {
+        if self.sinalizadores_sincronia.len() >= SINALIZADORES_SINCRONIA {
             self.sincronias_iniciadas += 1;
             self.sinais
                 .push_back(format!("sincronia_iniciada:{}", self.tick));
