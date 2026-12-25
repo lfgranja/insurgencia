@@ -52,9 +52,9 @@ use insurgencia_sim::{
     RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
     RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS,
     RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
-    RECARGA_VANDALISMO_TICKS, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
-    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
-    VIDA_MAXIMA,
+    RECARGA_VANDALISMO_TICKS, SINALIZADORES_SINCRONIA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
+    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
+    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
 };
 
 /// Identificador padrão do jogador local no espelho solo.
@@ -65,12 +65,6 @@ const PEER_ALVO_TREINO: u64 = 2;
 
 /// Posição fixa do alvo de treino no plano do mapa (scaffolding não-canônico).
 const ALVO_TREINO_POSICAO: (f64, f64) = (2.0, 0.0);
-
-/// Identificador do terceiro par local usado no sinal de sincronia.
-const PEER_SINAL_3: u64 = 3;
-
-/// Posição fixa do terceiro par local no plano do mapa.
-const POSICAO_PEER_SINAL_3: (f64, f64) = (0.0, 4.0);
 
 /// Peers dos bots locais (opt-in `--bots`): 4,5,6 são os líderes nos Nós; 7..=10 ficam em patrulha determinística.
 const BOTS_PEERS: [u64; 7] = [4, 5, 6, 7, 8, 9, 10];
@@ -302,7 +296,7 @@ struct RotuloPresenca;
 #[derive(Component)]
 struct MedidorSincroniaRaiz;
 
-/// Pip do contador de sincronia (índice 0..3).
+/// Pip do contador de sincronia (índice `0..SINALIZADORES_SINCRONIA`).
 #[derive(Component)]
 struct PipSincronia(usize);
 
@@ -1178,7 +1172,7 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
         ))
         .with_children(|medidor| {
             medidor.spawn((
-                Text::new("SINCRONIA 0/3".to_owned()),
+                Text::new(format!("SINCRONIA 0/{SINALIZADORES_SINCRONIA}")),
                 TextFont {
                     font: fonte.clone().into(),
                     font_size: FontSize::Px(18.0),
@@ -1194,7 +1188,7 @@ fn criar_medidor_sincronia(comandos: &mut Commands, fonte: &Handle<Font>) {
                     ..default()
                 })
                 .with_children(|pips| {
-                    for indice in 0..3 {
+                    for indice in 0..SINALIZADORES_SINCRONIA {
                         pips.spawn((
                             Node {
                                 width: px(18.0),
@@ -1607,10 +1601,9 @@ fn criar_slots_acao(comandos: &mut Commands, fonte: &Handle<Font>) {
 
 /// Molduras dos peers do espelho local (rotuladas como espelho/scaffold).
 fn criar_molduras_peers(comandos: &mut Commands, fonte: &Handle<Font>, peer_id: u64) {
-    let peers: [(u64, &str); 3] = [
+    let peers: [(u64, &str); 2] = [
         (peer_id, "P1 · você (espelho)"),
         (PEER_ALVO_TREINO, "P2 · alvo (espelho)"),
-        (PEER_SINAL_3, "P3 · sinal (espelho)"),
     ];
     comandos
         .spawn((
@@ -2045,10 +2038,6 @@ fn configurar(
         local.posicao = pixels_para_metros(jogador.posicao);
     }
     sim.adicionar_jogador(PEER_ALVO_TREINO);
-    sim.adicionar_jogador(PEER_SINAL_3);
-    if let Some(sinalizador) = sim.jogadores.get_mut(&PEER_SINAL_3) {
-        sinalizador.posicao = POSICAO_PEER_SINAL_3;
-    }
     for (id, posicao) in PNJS_INICIAIS {
         if elite_inicial(id) {
             sim.adicionar_pnj_elite(id, posicao);
@@ -3318,7 +3307,7 @@ fn solicitar_sincronia(
         return;
     }
     // Conectado, cada cliente só pode sinalizar como o próprio peer do link;
-    // no solo, o rodízio de scaffold simula os 3 sinalizadores.
+    // no solo, o rodízio de scaffold simula os 2 sinalizadores.
     let alvo = alvo_sincronia(modo_rede.0.is_some(), peer.0, local.proximo_peer_sinal);
     if ValidacaoComandos::validar(
         &simulacao.0,
@@ -3335,10 +3324,10 @@ fn solicitar_sincronia(
     local.seq += 1;
     local.request_id += 1;
     if modo_rede.0.is_none() {
-        local.proximo_peer_sinal = match alvo {
-            PEER_ID_PADRAO => PEER_ALVO_TREINO,
-            PEER_ALVO_TREINO => PEER_SINAL_3,
-            _ => PEER_ID_PADRAO,
+        local.proximo_peer_sinal = if alvo == PEER_ID_PADRAO {
+            PEER_ALVO_TREINO
+        } else {
+            PEER_ID_PADRAO
         };
     }
     simulacao.0.agendar_comando(Comando {
@@ -3982,9 +3971,13 @@ fn sincronizar_medidor_sincronia(
     let rotulo = if falhou {
         "SINCRONIA FALHOU".to_owned()
     } else if concluida && !aberta {
-        "SINCRONIA 3/3".to_owned()
+        format!("SINCRONIA {SINALIZADORES_SINCRONIA}/{SINALIZADORES_SINCRONIA}")
     } else {
-        format!("SINCRONIA {}/3", sinais.min(3))
+        format!(
+            "SINCRONIA {}/{}",
+            sinais.min(SINALIZADORES_SINCRONIA),
+            SINALIZADORES_SINCRONIA
+        )
     };
     for mut texto in &mut consultas.p2() {
         if **texto != rotulo {
@@ -4376,7 +4369,7 @@ fn sincronizar_rede(
     };
     // A identidade do peer vem do link: o `BemVindo` do servidor a atribui.
     // Só troca `peer.0` quando o espelho já contém o jogador atribuído, para
-    // não ler o scaffold local (ids 2/3) antes do primeiro snapshot.
+    // não ler o scaffold local (id 2) antes do primeiro snapshot.
     let atribuido = espectador.0.id();
     let Some(espelho) = espectador.0.espelho() else {
         return;
@@ -5352,7 +5345,7 @@ fn atualizar_texto(
 }
 
 /// Peer da sinalização de sincronia: no conectado, o próprio peer do link;
-/// no solo, o rodízio de scaffold (`1 -> 2 -> 3`).
+/// no solo, o rodízio de scaffold (`1 -> 2`, depois `2 -> 1`).
 fn alvo_sincronia(conectado: bool, peer_local: u64, proximo_scaffold: u64) -> u64 {
     if conectado {
         peer_local
@@ -5362,9 +5355,9 @@ fn alvo_sincronia(conectado: bool, peer_local: u64, proximo_scaffold: u64) -> u6
 }
 
 /// `true` quando o peer entra na contagem de presença da ilha: no conectado
-/// todos contam; no solo os scaffolds 2/3 (alvo/sinal) ficam de fora.
+/// todos contam; no solo o scaffold `PEER_ALVO_TREINO` fica de fora.
 fn conta_peer_na_presenca(peer_id: u64, conectado: bool) -> bool {
-    conectado || (peer_id != PEER_ALVO_TREINO && peer_id != PEER_SINAL_3)
+    conectado || peer_id != PEER_ALVO_TREINO
 }
 
 /// Rótulo do cabeçalho da moldura de peer: marca "você" no peer local atual.
@@ -5409,14 +5402,14 @@ mod testes {
     fn sincronia_conectada_usa_o_peer_do_link_e_solo_rotaciona() {
         assert_eq!(alvo_sincronia(true, 2, 1), 2);
         assert_eq!(alvo_sincronia(false, 2, 1), 1);
-        assert_eq!(alvo_sincronia(false, 2, 3), 3);
+        assert_eq!(alvo_sincronia(false, 2, 2), 2);
     }
 
     #[test]
-    fn presenca_conectada_conta_peers_2_e_3_e_solo_exclui_scaffolds() {
+    fn presenca_conectada_conta_e_solo_exclui_apenas_o_alvo() {
         assert!(!conta_peer_na_presenca(2, false));
-        assert!(!conta_peer_na_presenca(3, false));
         assert!(conta_peer_na_presenca(1, false));
+        assert!(conta_peer_na_presenca(3, false));
         assert!(conta_peer_na_presenca(2, true));
         assert!(conta_peer_na_presenca(3, true));
     }

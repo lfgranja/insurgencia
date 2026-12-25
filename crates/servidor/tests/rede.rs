@@ -497,13 +497,46 @@ fn captura_legitima_da_ilha_topo_pela_rede() {
 }
 
 #[test]
-fn sincronia_exige_peers_distintos() {
-    // GDD §16.4 (Ilha Meio): a janela trava com sinalizadores distintos.
-    let (mut servidor, endereco) = ServidorRede::novo(3, TICKS).expect("servidor em loopback");
-    let clientes: Vec<_> = (0..3)
+fn dois_peers_distintos_iniciam_sincronia() {
+    // GDD §16.4 (Ilha Meio): no MVP, dois jogadores distintos em 5 s iniciam.
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS).expect("servidor em loopback");
+    let clientes: Vec<_> = (0..2)
         .map(|_| {
             thread::spawn(move || {
                 let roteiro = vec![passo(5, "sinalizar_sincronia", None)];
+                let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS, roteiro)
+                    .expect("cliente em loopback");
+                loop {
+                    if let Some(resultado) = cliente.passo() {
+                        return resultado;
+                    }
+                    thread::sleep(Duration::from_millis(1));
+                }
+            })
+        })
+        .collect();
+    rodar_servidor(&mut servidor);
+    for cliente in clientes {
+        let resultado = cliente.join().expect("thread do cliente");
+        assert!(resultado.convergiu(), "{resultado:?}");
+    }
+    assert_eq!(servidor.sincronias_iniciadas(), 1);
+}
+
+#[test]
+fn terceiro_peer_nao_inicia_segunda_sincronia() {
+    // Depois do desafio iniciado pelos dois primeiros, o terceiro sinal só abre
+    // uma janela nova sozinho (não há segundo desafio).
+    let (mut servidor, endereco) = ServidorRede::novo(3, TICKS).expect("servidor em loopback");
+    let roteiros = [
+        vec![passo(5, "sinalizar_sincronia", None)],
+        vec![passo(5, "sinalizar_sincronia", None)],
+        vec![passo(10, "sinalizar_sincronia", None)],
+    ];
+    let clientes: Vec<_> = roteiros
+        .into_iter()
+        .map(|roteiro| {
+            thread::spawn(move || {
                 let mut cliente = ClienteRede::novo_com_roteiro(endereco, TICKS, roteiro)
                     .expect("cliente em loopback");
                 loop {
@@ -555,10 +588,9 @@ const TICKS_GAS: i64 = 320;
 fn entrada_pingada_aplica_gas_na_rede() {
     // GDD §16.4: entrada fora da janela de 5 s nao captura e a proxima
     // sinalizacao aplica gas lacrimogeneo (8/s, expulsao apos 3 s).
-    let (mut servidor, endereco) = ServidorRede::novo(3, TICKS_GAS).expect("servidor em loopback");
+    let (mut servidor, endereco) = ServidorRede::novo(2, TICKS_GAS).expect("servidor em loopback");
     let roteiros = [
         vec![passo(5, "sinalizar_sincronia", None)],
-        vec![passo(10, "sinalizar_sincronia", None)],
         vec![passo(200, "sinalizar_sincronia", None)],
     ];
     let clientes: Vec<_> = roteiros

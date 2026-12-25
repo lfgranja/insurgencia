@@ -460,6 +460,10 @@
     "specs/143-hash-modulo-cliente/converge.md": {
       "bytes": 524,
       "sha256": "da8213eef83c6cb4ca4cd7dec5586ae0a7c78ba18882720ba8a41d936e8b6193"
+    },
+    "specs/144-sincronia-mvp/converge.md": {
+      "bytes": 1305,
+      "sha256": "bfe12b70fa89365dc16f60a313211039e179ffbbfe0fc78bf0726953e1a907eb"
     }
   },
   "schema_version": "087.1.0"

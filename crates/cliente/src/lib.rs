@@ -12,7 +12,7 @@ use std::f32::consts::{FRAC_PI_4, SQRT_2};
 use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS, PV_BARREIRA,
-    PV_PONTE,
+    PV_PONTE, SINALIZADORES_SINCRONIA,
 };
 
 /// Meia-largura da área jogável, em unidades de tela.
@@ -512,11 +512,11 @@ pub fn linha_sincronia_hud(
     } else if falha_recente {
         "Sincronia: FALHOU — gás aplicado na entrada escalonada".to_owned()
     } else if sucesso_recente {
-        "Sincronia: concluida (3/3)".to_owned()
+        format!("Sincronia: concluida ({SINALIZADORES_SINCRONIA}/{SINALIZADORES_SINCRONIA})")
     } else if sincronia_ticks > 0 {
-        let sinais3 = sinais.min(3);
+        let sinais_visiveis = sinais.min(SINALIZADORES_SINCRONIA);
         format!(
-            "Sincronia: {} sinais {sinais3}/3 · {sincronia_ticks} ticks",
+            "Sincronia: {} sinais {sinais_visiveis}/{SINALIZADORES_SINCRONIA} · {sincronia_ticks} ticks",
             barra_texto(sincronia_ticks, janela, 12)
         )
     } else {
@@ -1539,7 +1539,11 @@ mod testes {
         // Janela aberta: contagem e barra como antes.
         assert_eq!(
             linha_sincronia_hud(75, 0, 2, false, false, 150),
-            "Sincronia: ######------ sinais 2/3 · 75 ticks"
+            "Sincronia: ######------ sinais 2/2 · 75 ticks"
+        );
+        assert_eq!(
+            linha_sincronia_hud(75, 0, 5, false, false, 150),
+            "Sincronia: ######------ sinais 2/2 · 75 ticks"
         );
         // Entrada escalonada precede qualquer latch: o texto grita FALHOU como o medidor.
         assert_eq!(
@@ -1551,10 +1555,10 @@ mod testes {
             linha_sincronia_hud(0, 0, 0, true, true, 150),
             "Sincronia: FALHOU — gás aplicado na entrada escalonada"
         );
-        // Sucesso recente espelha o latch verde "3/3" do medidor.
+        // Sucesso recente espelha o latch verde "2/2" do medidor.
         assert_eq!(
             linha_sincronia_hud(0, 0, 0, true, false, 150),
-            "Sincronia: concluida (3/3)"
+            "Sincronia: concluida (2/2)"
         );
         // Descanso: nada aberto nem latcheado.
         assert_eq!(
