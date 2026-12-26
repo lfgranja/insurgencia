@@ -11,8 +11,9 @@ use std::f32::consts::{FRAC_PI_4, SQRT_2};
 
 use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
-    Comando, Funcao, Mundo, PosturaAgricola, ValidacaoComandos, POSICOES_NOS_LOCAIS, PV_BARREIRA,
-    PV_PONTE, SINALIZADORES_SINCRONIA,
+    Comando, Funcao, Jogador, Mundo, PosturaAgricola, ValidacaoComandos, ALCANCE_MONOPOLIO_M,
+    CUSTO_ESCAMBO_FOLEGO, CUSTO_ESCAMBO_OURO, CUSTO_MONOPOLIO_FOLEGO, CUSTO_MONOPOLIO_OURO,
+    POSICOES_NOS_LOCAIS, PV_BARREIRA, PV_PONTE, SINALIZADORES_SINCRONIA,
 };
 
 /// Meia-largura da área jogável, em unidades de tela.
@@ -1189,8 +1190,64 @@ pub fn parse_captura(args: &[String]) -> Result<Option<CapturaQuadro>, String> {
     Ok(captura)
 }
 
+/// Devolve o ponto de coleta mais próximo do jogador (id e posição), com
+/// desempate pelo menor `id`. Usado como destino de `escambo_*` e
+/// `monopolio_local`; a distância ao quadrado preserva a ordem e `total_cmp`
+/// mantém o desempate determinístico.
+#[must_use]
+pub fn posicao_ponto_coleta_mais_proximo(
+    mundo: &Mundo,
+    jogador: (f64, f64),
+) -> Option<(u64, (f64, f64))> {
+    let (x, y) = jogador;
+    mundo
+        .pontos_coleta
+        .values()
+        .min_by(|a, b| {
+            let da = (a.posicao.0 - x).mul_add(a.posicao.0 - x, (a.posicao.1 - y).powi(2));
+            let db = (b.posicao.0 - x).mul_add(b.posicao.0 - x, (b.posicao.1 - y).powi(2));
+            da.total_cmp(&db).then_with(|| a.id.cmp(&b.id))
+        })
+        .map(|ponto| (ponto.id, ponto.posicao))
+}
+
+/// Indica se o espelho local impede o escambo (nível/Fôlego/Ouro/recarga/vida).
+#[must_use]
+pub fn atualizado_invalido_escambo(jogador: &Jogador, mundo: &Mundo) -> bool {
+    jogador.nivel < 1
+        || jogador.folego < CUSTO_ESCAMBO_FOLEGO
+        || jogador.escambo_recarga_ticks > 0
+        || jogador.vida <= 0
+        || mundo.ouro < CUSTO_ESCAMBO_OURO
+}
+
+/// Indica se o espelho local impede o monopólio (nível/Fôlego/Ouro/recarga/vida
+/// e ponto de coleta livre).
+#[must_use]
+pub fn atualizado_invalido_monopolio(jogador: &Jogador, mundo: &Mundo) -> bool {
+    if jogador.nivel < 3
+        || jogador.folego < CUSTO_MONOPOLIO_FOLEGO
+        || jogador.monopolio_recarga_ticks > 0
+        || jogador.vida <= 0
+        || mundo.ouro < CUSTO_MONOPOLIO_OURO
+    {
+        return true;
+    }
+    let origem = jogador.posicao;
+    let alcance2 = ALCANCE_MONOPOLIO_M.powi(2);
+    let ponto_livre = mundo.pontos_coleta.values().any(|ponto| {
+        let dx = ponto.posicao.0 - origem.0;
+        let dy = ponto.posicao.1 - origem.1;
+        dx.mul_add(dx, dy * dy) <= alcance2 && ponto.monopolio_ticks == 0
+    });
+    !ponto_livre
+}
+
 #[cfg(test)]
 mod testes {
+    use insurgencia_sim::{
+        CUSTO_ESCAMBO_FOLEGO, CUSTO_ESCAMBO_OURO, CUSTO_MONOPOLIO_FOLEGO, CUSTO_MONOPOLIO_OURO,
+    };
     #[test]
     fn caminho_personagem_cobre_as_cinco_funcoes() {
         use insurgencia_sim::Funcao;
@@ -2333,5 +2390,123 @@ mod testes {
         ]))
         .is_err());
         assert!(super::parse_captura(&argumentos(&["--captura-quadro", "10"])).is_err());
+    }
+
+    #[test]
+    fn posicao_ponto_coleta_mais_proximo_retorna_none_sem_pontos() {
+        let mundo = Mundo::new();
+        assert!(super::posicao_ponto_coleta_mais_proximo(&mundo, (0.0, 0.0)).is_none());
+    }
+
+    #[test]
+    fn posicao_ponto_coleta_mais_proximo_retorna_mais_proximo() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_ponto_coleta(2, (10.0, 0.0));
+        mundo.adicionar_ponto_coleta(1, (1.0, 0.0));
+        let (id, posicao) = super::posicao_ponto_coleta_mais_proximo(&mundo, (0.0, 0.0))
+            .expect("deve haver um ponto de coleta");
+        assert_eq!(id, 1);
+        assert_eq!(posicao, (1.0, 0.0));
+    }
+
+    #[test]
+    fn atualizado_invalido_escambo_recusa_sem_folego() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.folego = CUSTO_ESCAMBO_FOLEGO - 1;
+        }
+        mundo.ouro = CUSTO_ESCAMBO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(super::atualizado_invalido_escambo(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_escambo_recusa_sem_ouro() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.folego = CUSTO_ESCAMBO_FOLEGO;
+        }
+        mundo.ouro = CUSTO_ESCAMBO_OURO - 1;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(super::atualizado_invalido_escambo(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_escambo_recusa_em_recarga() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.folego = CUSTO_ESCAMBO_FOLEGO;
+            jogador.escambo_recarga_ticks = 1;
+        }
+        mundo.ouro = CUSTO_ESCAMBO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(super::atualizado_invalido_escambo(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_escambo_aceita_com_recursos() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.folego = CUSTO_ESCAMBO_FOLEGO;
+        }
+        mundo.ouro = CUSTO_ESCAMBO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(!super::atualizado_invalido_escambo(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_monopolio_recusa_nivel_baixo() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.nivel = 2;
+            jogador.folego = CUSTO_MONOPOLIO_FOLEGO;
+        }
+        mundo.ouro = CUSTO_MONOPOLIO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(super::atualizado_invalido_monopolio(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_monopolio_recusa_sem_ponto_livre() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+        if let Some(ponto) = mundo.pontos_coleta.get_mut(&1) {
+            ponto.monopolio_ticks = 1;
+        }
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.nivel = 3;
+            jogador.folego = CUSTO_MONOPOLIO_FOLEGO;
+        }
+        mundo.ouro = CUSTO_MONOPOLIO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(super::atualizado_invalido_monopolio(jogador, &mundo));
+    }
+
+    #[test]
+    fn atualizado_invalido_monopolio_aceita_com_ponto_livre() {
+        let mut mundo = Mundo::new();
+        mundo.adicionar_jogador(1);
+        mundo.adicionar_ponto_coleta(1, (0.0, 0.0));
+        {
+            let jogador = mundo.jogadores.get_mut(&1).expect("jogador");
+            jogador.nivel = 3;
+            jogador.folego = CUSTO_MONOPOLIO_FOLEGO;
+        }
+        mundo.ouro = CUSTO_MONOPOLIO_OURO;
+        let jogador = mundo.jogadores.get(&1).expect("jogador");
+        assert!(!super::atualizado_invalido_monopolio(jogador, &mundo));
     }
 }
