@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escambo e Monopólio — tecla e HUD no cliente (145)</title>
+<style>
+  :root {
+    --color-brand: #0b5ed6;
+    --color-accent: #10b981;
+    --color-surface: #0b0f19;
+    --color-surface-2: #12192b;
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+    --color-border: #334155;
+    --font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1400px; height: 900px; background: var(--color-surface); color: var(--color-text); font-family: var(--font-family); }
+  body { display: flex; flex-direction: column; padding: 40px 60px; gap: 32px; }
+  header { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px; }
+  .logo { width: 150px; height: auto; display: block; alt-text="Logo MDMV horizontal compacta colorida"; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.4px; }
+  .subtitle { color: var(--color-text-muted); font-size: 15px; margin-top: 6px; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .panel { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: 10px; padding: 24px; }
+  .panel h2 { font-size: 18px; color: var(--color-accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .panel p { color: var(--color-text-muted); font-size: 14px; line-height: 1.55; margin-bottom: 10px; }
+  .flow { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .step { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--color-surface); border-radius: 6px; border: 1px solid var(--color-border); font-size: 14px; }
+  .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--color-border); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 2px 8px; border-radius: 10px; }
+  .tag-p1 { background: rgba(16,185,129,0.15); color: var(--color-accent); border: 1px solid rgba(16,185,129,0.35); }
+  .tag-p2 { background: rgba(139,92,246,0.15); color: #a855f7; border: 1px solid rgba(139,92,246,0.35); }
+  .tag-p3 { background: rgba(59,130,246,0.15); color: #3b82f6; border: 1px solid rgba(59,130,246,0.35); }
+  footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .legenda { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; max-width: 640px; margin-top: 12px; border-left: 3px solid var(--color-brand); padding-left: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/mdv-logo-horizontal-compacta-color.svg" alt="Logo MDMV horizontal compacta colorida" class="logo">
+  <div>
+    <h1>Escambo e Monopólio — tecla e HUD no cliente (145)</h1>
+    <div class="subtitle">Insurgência · ciclos 096/097 (sim) → interface cliente (teclas 6 / 7 / 8)</div>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h2><span class="tag tag-p1">P1</span> Escambo de Materiais</h2>
+    <p>Jogador próximo a um ponto de coleta pressiona <span class="kbd">6</span> e converte 20 Ouro do time em 15 Materiais. Exige Fôlego ≥ 10, Ouro ≥ 20, recarga de escambo zerada e ponto a ≤ 3 m.</p>
+    <div class="flow">
+      <div class="step"><span class="kbd">6</span> → <span class="kbd">escambo_materiais</span> → destino: ponto de coleta mais próximo (≤3 m)</div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2><span class="tag tag-p2">P2</span> Escambo de Suprimentos</h2>
+    <p>Mesma lógica, recurso diferente: pressiona <span class="kbd">7</span> e converte 20 Ouro em 15 Suprimentos. Mesmo alcance (3 m) e mesma recarga de escambo.</p>
+    <div class="flow">
+      <div class="step"><span class="kbd">7</span> → <span class="kbd">escambo_suprimentos</span> → destino: ponto de coleta mais próximo (≤3 m)</div>
+    </div>
+  </section>
+  <section class="panel" style="grid-column: 1 / -1;">
+    <h2><span class="tag tag-p3">P3</span> Monopólio Local</h2>
+    <p>Jogador nível ≥ 3 pressiona <span class="kbd">8</span> e compra um ponto de coleta por 8 s (30 Fôlego + 30 Ouro), rendendo 5 Ouro/s ao time enquanto ativo. Exige ponto livre a ≤ 10 m e recarga zerada.</p>
+    <div class="flow">
+      <div class="step"><span class="kbd">8</span> → <span class="kbd">monopolio_local</span> → destino: ponto de coleta livre mais próximo (≤10 m)</div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div>
+    <strong>Legenda:</strong> rota de entrada do jogador · tecla de atalho → ação do sim → destino no ponto de coleta · validação no espelho local antes de agendar · monotônicos <code>seq</code>/<code>request_id</code> preservados em recusa.
+  </div>
+  <div>
+    Identidade MDMV · logo: docs/branding/mdmv-logo-horizontal-compacta-color.svg · WCAG 2.2 AA · alt text e legenda sempre · nunca informação só por cor.
+  </div>
+</footer>
+</body>
+</html>

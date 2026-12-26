@@ -31,30 +31,33 @@ use insurgencia_cliente::{
     geometria_medidor_sincronia, geometria_vertical_janela, hash_curto, ilha_em,
     jogador_visivel_no_minimapa, linha_sincronia_hud, marcadores_pnj_a_sincronizar,
     metros_para_pixels, modelo_barreira, modelo_ponte, montar_blocos_hud, nome_postura_agricola,
-    objetivo_mais_proximo, parse_captura, pixels_para_metros, posicao_minimapa, prompt_interacao,
-    rotacao_no_convertido, rotulo_canal_interrompido, rotulo_canalizacao_sabotagem,
-    rotulo_evento_sinal, rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador,
-    Geometria3d, Ilha, ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y,
-    MODELO_ALAVANCA, MODELO_NO, MODELO_PNJ, MODELO_PONTO, MODELO_SUDITO, PNJS_INICIAIS,
-    POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD, VELOCIDADE,
+    objetivo_mais_proximo, parse_captura, pixels_para_metros, posicao_minimapa,
+    posicao_ponto_coleta_mais_proximo, prompt_interacao, rotacao_no_convertido,
+    rotulo_canal_interrompido, rotulo_canalizacao_sabotagem, rotulo_evento_sinal,
+    rotulo_objetivo_pnj, CapturaQuadro, ConfiguracaoJanela, EstadoJogador, Geometria3d, Ilha,
+    ILHAS, LARGURA_MAX_PAINEL_COMPACTO_PERCENT, LIMITE_X, LIMITE_Y, MODELO_ALAVANCA, MODELO_NO,
+    MODELO_PNJ, MODELO_PONTO, MODELO_SUDITO, PNJS_INICIAIS, POSICOES_BOTS_IDLE, TOTAL_SLOTS_HUD,
+    VELOCIDADE,
 };
+use insurgencia_cliente::{atualizado_invalido_escambo, atualizado_invalido_monopolio};
 use insurgencia_rede::espectador::EspectadorCompartilhado;
 use insurgencia_rede::rede::FilaComandos;
 use insurgencia_sim::{
     Comando, Funcao, Mundo, ResultadoPartida, ValidacaoComandos, ALCANCE_ANALISE_MATERIALISTA_M,
-    ALCANCE_CARGA_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M, ALCANCE_PLANO_M,
-    ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M, CICLOS_ESTOQUE_PONTO, CUSTO_CARGA,
-    CUSTO_DISCURSO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO, CUSTO_LINHA_DEFESA_FOLEGO,
-    CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO, CUSTO_REVOLTA_FOLEGO,
-    CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_SABOTAGEM_FOLEGO, CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO,
-    MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS, POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS,
-    RECARGA_ANALISE_MATERIALISTA_TICKS, RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS,
-    RECARGA_COLETA_EFICIENTE_TICKS, RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS,
-    RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS, RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS,
-    RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS, RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS,
-    RECARGA_VANDALISMO_TICKS, SINALIZADORES_SINCRONIA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA,
-    TICKS_CONSTRUCAO_BARREIRA, TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA,
-    TICKS_PROPAGANDA_NO, VIDA_MAXIMA,
+    ALCANCE_CARGA_M, ALCANCE_ESCAMBO_M, ALCANCE_ESCUDO_M, ALCANCE_GREVE_M, ALCANCE_LINHA_DEFESA_M,
+    ALCANCE_MONOPOLIO_M, ALCANCE_PLANO_M, ALCANCE_RUMORES_M, ALCANCE_SABOTAGEM_M,
+    CICLOS_ESTOQUE_PONTO, CUSTO_CARGA, CUSTO_DISCURSO_FOLEGO, CUSTO_FERRAMENTAS_FOLEGO,
+    CUSTO_LINHA_DEFESA_FOLEGO, CUSTO_LINHA_DEFESA_MATERIAIS, CUSTO_PLANO_FOLEGO,
+    CUSTO_REVOLTA_FOLEGO, CUSTO_REVOLTA_SUPRIMENTOS, CUSTO_SABOTAGEM_FOLEGO,
+    CUSTO_SABOTAGEM_MATERIAIS, FOLEGO_MAXIMO, MAX_RECONQUISTAS, NIVEL_MAXIMO, PASSO_SEGUNDOS,
+    POSICAO_PONTO_COLETA, POSICOES_NOS_LOCAIS, RECARGA_ANALISE_MATERIALISTA_TICKS,
+    RECARGA_ARMADILHA_TICKS, RECARGA_CARGA_TICKS, RECARGA_COLETA_EFICIENTE_TICKS,
+    RECARGA_DISCURSO_TICKS, RECARGA_ESCUDO_TICKS, RECARGA_FERRAMENTAS_TICKS, RECARGA_FUGA_TICKS,
+    RECARGA_GREVE_TICKS, RECARGA_LINHA_DEFESA_TICKS, RECARGA_PLANO_TICKS, RECARGA_REVOLTA_TICKS,
+    RECARGA_RUMORES_TICKS, RECARGA_SABOTAGEM_TICKS, RECARGA_VANDALISMO_TICKS,
+    SINALIZADORES_SINCRONIA, TICKS_CICLO_PONTO_COLETA, TICKS_COLETA, TICKS_CONSTRUCAO_BARREIRA,
+    TICKS_CONSTRUCAO_PONTE, TICKS_JANELA_SINCRONIA, TICKS_PROPAGANDA, TICKS_PROPAGANDA_NO,
+    VIDA_MAXIMA,
 };
 
 /// Identificador padrão do jogador local no espelho solo.
@@ -554,6 +557,9 @@ fn main() {
         .add_systems(Update, solicitar_discurso_inspirador)
         .add_systems(Update, solicitar_a_revolta)
         .add_systems(Update, solicitar_plano_mestre)
+        .add_systems(Update, solicitar_escambo_materiais)
+        .add_systems(Update, solicitar_escambo_suprimentos)
+        .add_systems(Update, solicitar_monopolio_local)
         .add_systems(PreUpdate, sincronizar_rede)
         .add_systems(PostUpdate, encaminhar_entrada)
         .add_systems(Update, capturar_quadro);
@@ -3218,6 +3224,132 @@ fn atualizado_invalido_plano(jogador: &insurgencia_sim::Jogador) -> bool {
         || jogador.folego < CUSTO_PLANO_FOLEGO
         || jogador.plano_recarga_ticks > 0
         || jogador.vida <= 0
+}
+
+/// Solicita o escambo de materiais (tecla `6`) no ponto de coleta mais próximo.
+///
+/// Converte 20 Ouro do time em 15 Materiais; exige Fôlego ≥ 10, Ouro ≥ 20,
+/// recarga de escambo zerada e ponto de coleta a ≤ 3 m
+/// (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_escambo_materiais(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit6) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID_PADRAO) else {
+        return;
+    };
+    if atualizado_invalido_escambo(atual, &simulacao.0) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some((_id, destino)) = posicao_ponto_coleta_mais_proximo(&simulacao.0, origem) else {
+        return;
+    };
+    if (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_ESCAMBO_M {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID_PADRAO,
+        acao: "escambo_materiais".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Solicita o escambo de suprimentos (tecla `7`) no ponto de coleta mais próximo.
+///
+/// Converte 20 Ouro do time em 15 Suprimentos; exige Fôlego ≥ 10, Ouro ≥ 20,
+/// recarga de escambo zerada e ponto de coleta a ≤ 3 m
+/// (`[HIPÓTESE]`/GDD §10.7, ciclo 096).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_escambo_suprimentos(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit7) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID_PADRAO) else {
+        return;
+    };
+    if atualizado_invalido_escambo(atual, &simulacao.0) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some((_id, destino)) = posicao_ponto_coleta_mais_proximo(&simulacao.0, origem) else {
+        return;
+    };
+    if (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_ESCAMBO_M {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID_PADRAO,
+        acao: "escambo_suprimentos".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
+}
+
+/// Solicita o monopólio local (tecla `8`) no ponto de coleta mais próximo livre.
+///
+/// Compra o ponto por 8 s, restringindo a coleta ao comprador e rendendo 5
+/// Ouro/s ao tempo; exige nível ≥ 3, Fôlego ≥ 30, Ouro ≥ 30, recarga zerada e
+/// ponto a ≤ 10 m (`[HIPÓTESE]`/GDD §10.7, ciclo 097).
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Bevy 0.20 SystemParam exige Res<T> por valor; &Res<T> nao implementa SystemParam"
+)]
+fn solicitar_monopolio_local(
+    teclado: Res<ButtonInput<KeyCode>>,
+    jogador: Res<JogadorLocal>,
+    mut local: ResMut<ComandoLocal>,
+    mut simulacao: ResMut<Simulacao>,
+) {
+    if !teclado.just_pressed(KeyCode::Digit8) {
+        return;
+    }
+    let Some(atual) = simulacao.0.jogadores.get(&PEER_ID_PADRAO) else {
+        return;
+    };
+    if atualizado_invalido_monopolio(atual, &simulacao.0) {
+        return;
+    }
+    let origem = pixels_para_metros(jogador.0.posicao);
+    let Some((_id, destino)) = posicao_ponto_coleta_mais_proximo(&simulacao.0, origem) else {
+        return;
+    };
+    if (destino.0 - origem.0).hypot(destino.1 - origem.1) > ALCANCE_MONOPOLIO_M {
+        return;
+    }
+    local.seq += 1;
+    local.request_id += 1;
+    simulacao.0.agendar_comando(Comando {
+        peer_id: PEER_ID_PADRAO,
+        acao: "monopolio_local".to_owned(),
+        seq: local.seq,
+        request_id: local.request_id,
+        destino: Some(destino),
+    });
 }
 
 /// Escolhe o alvo do Escudo de Milícia no espelho autoritativo.
