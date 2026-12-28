@@ -405,6 +405,10 @@
       "bytes": 363,
       "sha256": "439f771960b5f68fdd1409b78424737a8cfd43d67c5e34825751d9f160f5e60c"
     },
+    "specs/130-elites/converge.md": {
+      "bytes": 493,
+      "sha256": "7c0d480d13816f8483b00f4cac6e488e76c3002b21595fad2de42a5e50d1d9f3"
+    },
     "specs/131-editor/converge.md": {
       "bytes": 472,
       "sha256": "6900ca69ca48e30a0cbbca30a9a95eb11437f4bea37217f052cf278e321611f7"
@@ -412,10 +416,6 @@
     "specs/132-canonicalizacao-nos/converge.md": {
       "bytes": 311,
       "sha256": "2e93d58b4f86382b589450e07b9666347cee812f7c38a3ff5d0bc39cd99426c2"
-    },
-    "specs/130-elites/converge.md": {
-      "bytes": 493,
-      "sha256": "7c0d480d13816f8483b00f4cac6e488e76c3002b21595fad2de42a5e50d1d9f3"
     },
     "specs/133-elites-stats/converge.md": {
       "bytes": 331,
@@ -429,13 +429,13 @@
       "bytes": 437,
       "sha256": "ff19c89a4592c082338cf90c390c68b4d65229d3b06457e0ba823bd2370f6a8d"
     },
-    "specs/137-janela-segundo-plano/converge.md": {
-      "bytes": 623,
-      "sha256": "65769af9e553e4cd4ca82788c86b8b6d1180ff0e8fc1635813373edd48e858d2"
-    },
     "specs/136-assets-personagens/converge.md": {
       "bytes": 764,
       "sha256": "8a4eefdc0d98d7d600ee3e56f8b80870533c35bce796db69fd54ad80b309ac8e"
+    },
+    "specs/137-janela-segundo-plano/converge.md": {
+      "bytes": 623,
+      "sha256": "65769af9e553e4cd4ca82788c86b8b6d1180ff0e8fc1635813373edd48e858d2"
     },
     "specs/138-assets-mundo/converge.md": {
       "bytes": 646,
@@ -464,6 +464,10 @@
     "specs/144-sincronia-mvp/converge.md": {
       "bytes": 1305,
       "sha256": "bfe12b70fa89365dc16f60a313211039e179ffbbfe0fc78bf0726953e1a907eb"
+    },
+    "specs/145-escambo-monopolio-hud/converge.md": {
+      "bytes": 288,
+      "sha256": "3d417499eb9f71563e46d88304f2f2a72c62e46239901dbba8a8475b3f320e59"
     }
   },
   "schema_version": "087.1.0"
